@@ -229,7 +229,7 @@ export const phaseOneLessons: Record<string, LanguageLesson[]> = {
       ]
     }
   ],
-  "js": [
+  "javascript": [
     {
       "id": "js-07",
       "title": "الوحدات وإدارة الاعتمادات",
@@ -343,7 +343,7 @@ export const phaseOneLessons: Record<string, LanguageLesson[]> = {
       ]
     }
   ],
-  "ts": [
+  "typescript": [
     {
       "id": "ts-05",
       "title": "Generics والقيود وإعادة الاستخدام الآمن",
@@ -457,7 +457,7 @@ export const phaseOneLessons: Record<string, LanguageLesson[]> = {
       ]
     }
   ],
-  "py": [
+  "python": [
     {
       "id": "py-05",
       "title": "الملفات والاستثناءات وسياق الموارد",
@@ -685,7 +685,7 @@ export const phaseOneLessons: Record<string, LanguageLesson[]> = {
       ]
     }
   ],
-  "kt": [
+  "kotlin": [
     {
       "id": "kt-05",
       "title": "Collections وSequences والتحويلات",
@@ -913,7 +913,7 @@ export const phaseOneLessons: Record<string, LanguageLesson[]> = {
       ]
     }
   ],
-  "cs": [
+  "csharp": [
     {
       "id": "cs-05",
       "title": "LINQ والتعبيرات المؤجلة",
