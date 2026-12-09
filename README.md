@@ -10,7 +10,8 @@ CODEVERSE is an Arabic-first, local-first developer learning and workspace appli
 - A working JSON formatter and compact mode that run locally in the browser.
 - A short interactive programming quiz with answer explanations and scoring.
 - A searchable starter technical glossary.
-- A personal notes workspace stored in the browser's local storage, with manual JSON backup export/import.
+- A personal workspace with local notes, code snippets in multiple languages, and a project organizer with status tracking.
+- Versioned JSON backup export/import for notes, snippets, and projects, with compatibility for earlier backup versions.
 - CODEVERSE SVG browser icon.
 - GitHub Actions checks for TypeScript and the web production build.
 - A separate GitHub Actions workflow that generates and uploads a debug Android APK.
@@ -20,7 +21,7 @@ CODEVERSE is an Arabic-first, local-first developer learning and workspace appli
 - The AI area is a preparation screen. No AI provider is connected.
 - The web-development path now includes one complete introductory HTML lesson with a code example and knowledge check. Other topics are still outlines, not complete lessons.
 - Cybersecurity labs are not yet implemented. The planned labs are for owned or explicitly authorized environments.
-- Workspace notes are stored on the current device/browser only. Manual JSON export/import is available, but there is no remote database, account system, cloud sync, or automatic backup. Keep your backup file somewhere safe.
+- Workspace notes, snippets, and projects are stored on the current device/browser only. Manual JSON export/import is available, but there is no remote database, account system, cloud sync, or automatic backup. Keep exported backup files somewhere safe.
 - The Android workflow produces a debug APK for testing. It is not a signed release build for store distribution.
 
 ## Development
