@@ -178,6 +178,16 @@ function App() {
     setLessonOpen(false)
   }
 
+  const openLessonInEditor = (language: string, fileName: string, code: string) => {
+    try {
+      sessionStorage.setItem('codeverse-studio-pending', JSON.stringify({ language, fileName, code, title: language + ' lesson project' }))
+    } catch {
+      setBackupMessage('تعذر تمرير الدرس إلى المحرر.')
+      return
+    }
+    navigate('studio')
+  }
+
   const formatJson = (compact = false) => {
     try {
       const parsed: unknown = JSON.parse(jsonInput)
@@ -551,7 +561,7 @@ function App() {
                           <h3 className="subheading">الشرح خطوة بخطوة</h3>
                           <div className="lesson-explanations">{lesson.explanation.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
                           <h3 className="subheading">مثال عملي</h3>
-                          <div className="lesson-code-heading"><span>{lesson.codeLabel}</span><button className="copy-button" onClick={() => copyText(lesson.code, 'تم نسخ المثال')}><Copy size={14} /> {copyState === 'تم نسخ المثال' ? 'تم النسخ' : 'نسخ الكود'}</button></div>
+                          <div className="lesson-code-heading"><span>{lesson.codeLabel}</span><div className="lesson-code-actions"><button className="secondary-button lesson-open-editor" onClick={() => openLessonInEditor(selectedCourse.name, lesson.codeLabel, lesson.code)}><Code2 size={13} /> افتح في المحرر</button><button className="copy-button" onClick={() => copyText(lesson.code, 'تم نسخ المثال')}><Copy size={14} /> {copyState === 'تم نسخ المثال' ? 'تم النسخ' : 'نسخ الكود'}</button></div></div>
                           <pre className="lesson-code" dir="ltr">{lesson.code}</pre>
                           <h3 className="subheading">نقاط يجب تثبيتها</h3>
                           <ul className="lesson-key-points">{lesson.keyPoints.map((point, index) => <li key={index}><Check size={15} />{point}</li>)}</ul>
