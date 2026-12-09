@@ -5,7 +5,7 @@ CODEVERSE is an Arabic-first, local-first developer learning and workspace appli
 ## Implemented in the current foundation
 
 - Responsive Arabic RTL dashboard with navigation between dedicated section pages.
-- A searchable academy with 14 language/technology paths, a source-linked syllabus map for each, and two authored lessons per path (28 lessons total at this stage). Each authored lesson includes explanations, a worked code example, key points, an exercise, and a knowledge check. The full module maps are not misrepresented as finished lessons.
+- A searchable academy with 14 language/technology paths, a source-linked syllabus map for each, and three authored lessons per path (42 lessons total at this stage). Each authored lesson includes explanations, a worked code example, key points, an exercise, and a knowledge check. The full module maps are not misrepresented as finished lessons.
 - Local learning progress tracking, included in version 4 workspace backups.
 - Defensive cybersecurity learning categories and safe practice direction.
 - A working JSON formatter and compact mode that run locally in the browser.
@@ -21,7 +21,7 @@ CODEVERSE is an Arabic-first, local-first developer learning and workspace appli
 ## Important scope notes
 
 - The AI tutor now has a real chat client and a server-side Cloudflare Workers AI proxy implementation under `workers/ai-proxy`. It is not live until the Worker is deployed, the AI binding is enabled, allowed origins are configured, and `VITE_AI_PROXY_URL` is set at build time. Workers AI inference runs remotely and may incur usage charges; review account billing and add rate limits before enabling it publicly.
-- The academy currently contains two complete authored lessons per listed language/technology. The expanded module maps and references define the larger intended scope, but are not substitutes for the remaining authored lessons, worked examples, exercises, and assessments. Continue adding and validating lesson packs in batches.
+- The academy currently contains three complete authored lessons per listed language/technology. The expanded module maps and references define the larger intended scope, but are not substitutes for the remaining authored lessons, worked examples, exercises, and assessments. Continue adding and validating lesson packs in batches.
 - Cybersecurity labs are not yet implemented. The planned labs are for owned or explicitly authorized environments.
 - Workspace notes, snippets, projects, and Code Studio projects are stored on the current device/browser only. Manual JSON export/import is available, but there is no remote database, account system, cloud sync, or automatic backup. Keep exported backup files somewhere safe.
 - The Android workflow produces a debug APK for testing. It is not a signed release build for store distribution.
