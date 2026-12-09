@@ -59,10 +59,17 @@ The browser app never stores a model API key. The Worker uses a server-side Work
 
 ## Curriculum structure
 
-CODEVERSE currently contains **98 authored lessons across 14 language tracks** (7 lessons per track) and **140 assessment questions** (10 questions per track). The additional lessons are mapped to module IDs and lesson stages, and include multi-paragraph explanations, code examples, key points, practical exercises, a scored question with explanation, practice tasks with acceptance criteria, and common mistakes to review.
+CODEVERSE currently contains **140 authored lessons across 14 language tracks** (10 lessons per track) and **182 assessment questions** (10 questions per track). The additional lessons are mapped to module IDs and lesson stages, and include multi-paragraph explanations, code examples, key points, practical exercises, a scored question with explanation, practice tasks with acceptance criteria, and common mistakes to review.
 
 Each track is organized around a progressive path: fundamentals, application, advanced concepts, and a project-oriented checkpoint. The module map provides the broader subject scope and links to its published lessons. This is an actively expanding curriculum, not a claim that every ecosystem, framework, version, or specialization in each language has already been exhaustively documented.
 
 The Code Studio stores projects locally in the browser/app storage and supports syntax-aware editing for the available languages. Browser execution and preview are currently available for HTML, CSS, and JavaScript. Other language tracks can be edited, but do not yet have an in-app compiler/runtime connected.
 
 The AI tutor interface and its server-side Cloudflare Worker source are included, but the Worker is not deployed or configured in a live environment. No AI provider key is embedded in the client.
+
+
+### Curriculum expansion
+
+The authored curriculum now contains 10 structured lessons per language track. Lesson entries are connected to the module map and include explanations, code samples, practical exercises, knowledge checks with explanations, practice tasks, acceptance criteria, and common pitfalls. The assessment pool draws from the lesson-level checks as well as the original question bank.
+
+The module maps and official references provide a broader route for further study. Language ecosystems evolve, so framework-specific paths, version updates, and specialist topics remain subject to continuing review.
