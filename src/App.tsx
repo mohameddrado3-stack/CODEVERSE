@@ -1,5 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { languageCourses } from './data/language-curriculum'
+import CodeStudio from './components/CodeStudio'
 import {
   Activity, ArrowLeft, ArrowUpLeft, BookOpen, Bot, Braces,
   Check, ChevronLeft, Code2, Compass, Copy, Cpu, FileJson, GraduationCap,
@@ -7,7 +8,7 @@ import {
   ShieldCheck, Sparkles, Terminal, Trash2, Trophy, Wrench, X,
 } from 'lucide-react'
 
-type PageId = 'home' | 'academy' | 'cyber' | 'tools' | 'ai' | 'challenges' | 'library' | 'workspace'
+type PageId = 'home' | 'academy' | 'cyber' | 'studio' | 'tools' | 'ai' | 'challenges' | 'library' | 'workspace'
 type Note = { id: string; text: string; createdAt: number }
 type Snippet = { id: string; title: string; language: string; code: string; createdAt: number }
 type WorkspaceProject = { id: string; name: string; stack: string; description: string; status: 'active' | 'completed'; createdAt: number }
@@ -15,6 +16,7 @@ type WorkspaceProject = { id: string; name: string; stack: string; description: 
 const navigation: { id: PageId; title: string; icon: typeof Compass }[] = [
   { id: 'home', title: 'الرئيسية', icon: Compass },
   { id: 'academy', title: 'أكاديمية البرمجة', icon: GraduationCap },
+  { id: 'studio', title: 'المحرر الرئيسي', icon: Code2 }, 
   { id: 'cyber', title: 'الأمن السيبراني', icon: LockKeyhole },
   { id: 'tools', title: 'أدوات المطور', icon: Wrench },
   { id: 'ai', title: 'مساعد الذكاء الاصطناعي', icon: Bot },
@@ -25,6 +27,7 @@ const navigation: { id: PageId; title: string; icon: typeof Compass }[] = [
 
 const sections = [
   { page: 'academy' as const, icon: GraduationCap, title: 'أكاديمية البرمجة', description: 'اتعلم من الصفر لحد بناء مشاريع حقيقية', tag: 'تعلّم', color: 'mint' },
+  { page: 'studio' as const, icon: Code2, title: 'المحرر الرئيسي', description: 'اكتب ملفات متعددة وشغّل معاينة مشاريع الويب واحفظ عملك', tag: 'ابنِ', color: 'blue' }, 
   { page: 'cyber' as const, icon: ShieldCheck, title: 'الأمن السيبراني', description: 'مسارات دفاعية ومختبرات تدريب آمنة', tag: 'احمِ', color: 'blue' },
   { page: 'tools' as const, icon: Wrench, title: 'أدوات المطور', description: 'أدوات يومية تساعدك تكتب وتفهم الكود', tag: 'أنجز', color: 'orange' },
   { page: 'ai' as const, icon: Bot, title: 'مساعد الذكاء الاصطناعي', description: 'مساحة مخصصة لمساعد برمجي ذكي', tag: 'اسأل', color: 'violet' },
@@ -616,6 +619,8 @@ function App() {
               <div className="info-callout">المختبرات العملية ستعمل على أمثلة محلية أو منصات تدريب مصرح بها. لا توجد حاليًا أدوات لفحص أهداف خارجية أو تنفيذ هجمات.</div>
             </section>
           )}
+
+          {activePage === 'studio' && <CodeStudio />}
 
           {activePage === 'tools' && (
             <section className="content-page">
