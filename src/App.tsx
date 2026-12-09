@@ -1,5 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { languageCourses } from './data/language-curriculum'
+import { courseLibraryById } from './data/course-library'
 import CodeStudio from './components/CodeStudio'
 import {
   Activity, ArrowLeft, ArrowUpLeft, BookOpen, Bot, Braces,
@@ -574,16 +575,31 @@ function App() {
                       <button className="back-link" onClick={() => setSelectedTrack(null)}><ArrowLeft size={16} /> كل المسارات</button>
                       <div className="course-detail-heading"><span className="feature-tag">{selectedCourse.category.toUpperCase()} · {selectedCourse.level}</span><h2>{selectedCourse.name}</h2><p className="muted-copy">{selectedCourse.description}</p></div>
                       <div className="info-callout"><strong>المتطلبات:</strong> {selectedCourse.prerequisites}</div>
-                      <h3 className="subheading">خريطة المنهج</h3>
-                      <ol className="topic-list">{selectedCourse.roadmap.map((topic, index) => <li key={topic}><span>{String(index + 1).padStart(2, '0')}</span>{topic}</li>)}</ol>
-                      <h3 className="subheading">الدروس المتاحة</h3>
+                      <h3 className="subheading">المنهج التفصيلي للمسار</h3>
+                      <div className="course-module-list">
+                        {(courseLibraryById[selectedCourse.id]?.modules ?? []).map((module, moduleIndex) => (
+                          <details className="course-module" key={module.id}>
+                            <summary><span className="course-module-index">{String(moduleIndex + 1).padStart(2, '0')}</span><span className="course-module-title"><strong>{module.title}</strong><small>{module.objective}</small></span><span className="course-module-count">{module.topics.length} موضوعات</span></summary>
+                            <ol>{module.topics.map((topic, topicIndex) => <li key={topic}><span>{String(topicIndex + 1).padStart(2, '0')}</span>{topic}</li>)}</ol>
+                          </details>
+                        ))}
+                      </div>
+                      <h3 className="subheading">المراجع المعتمدة لبناء المنهج</h3>
+                      <div className="course-reference-list">
+                        {(courseLibraryById[selectedCourse.id]?.references ?? []).map(reference => (
+                          <a href={reference.url} target="_blank" rel="noreferrer" key={reference.url}>
+                            <strong>{reference.title}</strong><small>{reference.publisher} · {reference.role}</small>
+                          </a>
+                        ))}
+                      </div>
+                      <h3 className="subheading">الدروس المكتوبة والمتاحة حاليًا</h3>
                       {selectedCourse.lessons.map((lesson) => (
                         <article className="available-lesson" key={lesson.id}>
                           <div><span className="lesson-number">01</span><div><strong>{lesson.title}</strong><small>{lesson.duration} · درس تأسيسي</small></div></div>
                           {completedLessons.includes(lesson.id) ? <span className="completed-label"><Check size={14} /> مكتمل</span> : <button className="primary-button" onClick={() => { setLessonOpen(true); setLessonAnswer(null) }}>ابدأ الدرس <ArrowLeft size={15} /></button>}
                         </article>
                       ))}
-                      <div className="info-callout">هذا المسار يحتوي حاليًا على درس تأسيسي مكتمل المحتوى والاختبار. بقية وحدات خريطة المنهج ظاهرة كخطة تعلم، ولن نعرضها كدروس جاهزة قبل كتابة محتواها واختبارها.</div>
+                      <div className="info-callout">خريطة المنهج أعلاه تحدد نطاق الدراسة الكامل المستند إلى المراجع المذكورة. الدروس التي لم تُكتب وتُراجع بعد لن تظهر كأنها محتوى جاهز؛ سنضيف الشرح والأمثلة والتدريبات والاختبارات على دفعات موثقة.</div>
                     </>
                   )}
                 </div>
