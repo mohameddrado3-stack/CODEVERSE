@@ -1,6 +1,7 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { languageCourses } from './data/language-curriculum'
 import { courseLibraryById } from './data/course-library'
+import { assessmentQuestions, type AssessmentQuestion } from './data/assessment-bank'
 import CodeStudio from './components/CodeStudio'
 import AIAssistant from './components/AIAssistant'
 import {
@@ -50,11 +51,11 @@ const libraryItems = [
   { term: 'Database', category: 'بيانات', definition: 'نظام منظم لتخزين البيانات وإدارتها واسترجاعها.' },
 ]
 
-const questions = [
-  { question: 'ما الدور الأساسي لـ API؟', options: ['تصميم شكل الصفحة', 'السماح بتبادل الطلبات والبيانات بين البرامج', 'تخزين ملفات النظام فقط'], answer: 1, explanation: 'API تحدد طريقة تواصل البرامج وطلب البيانات أو الوظائف.' },
-  { question: 'أي تقنية تُستخدم أساسًا لبناء هيكل صفحة الويب؟', options: ['HTML', 'SQL', 'Git'], answer: 0, explanation: 'HTML تصف بنية ومحتوى صفحة الويب.' },
-  { question: 'ما فائدة Git؟', options: ['زيادة سرعة الإنترنت', 'إدارة وتتبع تغييرات الملفات', 'تشغيل نظام التشغيل'], answer: 1, explanation: 'Git يساعدك على حفظ تاريخ التغييرات والعمل على إصدارات وفروع.' },
-]
+const createExam = (courseId: string): AssessmentQuestion[] => {
+  const pool = courseId === 'all' ? assessmentQuestions : assessmentQuestions.filter((question) => question.courseId === courseId)
+  return [...pool].sort(() => Math.random() - 0.5).slice(0, Math.min(10, pool.length))
+}
+
 
 function App() {
   const [activePage, setActivePage] = useState<PageId>('home')
@@ -74,6 +75,8 @@ function App() {
   const [copyState, setCopyState] = useState('')
   const [questionIndex, setQuestionIndex] = useState(0)
   const [answers, setAnswers] = useState<number[]>([])
+  const [examCourse, setExamCourse] = useState('all')
+  const [questions, setQuestions] = useState<AssessmentQuestion[]>(() => createExam('all'))
   const [notes, setNotes] = useState<Note[]>(() => {
     try {
       const saved = localStorage.getItem('codeverse-notes-v1')
@@ -396,10 +399,14 @@ function App() {
     if (answers.length === questionIndex) setAnswers((current) => [...current, answer])
   }
 
-  const restartQuiz = () => {
+  const startExam = (courseId = examCourse) => {
+    setExamCourse(courseId)
+    setQuestions(createExam(courseId))
     setQuestionIndex(0)
     setAnswers([])
   }
+
+  const restartQuiz = () => startExam(examCourse)
 
   const score = answers.reduce((total, answer, index) => total + (answer === questions[index]?.answer ? 1 : 0), 0)
   const quizFinished = questionIndex >= questions.length
@@ -658,18 +665,42 @@ function App() {
 
           {activePage === 'challenges' && (
             <section className="content-page">
-              <div className="page-heading"><span className="section-kicker">QUICK CHALLENGE</span><h1>التحديات والمسابقات<span>.</span></h1><p>اختبار قصير في المفاهيم البرمجية الأساسية. اختر إجابة واحدة لكل سؤال.</p></div>
+              <div className="page-heading"><span className="section-kicker">ASSESSMENT CENTER</span><h1>الاختبارات والتحديات<span>.</span></h1><p>بنك أسئلة متعدد اللغات. اختر مسارًا أو اختبارًا شاملًا، وستُسحب الأسئلة عشوائيًا مع تفسير الإجابات.</p></div>
+              <div className="exam-controls">
+                <label>المادة / اللغة
+                  <select value={examCourse} onChange={(event) => startExam(event.target.value)}>
+                    <option value="all">اختبار شامل من كل اللغات</option>
+                    {languageCourses.map((course) => <option key={course.id} value={course.id}>{course.name}</option>)}
+                  </select>
+                </label>
+                <div><strong>{assessmentQuestions.length}</strong><span>سؤالًا في بنك الأسئلة</span></div>
+                <button className="secondary-button" onClick={restartQuiz}><RotateCcw size={14} /> اختبار جديد</button>
+              </div>
               <div className="quiz-panel">
                 {!quizFinished ? (
                   <>
-                    <div className="quiz-top"><span>السؤال {questionIndex + 1} من {questions.length}</span><span>{answers.length} إجابات مكتملة</span></div>
+                    <div className="quiz-top"><span>السؤال {questionIndex + 1} من {questions.length}</span><span>{answers.length} إجابات مكتملة · {questions[questionIndex]?.difficulty === 'hard' ? 'متقدم' : questions[questionIndex]?.difficulty === 'medium' ? 'متوسط' : 'أساسي'}</span></div>
                     <div className="quiz-progress"><i style={{ width: `${(answers.length / questions.length) * 100}%` }} /></div>
                     <h2>{questions[questionIndex].question}</h2>
                     <div className="answer-list">{questions[questionIndex].options.map((option, index) => <button key={option} className={answers.length > questionIndex && answers[questionIndex] === index ? 'answer-option selected' : 'answer-option'} onClick={() => chooseAnswer(index)} disabled={answers.length > questionIndex}><span>{String.fromCharCode(65 + index)}</span>{option}</button>)}</div>
                     {answers.length > questionIndex && <div className="answer-feedback"><strong>{answers[questionIndex] === questions[questionIndex].answer ? 'إجابة صحيحة' : 'مش الإجابة الصحيحة'}</strong><p>{questions[questionIndex].explanation}</p><button className="primary-button" onClick={() => setQuestionIndex((current) => current + 1)}>{questionIndex === questions.length - 1 ? "عرض النتيجة" : "السؤال التالي"} <ArrowLeft size={15} /></button></div>}
                   </>
                 ) : (
-                  <div className="quiz-result"><div className="result-icon"><Trophy size={30} /></div><span className="section-kicker">CHALLENGE COMPLETED</span><h2>نتيجتك {score} من {questions.length}</h2><p>{score === questions.length ? 'ممتاز! إجاباتك كلها صحيحة.' : 'راجع التفسيرات وحاول مرة أخرى لتحسين نتيجتك.'}</p><button className="primary-button" onClick={restartQuiz}><RotateCcw size={15} /> إعادة التحدي</button></div>
+                  <div className="quiz-result">
+                    <div className="result-icon"><Trophy size={30} /></div>
+                    <span className="section-kicker">ASSESSMENT COMPLETED</span>
+                    <h2>نتيجتك {score} من {questions.length}</h2>
+                    <p>{Math.round((score / Math.max(questions.length, 1)) * 100)}% · {score === questions.length ? 'ممتاز! كل إجاباتك صحيحة.' : 'راجع تفسير كل سؤال ثم أعد الاختبار.'}</p>
+                    <button className="primary-button" onClick={restartQuiz}><RotateCcw size={15} /> اختبار جديد بأسئلة مختلفة</button>
+                    <div className="quiz-review-list">
+                      {questions.map((question, index) => (
+                        <article key={question.id} className={answers[index] === question.answer ? 'quiz-review-item correct' : 'quiz-review-item incorrect'}>
+                          <div><strong>{index + 1}. {question.question}</strong><span>{answers[index] === question.answer ? 'إجابة صحيحة' : 'الإجابة الصحيحة: ' + question.options[question.answer]}</span></div>
+                          <p>{question.explanation}</p>
+                        </article>
+                      ))}
+                    </div>
+                  </div>
                 )}
               </div>
             </section>
