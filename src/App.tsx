@@ -1,7 +1,7 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { languageCourses } from './data/full-curriculum'
 import { courseLibraryById } from './data/course-library'
-import { assessmentQuestions, type AssessmentQuestion } from './data/assessment-bank'
+import { assessmentQuestions, type AssessmentQuestion } from './data/full-assessment-bank'
 import CodeStudio from './components/CodeStudio'
 import AIAssistant from './components/AIAssistant'
 import {
@@ -566,6 +566,27 @@ function App() {
                           <h3 className="subheading">نقاط يجب تثبيتها</h3>
                           <ul className="lesson-key-points">{lesson.keyPoints.map((point, index) => <li key={index}><Check size={15} />{point}</li>)}</ul>
                           <div className="lesson-note"><Code2 size={17} /><p><strong>تطبيق عملي:</strong> {lesson.exercise}</p></div>
+                          {lesson.practiceTasks && lesson.practiceTasks.length > 0 && (
+                            <section className="lesson-practice-section" aria-labelledby={`practice-${lesson.id}`}>
+                              <h3 className="subheading" id={`practice-${lesson.id}`}>تدريبات التطبيق ومعايير الإنجاز</h3>
+                              <div className="lesson-practice-grid">
+                                {lesson.practiceTasks.map((task, taskIndex) => (
+                                  <article className="lesson-practice-card" key={task.title}>
+                                    <span className="section-kicker">TASK {String(taskIndex + 1).padStart(2, '0')}</span>
+                                    <h4>{task.title}</h4>
+                                    <p>{task.brief}</p>
+                                    <ul>{task.acceptance.map((criterion) => <li key={criterion}>{criterion}</li>)}</ul>
+                                  </article>
+                                ))}
+                              </div>
+                            </section>
+                          )}
+                          {lesson.commonMistakes && lesson.commonMistakes.length > 0 && (
+                            <section className="lesson-mistakes" aria-label="أخطاء شائعة">
+                              <h3 className="subheading">أخطاء شائعة يجب تجنبها</h3>
+                              <ul>{lesson.commonMistakes.map((mistake) => <li key={mistake}>{mistake}</li>)}</ul>
+                            </section>
+                          )}
                           <div className="lesson-check">
                             <span className="section-kicker">KNOWLEDGE CHECK</span>
                             <h3>{lesson.quiz.question}</h3>
@@ -603,6 +624,16 @@ function App() {
                           <details className="course-module" key={module.id}>
                             <summary><span className="course-module-index">{String(moduleIndex + 1).padStart(2, '0')}</span><span className="course-module-title"><strong>{module.title}</strong><small>{module.objective}</small></span><span className="course-module-count">{module.topics.length} موضوعات</span></summary>
                             <ol>{module.topics.map((topic, topicIndex) => <li key={topic}><span>{String(topicIndex + 1).padStart(2, '0')}</span>{topic}</li>)}</ol>
+                            {selectedCourse.lessons.some((lesson) => lesson.moduleId === module.id) && (
+                              <div className="module-linked-lessons">
+                                <strong>الدروس المرتبطة بهذه الوحدة</strong>
+                                {selectedCourse.lessons.filter((lesson) => lesson.moduleId === module.id).map((lesson) => (
+                                  <button key={lesson.id} onClick={() => { setActiveLessonId(lesson.id); setLessonOpen(true); setLessonAnswer(null) }}>
+                                    <BookOpen size={14} /><span>{lesson.title}</span><small>{lesson.stage ?? 'تأسيس'}</small>
+                                  </button>
+                                ))}
+                              </div>
+                            )}
                           </details>
                         ))}
                       </div>
@@ -617,7 +648,7 @@ function App() {
                       <h3 className="subheading">الدروس المكتوبة والمتاحة حاليًا</h3>
                       {selectedCourse.lessons.map((lesson) => (
                         <article className="available-lesson" key={lesson.id}>
-                          <div><span className="lesson-number">{String(selectedCourse.lessons.findIndex((item) => item.id === lesson.id) + 1).padStart(2, '0')}</span><div><strong>{lesson.title}</strong><small>{lesson.duration} · درس تأسيسي</small></div></div>
+                          <div><span className="lesson-number">{String(selectedCourse.lessons.findIndex((item) => item.id === lesson.id) + 1).padStart(2, '0')}</span><div><strong>{lesson.title}</strong><small>{lesson.duration} · {lesson.stage ?? 'تأسيس'}</small></div></div>
                           {completedLessons.includes(lesson.id) ? <span className="completed-label"><Check size={14} /> مكتمل</span> : <button className="primary-button" onClick={() => { setActiveLessonId(lesson.id); setLessonOpen(true); setLessonAnswer(null) }}>ابدأ الدرس <ArrowLeft size={15} /></button>}
                         </article>
                       ))}

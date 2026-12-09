@@ -2500,3 +2500,22 @@ label.import-button:focus-within {
   min-height: 2.4rem;
   padding-inline: 0.75rem;
 }
+
+
+.lesson-practice-section { margin-top: 25px; }
+.lesson-practice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.lesson-practice-card { min-width: 0; padding: 17px; border: 1px solid var(--line); border-radius: 14px; background: rgba(16, 29, 45, .68); }
+.lesson-practice-card h4 { margin: 8px 0; color: #eaf5f7; font-size: 15px; }
+.lesson-practice-card p { margin: 0 0 12px; color: #aebdca; line-height: 1.8; font-size: 13px; }
+.lesson-practice-card ul, .lesson-mistakes ul { display: grid; gap: 7px; margin: 0; padding-inline-start: 20px; color: #91a4b6; font-size: 12px; line-height: 1.7; }
+.lesson-mistakes { margin-top: 18px; padding: 15px 17px; border: 1px solid rgba(255, 178, 94, .2); border-radius: 13px; background: rgba(104, 67, 27, .12); }
+.lesson-mistakes .subheading { margin-top: 0; }
+@media (max-width: 640px) { .lesson-practice-grid { grid-template-columns: 1fr; } }
+
+
+.module-linked-lessons { display: grid; gap: 7px; margin: 13px 0 2px; padding: 12px; border: 1px solid rgba(112, 231, 209, .14); border-radius: 12px; background: rgba(30, 74, 76, .12); }
+.module-linked-lessons > strong { color: #a9c9c8; font-size: 11px; margin-bottom: 2px; }
+.module-linked-lessons button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px; border: 1px solid transparent; border-radius: 9px; background: rgba(12, 25, 37, .7); color: #dce9ee; text-align: right; }
+.module-linked-lessons button:hover, .module-linked-lessons button:focus-visible { border-color: rgba(112, 231, 209, .35); outline: none; }
+.module-linked-lessons button span { flex: 1; font-size: 12px; }
+.module-linked-lessons button small { color: var(--mint); font-size: 10px; }
