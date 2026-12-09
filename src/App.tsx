@@ -1,6 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import {
-  Activity, ArrowLeft, ArrowUpLeft, Atom, BookOpen, Bot, Braces,
+  Activity, ArrowLeft, ArrowUpLeft, BookOpen, Bot, Braces,
   Check, ChevronLeft, Code2, Compass, Copy, Cpu, FileJson, GraduationCap,
   Layers3, LockKeyhole, Menu, Network, RotateCcw, Save, Search,
   ShieldCheck, Sparkles, Terminal, Trash2, Trophy, Wrench, X,
@@ -389,8 +389,8 @@ function App() {
     <div className="app-shell">
       <aside className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`}>
         <div className="brand">
-          <div className="brand-mark"><Atom size={25} strokeWidth={1.8} /></div>
-          <div><strong>CODE<span>VERSE</span></strong><small>YOUR DEVELOPER SPACE</small></div>
+          <div className="brand-mark"><img src="/codeverse-icon.svg" alt="" /></div>
+          <div><strong>CODE<span>VERSE</span></strong><small>YOUR DEVELOPER SPACE</small><small className="brand-author">DEV MOHAMED SAMIR</small></div>
           <button className="icon-button close-menu" onClick={() => setMenuOpen(false)} aria-label="إغلاق القائمة"><X size={19} /></button>
         </div>
 
@@ -651,7 +651,7 @@ function App() {
             </section>
           )}
 
-          <footer className="footer"><span>© 2026 CODEVERSE</span><span>MADE FOR CURIOUS MINDS <span className="footer-star">✦</span></span></footer>
+          <footer className="footer"><span>© 2026 CODEVERSE</span><span>MADE BY DEV MOHAMED SAMIR <span className="footer-star">✦</span></span></footer>
         </div>
       </main>
     </div>
