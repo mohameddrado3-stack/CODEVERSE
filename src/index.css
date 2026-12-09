@@ -2370,3 +2370,12 @@ label.import-button:focus-within {
   .exam-controls .secondary-button { width: 100%; }
   .quiz-review-item > div { flex-direction: column; gap: 4px; }
 }
+
+
+.lesson-code-actions { display: flex; align-items: center; gap: 7px; }
+.lesson-open-editor { min-height: 31px; padding: 5px 9px; font-size: 9px; }
+@media (max-width: 520px) {
+  .lesson-code-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .lesson-code-actions { width: 100%; }
+  .lesson-code-actions button { flex: 1; }
+}
