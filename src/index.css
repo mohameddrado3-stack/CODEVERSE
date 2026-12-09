@@ -2474,3 +2474,16 @@ label.import-button:focus-within {
     align-items: flex-start;
   }
 }
+
+.module-lesson-row .text-button {
+  flex: 0 0 auto;
+}
+.module-lesson-row .text-button:focus-visible,
+.course-actions .secondary-button:focus-visible {
+  outline: 2px solid var(--accent, #70e7d1);
+  outline-offset: 3px;
+}
+.lesson-practice-card li + li,
+.lesson-mistakes li + li {
+  margin-top: 0.35rem;
+}
