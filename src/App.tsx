@@ -8,6 +8,7 @@ import {
 
 type PageId = 'home' | 'academy' | 'cyber' | 'tools' | 'ai' | 'challenges' | 'library' | 'workspace'
 type Note = { id: string; text: string; createdAt: number }
+type Snippet = { id: string; title: string; language: string; code: string; createdAt: number }
 
 const navigation: { id: PageId; title: string; icon: typeof Compass }[] = [
   { id: 'home', title: 'الرئيسية', icon: Compass },
@@ -96,7 +97,18 @@ function App() {
       return []
     }
   })
+  const [snippets, setSnippets] = useState<Snippet[]>(() => {
+    try {
+      const saved = localStorage.getItem('codeverse-snippets-v1')
+      return saved ? JSON.parse(saved) as Snippet[] : []
+    } catch {
+      return []
+    }
+  })
   const [noteDraft, setNoteDraft] = useState('')
+  const [snippetTitle, setSnippetTitle] = useState('')
+  const [snippetLanguage, setSnippetLanguage] = useState('JavaScript')
+  const [snippetCode, setSnippetCode] = useState('')
   const [backupMessage, setBackupMessage] = useState('')
 
   useEffect(() => {
@@ -106,6 +118,14 @@ function App() {
       return
     }
   }, [notes])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('codeverse-snippets-v1', JSON.stringify(snippets))
+    } catch {
+      return
+    }
+  }, [snippets])
 
   const activeTitle = navigation.find((item) => item.id === activePage)?.title ?? 'الرئيسية'
   const filteredSections = sections.filter((section) =>
@@ -148,17 +168,47 @@ function App() {
     event.preventDefault()
     const text = noteDraft.trim()
     if (!text) return
-    setNotes((current) => [{ id: Date.now().toString(), text, createdAt: Date.now() }, ...current])
+    if (text.length > 20000) {
+      setBackupMessage('الملاحظة أطول من الحد المسموح.')
+      return
+    }
+    setNotes((current) => [{ id: Date.now().toString(), text, createdAt: Date.now() }, ...current].slice(0, 500))
     setNoteDraft('')
   }
 
-  const exportNotes = () => {
+  const addSnippet = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const title = snippetTitle.trim()
+    const code = snippetCode.trim()
+    if (!title || !code) return
+    if (title.length > 100 || code.length > 10000) {
+      setBackupMessage('راجع طول اسم المقطع أو الكود.')
+      return
+    }
+    if (snippets.length >= 200) {
+      setBackupMessage('وصلت للحد الأقصى لمقاطع الكود المحفوظة.')
+      return
+    }
+    setSnippets((current) => [{
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      title,
+      language: snippetLanguage,
+      code,
+      createdAt: Date.now(),
+    }, ...current])
+    setSnippetTitle('')
+    setSnippetCode('')
+    setBackupMessage('تم حفظ مقطع الكود على هذا الجهاز.')
+  }
+
+  const exportWorkspace = () => {
     try {
       const payload = {
         format: 'CODEVERSE_BACKUP',
-        version: 1,
+        version: 2,
         exportedAt: new Date().toISOString(),
         notes,
+        snippets,
       }
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
       const url = URL.createObjectURL(blob)
@@ -169,26 +219,29 @@ function App() {
       anchor.click()
       anchor.remove()
       window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-      setBackupMessage('تم إنشاء ملف النسخة الاحتياطية.')
+      setBackupMessage('تم إنشاء ملف النسخة الاحتياطية للملاحظات ومقاطع الكود.')
     } catch {
       setBackupMessage('تعذر إنشاء النسخة الاحتياطية.')
     }
   }
 
-  const importNotes = async (event: ChangeEvent<HTMLInputElement>) => {
+  const importWorkspace = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     if (!file) return
     try {
-      if (file.size > 2 * 1024 * 1024) throw new Error('حجم الملف أكبر من الحد المسموح.')
+      if (file.size > 25 * 1024 * 1024) throw new Error('حجم الملف أكبر من الحد المسموح.')
       const parsed: unknown = JSON.parse(await file.text())
       if (!parsed || typeof parsed !== 'object' || !('format' in parsed) || !('version' in parsed) || !('notes' in parsed)) {
         throw new Error('صيغة الملف غير صحيحة.')
       }
-      const backup = parsed as { format: unknown; version: unknown; notes: unknown }
-      if (backup.format !== 'CODEVERSE_BACKUP' || backup.version !== 1 || !Array.isArray(backup.notes)) {
+      const backup = parsed as { format: unknown; version: unknown; notes: unknown; snippets?: unknown }
+      if (backup.format !== 'CODEVERSE_BACKUP' || (backup.version !== 1 && backup.version !== 2) || !Array.isArray(backup.notes)) {
         throw new Error('ملف النسخة الاحتياطية غير مدعوم.')
       }
-      const imported = backup.notes.filter((item): item is Note =>
+      if (backup.version === 2 && !Array.isArray(backup.snippets)) {
+        throw new Error('ملف النسخة لا يحتوي على قائمة مقاطع كود صالحة.')
+      }
+      const importedNotes = backup.notes.filter((item): item is Note =>
         !!item &&
         typeof item === 'object' &&
         'id' in item && typeof item.id === 'string' &&
@@ -198,15 +251,39 @@ function App() {
         item.text.length <= 20000 &&
         Number.isFinite(item.createdAt),
       ).slice(0, 500)
-      if (imported.length === 0 && backup.notes.length > 0) {
+      const rawSnippets = backup.version === 2 ? backup.snippets as unknown[] : []
+      const importedSnippets = rawSnippets.filter((item): item is Snippet =>
+        !!item &&
+        typeof item === 'object' &&
+        'id' in item && typeof item.id === 'string' &&
+        'title' in item && typeof item.title === 'string' &&
+        'language' in item && typeof item.language === 'string' &&
+        'code' in item && typeof item.code === 'string' &&
+        'createdAt' in item && typeof item.createdAt === 'number' &&
+        item.title.trim().length > 0 &&
+        item.title.length <= 100 &&
+        item.language.length <= 40 &&
+        item.code.trim().length > 0 &&
+        item.code.length <= 10000 &&
+        Number.isFinite(item.createdAt),
+      ).slice(0, 200)
+      if (importedNotes.length === 0 && backup.notes.length > 0) {
         throw new Error('لم يتم العثور على ملاحظات صالحة داخل الملف.')
+      }
+      if (rawSnippets.length > 0 && importedSnippets.length === 0) {
+        throw new Error('لم يتم العثور على مقاطع كود صالحة داخل الملف.')
       }
       setNotes((current) => {
         const byId = new Map(current.map((note) => [note.id, note]))
-        imported.forEach((note) => byId.set(note.id, note))
+        importedNotes.forEach((note) => byId.set(note.id, note))
         return Array.from(byId.values()).sort((a, b) => b.createdAt - a.createdAt).slice(0, 500)
       })
-      setBackupMessage(`تم استيراد ${imported.length} ملاحظة. تم دمجها مع الملاحظات الحالية.`)
+      setSnippets((current) => {
+        const byId = new Map(current.map((snippet) => [snippet.id, snippet]))
+        importedSnippets.forEach((snippet) => byId.set(snippet.id, snippet))
+        return Array.from(byId.values()).sort((a, b) => b.createdAt - a.createdAt).slice(0, 200)
+      })
+      setBackupMessage(`تم استيراد ${importedNotes.length} ملاحظة و${importedSnippets.length} مقطع كود.`)
     } catch (error) {
       setBackupMessage(error instanceof Error ? error.message : 'تعذر قراءة ملف النسخة الاحتياطية.')
     } finally {
@@ -442,18 +519,37 @@ function App() {
           {activePage === 'workspace' && (
             <section className="content-page">
               <div className="page-heading"><span className="section-kicker">PERSONAL WORKSPACE</span><h1>مساحة العمل<span>.</span></h1><p>احتفظ بأفكارك وملاحظاتك البرمجية على هذا الجهاز.</p></div>
-              <div className="storage-notice"><ShieldCheck size={18} /><p>الحفظ محلي داخل المتصفح على هذا الجهاز فقط. لا يوجد حساب أو مزامنة سحابية. استخدم النسخة الاحتياطية اليدوية لحفظ نسخة من ملاحظاتك.</p></div>
+              <div className="storage-notice"><ShieldCheck size={18} /><p>الحفظ محلي داخل المتصفح على هذا الجهاز فقط. لا يوجد حساب أو مزامنة سحابية. صدّر نسخة احتياطية يدويًا للاحتفاظ بملاحظاتك ومقاطع الكود.</p></div>
               <div className="backup-card">
-                <div><strong>النسخ الاحتياطي للملاحظات</strong><p>صدّر ملف JSON أو استورد نسخة سابقة. لن تُرسل بياناتك إلى أي خادم.</p></div>
+                <div><strong>النسخ الاحتياطي لمساحة العمل</strong><p>صدّر ملف JSON أو استورد نسخة سابقة. النسخة تضم الملاحظات ومقاطع الكود، ولا تُرسل أي بيانات إلى خادم.</p></div>
                 <div className="backup-actions">
-                  <button className="secondary-button" type="button" onClick={exportNotes}><Save size={14} /> تصدير نسخة</button>
-                  <label className="secondary-button import-button"><RotateCcw size={14} /> استيراد نسخة<input type="file" accept="application/json,.json" onChange={importNotes} /></label>
+                  <button className="secondary-button" type="button" onClick={exportWorkspace}><Save size={14} /> تصدير نسخة</button>
+                  <label className="secondary-button import-button"><RotateCcw size={14} /> استيراد نسخة<input type="file" accept="application/json,.json" onChange={importWorkspace} /></label>
                 </div>
                 {backupMessage && <p className="backup-message" role="status">{backupMessage}</p>}
               </div>
               <form className="note-form" onSubmit={addNote}><label htmlFor="note-draft">ملاحظة جديدة</label><textarea id="note-draft" value={noteDraft} onChange={(event) => setNoteDraft(event.target.value)} placeholder="اكتب فكرة مشروع أو أمرًا تريد تذكره..." rows={4} /><button className="primary-button" type="submit" disabled={!noteDraft.trim()}><Save size={15} /> حفظ الملاحظة</button></form>
               <div className="notes-heading"><h2>ملاحظاتي</h2><span>{notes.length} ملاحظة</span></div>
               <div className="notes-list">{notes.map((note) => <article className="note-card" key={note.id}><p>{note.text}</p><div><time>{new Date(note.createdAt).toLocaleDateString('ar-EG')}</time><button className="delete-button" onClick={() => setNotes((current) => current.filter((item) => item.id !== note.id))} aria-label="حذف الملاحظة"><Trash2 size={15} /></button></div></article>)}{notes.length === 0 && <div className="empty-state">لسه مفيش ملاحظات. اكتب أول فكرة واحتفظ بيها هنا.</div>}</div>
+              <div className="workspace-section-heading"><div><h2>مكتبة مقاطع الكود</h2><span>{snippets.length} مقطع محفوظ</span></div></div>
+              <form className="snippet-form" onSubmit={addSnippet}>
+                <label htmlFor="snippet-title">اسم المقطع</label>
+                <input id="snippet-title" value={snippetTitle} onChange={(event) => setSnippetTitle(event.target.value)} maxLength={100} placeholder="مثال: Fetch API request" />
+                <div className="snippet-field-row">
+                  <label htmlFor="snippet-language">اللغة</label>
+                  <select id="snippet-language" value={snippetLanguage} onChange={(event) => setSnippetLanguage(event.target.value)}>
+                    {['JavaScript', 'TypeScript', 'Python', 'HTML', 'CSS', 'Kotlin', 'C++', 'SQL', 'Bash', 'Other'].map((language) => <option key={language}>{language}</option>)}
+                  </select>
+                </div>
+                <label htmlFor="snippet-code">الكود</label>
+                <textarea id="snippet-code" className="snippet-code-input" dir="ltr" spellCheck={false} value={snippetCode} onChange={(event) => setSnippetCode(event.target.value)} maxLength={10000} rows={6} placeholder="Paste or write your code here..." />
+                <button className="primary-button" type="submit" disabled={!snippetTitle.trim() || !snippetCode.trim()}><Save size={15} /> حفظ مقطع الكود</button>
+              </form>
+              <div className="snippets-list">{snippets.map((snippet) => <article className="snippet-card" key={snippet.id}>
+                <div className="snippet-card-heading"><div><strong>{snippet.title}</strong><span>{snippet.language}</span></div><time>{new Date(snippet.createdAt).toLocaleDateString('ar-EG')}</time></div>
+                <pre dir="ltr">{snippet.code}</pre>
+                <div className="snippet-card-actions"><button className="copy-button" onClick={() => copyText(snippet.code, 'تم نسخ مقطع الكود')}><Copy size={14} /> {copyState === 'تم نسخ مقطع الكود' ? copyState : 'نسخ الكود'}</button><button className="delete-button" onClick={() => setSnippets((current) => current.filter((item) => item.id !== snippet.id))} aria-label="حذف مقطع الكود"><Trash2 size={15} /></button></div>
+              </article>)}{snippets.length === 0 && <div className="empty-state">احفظ أول مقطع كود مهم بالنسبة لك، وهتلاقيه هنا بعد كده.</div>}</div>
             </section>
           )}
 
