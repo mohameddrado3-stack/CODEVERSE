@@ -2,6 +2,7 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { languageCourses } from './data/language-curriculum'
 import { courseLibraryById } from './data/course-library'
 import CodeStudio from './components/CodeStudio'
+import AIAssistant from './components/AIAssistant'
 import {
   Activity, ArrowLeft, ArrowUpLeft, BookOpen, Bot, Braces,
   Check, ChevronLeft, Code2, Compass, Copy, Cpu, FileJson, GraduationCap,
@@ -653,12 +654,7 @@ function App() {
             </section>
           )}
 
-          {activePage === 'ai' && (
-            <section className="content-page">
-              <div className="page-heading"><span className="section-kicker">AI WORKSPACE</span><h1>مساعد الذكاء الاصطناعي<span>.</span></h1><p>مساحة مخصصة لشرح الكود ومراجعة الأفكار والمساعدة في التعلم.</p></div>
-              <div className="ai-placeholder"><div className="ai-orb"><Bot size={38} /></div><span className="status-tag pending">الربط غير مفعّل بعد</span><h2>مساعد CODEVERSE قيد التجهيز</h2><p>واجهة المحادثة لن تُفعّل قبل إعداد مزود AI آمن وحماية مفاتيح الوصول من الظهور داخل التطبيق. لا يوجد اتصال ذكاء اصطناعي فعلي في هذه النسخة.</p><div className="ai-checklist"><div><Check size={16} /> تحديد مهام المساعد ونطاقه التعليمي</div><div><Activity size={16} /> إعداد خدمة وسيطة لحماية مفاتيح API</div><div><ShieldCheck size={16} /> إضافة حدود استخدام وضوابط أمان</div></div></div>
-            </section>
-          )}
+          {activePage === 'ai' && <AIAssistant />}
 
           {activePage === 'challenges' && (
             <section className="content-page">
