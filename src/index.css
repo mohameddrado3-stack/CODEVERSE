@@ -2336,3 +2336,37 @@ label.import-button:focus-within {
   .ai-reset-button { padding: 6px 8px; font-size: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .ai-spin { animation: none; } }
+
+
+/* Assessment center */
+.exam-controls {
+  display: flex; align-items: end; gap: 12px; flex-wrap: wrap;
+  margin: 0 0 14px; padding: 14px;
+  border: 1px solid rgba(153,184,207,.14); border-radius: 14px;
+  background: rgba(12,25,40,.78);
+}
+.exam-controls label { display: grid; gap: 6px; min-width: min(100%,230px); color: #a9bdc9; font-size: 9px; }
+.exam-controls select {
+  min-width: 220px; min-height: 39px; padding: 7px 10px;
+  border: 1px solid rgba(153,184,207,.18); border-radius: 9px;
+  outline: none; color: #e5eff3; background: #0b1928; font: 10px 'Cairo',sans-serif;
+}
+.exam-controls select:focus { border-color: rgba(121,234,213,.5); box-shadow: 0 0 0 3px rgba(121,234,213,.07); }
+.exam-controls > div { display: grid; gap: 1px; margin-left: auto; }
+.exam-controls > div strong { color: #9bf0df; font: 700 20px 'Space Grotesk',sans-serif; }
+.exam-controls > div span { color: #8fa5b4; font-size: 8px; }
+.quiz-review-list { display: grid; gap: 9px; margin-top: 22px; text-align: right; }
+.quiz-review-item { padding: 13px; border: 1px solid rgba(153,184,207,.14); border-right: 3px solid #dca56e; border-radius: 10px; background: rgba(10,23,38,.8); }
+.quiz-review-item.correct { border-right-color: #79ead5; }
+.quiz-review-item > div { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.quiz-review-item strong { color: #e0ebef; font-size: 10px; line-height: 1.8; }
+.quiz-review-item span { flex: 0 0 auto; color: #8de5d2; font-size: 8px; }
+.quiz-review-item.incorrect span { color: #efb18c; }
+.quiz-review-item p { margin: 7px 0 0; color: #9eb1be; font-size: 9px; line-height: 1.9; }
+@media (max-width: 600px) {
+  .exam-controls { align-items: stretch; flex-direction: column; }
+  .exam-controls select { width: 100%; min-width: 0; }
+  .exam-controls > div { margin-left: 0; }
+  .exam-controls .secondary-button { width: 100%; }
+  .quiz-review-item > div { flex-direction: column; gap: 4px; }
+}
