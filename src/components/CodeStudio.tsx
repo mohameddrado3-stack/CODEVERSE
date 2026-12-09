@@ -1,0 +1,247 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import CodeMirror from '@uiw/react-codemirror'
+import { oneDark } from '@codemirror/theme-one-dark'
+import { LanguageDescription } from '@codemirror/language'
+import { languages } from '@codemirror/language-data'
+import type { Extension } from '@codemirror/state'
+import { Check, Code2, Download, FilePlus2, FolderPlus, Play, Plus, Trash2, Upload, X } from 'lucide-react'
+
+type StudioFile = { id: string; name: string; language: string; content: string }
+type StudioProject = { id: string; name: string; language: string; files: StudioFile[]; activeFileId: string; updatedAt: number }
+const STORAGE_KEY = 'codeverse-studio-projects-v1'
+const LAST_PROJECT_KEY = 'codeverse-studio-active-project-v1'
+const supportedLanguages = ['HTML', 'CSS', 'JavaScript', 'TypeScript', 'Python', 'Java', 'Kotlin', 'C++', 'C#', 'SQL', 'PHP', 'Go', 'Rust', 'Bash']
+const makeId = () => String(Date.now()) + '-' + Math.random().toString(36).slice(2, 8)
+
+const starterFiles = (language: string): StudioFile[] => {
+  const make = (name: string, fileLanguage: string, content: string): StudioFile => ({ id: makeId(), name, language: fileLanguage, content })
+  if (language === 'HTML') return [
+    make('index.html', 'HTML', '<!doctype html>\n<html lang="ar" dir="rtl">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>مشروعي الأول</title>\n</head>\n<body>\n  <main class="card">\n    <h1>مرحباً من CODEVERSE</h1>\n    <p>ابدأ بتعديل هذا المشروع.</p>\n    <button id="action">جرّبني</button>\n  </main>\n</body>\n</html>'),
+    make('style.css', 'CSS', 'body {\n  min-height: 100vh;\n  display: grid;\n  place-items: center;\n  margin: 0;\n  font-family: system-ui, sans-serif;\n  background: #0b1725;\n  color: #eef8f6;\n}\n.card {\n  padding: 2rem;\n  border: 1px solid #3a7775;\n  border-radius: 1rem;\n  background: #14283a;\n}'),
+    make('script.js', 'JavaScript', "document.querySelector('#action')?.addEventListener('click', () => {\n  console.log('أحسنت! JavaScript يعمل.');\n  document.querySelector('p').textContent = 'تم تنفيذ JavaScript بنجاح.';\n});"),
+  ]
+  const templates: Record<string, { name: string; code: string }> = {
+    CSS: { name: 'style.css', code: '/* اكتب قواعد CSS هنا */\n.example {\n  display: grid;\n  gap: 1rem;\n}' },
+    JavaScript: { name: 'main.js', code: "const message = 'Hello, CODEVERSE!';\nconsole.log(message);" },
+    TypeScript: { name: 'main.ts', code: "type Learner = { name: string; completed: number };\nconst learner: Learner = { name: 'Mohamed', completed: 0 };\nconsole.log(learner);" },
+    Python: { name: 'main.py', code: "def greet(name: str) -> str:\n    return f'Hello, {name}!'\n\nprint(greet('CODEVERSE'))" },
+    Java: { name: 'Main.java', code: 'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, CODEVERSE!");\n    }\n}' },
+    Kotlin: { name: 'Main.kt', code: 'fun main() {\n    val message = "Hello, CODEVERSE!"\n    println(message)\n}' },
+    'C++': { name: 'main.cpp', code: '#include <iostream>\n#include <string>\nint main() {\n    std::string message = "Hello, CODEVERSE!";\n    std::cout << message << std::endl;\n    return 0;\n}' },
+    'C#': { name: 'Program.cs', code: 'using System;\nclass Program {\n    static void Main() {\n        Console.WriteLine("Hello, CODEVERSE!");\n    }\n}' },
+    SQL: { name: 'query.sql', code: 'CREATE TABLE learners (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  completed_lessons INTEGER DEFAULT 0\n);\nSELECT * FROM learners;' },
+    PHP: { name: 'index.php', code: '<?php\n$message = "Hello, CODEVERSE!";\necho htmlspecialchars($message, ENT_QUOTES, "UTF-8");\n' },
+    Go: { name: 'main.go', code: 'package main\nimport "fmt"\nfunc main() {\n    fmt.Println("Hello, CODEVERSE!")\n}' },
+    Rust: { name: 'main.rs', code: 'fn main() {\n    let message = "Hello, CODEVERSE!";\n    println!("{message}");\n}' },
+    Bash: { name: 'main.sh', code: '#!/usr/bin/env bash\nset -euo pipefail\nmessage="Hello, CODEVERSE!"\nprintf "%s\\n" "$message"\n' },
+    HTML: { name: 'index.html', code: '<!doctype html>\n<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>CODEVERSE</title></head><body><h1>مرحباً</h1></body></html>' },
+  }
+  const template = templates[language] ?? templates.JavaScript
+  return [make(template.name, language, template.code)]
+}
+
+const readProjects = (): StudioProject[] => {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
+    if (!Array.isArray(value)) return []
+    return value.filter((item): item is StudioProject => !!item && typeof item === 'object' &&
+      typeof item.id === 'string' && typeof item.name === 'string' && typeof item.language === 'string' &&
+      Array.isArray(item.files) && typeof item.activeFileId === 'string' && typeof item.updatedAt === 'number').slice(0, 100)
+  } catch { return [] }
+}
+const safeStyle = (value: string) => value.replace(/<\/style/gi, '<\\/style')
+const safeScript = (value: string) => value.replace(/<\/script/gi, '<\\/script')
+
+export default function CodeStudio() {
+  const [projects, setProjects] = useState<StudioProject[]>(readProjects)
+  const [activeProjectId, setActiveProjectId] = useState(() => localStorage.getItem(LAST_PROJECT_KEY) ?? '')
+  const [language, setLanguage] = useState('JavaScript')
+  const [newProjectName, setNewProjectName] = useState('')
+  const [showNewProject, setShowNewProject] = useState(false)
+  const [editorExtension, setEditorExtension] = useState<Extension | null>(null)
+  const [output, setOutput] = useState('المخرجات ستظهر هنا بعد تشغيل JavaScript أو معاينة HTML.')
+  const [previewDocument, setPreviewDocument] = useState('')
+  const [activeTab, setActiveTab] = useState<'console' | 'preview'>('console')
+  const [notice, setNotice] = useState('')
+  const [showFileForm, setShowFileForm] = useState(false)
+  const [newFileName, setNewFileName] = useState('')
+  const frameRef = useRef<HTMLIFrameElement>(null)
+  const importRef = useRef<HTMLInputElement>(null)
+
+  const activeProject = projects.find(project => project.id === activeProjectId) ?? null
+  const activeFile = activeProject?.files.find(file => file.id === activeProject.activeFileId) ?? activeProject?.files[0] ?? null
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(projects))
+      if (activeProjectId) localStorage.setItem(LAST_PROJECT_KEY, activeProjectId)
+    } catch { setNotice('مساحة التخزين ممتلئة. صدّر مشاريعك ثم احذف الملفات غير المستخدمة.') }
+  }, [projects, activeProjectId])
+
+  useEffect(() => {
+    let current = true
+    setEditorExtension(null)
+    if (!activeFile) return
+    const description = LanguageDescription.matchLanguageName(languages, activeFile.language, true)
+    if (description) description.load().then(support => { if (current) setEditorExtension(support) }).catch(() => setEditorExtension(null))
+    return () => { current = false }
+  }, [activeFile?.id, activeFile?.language])
+
+  useEffect(() => {
+    const listener = (event: MessageEvent) => {
+      if (event.source !== frameRef.current?.contentWindow) return
+      if (!event.data || event.data.type !== 'codeverse-console') return
+      setOutput(current => (current === 'جاري التنفيذ...' ? '' : current) + '\n' + String(event.data.value).slice(0, 4000))
+    }
+    window.addEventListener('message', listener)
+    return () => window.removeEventListener('message', listener)
+  }, [])
+
+  const updateProject = (updater: (project: StudioProject) => StudioProject) => {
+    setProjects(current => current.map(project => project.id === activeProjectId ? updater({ ...project, updatedAt: Date.now() }) : project))
+  }
+  const createProject = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const name = newProjectName.trim()
+    if (!name) return
+    if (projects.length >= 100) { setNotice('وصلت إلى الحد الأقصى وهو 100 مشروع.'); return }
+    const files = starterFiles(language)
+    const project: StudioProject = { id: makeId(), name: name.slice(0, 80), language, files, activeFileId: files[0].id, updatedAt: Date.now() }
+    setProjects(current => [project, ...current])
+    setActiveProjectId(project.id)
+    setNewProjectName('')
+    setShowNewProject(false)
+    setOutput('تم إنشاء المشروع. تعديلاتك تُحفظ تلقائيًا على هذا الجهاز.')
+    setPreviewDocument('')
+  }
+  const updateActiveFile = (content: string) => {
+    if (!activeProject || !activeFile) return
+    updateProject(project => ({ ...project, files: project.files.map(file => file.id === activeFile.id ? { ...file, content } : file) }))
+  }
+  const selectFile = (fileId: string) => {
+    if (activeProject) updateProject(project => ({ ...project, activeFileId: fileId }))
+  }
+  const addFile = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!activeProject) return
+    const name = newFileName.trim()
+    if (!name || name.length > 100 || /[\\/:*?"<>|]/.test(name)) { setNotice('اكتب اسم ملف صالحًا، بحد أقصى 100 حرف.'); return }
+    if (activeProject.files.some(file => file.name.toLowerCase() === name.toLowerCase())) { setNotice('يوجد ملف بهذا الاسم بالفعل.'); return }
+    const ext = name.split('.').pop()?.toLowerCase() ?? ''
+    const fileLanguage = ({ html: 'HTML', htm: 'HTML', css: 'CSS', js: 'JavaScript', ts: 'TypeScript', py: 'Python', java: 'Java', kt: 'Kotlin', cpp: 'C++', h: 'C++', cs: 'C#', sql: 'SQL', php: 'PHP', go: 'Go', rs: 'Rust', sh: 'Bash' } as Record<string, string>)[ext] ?? activeProject.language
+    const file: StudioFile = { id: makeId(), name, language: fileLanguage, content: '' }
+    updateProject(project => ({ ...project, files: [...project.files, file], activeFileId: file.id }))
+    setNewFileName('')
+    setShowFileForm(false)
+    setNotice('تمت إضافة الملف.')
+  }
+  const deleteFile = (fileId: string) => {
+    if (!activeProject || activeProject.files.length <= 1) { setNotice('يجب أن يحتوي المشروع على ملف واحد على الأقل.'); return }
+    updateProject(project => {
+      const files = project.files.filter(file => file.id !== fileId)
+      return { ...project, files, activeFileId: project.activeFileId === fileId ? files[0].id : project.activeFileId }
+    })
+  }
+  const deleteProject = (projectId: string) => {
+    const next = projects.find(project => project.id !== projectId)
+    setProjects(current => current.filter(project => project.id !== projectId))
+    if (activeProjectId === projectId) {
+      setActiveProjectId(next?.id ?? '')
+      setPreviewDocument('')
+      setOutput('تم حذف المشروع من هذا الجهاز.')
+    }
+  }
+
+  const runCode = () => {
+    if (!activeProject || !activeFile) return
+    const htmlFile = activeProject.files.find(file => file.language === 'HTML' || file.name.endsWith('.html'))
+    const css = activeProject.files.filter(file => file.language === 'CSS' || file.name.endsWith('.css')).map(file => file.content).join('\n')
+    const js = activeProject.files.filter(file => file.language === 'JavaScript' || file.name.endsWith('.js')).map(file => file.content).join('\n')
+    if (activeFile.language === 'HTML' || htmlFile) {
+      const html = htmlFile?.content ?? activeFile.content
+      const withCss = html.includes('</head>') ? html.replace('</head>', '<style>' + safeStyle(css) + '</style></head>') : '<style>' + safeStyle(css) + '</style>' + html
+      const withJs = withCss.includes('</body>') ? withCss.replace('</body>', '<script>' + safeScript(js) + '</script></body>') : withCss + '<script>' + safeScript(js) + '</script>'
+      setPreviewDocument(withJs)
+      setActiveTab('preview')
+      setOutput('تم تحديث المعاينة داخل إطار معزول. لا يُسمح للكود بالوصول إلى بيانات التطبيق.')
+      return
+    }
+    if (activeFile.language === 'JavaScript') {
+      const source = JSON.stringify(activeFile.content)
+      const documentHtml = '<!doctype html><html><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\';"></head><body style="margin:0;padding:16px;background:#081320;color:#dcece8;font:14px monospace"><pre id="output">Running...</pre><script>' +
+        'const out=document.getElementById("output");const send=(value)=>parent.postMessage({type:"codeverse-console",value:String(value)},"*");const safeConsole={log:(...v)=>send(v.join(" ")),info:(...v)=>send(v.join(" ")),warn:(...v)=>send("WARN: "+v.join(" ")),error:(...v)=>send("ERROR: "+v.join(" "))};try{new Function("console",' + source + ')(safeConsole);out.textContent="Execution finished. See console output above.";}catch(error){out.textContent=error.name+": "+error.message;send(error.name+": "+error.message);}' +
+        '<\/script></body></html>'
+      setOutput('جاري التنفيذ...')
+      setPreviewDocument(documentHtml)
+      setActiveTab('console')
+      return
+    }
+    setNotice('محرر ' + activeFile.language + ' جاهز، لكن بيئة تشغيل هذه اللغة لم تُربط بعد. لن أعرض نتيجة وهمية.')
+  }
+
+  const exportProject = () => {
+    if (!activeProject) return
+    const blob = new Blob([JSON.stringify({ format: 'CODEVERSE_STUDIO_PROJECT', version: 1, project: activeProject }, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const anchor = document.createElement('a')
+    anchor.href = url
+    anchor.download = (activeProject.name.replace(/[^a-z0-9-_]/gi, '-') || 'codeverse-project') + '.json'
+    anchor.click()
+    URL.revokeObjectURL(url)
+    setNotice('تم تصدير المشروع وملفاته.')
+  }
+  const importProject = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+    try {
+      if (file.size > 10 * 1024 * 1024) throw new Error('حجم الملف أكبر من 10 MB.')
+      const data: unknown = JSON.parse(await file.text())
+      if (!data || typeof data !== 'object' || !('format' in data) || !('project' in data) || data.format !== 'CODEVERSE_STUDIO_PROJECT') throw new Error('ملف المشروع غير صالح.')
+      const project = data.project as StudioProject
+      if (typeof project.id !== 'string' || typeof project.name !== 'string' || !Array.isArray(project.files) || project.files.length < 1 || project.files.length > 50) throw new Error('بنية المشروع غير صالحة.')
+      const files = project.files.filter(file => file && typeof file.id === 'string' && typeof file.name === 'string' && typeof file.language === 'string' && typeof file.content === 'string' && file.name.length <= 100 && file.content.length <= 200000)
+      if (files.length !== project.files.length) throw new Error('بعض ملفات المشروع غير صالحة.')
+      const imported: StudioProject = { id: makeId(), name: project.name.slice(0, 80), language: supportedLanguages.includes(project.language) ? project.language : 'JavaScript', files, activeFileId: files.some(file => file.id === project.activeFileId) ? project.activeFileId : files[0].id, updatedAt: Date.now() }
+      setProjects(current => [imported, ...current].slice(0, 100))
+      setActiveProjectId(imported.id)
+      setNotice('تم استيراد المشروع بنجاح.')
+    } catch (error) { setNotice(error instanceof Error ? error.message : 'تعذر استيراد المشروع.') }
+    finally { event.target.value = '' }
+  }
+
+  const editorExtensions = useMemo(() => editorExtension ? [editorExtension] : [], [editorExtension])
+
+  return (
+    <section className="content-page code-studio-page">
+      <div className="page-heading"><span className="section-kicker">CODEVERSE IDE</span><h1>المحرر الرئيسي<span>.</span></h1><p>بيئة كتابة مشاريع متعددة الملفات، مع حفظ تلقائي محلي ومعاينة آمنة لمشاريع الويب.</p></div>
+      <div className="studio-layout">
+        <aside className="studio-project-rail">
+          <div className="studio-rail-head"><div><strong>مشاريعي</strong><small>{projects.length} مشروع محفوظ</small></div><button type="button" className="studio-square-button" onClick={() => setShowNewProject(true)} aria-label="مشروع جديد"><Plus size={17} /></button></div>
+          <button type="button" className="studio-create-button" onClick={() => setShowNewProject(true)}><FolderPlus size={16} /> مشروع جديد</button>
+          <div className="studio-project-list">
+            {projects.map(project => <div className={'studio-project-item ' + (project.id === activeProjectId ? 'active' : '')} key={project.id}>
+              <button type="button" onClick={() => setActiveProjectId(project.id)}><Code2 size={15} /><span>{project.name}</span><small>{project.files.length}</small></button>
+              <button type="button" className="studio-delete-project" onClick={() => deleteProject(project.id)} aria-label={'حذف ' + project.name}><Trash2 size={13} /></button>
+            </div>)}
+            {projects.length === 0 && <p className="studio-empty-mini">لا توجد مشاريع بعد. أنشئ مشروعك الأول.</p>}
+          </div>
+          <div className="studio-rail-foot"><span>تخزين محلي</span><button type="button" onClick={() => importRef.current?.click()}><Upload size={13} /> استيراد مشروع</button><input ref={importRef} type="file" accept="application/json,.json" hidden onChange={importProject} /></div>
+        </aside>
+        <div className="studio-workbench">
+          {!activeProject ? <div className="studio-welcome"><div className="studio-welcome-icon"><Code2 size={32} /></div><span className="section-kicker">YOUR DEVELOPMENT SPACE</span><h2>ابدأ مشروعك التالي</h2><p>أنشئ مشروعًا، اختر اللغة، اكتب ملفاتك، وسيتم حفظ التعديلات تلقائيًا على جهازك.</p><button type="button" className="primary-button" onClick={() => setShowNewProject(true)}><FolderPlus size={16} /> إنشاء مشروع</button></div> : <>
+            <div className="studio-toolbar"><div className="studio-project-title"><span className="studio-live-dot" /><div><strong>{activeProject.name}</strong><small>{activeProject.language} · {activeProject.files.length} ملفات</small></div></div><div className="studio-toolbar-actions"><button type="button" className="studio-tool-button" onClick={exportProject}><Download size={14} /> تصدير</button><button type="button" className="studio-run-button" onClick={runCode}><Play size={14} fill="currentColor" /> تشغيل / معاينة</button></div></div>
+            <div className="studio-filebar"><div className="studio-tabs">{activeProject.files.map(file => <button type="button" key={file.id} className={'studio-file-tab ' + (file.id === activeFile?.id ? 'active' : '')} onClick={() => selectFile(file.id)}><span className="studio-file-dot" />{file.name}{activeProject.files.length > 1 && <span className="studio-file-remove" role="button" aria-label={'حذف ' + file.name} onClick={event => { event.stopPropagation(); deleteFile(file.id) }}><X size={11} /></span>}</button>)}</div><button type="button" className="studio-add-file" onClick={() => setShowFileForm(true)}><FilePlus2 size={14} /> ملف</button></div>
+            {activeFile && <div className="studio-editor-wrap" dir="ltr"><CodeMirror value={activeFile.content} height="430px" theme={oneDark} extensions={editorExtensions} onChange={updateActiveFile} basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true, highlightActiveLineGutter: true, autocompletion: true, bracketMatching: true, closeBrackets: true }} /> </div>}
+            <div className="studio-output"><div className="studio-output-head"><div><Code2 size={16} /><strong>منطقة التشغيل</strong><span className="studio-output-state">Sandbox</span></div><div className="studio-output-tabs"><button type="button" className={activeTab === 'console' ? 'active' : ''} onClick={() => setActiveTab('console')}>Console</button><button type="button" className={activeTab === 'preview' ? 'active' : ''} onClick={() => setActiveTab('preview')}>Preview</button><button type="button" onClick={() => { setOutput('تم مسح المخرجات.'); setPreviewDocument('') }}><Trash2 size={12} /></button></div></div>
+              {activeTab === 'console' ? <pre className="studio-console" dir="ltr">{output}</pre> : <iframe ref={frameRef} className="studio-preview" title="معاينة المشروع داخل بيئة معزولة" sandbox="allow-scripts" referrerPolicy="no-referrer" srcDoc={previewDocument || '<!doctype html><html><body style="background:#0b1725;color:#dcece8;font:14px system-ui;padding:20px">اضغط تشغيل / معاينة لعرض مشروعك.</body></html>'} />}
+            </div>
+          </>}
+        </div>
+      </div>
+      {showNewProject && <div className="studio-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setShowNewProject(false) }}><form className="studio-modal" onSubmit={createProject}><div className="studio-modal-head"><div><span className="section-kicker">NEW PROJECT</span><h2>إنشاء مشروع جديد</h2></div><button type="button" onClick={() => setShowNewProject(false)} aria-label="إغلاق"><X size={18} /></button></div><label>اسم المشروع<input autoFocus value={newProjectName} onChange={event => setNewProjectName(event.target.value)} maxLength={80} placeholder="مثال: أول تطبيق ويب" required /></label><label>لغة المشروع<select value={language} onChange={event => setLanguage(event.target.value)}>{supportedLanguages.map(item => <option key={item}>{item}</option>)}</select></label><div className="studio-modal-actions"><button type="button" className="studio-tool-button" onClick={() => setShowNewProject(false)}>إلغاء</button><button type="submit" className="studio-run-button"><FolderPlus size={15} /> إنشاء المشروع</button></div></form></div>}
+      {showFileForm && activeProject && <div className="studio-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setShowFileForm(false) }}><form className="studio-modal" onSubmit={addFile}><div className="studio-modal-head"><div><span className="section-kicker">PROJECT FILE</span><h2>إضافة ملف</h2></div><button type="button" onClick={() => setShowFileForm(false)} aria-label="إغلاق"><X size={18} /></button></div><label>اسم الملف<input autoFocus value={newFileName} onChange={event => setNewFileName(event.target.value)} maxLength={100} placeholder="مثال: utils.js" required /></label><div className="studio-modal-actions"><button type="button" className="studio-tool-button" onClick={() => setShowFileForm(false)}>إلغاء</button><button type="submit" className="studio-run-button"><FilePlus2 size={15} /> إضافة</button></div></form></div>}
+      {notice && <div className="studio-toast" role="status"><span>{notice}</span><button type="button" onClick={() => setNotice('')} aria-label="إغلاق"><X size={14} /></button></div>}
+      <div className="studio-save-hint"><Check size={13} /> حفظ تلقائي على هذا الجهاز · لا توجد مزامنة سحابية</div>
+    </section>
+  )
+}
