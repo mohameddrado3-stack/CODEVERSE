@@ -1,4 +1,5 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { languageCourses } from './data/language-curriculum'
 import {
   Activity, ArrowLeft, ArrowUpLeft, BookOpen, Bot, Braces,
   Check, ChevronLeft, Code2, Compass, Copy, Cpu, FileJson, GraduationCap,
@@ -31,13 +32,6 @@ const sections = [
   { page: 'library' as const, icon: BookOpen, title: 'المكتبة التقنية', description: 'مراجع وتوثيق ومفاهيم في مكان واحد', tag: 'اكتشف', color: 'pink' },
 ]
 
-const tracks = [
-  { id: 'web', title: 'تطوير الويب', level: 'مبتدئ', description: 'ابدأ ببناء صفحات الويب ثم انتقل إلى تطبيقات تفاعلية.', topics: ['كيف يعمل الويب والمتصفح والخادم', 'HTML: بناء هيكل الصفحة', 'CSS: التنسيق والتصميم المتجاوب', 'JavaScript: التفاعل والمنطق', 'مشروع تطبيقي يجمع ما تعلمته'] },
-  { id: 'python', title: 'Python', level: 'مبتدئ', description: 'تعلم أساسيات البرمجة وحل المشكلات باستخدام Python.', topics: ['المتغيرات وأنواع البيانات', 'الشروط والحلقات', 'الدوال وتنظيم الكود', 'القوائم والقواميس', 'مشروع عملي صغير'] },
-  { id: 'js', title: 'JavaScript و TypeScript', level: 'متوسط', description: 'افهم لغة الويب الأساسية واكتب كودًا أوضح وأكثر تنظيمًا.', topics: ['القيم والمتغيرات والنطاق', 'الدوال والمصفوفات والكائنات', 'البرمجة غير المتزامنة', 'DOM وواجهات API', 'TypeScript والأنواع'] },
-  { id: 'mobile', title: 'تطوير تطبيقات Android', level: 'متوسط', description: 'تعرف على أساسيات بناء تطبيقات Android ومكوناتها.', topics: ['مبادئ Android وبيئة التشغيل', 'Kotlin وأساسيات اللغة', 'الشاشات والتنقل', 'التخزين المحلي', 'اختبار التطبيق وتجهيزه'] },
-]
-
 const libraryItems = [
   { term: 'API', category: 'تطوير', definition: 'واجهة تتيح لبرنامج أن يطلب بيانات أو وظائف من برنامج أو خدمة أخرى وفق قواعد محددة.' },
   { term: 'Backend', category: 'تطوير', definition: 'الجزء الذي يعمل خلف الواجهة ويتولى منطق التطبيق والبيانات والعمليات على الخادم.' },
@@ -57,30 +51,15 @@ const questions = [
   { question: 'ما فائدة Git؟', options: ['زيادة سرعة الإنترنت', 'إدارة وتتبع تغييرات الملفات', 'تشغيل نظام التشغيل'], answer: 1, explanation: 'Git يساعدك على حفظ تاريخ التغييرات والعمل على إصدارات وفروع.' },
 ]
 
-const htmlSample = `<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>أول صفحة HTML</title>
-</head>
-<body>
-  <header>
-    <h1>أهلاً بك في الويب</h1>
-  </header>
-  <main>
-    <p>هذه أول صفحة HTML أقوم ببنائها.</p>
-    <a href="https://example.com">رابط تجريبي</a>
-  </main>
-  <footer>تم إنشاء الصفحة باستخدام HTML</footer>
-</body>
-</html>`
-
 function App() {
   const [activePage, setActivePage] = useState<PageId>('home')
   const [menuOpen, setMenuOpen] = useState(false)
   const [homeQuery, setHomeQuery] = useState('')
   const [libraryQuery, setLibraryQuery] = useState('')
+  const [academyQuery, setAcademyQuery] = useState('')
+  const [completedLessons, setCompletedLessons] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem('codeverse-learning-progress-v1') ?? '[]') as string[] } catch { return [] }
+  })
   const [selectedTrack, setSelectedTrack] = useState<string | null>(null)
   const [lessonOpen, setLessonOpen] = useState(false)
   const [lessonAnswer, setLessonAnswer] = useState<number | null>(null)
@@ -148,6 +127,10 @@ function App() {
   }, [projects])
 
   const activeTitle = navigation.find((item) => item.id === activePage)?.title ?? 'الرئيسية'
+  const selectedCourse = languageCourses.find((course) => course.id === selectedTrack)
+  const filteredCourses = languageCourses.filter((course) =>
+    (course.name + course.category + course.description + course.level).toLowerCase().includes(academyQuery.trim().toLowerCase()),
+  )
   const filteredSections = sections.filter((section) =>
     (section.title + section.description).toLowerCase().includes(homeQuery.trim().toLowerCase()),
   )
@@ -478,60 +461,88 @@ function App() {
 
           {activePage === 'academy' && (
             <section className="content-page">
-              <div className="page-heading"><span className="section-kicker">LEARNING PATHS</span><h1>أكاديمية البرمجة<span>.</span></h1><p>مسارات مرتبة من المفاهيم الأساسية إلى التطبيق العملي. اختر مسارًا لعرض خريطة موضوعاته.</p></div>
-              {selectedTrack ? (
+              <div className="page-heading"><span className="section-kicker">MULTI-LANGUAGE ACADEMY</span><h1>أكاديمية البرمجة<span>.</span></h1><p>مناهج منظمة للغات وتقنيات مختلفة، مع شرح وأمثلة وتمارين واختبارات قصيرة. تقدمك يُحفظ محليًا على جهازك.</p></div>
+              <div className="academy-summary">
+                <div><strong>{languageCourses.length}</strong><span>مسارًا تقنيًا</span></div>
+                <div><strong>{languageCourses.reduce((total, course) => total + course.lessons.length, 0)}</strong><span>درسًا تفصيليًا متاحًا</span></div>
+                <div><strong>{completedLessons.length}</strong><span>درسًا مكتملًا</span></div>
+              </div>
+              {selectedCourse ? (
                 <div className="detail-panel">
-                  {lessonOpen && selectedTrack === 'web' ? (
+                  {lessonOpen ? (
                     <div className="lesson-content">
-                      <button className="back-link" onClick={() => { setLessonOpen(false); setLessonAnswer(null) }}><ArrowLeft size={16} /> العودة إلى مسار تطوير الويب</button>
-                      <div className="lesson-meta"><span className="feature-tag">LESSON 01</span><span className="level-badge">مبتدئ</span></div>
-                      <h2>ما هي HTML؟</h2>
-                      <p className="lesson-lead">HTML اختصار لـ HyperText Markup Language، وهي لغة توصيف تُستخدم لبناء هيكل ومحتوى صفحات الويب.</p>
-                      <div className="lesson-callout"><strong>الفكرة الأساسية</strong><p>HTML ليست لغة برمجة بالمعنى المعتاد؛ فهي تصف عناصر الصفحة مثل العناوين والفقرات والروابط والصور، بينما نستخدم CSS للمظهر وJavaScript للتفاعل.</p></div>
-                      <h3 className="subheading">مم يتكون عنصر HTML؟</h3>
-                      <div className="lesson-points">
-                        <div><b>وسم البداية</b><span>يحدد بداية العنصر، مثل &lt;p&gt;.</span></div>
-                        <div><b>المحتوى</b><span>النص أو العنصر الموجود بين الوسمين.</span></div>
-                        <div><b>وسم النهاية</b><span>يغلق العنصر، مثل &lt;/p&gt;.</span></div>
-                        <div><b>الخصائص</b><span>تضيف معلومات للعنصر، مثل href داخل الرابط.</span></div>
-                      </div>
-                      <h3 className="subheading">مثال عملي: صفحة HTML بسيطة</h3>
-                      <p className="muted-copy">لاحظ تقسيم الصفحة إلى head للمعلومات الأساسية وbody للمحتوى الظاهر. واستخدمنا header وmain وfooter لتوضيح معنى العناصر الدلالية.</p>
-                      <div className="lesson-code-heading"><span>index.html</span><button className="copy-button" onClick={() => copyText(htmlSample, 'تم نسخ مثال HTML')}><Copy size={14} /> {copyState === 'تم نسخ مثال HTML' ? copyState : 'نسخ المثال'}</button></div>
-                      <pre className="lesson-code" dir="ltr">{htmlSample}</pre>
-                      <div className="lesson-note"><ShieldCheck size={17} /><p>جرّب تغيير نص العنوان أو الفقرة، ثم افتح الملف في متصفحك لترى كيف يتحول الوصف إلى صفحة.</p></div>
-                      <div className="lesson-check">
-                        <span className="section-kicker">QUICK CHECK</span>
-                        <h3>أي عنصر يُستخدم للعنوان الرئيسي في الصفحة؟</h3>
-                        <div className="lesson-answers">
-                          {['<h1>', '<p>', '<a>'].map((answer, index) => (
-                            <button key={answer} className={lessonAnswer === index ? 'lesson-answer selected' : 'lesson-answer'} onClick={() => setLessonAnswer(index)} disabled={lessonAnswer !== null}>{answer}</button>
-                          ))}
-                        </div>
-                        {lessonAnswer !== null && <div className={lessonAnswer === 0 ? 'lesson-feedback correct' : 'lesson-feedback'}><strong>{lessonAnswer === 0 ? 'إجابة صحيحة!' : 'حاول مرة أخرى بعد مراجعة الشرح.'}</strong><p>&lt;h1&gt; يمثل العنوان الأعلى مستوى في الصفحة، بينما &lt;p&gt; للفقرة و&lt;a&gt; للرابط.</p><button className="secondary-button" onClick={() => setLessonAnswer(null)}>إعادة السؤال</button></div>}
-                      </div>
+                      <button className="back-link" onClick={() => { setLessonOpen(false); setLessonAnswer(null) }}><ArrowLeft size={16} /> العودة إلى {selectedCourse.name}</button>
+                      {selectedCourse.lessons.map((lesson) => (
+                        <article key={lesson.id}>
+                          <div className="lesson-meta"><span className="feature-tag">{selectedCourse.name.toUpperCase()} · LESSON 01</span><span className="level-badge">{lesson.duration}</span></div>
+                          <h2>{lesson.title}</h2>
+                          <p className="lesson-lead">{lesson.objective}</p>
+                          <div className="lesson-callout"><strong>قبل أن تبدأ</strong><p>{selectedCourse.prerequisites}</p></div>
+                          <h3 className="subheading">الشرح خطوة بخطوة</h3>
+                          <div className="lesson-explanations">{lesson.explanation.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
+                          <h3 className="subheading">مثال عملي</h3>
+                          <div className="lesson-code-heading"><span>{lesson.codeLabel}</span><button className="copy-button" onClick={() => copyText(lesson.code, 'تم نسخ المثال')}><Copy size={14} /> {copyState === 'تم نسخ المثال' ? 'تم النسخ' : 'نسخ الكود'}</button></div>
+                          <pre className="lesson-code" dir="ltr">{lesson.code}</pre>
+                          <h3 className="subheading">نقاط يجب تثبيتها</h3>
+                          <ul className="lesson-key-points">{lesson.keyPoints.map((point, index) => <li key={index}><Check size={15} />{point}</li>)}</ul>
+                          <div className="lesson-note"><Code2 size={17} /><p><strong>تطبيق عملي:</strong> {lesson.exercise}</p></div>
+                          <div className="lesson-check">
+                            <span className="section-kicker">KNOWLEDGE CHECK</span>
+                            <h3>{lesson.quiz.question}</h3>
+                            <div className="lesson-answers">
+                              {lesson.quiz.options.map((answer, index) => (
+                                <button key={answer} className={lessonAnswer === index ? 'lesson-answer selected' : 'lesson-answer'} onClick={() => setLessonAnswer(index)} disabled={lessonAnswer !== null}>{answer}</button>
+                              ))}
+                            </div>
+                            {lessonAnswer !== null && (
+                              <div className={lessonAnswer === lesson.quiz.answer ? 'lesson-feedback correct' : 'lesson-feedback'}>
+                                <strong>{lessonAnswer === lesson.quiz.answer ? 'إجابة صحيحة!' : 'الإجابة غير صحيحة'}</strong>
+                                <p>{lesson.quiz.explanation}</p>
+                                {lessonAnswer !== lesson.quiz.answer && <button className="secondary-button" onClick={() => setLessonAnswer(null)}>حاول مرة أخرى</button>}
+                                {lessonAnswer === lesson.quiz.answer && (
+                                  <button className="primary-button" onClick={() => {
+                                    setCompletedLessons((current) => current.includes(lesson.id) ? current : [...current, lesson.id])
+                                    setLessonOpen(false)
+                                    setLessonAnswer(null)
+                                  }}>{completedLessons.includes(lesson.id) ? 'تم تسجيل إكمال الدرس' : 'تسجيل الدرس كمكتمل'} <Check size={15} /></button>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        </article>
+                      ))}
                     </div>
                   ) : (
                     <>
                       <button className="back-link" onClick={() => setSelectedTrack(null)}><ArrowLeft size={16} /> كل المسارات</button>
-                      {tracks.filter((track) => track.id === selectedTrack).map((track) => (
-                        <div key={track.id}>
-                          <span className="feature-tag">{track.level}</span><h2>{track.title}</h2><p className="muted-copy">{track.description}</p>
-                          <h3 className="subheading">خريطة التعلّم</h3>
-                          <ol className="topic-list">{track.topics.map((topic, index) => (
-                            <li key={topic}>
-                              <span>{String(index + 1).padStart(2, '0')}</span>
-                              {track.id === 'web' && index === 1 ? <button className="topic-link" onClick={() => { setLessonOpen(true); setLessonAnswer(null) }}><span>{topic}</span><small>فتح الدرس</small></button> : topic}
-                            </li>
-                          ))}</ol>
-                          <div className="info-callout">{track.id === 'web' ? 'بدأنا إضافة الدروس التفصيلية إلى هذا المسار. درس HTML الأول متاح الآن، وبقية الموضوعات ستُبنى بالتتابع.' : 'هذه خريطة المنهج الأولية. الدروس والتمارين التفصيلية ستُضاف في مراحل مستقلة، ولم يتم وضع محتوى دروس غير مكتمل هنا.'}</div>
-                        </div>
+                      <div className="course-detail-heading"><span className="feature-tag">{selectedCourse.category.toUpperCase()} · {selectedCourse.level}</span><h2>{selectedCourse.name}</h2><p className="muted-copy">{selectedCourse.description}</p></div>
+                      <div className="info-callout"><strong>المتطلبات:</strong> {selectedCourse.prerequisites}</div>
+                      <h3 className="subheading">خريطة المنهج</h3>
+                      <ol className="topic-list">{selectedCourse.roadmap.map((topic, index) => <li key={topic}><span>{String(index + 1).padStart(2, '0')}</span>{topic}</li>)}</ol>
+                      <h3 className="subheading">الدروس المتاحة</h3>
+                      {selectedCourse.lessons.map((lesson) => (
+                        <article className="available-lesson" key={lesson.id}>
+                          <div><span className="lesson-number">01</span><div><strong>{lesson.title}</strong><small>{lesson.duration} · درس تأسيسي</small></div></div>
+                          {completedLessons.includes(lesson.id) ? <span className="completed-label"><Check size={14} /> مكتمل</span> : <button className="primary-button" onClick={() => { setLessonOpen(true); setLessonAnswer(null) }}>ابدأ الدرس <ArrowLeft size={15} /></button>}
+                        </article>
                       ))}
+                      <div className="info-callout">هذا المسار يحتوي حاليًا على درس تأسيسي مكتمل المحتوى والاختبار. بقية وحدات خريطة المنهج ظاهرة كخطة تعلم، ولن نعرضها كدروس جاهزة قبل كتابة محتواها واختبارها.</div>
                     </>
                   )}
                 </div>
               ) : (
-                <div className="path-grid">{tracks.map((track, index) => <button className="path-card" key={track.id} onClick={() => setSelectedTrack(track.id)}><div className="path-card-top"><span className="path-number">0{index + 1}</span><span className="level-badge">{track.level}</span></div><h2>{track.title}</h2><p>{track.description}</p><span className="path-action">عرض خريطة المسار <ArrowLeft size={15} /></span></button>)}</div>
+                <>
+                  <label className="search-box academy-search"><Search size={18} /><input value={academyQuery} onChange={(event) => setAcademyQuery(event.target.value)} placeholder="ابحث عن لغة أو مجال..." /></label>
+                  <div className="path-grid">{filteredCourses.map((course, index) => {
+                    const completed = course.lessons.filter((lesson) => completedLessons.includes(lesson.id)).length
+                    return <button className="path-card" key={course.id} onClick={() => setSelectedTrack(course.id)}>
+                      <div className="path-card-top"><span className="path-number">{String(index + 1).padStart(2, '0')}</span><span className="level-badge">{course.level}</span></div>
+                      <div className="course-card-meta"><span>{course.category}</span><span>{completed}/{course.lessons.length} مكتمل</span></div>
+                      <h2>{course.name}</h2><p>{course.description}</p>
+                      <span className="path-action">عرض المنهج والدروس <ArrowLeft size={15} /></span>
+                    </button>
+                  })}{filteredCourses.length === 0 && <div className="empty-state">لا توجد لغة مطابقة لبحثك.</div>}</div>
+                </>
               )}
             </section>
           )}
