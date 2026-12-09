@@ -1,14 +1,27 @@
 # CODEVERSE
 
-A local-first developer learning and workspace application, built with React, TypeScript, and Vite.
+CODEVERSE is an Arabic-first, local-first developer learning and workspace application built with React, TypeScript, Vite, and Capacitor.
 
-## Current foundation
+## Implemented in the current foundation
 
-- Responsive Arabic-first RTL interface.
-- Starter dashboard for learning, cybersecurity education, developer tools, AI assistance, challenges, and technical references.
-- React + TypeScript + Vite.
-- Capacitor core included for the planned Android application layer.
-- No remote database is configured.
+- Responsive Arabic RTL dashboard with navigation between dedicated section pages.
+- Learning-path outlines for web development, Python, JavaScript/TypeScript, and Android development.
+- Defensive cybersecurity learning categories and safe practice direction.
+- A working JSON formatter and compact mode that run locally in the browser.
+- A short interactive programming quiz with answer explanations and scoring.
+- A searchable starter technical glossary.
+- A personal notes workspace stored in the browser's local storage.
+- CODEVERSE SVG browser icon.
+- GitHub Actions checks for TypeScript and the web production build.
+- A separate GitHub Actions workflow that generates and uploads a debug Android APK.
+
+## Important scope notes
+
+- The AI area is a preparation screen. No AI provider is connected.
+- Learning paths currently contain topic outlines, not complete lessons or exercises.
+- Cybersecurity labs are not yet implemented. The planned labs are for owned or explicitly authorized environments.
+- Workspace notes are stored on the current device/browser only. There is no remote database, account system, cloud sync, or automatic backup.
+- The Android workflow produces a debug APK for testing. It is not a signed release build for store distribution.
 
 ## Development
 
@@ -24,6 +37,12 @@ npm run typecheck
 npm run build
 ```
 
+## Android APK
+
+The Android project is generated in GitHub Actions so the Android SDK and Gradle build do not need to run on the development phone.
+
+The workflow is located at `.github/workflows/android-apk.yml`. It runs when relevant application files are pushed to `main`, or can be started manually from the GitHub Actions tab. After a successful run, download the `CODEVERSE-debug-apk` artifact from that run.
+
 ## Project direction
 
-CODEVERSE is being developed in small, testable stages. Persistent personal data is intended to remain local-first unless a future feature explicitly requires a remote service.
+CODEVERSE is being developed in small, testable stages. Features should be marked as implemented only after their behavior and build are verified. Personal data stays local-first unless a future feature explicitly requires a remote service.
