@@ -9,6 +9,7 @@ import {
 type PageId = 'home' | 'academy' | 'cyber' | 'tools' | 'ai' | 'challenges' | 'library' | 'workspace'
 type Note = { id: string; text: string; createdAt: number }
 type Snippet = { id: string; title: string; language: string; code: string; createdAt: number }
+type WorkspaceProject = { id: string; name: string; stack: string; description: string; status: 'active' | 'completed'; createdAt: number }
 
 const navigation: { id: PageId; title: string; icon: typeof Compass }[] = [
   { id: 'home', title: 'الرئيسية', icon: Compass },
@@ -105,10 +106,21 @@ function App() {
       return []
     }
   })
+  const [projects, setProjects] = useState<WorkspaceProject[]>(() => {
+    try {
+      const saved = localStorage.getItem('codeverse-projects-v1')
+      return saved ? JSON.parse(saved) as WorkspaceProject[] : []
+    } catch {
+      return []
+    }
+  })
   const [noteDraft, setNoteDraft] = useState('')
   const [snippetTitle, setSnippetTitle] = useState('')
   const [snippetLanguage, setSnippetLanguage] = useState('JavaScript')
   const [snippetCode, setSnippetCode] = useState('')
+  const [projectName, setProjectName] = useState('')
+  const [projectStack, setProjectStack] = useState('')
+  const [projectDescription, setProjectDescription] = useState('')
   const [backupMessage, setBackupMessage] = useState('')
 
   useEffect(() => {
@@ -126,6 +138,14 @@ function App() {
       return
     }
   }, [snippets])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('codeverse-projects-v1', JSON.stringify(projects))
+    } catch {
+      return
+    }
+  }, [projects])
 
   const activeTitle = navigation.find((item) => item.id === activePage)?.title ?? 'الرئيسية'
   const filteredSections = sections.filter((section) =>
@@ -201,14 +221,49 @@ function App() {
     setBackupMessage('تم حفظ مقطع الكود على هذا الجهاز.')
   }
 
+  const addProject = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const name = projectName.trim()
+    const stack = projectStack.trim()
+    const description = projectDescription.trim()
+    if (!name) return
+    if (name.length > 100 || stack.length > 100 || description.length > 1000) {
+      setBackupMessage('راجع طول اسم المشروع أو التقنيات أو الوصف.')
+      return
+    }
+    if (projects.length >= 100) {
+      setBackupMessage('وصلت للحد الأقصى للمشاريع المحفوظة.')
+      return
+    }
+    setProjects((current) => [{
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      name,
+      stack,
+      description,
+      status: 'active',
+      createdAt: Date.now(),
+    }, ...current])
+    setProjectName('')
+    setProjectStack('')
+    setProjectDescription('')
+    setBackupMessage('تم حفظ المشروع على هذا الجهاز.')
+  }
+
+  const toggleProjectStatus = (id: string) => {
+    setProjects((current) => current.map((project) => project.id === id
+      ? { ...project, status: project.status === 'active' ? 'completed' : 'active' }
+      : project))
+  }
+
   const exportWorkspace = () => {
     try {
       const payload = {
         format: 'CODEVERSE_BACKUP',
-        version: 2,
+        version: 3,
         exportedAt: new Date().toISOString(),
         notes,
         snippets,
+        projects,
       }
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
       const url = URL.createObjectURL(blob)
@@ -234,12 +289,15 @@ function App() {
       if (!parsed || typeof parsed !== 'object' || !('format' in parsed) || !('version' in parsed) || !('notes' in parsed)) {
         throw new Error('صيغة الملف غير صحيحة.')
       }
-      const backup = parsed as { format: unknown; version: unknown; notes: unknown; snippets?: unknown }
-      if (backup.format !== 'CODEVERSE_BACKUP' || (backup.version !== 1 && backup.version !== 2) || !Array.isArray(backup.notes)) {
+      const backup = parsed as { format: unknown; version: unknown; notes: unknown; snippets?: unknown; projects?: unknown }
+      if (backup.format !== 'CODEVERSE_BACKUP' || (backup.version !== 1 && backup.version !== 2 && backup.version !== 3) || !Array.isArray(backup.notes)) {
         throw new Error('ملف النسخة الاحتياطية غير مدعوم.')
       }
-      if (backup.version === 2 && !Array.isArray(backup.snippets)) {
+      if (backup.version >= 2 && !Array.isArray(backup.snippets)) {
         throw new Error('ملف النسخة لا يحتوي على قائمة مقاطع كود صالحة.')
+      }
+      if (backup.version === 3 && !Array.isArray(backup.projects)) {
+        throw new Error('ملف النسخة لا يحتوي على قائمة مشاريع صالحة.')
       }
       const importedNotes = backup.notes.filter((item): item is Note =>
         !!item &&
@@ -251,7 +309,7 @@ function App() {
         item.text.length <= 20000 &&
         Number.isFinite(item.createdAt),
       ).slice(0, 500)
-      const rawSnippets = backup.version === 2 ? backup.snippets as unknown[] : []
+      const rawSnippets = backup.version >= 2 ? backup.snippets as unknown[] : []
       const importedSnippets = rawSnippets.filter((item): item is Snippet =>
         !!item &&
         typeof item === 'object' &&
@@ -267,11 +325,30 @@ function App() {
         item.code.length <= 10000 &&
         Number.isFinite(item.createdAt),
       ).slice(0, 200)
+      const rawProjects = backup.version === 3 ? backup.projects as unknown[] : []
+      const importedProjects = rawProjects.filter((item): item is WorkspaceProject =>
+        !!item &&
+        typeof item === 'object' &&
+        'id' in item && typeof item.id === 'string' &&
+        'name' in item && typeof item.name === 'string' &&
+        'stack' in item && typeof item.stack === 'string' &&
+        'description' in item && typeof item.description === 'string' &&
+        'status' in item && (item.status === 'active' || item.status === 'completed') &&
+        'createdAt' in item && typeof item.createdAt === 'number' &&
+        item.name.trim().length > 0 &&
+        item.name.length <= 100 &&
+        item.stack.length <= 100 &&
+        item.description.length <= 1000 &&
+        Number.isFinite(item.createdAt),
+      ).slice(0, 100)
       if (importedNotes.length === 0 && backup.notes.length > 0) {
         throw new Error('لم يتم العثور على ملاحظات صالحة داخل الملف.')
       }
       if (rawSnippets.length > 0 && importedSnippets.length === 0) {
         throw new Error('لم يتم العثور على مقاطع كود صالحة داخل الملف.')
+      }
+      if (rawProjects.length > 0 && importedProjects.length === 0) {
+        throw new Error('لم يتم العثور على مشاريع صالحة داخل الملف.')
       }
       setNotes((current) => {
         const byId = new Map(current.map((note) => [note.id, note]))
@@ -283,7 +360,12 @@ function App() {
         importedSnippets.forEach((snippet) => byId.set(snippet.id, snippet))
         return Array.from(byId.values()).sort((a, b) => b.createdAt - a.createdAt).slice(0, 200)
       })
-      setBackupMessage(`تم استيراد ${importedNotes.length} ملاحظة و${importedSnippets.length} مقطع كود.`)
+      setProjects((current) => {
+        const byId = new Map(current.map((project) => [project.id, project]))
+        importedProjects.forEach((project) => byId.set(project.id, project))
+        return Array.from(byId.values()).sort((a, b) => b.createdAt - a.createdAt).slice(0, 100)
+      })
+      setBackupMessage(`تم استيراد ${importedNotes.length} ملاحظة و${importedSnippets.length} مقطع كود و${importedProjects.length} مشروع.`)
     } catch (error) {
       setBackupMessage(error instanceof Error ? error.message : 'تعذر قراءة ملف النسخة الاحتياطية.')
     } finally {
@@ -519,9 +601,9 @@ function App() {
           {activePage === 'workspace' && (
             <section className="content-page">
               <div className="page-heading"><span className="section-kicker">PERSONAL WORKSPACE</span><h1>مساحة العمل<span>.</span></h1><p>احتفظ بأفكارك وملاحظاتك البرمجية على هذا الجهاز.</p></div>
-              <div className="storage-notice"><ShieldCheck size={18} /><p>الحفظ محلي داخل المتصفح على هذا الجهاز فقط. لا يوجد حساب أو مزامنة سحابية. صدّر نسخة احتياطية يدويًا للاحتفاظ بملاحظاتك ومقاطع الكود.</p></div>
+              <div className="storage-notice"><ShieldCheck size={18} /><p>الحفظ محلي داخل المتصفح على هذا الجهاز فقط. لا يوجد حساب أو مزامنة سحابية. صدّر نسخة احتياطية يدويًا للاحتفاظ بملاحظاتك ومقاطع الكود ومشاريعك.</p></div>
               <div className="backup-card">
-                <div><strong>النسخ الاحتياطي لمساحة العمل</strong><p>صدّر ملف JSON أو استورد نسخة سابقة. النسخة تضم الملاحظات ومقاطع الكود، ولا تُرسل أي بيانات إلى خادم.</p></div>
+                <div><strong>النسخ الاحتياطي لمساحة العمل</strong><p>صدّر ملف JSON أو استورد نسخة سابقة. النسخة تضم الملاحظات ومقاطع الكود والمشاريع، ولا تُرسل أي بيانات إلى خادم.</p></div>
                 <div className="backup-actions">
                   <button className="secondary-button" type="button" onClick={exportWorkspace}><Save size={14} /> تصدير نسخة</button>
                   <label className="secondary-button import-button"><RotateCcw size={14} /> استيراد نسخة<input type="file" accept="application/json,.json" onChange={importWorkspace} /></label>
@@ -550,6 +632,22 @@ function App() {
                 <pre dir="ltr">{snippet.code}</pre>
                 <div className="snippet-card-actions"><button className="copy-button" onClick={() => copyText(snippet.code, 'تم نسخ مقطع الكود')}><Copy size={14} /> {copyState === 'تم نسخ مقطع الكود' ? copyState : 'نسخ الكود'}</button><button className="delete-button" onClick={() => setSnippets((current) => current.filter((item) => item.id !== snippet.id))} aria-label="حذف مقطع الكود"><Trash2 size={15} /></button></div>
               </article>)}{snippets.length === 0 && <div className="empty-state">احفظ أول مقطع كود مهم بالنسبة لك، وهتلاقيه هنا بعد كده.</div>}</div>
+              <div className="workspace-section-heading"><div><h2>مشاريعي</h2><span>{projects.length} مشروع محفوظ</span></div></div>
+              <form className="project-form" onSubmit={addProject}>
+                <label htmlFor="project-name">اسم المشروع</label>
+                <input id="project-name" value={projectName} onChange={(event) => setProjectName(event.target.value)} maxLength={100} placeholder="مثال: تطبيق إدارة المهام" />
+                <label htmlFor="project-stack">التقنيات المستخدمة</label>
+                <input id="project-stack" value={projectStack} onChange={(event) => setProjectStack(event.target.value)} maxLength={100} placeholder="مثال: React, TypeScript, SQLite" />
+                <label htmlFor="project-description">وصف مختصر</label>
+                <textarea id="project-description" value={projectDescription} onChange={(event) => setProjectDescription(event.target.value)} maxLength={1000} rows={3} placeholder="اكتب فكرة المشروع والهدف منه..." />
+                <button className="primary-button" type="submit" disabled={!projectName.trim()}><Save size={15} /> حفظ المشروع</button>
+              </form>
+              <div className="projects-list">{projects.map((project) => <article className="project-card" key={project.id}>
+                <div className="project-card-top"><div><h3>{project.name}</h3><span className={project.status === 'completed' ? 'project-status completed' : 'project-status'}>{project.status === 'completed' ? 'مكتمل' : 'قيد التطوير'}</span></div><time>{new Date(project.createdAt).toLocaleDateString('ar-EG')}</time></div>
+                {project.stack && <p className="project-stack">{project.stack}</p>}
+                {project.description && <p className="project-description">{project.description}</p>}
+                <div className="project-card-actions"><button className="secondary-button" onClick={() => toggleProjectStatus(project.id)}>{project.status === 'completed' ? 'إعادة فتح المشروع' : 'تحديد كمكتمل'}</button><button className="delete-button" onClick={() => setProjects((current) => current.filter((item) => item.id !== project.id))} aria-label="حذف المشروع"><Trash2 size={15} /></button></div>
+              </article>)}{projects.length === 0 && <div className="empty-state">أضف أول مشروع وسجّل تقنياته والهدف منه.</div>}</div>
             </section>
           )}
 
