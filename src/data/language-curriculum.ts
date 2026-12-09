@@ -9,6 +9,10 @@ export type LanguageLesson = {
   keyPoints: string[]
   exercise: string
   quiz: { question: string; options: string[]; answer: number; explanation: string }
+  moduleId?: string
+  stage?: 'تأسيس' | 'تطبيق' | 'متقدم' | 'مشروع'
+  practiceTasks?: { title: string; brief: string; acceptance: string[] }[]
+  commonMistakes?: string[]
 }
 
 export type LanguageCourse = {
