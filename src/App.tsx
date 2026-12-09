@@ -1,5 +1,5 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
-import { languageCourses } from './data/language-curriculum'
+import { languageCourses } from './data/full-curriculum'
 import { courseLibraryById } from './data/course-library'
 import { assessmentQuestions, type AssessmentQuestion } from './data/assessment-bank'
 import CodeStudio from './components/CodeStudio'
@@ -68,6 +68,7 @@ function App() {
   })
   const [selectedTrack, setSelectedTrack] = useState<string | null>(null)
   const [lessonOpen, setLessonOpen] = useState(false)
+  const [activeLessonId, setActiveLessonId] = useState<string | null>(null)
   const [lessonAnswer, setLessonAnswer] = useState<number | null>(null)
   const [jsonInput, setJsonInput] = useState('{\n  "name": "CODEVERSE",\n  "version": 1,\n  "active": true\n}')
   const [jsonOutput, setJsonOutput] = useState('')
@@ -158,6 +159,7 @@ function App() {
 
   const activeTitle = navigation.find((item) => item.id === activePage)?.title ?? 'الرئيسية'
   const selectedCourse = languageCourses.find((course) => course.id === selectedTrack)
+  const lesson = selectedCourse?.lessons.find((item) => item.id === activeLessonId) ?? selectedCourse?.lessons[0]
   const filteredCourses = languageCourses.filter((course) =>
     (course.name + course.category + course.description + course.level).toLowerCase().includes(academyQuery.trim().toLowerCase()),
   )
@@ -172,6 +174,8 @@ function App() {
     setActivePage(page)
     setMenuOpen(false)
     setSelectedTrack(null)
+    setActiveLessonId(null)
+    setLessonOpen(false)
   }
 
   const formatJson = (compact = false) => {
@@ -538,9 +542,9 @@ function App() {
                   {lessonOpen ? (
                     <div className="lesson-content">
                       <button className="back-link" onClick={() => { setLessonOpen(false); setLessonAnswer(null) }}><ArrowLeft size={16} /> العودة إلى {selectedCourse.name}</button>
-                      {selectedCourse.lessons.map((lesson) => (
-                        <article key={lesson.id}>
-                          <div className="lesson-meta"><span className="feature-tag">{selectedCourse.name.toUpperCase()} · LESSON 01</span><span className="level-badge">{lesson.duration}</span></div>
+                      {lesson && (
+                        <article>
+                          <div className="lesson-meta"><span className="feature-tag">{selectedCourse.name.toUpperCase()} · LESSON {String(selectedCourse.lessons.findIndex((item) => item.id === lesson.id) + 1).padStart(2, '0')}</span><span className="level-badge">{lesson.duration}</span></div>
                           <h2>{lesson.title}</h2>
                           <p className="lesson-lead">{lesson.objective}</p>
                           <div className="lesson-callout"><strong>قبل أن تبدأ</strong><p>{selectedCourse.prerequisites}</p></div>
@@ -576,7 +580,7 @@ function App() {
                             )}
                           </div>
                         </article>
-                      ))}
+                      )}
                     </div>
                   ) : (
                     <>
@@ -603,8 +607,8 @@ function App() {
                       <h3 className="subheading">الدروس المكتوبة والمتاحة حاليًا</h3>
                       {selectedCourse.lessons.map((lesson) => (
                         <article className="available-lesson" key={lesson.id}>
-                          <div><span className="lesson-number">01</span><div><strong>{lesson.title}</strong><small>{lesson.duration} · درس تأسيسي</small></div></div>
-                          {completedLessons.includes(lesson.id) ? <span className="completed-label"><Check size={14} /> مكتمل</span> : <button className="primary-button" onClick={() => { setLessonOpen(true); setLessonAnswer(null) }}>ابدأ الدرس <ArrowLeft size={15} /></button>}
+                          <div><span className="lesson-number">{String(selectedCourse.lessons.findIndex((item) => item.id === lesson.id) + 1).padStart(2, '0')}</span><div><strong>{lesson.title}</strong><small>{lesson.duration} · درس تأسيسي</small></div></div>
+                          {completedLessons.includes(lesson.id) ? <span className="completed-label"><Check size={14} /> مكتمل</span> : <button className="primary-button" onClick={() => { setActiveLessonId(lesson.id); setLessonOpen(true); setLessonAnswer(null) }}>ابدأ الدرس <ArrowLeft size={15} /></button>}
                         </article>
                       ))}
                       <div className="info-callout">خريطة المنهج أعلاه تحدد نطاق الدراسة الكامل المستند إلى المراجع المذكورة. الدروس التي لم تُكتب وتُراجع بعد لن تظهر كأنها محتوى جاهز؛ سنضيف الشرح والأمثلة والتدريبات والاختبارات على دفعات موثقة.</div>
