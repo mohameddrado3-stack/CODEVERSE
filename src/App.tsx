@@ -1,7 +1,7 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { languageCourses } from './data/full-curriculum'
 import { courseLibraryById } from './data/course-library'
-import { assessmentQuestions, type AssessmentQuestion } from './data/assessment-bank'
+import { assessmentQuestions, type AssessmentQuestion } from './data/full-assessment-bank'
 import CodeStudio from './components/CodeStudio'
 import AIAssistant from './components/AIAssistant'
 import {
