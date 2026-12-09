@@ -360,3 +360,7 @@ button { cursor: pointer; }
   .projects-list { grid-template-columns: 1fr; }
   .project-card { padding: 13px; }
 }
+
+.brand-mark { overflow: hidden; background: #07111f; border: 1px solid #57e7f055; box-shadow: 0 7px 24px #39bfd02b; }
+.brand-mark img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.brand .brand-author { margin-top: 5px; color: #8cefd1; font-size: 7px; letter-spacing: 1.35px; }
