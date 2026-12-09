@@ -5,7 +5,7 @@ CODEVERSE is an Arabic-first, local-first developer learning and workspace appli
 ## Implemented in the current foundation
 
 - Responsive Arabic RTL dashboard with navigation between dedicated section pages.
-- Learning-path outlines for web development, Python, JavaScript/TypeScript, and Android development.
+- Learning paths for web development, Python, JavaScript/TypeScript, and Android development, with the first interactive HTML lesson available.
 - Defensive cybersecurity learning categories and safe practice direction.
 - A working JSON formatter and compact mode that run locally in the browser.
 - A short interactive programming quiz with answer explanations and scoring.
@@ -18,7 +18,7 @@ CODEVERSE is an Arabic-first, local-first developer learning and workspace appli
 ## Important scope notes
 
 - The AI area is a preparation screen. No AI provider is connected.
-- Learning paths currently contain topic outlines, not complete lessons or exercises.
+- The web-development path now includes one complete introductory HTML lesson with a code example and knowledge check. Other topics are still outlines, not complete lessons.
 - Cybersecurity labs are not yet implemented. The planned labs are for owned or explicitly authorized environments.
 - Workspace notes are stored on the current device/browser only. There is no remote database, account system, cloud sync, or automatic backup.
 - The Android workflow produces a debug APK for testing. It is not a signed release build for store distribution.
