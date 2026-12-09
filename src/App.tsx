@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import {
   Activity, ArrowLeft, ArrowUpLeft, Atom, BookOpen, Bot, Braces,
   Check, ChevronLeft, Code2, Compass, Copy, Cpu, FileJson, GraduationCap,
@@ -96,7 +96,7 @@ function App() {
       return []
     }
   })
-  const [noteDraft, setNoteDraft] = useState('')
+  const [noteDraft, setNoteDraft] = useState('')\n  const [backupMessage, setBackupMessage] = useState('')
 
   useEffect(() => {
     try {
@@ -149,6 +149,68 @@ function App() {
     if (!text) return
     setNotes((current) => [{ id: Date.now().toString(), text, createdAt: Date.now() }, ...current])
     setNoteDraft('')
+  }
+
+  const exportNotes = () => {
+    try {
+      const payload = {
+        format: 'CODEVERSE_BACKUP',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        notes,
+      }
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const anchor = document.createElement('a')
+      anchor.href = url
+      anchor.download = `codeverse-backup-${new Date().toISOString().slice(0, 10)}.json`
+      document.body.appendChild(anchor)
+      anchor.click()
+      anchor.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+      setBackupMessage('تم إنشاء ملف النسخة الاحتياطية.')
+    } catch {
+      setBackupMessage('تعذر إنشاء النسخة الاحتياطية.')
+    }
+  }
+
+  const importNotes = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+    try {
+      if (file.size > 2 * 1024 * 1024) throw new Error('حجم الملف أكبر من الحد المسموح.')
+      const parsed: unknown = JSON.parse(await file.text())
+      if (!parsed || typeof parsed !== 'object' || !('format' in parsed) || !('version' in parsed) || !('notes' in parsed)) {
+        throw new Error('صيغة الملف غير صحيحة.')
+      }
+      const backup = parsed as { format: unknown; version: unknown; notes: unknown }
+      if (backup.format !== 'CODEVERSE_BACKUP' || backup.version !== 1 || !Array.isArray(backup.notes)) {
+        throw new Error('ملف النسخة الاحتياطية غير مدعوم.')
+      }
+      const imported = backup.notes.filter((item): item is Note =>
+        !!item &&
+        typeof item === 'object' &&
+        'id' in item && typeof item.id === 'string' &&
+        'text' in item && typeof item.text === 'string' &&
+        'createdAt' in item && typeof item.createdAt === 'number' &&
+        item.text.trim().length > 0 &&
+        item.text.length <= 20000 &&
+        Number.isFinite(item.createdAt),
+      ).slice(0, 500)
+      if (imported.length === 0 && backup.notes.length > 0) {
+        throw new Error('لم يتم العثور على ملاحظات صالحة داخل الملف.')
+      }
+      setNotes((current) => {
+        const byId = new Map(current.map((note) => [note.id, note]))
+        imported.forEach((note) => byId.set(note.id, note))
+        return Array.from(byId.values()).sort((a, b) => b.createdAt - a.createdAt).slice(0, 500)
+      })
+      setBackupMessage(`تم استيراد ${imported.length} ملاحظة. تم دمجها مع الملاحظات الحالية.`)
+    } catch (error) {
+      setBackupMessage(error instanceof Error ? error.message : 'تعذر قراءة ملف النسخة الاحتياطية.')
+    } finally {
+      event.target.value = ''
+    }
   }
 
   const chooseAnswer = (answer: number) => {
@@ -379,7 +441,15 @@ function App() {
           {activePage === 'workspace' && (
             <section className="content-page">
               <div className="page-heading"><span className="section-kicker">PERSONAL WORKSPACE</span><h1>مساحة العمل<span>.</span></h1><p>احتفظ بأفكارك وملاحظاتك البرمجية على هذا الجهاز.</p></div>
-              <div className="storage-notice"><ShieldCheck size={18} /><p>الحفظ محلي داخل المتصفح على هذا الجهاز فقط. لا يوجد حساب أو مزامنة سحابية أو نسخة احتياطية تلقائية في هذه المرحلة.</p></div>
+              <div className="storage-notice"><ShieldCheck size={18} /><p>الحفظ محلي داخل المتصفح على هذا الجهاز فقط. لا يوجد حساب أو مزامنة سحابية. استخدم النسخة الاحتياطية اليدوية لحفظ نسخة من ملاحظاتك.</p></div>
+              <div className="backup-card">
+                <div><strong>النسخ الاحتياطي للملاحظات</strong><p>صدّر ملف JSON أو استورد نسخة سابقة. لن تُرسل بياناتك إلى أي خادم.</p></div>
+                <div className="backup-actions">
+                  <button className="secondary-button" type="button" onClick={exportNotes}><Save size={14} /> تصدير نسخة</button>
+                  <label className="secondary-button import-button"><RotateCcw size={14} /> استيراد نسخة<input type="file" accept="application/json,.json" onChange={importNotes} /></label>
+                </div>
+                {backupMessage && <p className="backup-message" role="status">{backupMessage}</p>}
+              </div>
               <form className="note-form" onSubmit={addNote}><label htmlFor="note-draft">ملاحظة جديدة</label><textarea id="note-draft" value={noteDraft} onChange={(event) => setNoteDraft(event.target.value)} placeholder="اكتب فكرة مشروع أو أمرًا تريد تذكره..." rows={4} /><button className="primary-button" type="submit" disabled={!noteDraft.trim()}><Save size={15} /> حفظ الملاحظة</button></form>
               <div className="notes-heading"><h2>ملاحظاتي</h2><span>{notes.length} ملاحظة</span></div>
               <div className="notes-list">{notes.map((note) => <article className="note-card" key={note.id}><p>{note.text}</p><div><time>{new Date(note.createdAt).toLocaleDateString('ar-EG')}</time><button className="delete-button" onClick={() => setNotes((current) => current.filter((item) => item.id !== note.id))} aria-label="حذف الملاحظة"><Trash2 size={15} /></button></div></article>)}{notes.length === 0 && <div className="empty-state">لسه مفيش ملاحظات. اكتب أول فكرة واحتفظ بيها هنا.</div>}</div>
