@@ -311,3 +311,28 @@ button { cursor: pointer; }
 .import-button { position: relative; overflow: hidden; cursor: pointer; }
 .import-button input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .backup-message { margin: 0; color: var(--mint); font-size: 10px; line-height: 1.8; }
+
+.workspace-section-heading { display: flex; align-items: center; justify-content: space-between; margin: 27px 0 12px; }
+.workspace-section-heading h2 { margin: 0 0 3px; font-size: 15px; }
+.workspace-section-heading span { color: #8194a8; font-size: 10px; }
+.snippet-form { display: grid; gap: 9px; margin-top: 14px; padding: 18px; border: 1px solid var(--line); border-radius: 13px; background: #101b2a; }
+.snippet-form > label, .snippet-field-row label { color: #a9bac9; font-size: 10px; }
+.snippet-form input, .snippet-form select, .snippet-form textarea { width: 100%; padding: 11px 12px; outline: 0; color: #e0eaf2; background: #080f1a; border: 1px solid #26394b; border-radius: 9px; font-size: 11px; }
+.snippet-form input:focus, .snippet-form select:focus, .snippet-form textarea:focus { border-color: #70e7d188; }
+.snippet-field-row { display: grid; grid-template-columns: 75px 1fr; align-items: center; gap: 10px; }
+.snippet-form select { direction: ltr; text-align: left; }
+.snippet-code-input { resize: vertical; font: 11px/1.8 ui-monospace, SFMono-Regular, Consolas, monospace !important; }
+.snippets-list { display: grid; gap: 11px; margin-top: 13px; }
+.snippet-card { min-width: 0; padding: 15px; border: 1px solid var(--line); border-radius: 12px; background: #101b2a; }
+.snippet-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 11px; }
+.snippet-card-heading > div { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; min-width: 0; }
+.snippet-card-heading strong { overflow-wrap: anywhere; color: #e2ebf2; font-size: 11px; }
+.snippet-card-heading span { padding: 4px 8px; color: var(--mint); background: #163437; border-radius: 30px; font: 9px 'Space Grotesk'; }
+.snippet-card-heading time { flex: 0 0 auto; color: #73879c; font-size: 9px; }
+.snippet-card pre { max-height: 300px; overflow: auto; margin: 0; padding: 13px; border: 1px solid #26394b; border-radius: 9px; color: #c5e6df; background: #080f1a; font: 11px/1.8 ui-monospace, SFMono-Regular, Consolas, monospace; text-align: left; white-space: pre; }
+.snippet-card-actions { display: flex; align-items: center; justify-content: space-between; gap: 9px; margin-top: 10px; }
+@media (max-width: 760px) {
+  .snippet-form { padding: 14px; }
+  .snippet-card { padding: 12px; }
+  .snippet-card pre { font-size: 10px; }
+}
