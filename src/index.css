@@ -303,3 +303,11 @@ button { cursor: pointer; }
   .lesson-code { font-size: 10px; }
   .lesson-check { padding: 14px; }
 }
+
+.backup-card { display: grid; gap: 13px; margin: 14px 0 17px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: #101b2a; }
+.backup-card strong { color: #e5edf4; font-size: 11px; }
+.backup-card > div:first-child p { margin: 4px 0 0; color: #8498ac; font-size: 10px; line-height: 1.8; }
+.backup-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+.import-button { position: relative; overflow: hidden; cursor: pointer; }
+.import-button input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.backup-message { margin: 0; color: var(--mint); font-size: 10px; line-height: 1.8; }
