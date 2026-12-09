@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import {
   Activity, ArrowLeft, ArrowUpLeft, Atom, BookOpen, Bot, Braces,
   Check, ChevronLeft, Code2, Compass, Copy, Cpu, FileJson, GraduationCap,
@@ -122,7 +122,7 @@ function App() {
     }
   }
 
-  const addNote = (event: React.FormEvent<HTMLFormElement>) => {
+  const addNote = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const text = noteDraft.trim()
     if (!text) return
