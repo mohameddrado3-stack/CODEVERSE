@@ -1,34 +1,146 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Activity, ArrowLeft, ArrowUpLeft, Atom, BookOpen, Bot, Braces,
-  ChevronLeft, Code2, Compass, Cpu, GraduationCap, Layers3, LockKeyhole,
-  Menu, Search, ShieldCheck, Sparkles, Terminal, Trophy, Wrench, X,
+  Check, ChevronLeft, Code2, Compass, Copy, Cpu, FileJson, GraduationCap,
+  Layers3, LockKeyhole, Menu, Network, RotateCcw, Save, Search,
+  ShieldCheck, Sparkles, Terminal, Trash2, Trophy, Wrench, X,
 } from 'lucide-react'
 
-const sections = [
-  { icon: GraduationCap, title: 'أكاديمية البرمجة', description: 'اتعلم من الصفر لحد بناء مشاريع حقيقية', tag: 'تعلّم', color: 'mint' },
-  { icon: ShieldCheck, title: 'الأمن السيبراني', description: 'مسارات دفاعية ومختبرات تدريب آمنة', tag: 'احمِ', color: 'blue' },
-  { icon: Wrench, title: 'أدوات المطور', description: 'أدوات يومية تساعدك تكتب وتفهم الكود', tag: 'أنجز', color: 'orange' },
-  { icon: Bot, title: 'مساعد الذكاء الاصطناعي', description: 'افهم الأفكار وحسّن حلولك البرمجية', tag: 'اسأل', color: 'violet' },
-  { icon: Trophy, title: 'التحديات والمسابقات', description: 'اختبر مهاراتك وتدرّج في مستوياتك', tag: 'تحدَّ', color: 'gold' },
-  { icon: BookOpen, title: 'المكتبة التقنية', description: 'مراجع وتوثيق ومفاهيم في مكان واحد', tag: 'اكتشف', color: 'pink' },
+type PageId = 'home' | 'academy' | 'cyber' | 'tools' | 'ai' | 'challenges' | 'library' | 'workspace'
+type Note = { id: string; text: string; createdAt: number }
+
+const navigation: { id: PageId; title: string; icon: typeof Compass }[] = [
+  { id: 'home', title: 'الرئيسية', icon: Compass },
+  { id: 'academy', title: 'أكاديمية البرمجة', icon: GraduationCap },
+  { id: 'cyber', title: 'الأمن السيبراني', icon: LockKeyhole },
+  { id: 'tools', title: 'أدوات المطور', icon: Wrench },
+  { id: 'ai', title: 'مساعد الذكاء الاصطناعي', icon: Bot },
+  { id: 'challenges', title: 'التحديات والمسابقات', icon: Trophy },
+  { id: 'library', title: 'المكتبة التقنية', icon: BookOpen },
+  { id: 'workspace', title: 'مساحة العمل', icon: Layers3 },
 ]
 
-const quickLinks = [
-  { icon: Code2, label: 'مساحة الأكواد' },
-  { icon: Terminal, label: 'ساحة التجارب' },
-  { icon: Layers3, label: 'مشاريعي' },
+const sections = [
+  { page: 'academy' as const, icon: GraduationCap, title: 'أكاديمية البرمجة', description: 'اتعلم من الصفر لحد بناء مشاريع حقيقية', tag: 'تعلّم', color: 'mint' },
+  { page: 'cyber' as const, icon: ShieldCheck, title: 'الأمن السيبراني', description: 'مسارات دفاعية ومختبرات تدريب آمنة', tag: 'احمِ', color: 'blue' },
+  { page: 'tools' as const, icon: Wrench, title: 'أدوات المطور', description: 'أدوات يومية تساعدك تكتب وتفهم الكود', tag: 'أنجز', color: 'orange' },
+  { page: 'ai' as const, icon: Bot, title: 'مساعد الذكاء الاصطناعي', description: 'مساحة مخصصة لمساعد برمجي ذكي', tag: 'اسأل', color: 'violet' },
+  { page: 'challenges' as const, icon: Trophy, title: 'التحديات والمسابقات', description: 'اختبر مهاراتك وتدرّج في مستوياتك', tag: 'تحدَّ', color: 'gold' },
+  { page: 'library' as const, icon: BookOpen, title: 'المكتبة التقنية', description: 'مراجع وتوثيق ومفاهيم في مكان واحد', tag: 'اكتشف', color: 'pink' },
+]
+
+const tracks = [
+  { id: 'web', title: 'تطوير الويب', level: 'مبتدئ', description: 'ابدأ ببناء صفحات الويب ثم انتقل إلى تطبيقات تفاعلية.', topics: ['كيف يعمل الويب والمتصفح والخادم', 'HTML: بناء هيكل الصفحة', 'CSS: التنسيق والتصميم المتجاوب', 'JavaScript: التفاعل والمنطق', 'مشروع تطبيقي يجمع ما تعلمته'] },
+  { id: 'python', title: 'Python', level: 'مبتدئ', description: 'تعلم أساسيات البرمجة وحل المشكلات باستخدام Python.', topics: ['المتغيرات وأنواع البيانات', 'الشروط والحلقات', 'الدوال وتنظيم الكود', 'القوائم والقواميس', 'مشروع عملي صغير'] },
+  { id: 'js', title: 'JavaScript و TypeScript', level: 'متوسط', description: 'افهم لغة الويب الأساسية واكتب كودًا أوضح وأكثر تنظيمًا.', topics: ['القيم والمتغيرات والنطاق', 'الدوال والمصفوفات والكائنات', 'البرمجة غير المتزامنة', 'DOM وواجهات API', 'TypeScript والأنواع'] },
+  { id: 'mobile', title: 'تطوير تطبيقات Android', level: 'متوسط', description: 'تعرف على أساسيات بناء تطبيقات Android ومكوناتها.', topics: ['مبادئ Android وبيئة التشغيل', 'Kotlin وأساسيات اللغة', 'الشاشات والتنقل', 'التخزين المحلي', 'اختبار التطبيق وتجهيزه'] },
+]
+
+const libraryItems = [
+  { term: 'API', category: 'تطوير', definition: 'واجهة تتيح لبرنامج أن يطلب بيانات أو وظائف من برنامج أو خدمة أخرى وفق قواعد محددة.' },
+  { term: 'Backend', category: 'تطوير', definition: 'الجزء الذي يعمل خلف الواجهة ويتولى منطق التطبيق والبيانات والعمليات على الخادم.' },
+  { term: 'Frontend', category: 'تطوير', definition: 'الجزء الذي يتفاعل معه المستخدم مباشرة، مثل الصفحات والأزرار والنماذج.' },
+  { term: 'HTTP', category: 'شبكات', definition: 'بروتوكول يُستخدم لتبادل الطلبات والاستجابات بين العملاء والخوادم على الويب.' },
+  { term: 'DNS', category: 'شبكات', definition: 'نظام يترجم أسماء النطاقات إلى عناوين IP يمكن للأجهزة استخدامها للوصول إلى الخدمات.' },
+  { term: 'Git', category: 'أدوات', definition: 'نظام لإدارة إصدارات الملفات وتتبع التغييرات والعمل على فروع مختلفة.' },
+  { term: 'JSON', category: 'بيانات', definition: 'صيغة نصية خفيفة لتبادل البيانات، تعتمد على أزواج المفاتيح والقيم والمصفوفات.' },
+  { term: 'Authentication', category: 'أمن', definition: 'عملية التحقق من هوية المستخدم أو النظام قبل منحه حق الوصول.' },
+  { term: 'Encryption', category: 'أمن', definition: 'تحويل البيانات إلى صيغة غير مقروءة دون مفتاح أو وسيلة فك مناسبة.' },
+  { term: 'Database', category: 'بيانات', definition: 'نظام منظم لتخزين البيانات وإدارتها واسترجاعها.' },
+]
+
+const questions = [
+  { question: 'ما الدور الأساسي لـ API؟', options: ['تصميم شكل الصفحة', 'السماح بتبادل الطلبات والبيانات بين البرامج', 'تخزين ملفات النظام فقط'], answer: 1, explanation: 'API تحدد طريقة تواصل البرامج وطلب البيانات أو الوظائف.' },
+  { question: 'أي تقنية تُستخدم أساسًا لبناء هيكل صفحة الويب؟', options: ['HTML', 'SQL', 'Git'], answer: 0, explanation: 'HTML تصف بنية ومحتوى صفحة الويب.' },
+  { question: 'ما فائدة Git؟', options: ['زيادة سرعة الإنترنت', 'إدارة وتتبع تغييرات الملفات', 'تشغيل نظام التشغيل'], answer: 1, explanation: 'Git يساعدك على حفظ تاريخ التغييرات والعمل على إصدارات وفروع.' },
 ]
 
 function App() {
-  const [active, setActive] = useState('الرئيسية')
+  const [activePage, setActivePage] = useState<PageId>('home')
   const [menuOpen, setMenuOpen] = useState(false)
-  const [query, setQuery] = useState('')
+  const [homeQuery, setHomeQuery] = useState('')
+  const [libraryQuery, setLibraryQuery] = useState('')
+  const [selectedTrack, setSelectedTrack] = useState<string | null>(null)
+  const [jsonInput, setJsonInput] = useState('{\n  "name": "CODEVERSE",\n  "version": 1,\n  "active": true\n}')
+  const [jsonOutput, setJsonOutput] = useState('')
+  const [jsonError, setJsonError] = useState('')
+  const [copyState, setCopyState] = useState('')
+  const [questionIndex, setQuestionIndex] = useState(0)
+  const [answers, setAnswers] = useState<number[]>([])
+  const [notes, setNotes] = useState<Note[]>(() => {
+    try {
+      const saved = localStorage.getItem('codeverse-notes-v1')
+      return saved ? JSON.parse(saved) as Note[] : []
+    } catch {
+      return []
+    }
+  })
+  const [noteDraft, setNoteDraft] = useState('')
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('codeverse-notes-v1', JSON.stringify(notes))
+    } catch {
+      return
+    }
+  }, [notes])
+
+  const activeTitle = navigation.find((item) => item.id === activePage)?.title ?? 'الرئيسية'
   const filteredSections = sections.filter((section) =>
-    (section.title + section.description).includes(query.trim()),
+    (section.title + section.description).toLowerCase().includes(homeQuery.trim().toLowerCase()),
+  )
+  const filteredLibrary = libraryItems.filter((item) =>
+    (item.term + item.category + item.definition).toLowerCase().includes(libraryQuery.trim().toLowerCase()),
   )
 
-  const navItems = ['الرئيسية', 'التعلّم', 'الأمن السيبراني', 'الأدوات', 'المكتبة']
+  const navigate = (page: PageId) => {
+    setActivePage(page)
+    setMenuOpen(false)
+    setSelectedTrack(null)
+  }
+
+  const formatJson = (compact = false) => {
+    try {
+      const parsed: unknown = JSON.parse(jsonInput)
+      setJsonOutput(JSON.stringify(parsed, null, compact ? 0 : 2))
+      setJsonError('')
+      setCopyState('')
+    } catch (error) {
+      setJsonOutput('')
+      setJsonError(error instanceof Error ? error.message : 'JSON غير صالح.')
+    }
+  }
+
+  const copyText = async (value: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(value)
+      setCopyState(label)
+      window.setTimeout(() => setCopyState(''), 1800)
+    } catch {
+      setCopyState('تعذر النسخ')
+      window.setTimeout(() => setCopyState(''), 1800)
+    }
+  }
+
+  const addNote = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const text = noteDraft.trim()
+    if (!text) return
+    setNotes((current) => [{ id: Date.now().toString(), text, createdAt: Date.now() }, ...current])
+    setNoteDraft('')
+  }
+
+  const chooseAnswer = (answer: number) => {
+    if (answers.length === questionIndex) setAnswers((current) => [...current, answer])
+  }
+
+  const restartQuiz = () => {
+    setQuestionIndex(0)
+    setAnswers([])
+  }
+
+  const score = answers.reduce((total, answer, index) => total + (answer === questions[index]?.answer ? 1 : 0), 0)
+  const quizFinished = answers.length === questions.length
 
   return (
     <div className="app-shell">
@@ -41,31 +153,21 @@ function App() {
 
         <div className="profile-card">
           <div className="profile-avatar"><Code2 size={21} /></div>
-          <div><strong>مساحة المطوّر</strong><small>ابدأ رحلتك التقنية</small></div>
+          <div><strong>مساحة المطوّر</strong><small>حفظ محلي على الجهاز</small></div>
           <span className="online-dot" />
         </div>
 
         <p className="nav-caption">القائمة الرئيسية</p>
         <nav className="side-nav">
-          {navItems.map((item, index) => {
-            const Icon = [Compass, GraduationCap, LockKeyhole, Wrench, BookOpen][index]
-            return (
-              <button key={item} className={active === item ? 'nav-item active' : 'nav-item'} onClick={() => { setActive(item); setMenuOpen(false) }}>
-                <Icon size={18} /><span>{item}</span>{active === item && <span className="active-mark" />}
-              </button>
-            )
-          })}
+          {navigation.map(({ id, title, icon: Icon }) => (
+            <button key={id} className={activePage === id ? 'nav-item active' : 'nav-item'} onClick={() => navigate(id)}>
+              <Icon size={18} /><span>{title}</span>{activePage === id && <span className="active-mark" />}
+            </button>
+          ))}
         </nav>
 
-        <p className="nav-caption quick-caption">مساحة العمل</p>
-        <div className="side-nav">
-          {quickLinks.map(({ icon: Icon, label }) => (
-            <button className="nav-item" key={label} onClick={() => setActive(label)}><Icon size={18} /><span>{label}</span></button>
-          ))}
-        </div>
-
         <div className="sidebar-bottom">
-          <div className="version-chip"><span /> الإصدار التأسيسي <b>0.1.0</b></div>
+          <div className="version-chip"><span /> الإصدار التأسيسي <b>0.2.0</b></div>
           <p>ابنِ مهارتك. فكرة وراء فكرة.</p>
         </div>
       </aside>
@@ -76,56 +178,153 @@ function App() {
         <header className="topbar">
           <div className="topbar-start">
             <button className="icon-button mobile-menu" onClick={() => setMenuOpen(true)} aria-label="فتح القائمة"><Menu size={21} /></button>
-            <div className="breadcrumb">CODEVERSE <ChevronLeft size={14} /> <span>{active}</span></div>
+            <div className="breadcrumb">CODEVERSE <ChevronLeft size={14} /> <span>{activeTitle}</span></div>
           </div>
           <div className="topbar-actions">
-            <div className="status-pill"><span /> النظام جاهز</div>
-            <button className="help-button" onClick={() => setActive('عن CODEVERSE')}>عن المنصة <ArrowUpLeft size={15} /></button>
+            <div className="status-pill"><span /> نسخة تجريبية محلية</div>
+            <button className="help-button" onClick={() => navigate('home')}>الرئيسية <ArrowUpLeft size={15} /></button>
           </div>
         </header>
 
         <div className="page-wrap">
-          <section className="hero">
-            <div className="hero-grid" />
-            <div className="hero-content">
-              <div className="eyebrow"><Sparkles size={14} /> مساحة واحدة لعالم التقنية</div>
-              <h1>أهلاً بك في<br /><span>CODEVERSE</span></h1>
-              <p>مش مجرد مكان تتعلم فيه كود؛ دي مساحتك عشان تفهم، تجرّب،<br className="desktop-break" /> وتبني أدوات ومشاريع تقدر تفتخر بيها.</p>
-              <button className="primary-button" onClick={() => setActive('التعلّم')}>ابدأ رحلتك <ArrowLeft size={17} /></button>
-            </div>
-            <div className="hero-art" aria-hidden="true">
-              <div className="orbit orbit-one" /><div className="orbit orbit-two" />
-              <div className="core"><Braces size={58} strokeWidth={1.35} /></div>
-              <div className="float-card float-code"><Code2 size={18} /><span>CODE</span></div>
-              <div className="float-card float-cpu"><Cpu size={20} /></div>
-              <div className="float-card float-activity"><Activity size={19} /></div>
-              <div className="spark spark-one">✦</div><div className="spark spark-two">✧</div>
-            </div>
-            <div className="hero-foot"><span>01 / 06</span><div className="hero-progress"><i /></div><span>EXPLORE YOUR POTENTIAL</span></div>
-          </section>
+          {activePage === 'home' && (
+            <>
+              <section className="hero">
+                <div className="hero-grid" />
+                <div className="hero-content">
+                  <div className="eyebrow"><Sparkles size={14} /> مساحة واحدة لعالم التقنية</div>
+                  <h1>أهلاً بك في<br /><span>CODEVERSE</span></h1>
+                  <p>مش مجرد مكان تتعلم فيه كود؛ دي مساحتك عشان تفهم، تجرّب،<br className="desktop-break" /> وتبني أدوات ومشاريع تقدر تفتخر بيها.</p>
+                  <button className="primary-button" onClick={() => navigate('academy')}>ابدأ رحلتك <ArrowLeft size={17} /></button>
+                </div>
+                <div className="hero-art" aria-hidden="true">
+                  <div className="orbit orbit-one" /><div className="orbit orbit-two" />
+                  <div className="core"><Braces size={58} strokeWidth={1.35} /></div>
+                  <div className="float-card float-code"><Code2 size={18} /><span>CODE</span></div>
+                  <div className="float-card float-cpu"><Cpu size={20} /></div>
+                  <div className="float-card float-activity"><Activity size={19} /></div>
+                  <div className="spark spark-one">✦</div><div className="spark spark-two">✧</div>
+                </div>
+                <div className="hero-foot"><span>01 / 06</span><div className="hero-progress"><i /></div><span>EXPLORE YOUR POTENTIAL</span></div>
+              </section>
 
-          <section className="welcome-row">
-            <div><span className="section-kicker">اكتشف إمكانياتك</span><h2>كل أدواتك في مكان واحد<span>.</span></h2><p>اختار نقطة البداية، والباقي هيتبني خطوة بخطوة.</p></div>
-            <label className="search-box"><Search size={18} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="ابحث في أقسام CODEVERSE..." /><kbd>⌕</kbd></label>
-          </section>
+              <section className="welcome-row">
+                <div><span className="section-kicker">اكتشف إمكانياتك</span><h2>كل أدواتك في مكان واحد<span>.</span></h2><p>اختار نقطة البداية، والباقي هيتبني خطوة بخطوة.</p></div>
+                <label className="search-box"><Search size={18} /><input value={homeQuery} onChange={(event) => setHomeQuery(event.target.value)} placeholder="ابحث في أقسام CODEVERSE..." /><kbd>⌕</kbd></label>
+              </section>
 
-          <section className="section-grid">
-            {filteredSections.map(({ icon: Icon, title, description, tag, color }, index) => (
-              <button className="feature-card" key={title} onClick={() => setActive(title)}>
-                <div className={`feature-icon ${color}`}><Icon size={22} strokeWidth={1.8} /></div>
-                <div className="feature-copy"><span className="feature-tag">{tag}</span><h3>{title}</h3><p>{description}</p></div>
-                <span className="card-arrow"><ArrowLeft size={17} /></span>
-                <span className="card-index">0{index + 1}</span>
-              </button>
-            ))}
-            {filteredSections.length === 0 && <div className="empty-state">مفيش نتائج مطابقة للبحث ده.</div>}
-          </section>
+              <section className="section-grid">
+                {filteredSections.map(({ page, icon: Icon, title, description, tag, color }, index) => (
+                  <button className="feature-card" key={page} onClick={() => navigate(page)}>
+                    <div className={`feature-icon ${color}`}><Icon size={22} strokeWidth={1.8} /></div>
+                    <div className="feature-copy"><span className="feature-tag">{tag}</span><h3>{title}</h3><p>{description}</p></div>
+                    <span className="card-arrow"><ArrowLeft size={17} /></span>
+                    <span className="card-index">0{index + 1}</span>
+                  </button>
+                ))}
+                {filteredSections.length === 0 && <div className="empty-state">مفيش نتائج مطابقة للبحث ده.</div>}
+              </section>
 
-          <section className="bottom-banner">
-            <div className="banner-icon"><Terminal size={22} /></div>
-            <div><strong>فكرتك تستحق إنها تتحول لكود.</strong><p>مساحة العمل الشخصية هتجمع مشاريعك وملاحظاتك وأكوادك في مكان واحد.</p></div>
-            <button onClick={() => setActive('مساحة الأكواد')}>اكتشف مساحة العمل <ArrowLeft size={16} /></button>
-          </section>
+              <section className="bottom-banner">
+                <div className="banner-icon"><Terminal size={22} /></div>
+                <div><strong>فكرتك تستحق إنها تتحول لكود.</strong><p>اكتب ملاحظاتك واحتفظ بأفكارك داخل مساحة العمل على جهازك.</p></div>
+                <button onClick={() => navigate('workspace')}>افتح مساحة العمل <ArrowLeft size={16} /></button>
+              </section>
+            </>
+          )}
+
+          {activePage === 'academy' && (
+            <section className="content-page">
+              <div className="page-heading"><span className="section-kicker">LEARNING PATHS</span><h1>أكاديمية البرمجة<span>.</span></h1><p>مسارات مرتبة من المفاهيم الأساسية إلى التطبيق العملي. اختر مسارًا لعرض خريطة موضوعاته.</p></div>
+              {selectedTrack ? (
+                <div className="detail-panel">
+                  <button className="back-link" onClick={() => setSelectedTrack(null)}><ArrowLeft size={16} /> كل المسارات</button>
+                  {tracks.filter((track) => track.id === selectedTrack).map((track) => (
+                    <div key={track.id}>
+                      <span className="feature-tag">{track.level}</span><h2>{track.title}</h2><p className="muted-copy">{track.description}</p>
+                      <h3 className="subheading">خريطة التعلّم</h3>
+                      <ol className="topic-list">{track.topics.map((topic, index) => <li key={topic}><span>{String(index + 1).padStart(2, '0')}</span>{topic}</li>)}</ol>
+                      <div className="info-callout">هذه خريطة المنهج الأولية. الدروس والتمارين التفصيلية ستُضاف في مراحل مستقلة، ولم يتم وضع محتوى دروس غير مكتمل هنا.</div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="path-grid">{tracks.map((track, index) => <button className="path-card" key={track.id} onClick={() => setSelectedTrack(track.id)}><div className="path-card-top"><span className="path-number">0{index + 1}</span><span className="level-badge">{track.level}</span></div><h2>{track.title}</h2><p>{track.description}</p><span className="path-action">عرض خريطة المسار <ArrowLeft size={15} /></span></button>)}</div>
+              )}
+            </section>
+          )}
+
+          {activePage === 'cyber' && (
+            <section className="content-page">
+              <div className="page-heading"><span className="section-kicker">CYBER SECURITY</span><h1>الأمن السيبراني<span>.</span></h1><p>تعلم فهم الأنظمة وحمايتها عبر مسارات دفاعية وتدريبات قانونية داخل بيئات تملكها أو لديك تصريح باستخدامها.</p></div>
+              <div className="cyber-grid">
+                <article className="cyber-card"><div className="feature-icon blue"><Network size={22} /></div><h2>أساسيات الشبكات</h2><p>تعرف على IP وDNS وHTTP وTCP وكيف تنتقل البيانات بين الأجهزة.</p><span>مفاهيم تأسيسية</span></article>
+                <article className="cyber-card"><div className="feature-icon mint"><ShieldCheck size={22} /></div><h2>الدفاع وحماية الأنظمة</h2><p>إدارة التحديثات والصلاحيات والمصادقة والنسخ الاحتياطي وتقليل المخاطر.</p><span>دفاع وقائي</span></article>
+                <article className="cyber-card"><div className="feature-icon orange"><Code2 size={22} /></div><h2>أمن تطبيقات الويب</h2><p>افهم التحقق من المدخلات وإدارة الجلسات ومبادئ التطوير الآمن.</p><span>تطوير آمن</span></article>
+                <article className="cyber-card"><div className="feature-icon gold"><Activity size={22} /></div><h2>المراقبة والاستجابة</h2><p>قراءة السجلات، ملاحظة الأنشطة غير المعتادة، وتوثيق الحوادث والتعامل معها.</p><span>استجابة للحوادث</span></article>
+              </div>
+              <div className="info-callout">المختبرات العملية ستعمل على أمثلة محلية أو منصات تدريب مصرح بها. لا توجد حاليًا أدوات لفحص أهداف خارجية أو تنفيذ هجمات.</div>
+            </section>
+          )}
+
+          {activePage === 'tools' && (
+            <section className="content-page">
+              <div className="page-heading"><span className="section-kicker">DEVELOPER TOOLKIT</span><h1>أدوات المطور<span>.</span></h1><p>أدوات صغيرة تنفذ مهامًا حقيقية مباشرة داخل المتصفح، دون إرسال البيانات إلى خادم.</p></div>
+              <div className="tool-panel">
+                <div className="tool-title"><div className="feature-icon orange"><FileJson size={22} /></div><div><h2>منسّق JSON</h2><p>تحقق من صحة JSON، ثم رتّبه أو اضغطه.</p></div><span className="local-badge">محلي</span></div>
+                <label className="field-label" htmlFor="json-input">JSON input</label>
+                <textarea id="json-input" className="code-area" dir="ltr" spellCheck={false} value={jsonInput} onChange={(event) => setJsonInput(event.target.value)} />
+                <div className="tool-actions"><button className="primary-button" onClick={() => formatJson(false)}>تنسيق JSON</button><button className="secondary-button" onClick={() => formatJson(true)}>ضغط JSON</button><button className="secondary-button" onClick={() => { setJsonInput(''); setJsonOutput(''); setJsonError(''); }}>مسح</button></div>
+                {jsonError && <div className="error-message">JSON غير صالح: {jsonError}</div>}
+                {jsonOutput && <div className="output-wrap"><div className="output-heading"><span>النتيجة</span><button className="copy-button" onClick={() => copyText(jsonOutput, 'تم النسخ')}><Copy size={14} /> {copyState || 'نسخ'}</button></div><pre className="code-output" dir="ltr">{jsonOutput}</pre></div>}
+              </div>
+              <div className="future-strip"><Sparkles size={18} /><div><strong>أدوات قادمة</strong><p>محول الوحدات، مولّد ألوان CSS، وفاحص التعبيرات المنتظمة. لم نعرضها كأدوات جاهزة قبل تنفيذها.</p></div></div>
+            </section>
+          )}
+
+          {activePage === 'ai' && (
+            <section className="content-page">
+              <div className="page-heading"><span className="section-kicker">AI WORKSPACE</span><h1>مساعد الذكاء الاصطناعي<span>.</span></h1><p>مساحة مخصصة لشرح الكود ومراجعة الأفكار والمساعدة في التعلم.</p></div>
+              <div className="ai-placeholder"><div className="ai-orb"><Bot size={38} /></div><span className="status-tag pending">الربط غير مفعّل بعد</span><h2>مساعد CODEVERSE قيد التجهيز</h2><p>واجهة المحادثة لن تُفعّل قبل إعداد مزود AI آمن وحماية مفاتيح الوصول من الظهور داخل التطبيق. لا يوجد اتصال ذكاء اصطناعي فعلي في هذه النسخة.</p><div className="ai-checklist"><div><Check size={16} /> تحديد مهام المساعد ونطاقه التعليمي</div><div><Activity size={16} /> إعداد خدمة وسيطة لحماية مفاتيح API</div><div><ShieldCheck size={16} /> إضافة حدود استخدام وضوابط أمان</div></div></div>
+            </section>
+          )}
+
+          {activePage === 'challenges' && (
+            <section className="content-page">
+              <div className="page-heading"><span className="section-kicker">QUICK CHALLENGE</span><h1>التحديات والمسابقات<span>.</span></h1><p>اختبار قصير في المفاهيم البرمجية الأساسية. اختر إجابة واحدة لكل سؤال.</p></div>
+              <div className="quiz-panel">
+                {!quizFinished ? (
+                  <>
+                    <div className="quiz-top"><span>السؤال {questionIndex + 1} من {questions.length}</span><span>{answers.length} إجابات مكتملة</span></div>
+                    <div className="quiz-progress"><i style={{ width: `${(answers.length / questions.length) * 100}%` }} /></div>
+                    <h2>{questions[questionIndex].question}</h2>
+                    <div className="answer-list">{questions[questionIndex].options.map((option, index) => <button key={option} className={answers.length > questionIndex && answers[questionIndex] === index ? 'answer-option selected' : 'answer-option'} onClick={() => chooseAnswer(index)} disabled={answers.length > questionIndex}><span>{String.fromCharCode(65 + index)}</span>{option}</button>)}</div>
+                    {answers.length > questionIndex && <div className="answer-feedback"><strong>{answers[questionIndex] === questions[questionIndex].answer ? 'إجابة صحيحة' : 'مش الإجابة الصحيحة'}</strong><p>{questions[questionIndex].explanation}</p><button className="primary-button" onClick={() => setQuestionIndex((current) => current + 1)}>السؤال التالي <ArrowLeft size={15} /></button></div>}
+                  </>
+                ) : (
+                  <div className="quiz-result"><div className="result-icon"><Trophy size={30} /></div><span className="section-kicker">CHALLENGE COMPLETED</span><h2>نتيجتك {score} من {questions.length}</h2><p>{score === questions.length ? 'ممتاز! إجاباتك كلها صحيحة.' : 'راجع التفسيرات وحاول مرة أخرى لتحسين نتيجتك.'}</p><button className="primary-button" onClick={restartQuiz}><RotateCcw size={15} /> إعادة التحدي</button></div>
+                )}
+              </div>
+            </section>
+          )}
+
+          {activePage === 'library' && (
+            <section className="content-page">
+              <div className="page-heading"><span className="section-kicker">TECH LIBRARY</span><h1>المكتبة التقنية<span>.</span></h1><p>قاموس تأسيسي للمفاهيم المتكررة في البرمجة والشبكات والأمن.</p></div>
+              <label className="search-box library-search"><Search size={18} /><input value={libraryQuery} onChange={(event) => setLibraryQuery(event.target.value)} placeholder="ابحث عن مصطلح أو شرح..." /></label>
+              <div className="library-list">{filteredLibrary.map((item) => <article className="library-item" key={item.term}><div><span className="library-category">{item.category}</span><h2>{item.term}</h2></div><p>{item.definition}</p></article>)}{filteredLibrary.length === 0 && <div className="empty-state">لم يتم العثور على مصطلح مطابق.</div>}</div>
+            </section>
+          )}
+
+          {activePage === 'workspace' && (
+            <section className="content-page">
+              <div className="page-heading"><span className="section-kicker">PERSONAL WORKSPACE</span><h1>مساحة العمل<span>.</span></h1><p>احتفظ بأفكارك وملاحظاتك البرمجية على هذا الجهاز.</p></div>
+              <div className="storage-notice"><ShieldCheck size={18} /><p>الحفظ محلي داخل المتصفح على هذا الجهاز فقط. لا يوجد حساب أو مزامنة سحابية أو نسخة احتياطية تلقائية في هذه المرحلة.</p></div>
+              <form className="note-form" onSubmit={addNote}><label htmlFor="note-draft">ملاحظة جديدة</label><textarea id="note-draft" value={noteDraft} onChange={(event) => setNoteDraft(event.target.value)} placeholder="اكتب فكرة مشروع أو أمرًا تريد تذكره..." rows={4} /><button className="primary-button" type="submit" disabled={!noteDraft.trim()}><Save size={15} /> حفظ الملاحظة</button></form>
+              <div className="notes-heading"><h2>ملاحظاتي</h2><span>{notes.length} ملاحظة</span></div>
+              <div className="notes-list">{notes.map((note) => <article className="note-card" key={note.id}><p>{note.text}</p><div><time>{new Date(note.createdAt).toLocaleDateString('ar-EG')}</time><button className="delete-button" onClick={() => setNotes((current) => current.filter((item) => item.id !== note.id))} aria-label="حذف الملاحظة"><Trash2 size={15} /></button></div></article>)}{notes.length === 0 && <div className="empty-state">لسه مفيش ملاحظات. اكتب أول فكرة واحتفظ بيها هنا.</div>}</div>
+            </section>
+          )}
 
           <footer className="footer"><span>© 2026 CODEVERSE</span><span>MADE FOR CURIOUS MINDS <span className="footer-star">✦</span></span></footer>
         </div>
