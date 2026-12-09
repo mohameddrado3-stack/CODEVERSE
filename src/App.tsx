@@ -55,12 +55,31 @@ const questions = [
   { question: 'ما فائدة Git؟', options: ['زيادة سرعة الإنترنت', 'إدارة وتتبع تغييرات الملفات', 'تشغيل نظام التشغيل'], answer: 1, explanation: 'Git يساعدك على حفظ تاريخ التغييرات والعمل على إصدارات وفروع.' },
 ]
 
+const htmlSample = `<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>أول صفحة HTML</title>
+</head>
+<body>
+  <header>
+    <h1>أهلاً بك في الويب</h1>
+  </header>
+  <main>
+    <p>هذه أول صفحة HTML أقوم ببنائها.</p>
+    <a href="https://example.com">رابط تجريبي</a>
+  </main>
+  <footer>تم إنشاء الصفحة باستخدام HTML</footer>
+</body>
+</html>`
+
 function App() {
   const [activePage, setActivePage] = useState<PageId>('home')
   const [menuOpen, setMenuOpen] = useState(false)
   const [homeQuery, setHomeQuery] = useState('')
   const [libraryQuery, setLibraryQuery] = useState('')
-  const [selectedTrack, setSelectedTrack] = useState<string | null>(null)
+  const [selectedTrack, setSelectedTrack] = useState<string | null>(null)\n  const [lessonOpen, setLessonOpen] = useState(false)\n  const [lessonAnswer, setLessonAnswer] = useState<number | null>(null)
   const [jsonInput, setJsonInput] = useState('{\n  "name": "CODEVERSE",\n  "version": 1,\n  "active": true\n}')
   const [jsonOutput, setJsonOutput] = useState('')
   const [jsonError, setJsonError] = useState('')
@@ -238,15 +257,54 @@ function App() {
               <div className="page-heading"><span className="section-kicker">LEARNING PATHS</span><h1>أكاديمية البرمجة<span>.</span></h1><p>مسارات مرتبة من المفاهيم الأساسية إلى التطبيق العملي. اختر مسارًا لعرض خريطة موضوعاته.</p></div>
               {selectedTrack ? (
                 <div className="detail-panel">
-                  <button className="back-link" onClick={() => setSelectedTrack(null)}><ArrowLeft size={16} /> كل المسارات</button>
-                  {tracks.filter((track) => track.id === selectedTrack).map((track) => (
-                    <div key={track.id}>
-                      <span className="feature-tag">{track.level}</span><h2>{track.title}</h2><p className="muted-copy">{track.description}</p>
-                      <h3 className="subheading">خريطة التعلّم</h3>
-                      <ol className="topic-list">{track.topics.map((topic, index) => <li key={topic}><span>{String(index + 1).padStart(2, '0')}</span>{topic}</li>)}</ol>
-                      <div className="info-callout">هذه خريطة المنهج الأولية. الدروس والتمارين التفصيلية ستُضاف في مراحل مستقلة، ولم يتم وضع محتوى دروس غير مكتمل هنا.</div>
+                  {lessonOpen && selectedTrack === 'web' ? (
+                    <div className="lesson-content">
+                      <button className="back-link" onClick={() => { setLessonOpen(false); setLessonAnswer(null) }}><ArrowLeft size={16} /> العودة إلى مسار تطوير الويب</button>
+                      <div className="lesson-meta"><span className="feature-tag">LESSON 01</span><span className="level-badge">مبتدئ</span></div>
+                      <h2>ما هي HTML؟</h2>
+                      <p className="lesson-lead">HTML اختصار لـ HyperText Markup Language، وهي لغة توصيف تُستخدم لبناء هيكل ومحتوى صفحات الويب.</p>
+                      <div className="lesson-callout"><strong>الفكرة الأساسية</strong><p>HTML ليست لغة برمجة بالمعنى المعتاد؛ فهي تصف عناصر الصفحة مثل العناوين والفقرات والروابط والصور، بينما نستخدم CSS للمظهر وJavaScript للتفاعل.</p></div>
+                      <h3 className="subheading">مم يتكون عنصر HTML؟</h3>
+                      <div className="lesson-points">
+                        <div><b>وسم البداية</b><span>يحدد بداية العنصر، مثل &lt;p&gt;.</span></div>
+                        <div><b>المحتوى</b><span>النص أو العنصر الموجود بين الوسمين.</span></div>
+                        <div><b>وسم النهاية</b><span>يغلق العنصر، مثل &lt;/p&gt;.</span></div>
+                        <div><b>الخصائص</b><span>تضيف معلومات للعنصر، مثل href داخل الرابط.</span></div>
+                      </div>
+                      <h3 className="subheading">مثال عملي: صفحة HTML بسيطة</h3>
+                      <p className="muted-copy">لاحظ تقسيم الصفحة إلى head للمعلومات الأساسية وbody للمحتوى الظاهر. واستخدمنا header وmain وfooter لتوضيح معنى العناصر الدلالية.</p>
+                      <div className="lesson-code-heading"><span>index.html</span><button className="copy-button" onClick={() => copyText(htmlSample, 'تم نسخ مثال HTML')}><Copy size={14} /> {copyState === 'تم نسخ مثال HTML' ? copyState : 'نسخ المثال'}</button></div>
+                      <pre className="lesson-code" dir="ltr">{htmlSample}</pre>
+                      <div className="lesson-note"><ShieldCheck size={17} /><p>جرّب تغيير نص العنوان أو الفقرة، ثم افتح الملف في متصفحك لترى كيف يتحول الوصف إلى صفحة.</p></div>
+                      <div className="lesson-check">
+                        <span className="section-kicker">QUICK CHECK</span>
+                        <h3>أي عنصر يُستخدم للعنوان الرئيسي في الصفحة؟</h3>
+                        <div className="lesson-answers">
+                          {['&lt;h1&gt;', '&lt;p&gt;', '&lt;a&gt;'].map((answer, index) => (
+                            <button key={answer} className={lessonAnswer === index ? 'lesson-answer selected' : 'lesson-answer'} onClick={() => setLessonAnswer(index)} disabled={lessonAnswer !== null}>{answer}</button>
+                          ))}
+                        </div>
+                        {lessonAnswer !== null && <div className={lessonAnswer === 0 ? 'lesson-feedback correct' : 'lesson-feedback'}><strong>{lessonAnswer === 0 ? 'إجابة صحيحة!' : 'حاول مرة أخرى بعد مراجعة الشرح.'}</strong><p>&lt;h1&gt; يمثل العنوان الأعلى مستوى في الصفحة، بينما &lt;p&gt; للفقرة و&lt;a&gt; للرابط.</p><button className="secondary-button" onClick={() => setLessonAnswer(null)}>إعادة السؤال</button></div>}
+                      </div>
                     </div>
-                  ))}
+                  ) : (
+                    <>
+                      <button className="back-link" onClick={() => setSelectedTrack(null)}><ArrowLeft size={16} /> كل المسارات</button>
+                      {tracks.filter((track) => track.id === selectedTrack).map((track) => (
+                        <div key={track.id}>
+                          <span className="feature-tag">{track.level}</span><h2>{track.title}</h2><p className="muted-copy">{track.description}</p>
+                          <h3 className="subheading">خريطة التعلّم</h3>
+                          <ol className="topic-list">{track.topics.map((topic, index) => (
+                            <li key={topic}>
+                              <span>{String(index + 1).padStart(2, '0')}</span>
+                              {track.id === 'web' && index === 1 ? <button className="topic-link" onClick={() => { setLessonOpen(true); setLessonAnswer(null) }}><span>{topic}</span><small>فتح الدرس</small></button> : topic}
+                            </li>
+                          ))}</ol>
+                          <div className="info-callout">{track.id === 'web' ? 'بدأنا إضافة الدروس التفصيلية إلى هذا المسار. درس HTML الأول متاح الآن، وبقية الموضوعات ستُبنى بالتتابع.' : 'هذه خريطة المنهج الأولية. الدروس والتمارين التفصيلية ستُضاف في مراحل مستقلة، ولم يتم وضع محتوى دروس غير مكتمل هنا.'}</div>
+                        </div>
+                      ))}
+                    </>
+                  )}
                 </div>
               ) : (
                 <div className="path-grid">{tracks.map((track, index) => <button className="path-card" key={track.id} onClick={() => setSelectedTrack(track.id)}><div className="path-card-top"><span className="path-number">0{index + 1}</span><span className="level-badge">{track.level}</span></div><h2>{track.title}</h2><p>{track.description}</p><span className="path-action">عرض خريطة المسار <ArrowLeft size={15} /></span></button>)}</div>
