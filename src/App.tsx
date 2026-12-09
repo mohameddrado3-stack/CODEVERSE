@@ -120,6 +120,14 @@ function App() {
 
   useEffect(() => {
     try {
+      localStorage.setItem('codeverse-learning-progress-v1', JSON.stringify(completedLessons))
+    } catch {
+      return
+    }
+  }, [completedLessons])
+
+  useEffect(() => {
+    try {
       localStorage.setItem('codeverse-projects-v1', JSON.stringify(projects))
     } catch {
       return
@@ -242,11 +250,12 @@ function App() {
     try {
       const payload = {
         format: 'CODEVERSE_BACKUP',
-        version: 3,
+        version: 4,
         exportedAt: new Date().toISOString(),
         notes,
         snippets,
         projects,
+        completedLessons,
       }
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
       const url = URL.createObjectURL(blob)
@@ -272,15 +281,18 @@ function App() {
       if (!parsed || typeof parsed !== 'object' || !('format' in parsed) || !('version' in parsed) || !('notes' in parsed)) {
         throw new Error('صيغة الملف غير صحيحة.')
       }
-      const backup = parsed as { format: unknown; version: unknown; notes: unknown; snippets?: unknown; projects?: unknown }
-      if (backup.format !== 'CODEVERSE_BACKUP' || (backup.version !== 1 && backup.version !== 2 && backup.version !== 3) || !Array.isArray(backup.notes)) {
+      const backup = parsed as { format: unknown; version: unknown; notes: unknown; snippets?: unknown; projects?: unknown; completedLessons?: unknown }
+      if (backup.format !== 'CODEVERSE_BACKUP' || (backup.version !== 1 && backup.version !== 2 && backup.version !== 3 && backup.version !== 4) || !Array.isArray(backup.notes)) {
         throw new Error('ملف النسخة الاحتياطية غير مدعوم.')
       }
       if (backup.version >= 2 && !Array.isArray(backup.snippets)) {
         throw new Error('ملف النسخة لا يحتوي على قائمة مقاطع كود صالحة.')
       }
-      if (backup.version === 3 && !Array.isArray(backup.projects)) {
+      if (backup.version >= 3 && !Array.isArray(backup.projects)) {
         throw new Error('ملف النسخة لا يحتوي على قائمة مشاريع صالحة.')
+      }
+      if (backup.version === 4 && !Array.isArray(backup.completedLessons)) {
+        throw new Error('ملف النسخة لا يحتوي على تقدم تعلّم صالح.')
       }
       const importedNotes = backup.notes.filter((item): item is Note =>
         !!item &&
@@ -308,7 +320,11 @@ function App() {
         item.code.length <= 10000 &&
         Number.isFinite(item.createdAt),
       ).slice(0, 200)
-      const rawProjects = backup.version === 3 ? backup.projects as unknown[] : []
+      const rawProjects = backup.version >= 3 ? backup.projects as unknown[] : []
+      const knownLessonIds = new Set(languageCourses.flatMap((course) => course.lessons.map((lesson) => lesson.id)))
+      const importedProgress = backup.version === 4
+        ? (backup.completedLessons as unknown[]).filter((id): id is string => typeof id === 'string' && knownLessonIds.has(id))
+        : []
       const importedProjects = rawProjects.filter((item): item is WorkspaceProject =>
         !!item &&
         typeof item === 'object' &&
@@ -348,7 +364,8 @@ function App() {
         importedProjects.forEach((project) => byId.set(project.id, project))
         return Array.from(byId.values()).sort((a, b) => b.createdAt - a.createdAt).slice(0, 100)
       })
-      setBackupMessage(`تم استيراد ${importedNotes.length} ملاحظة و${importedSnippets.length} مقطع كود و${importedProjects.length} مشروع.`)
+      setCompletedLessons((current) => Array.from(new Set([...current, ...importedProgress])))
+      setBackupMessage(`تم استيراد ${importedNotes.length} ملاحظة و${importedSnippets.length} مقطع كود و${importedProjects.length} مشروع و${importedProgress.length} درس مكتمل.`)
     } catch (error) {
       setBackupMessage(error instanceof Error ? error.message : 'تعذر قراءة ملف النسخة الاحتياطية.')
     } finally {
