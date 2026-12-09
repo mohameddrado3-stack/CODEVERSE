@@ -3,8 +3,9 @@ import { additionalLessons } from './lesson-packs'
 import { advancedLessons } from './advanced-lesson-packs'
 import { phaseOneLessons } from './curriculum-phase-one'
 import { phaseTwoLessons } from './curriculum-phase-two'
+import { phaseThreeLessons } from './curriculum-phase-three'
 
 export const languageCourses = foundationCourses.map(course => ({
   ...course,
-  lessons: [...course.lessons, ...(additionalLessons[course.id] ?? []), ...(advancedLessons[course.id] ?? []), ...(phaseOneLessons[course.id] ?? []), ...(phaseTwoLessons[course.id] ?? [])],
+  lessons: [...course.lessons, ...(additionalLessons[course.id] ?? []), ...(advancedLessons[course.id] ?? []), ...(phaseOneLessons[course.id] ?? []), ...(phaseTwoLessons[course.id] ?? []), ...(phaseThreeLessons[course.id] ?? [])],
 }))
