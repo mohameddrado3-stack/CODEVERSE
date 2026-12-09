@@ -280,7 +280,7 @@ function App() {
                         <span className="section-kicker">QUICK CHECK</span>
                         <h3>أي عنصر يُستخدم للعنوان الرئيسي في الصفحة؟</h3>
                         <div className="lesson-answers">
-                          {['&lt;h1&gt;', '&lt;p&gt;', '&lt;a&gt;'].map((answer, index) => (
+                          {['<h1>', '<p>', '<a>'].map((answer, index) => (
                             <button key={answer} className={lessonAnswer === index ? 'lesson-answer selected' : 'lesson-answer'} onClick={() => setLessonAnswer(index)} disabled={lessonAnswer !== null}>{answer}</button>
                           ))}
                         </div>
