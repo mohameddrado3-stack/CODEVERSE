@@ -140,7 +140,7 @@ function App() {
   }
 
   const score = answers.reduce((total, answer, index) => total + (answer === questions[index]?.answer ? 1 : 0), 0)
-  const quizFinished = answers.length === questions.length
+  const quizFinished = questionIndex >= questions.length
 
   return (
     <div className="app-shell">
@@ -299,7 +299,7 @@ function App() {
                     <div className="quiz-progress"><i style={{ width: `${(answers.length / questions.length) * 100}%` }} /></div>
                     <h2>{questions[questionIndex].question}</h2>
                     <div className="answer-list">{questions[questionIndex].options.map((option, index) => <button key={option} className={answers.length > questionIndex && answers[questionIndex] === index ? 'answer-option selected' : 'answer-option'} onClick={() => chooseAnswer(index)} disabled={answers.length > questionIndex}><span>{String.fromCharCode(65 + index)}</span>{option}</button>)}</div>
-                    {answers.length > questionIndex && <div className="answer-feedback"><strong>{answers[questionIndex] === questions[questionIndex].answer ? 'إجابة صحيحة' : 'مش الإجابة الصحيحة'}</strong><p>{questions[questionIndex].explanation}</p><button className="primary-button" onClick={() => setQuestionIndex((current) => current + 1)}>السؤال التالي <ArrowLeft size={15} /></button></div>}
+                    {answers.length > questionIndex && <div className="answer-feedback"><strong>{answers[questionIndex] === questions[questionIndex].answer ? 'إجابة صحيحة' : 'مش الإجابة الصحيحة'}</strong><p>{questions[questionIndex].explanation}</p><button className="primary-button" onClick={() => setQuestionIndex((current) => current + 1)}>{questionIndex === questions.length - 1 ? "عرض النتيجة" : "السؤال التالي"} <ArrowLeft size={15} /></button></div>}
                   </>
                 ) : (
                   <div className="quiz-result"><div className="result-icon"><Trophy size={30} /></div><span className="section-kicker">CHALLENGE COMPLETED</span><h2>نتيجتك {score} من {questions.length}</h2><p>{score === questions.length ? 'ممتاز! إجاباتك كلها صحيحة.' : 'راجع التفسيرات وحاول مرة أخرى لتحسين نتيجتك.'}</p><button className="primary-button" onClick={restartQuiz}><RotateCcw size={15} /> إعادة التحدي</button></div>
