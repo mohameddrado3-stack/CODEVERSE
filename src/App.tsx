@@ -624,6 +624,16 @@ function App() {
                           <details className="course-module" key={module.id}>
                             <summary><span className="course-module-index">{String(moduleIndex + 1).padStart(2, '0')}</span><span className="course-module-title"><strong>{module.title}</strong><small>{module.objective}</small></span><span className="course-module-count">{module.topics.length} موضوعات</span></summary>
                             <ol>{module.topics.map((topic, topicIndex) => <li key={topic}><span>{String(topicIndex + 1).padStart(2, '0')}</span>{topic}</li>)}</ol>
+                            {selectedCourse.lessons.some((lesson) => lesson.moduleId === module.id) && (
+                              <div className="module-linked-lessons">
+                                <strong>الدروس المرتبطة بهذه الوحدة</strong>
+                                {selectedCourse.lessons.filter((lesson) => lesson.moduleId === module.id).map((lesson) => (
+                                  <button key={lesson.id} onClick={() => { setActiveLessonId(lesson.id); setLessonOpen(true); setLessonAnswer(null) }}>
+                                    <BookOpen size={14} /><span>{lesson.title}</span><small>{lesson.stage ?? 'تأسيس'}</small>
+                                  </button>
+                                ))}
+                              </div>
+                            )}
                           </details>
                         ))}
                       </div>
