@@ -7,13 +7,15 @@
     "dev": "vite --host 0.0.0.0",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "typecheck": "tsc -b --pretty"
+    "typecheck": "tsc -b --pretty",
+    "android:sync": "cap sync android"
   },
   "dependencies": {
     "@capacitor/core": "^7.4.0",
     "lucide-react": "^0.468.0",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "@capacitor/android": "^7.4.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.0",
