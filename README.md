@@ -5,12 +5,12 @@ CODEVERSE is an Arabic-first, local-first developer learning and workspace appli
 ## Implemented in the current foundation
 
 - Responsive Arabic RTL dashboard with navigation between dedicated section pages.
-- A searchable academy with 14 language/technology paths, a source-linked syllabus map for each, and thirteen authored lessons per path (182 lessons total in the current curriculum batch). Each authored lesson includes explanations, a worked code example, key points, an exercise, and a knowledge check. The full module maps are not misrepresented as finished lessons.
+- A searchable academy with 14 language/technology paths, a source-linked syllabus map for each, and fifteen authored lessons per path (210 lessons total in the current curriculum batch). Each authored lesson includes explanations, a worked code example, key points, an exercise, and a knowledge check. The full module maps are not misrepresented as finished lessons.
 - Local learning progress tracking, included in version 4 workspace backups.
-- Authored lessons are linked from their matching syllabus modules, and each phase-one, phase-two, phase-three, phase-four, and phase-five lesson shows practical tasks, acceptance criteria, and common mistakes.
+- Authored lessons are linked from their matching syllabus modules, and each phase-one, phase-two, phase-three, phase-four, phase-five, and phase-six lesson shows practical tasks, acceptance criteria, and common mistakes.
 - Defensive cybersecurity learning categories and safe practice direction.
 - A working JSON formatter and compact mode that run locally in the browser.
-- A randomized assessment bank with 224 language-specific questions, per-language or mixed exams, scoring, and answer explanations.
+- A randomized assessment bank with 252 language-specific questions, per-language or mixed exams, scoring, and answer explanations.
 - A searchable starter technical glossary.
 - A personal workspace with local notes, saved code snippets, and a project organizer.
 - A multi-file Code Studio powered by CodeMirror, with language-aware editing, local autosave, project import/export, file tabs, and isolated HTML/CSS/JavaScript preview. Other language editors are available, but their execution runtimes are not connected yet.
@@ -22,7 +22,7 @@ CODEVERSE is an Arabic-first, local-first developer learning and workspace appli
 ## Important scope notes
 
 - The AI tutor now has a real chat client and a server-side Cloudflare Workers AI proxy implementation under `workers/ai-proxy`. It is not live until the Worker is deployed, the AI binding is enabled, allowed origins are configured, and `VITE_AI_PROXY_URL` is set at build time. Workers AI inference runs remotely and may incur usage charges; review account billing and add rate limits before enabling it publicly.
-- The academy currently contains thirteen authored lessons per listed language/technology: one foundation lesson, one additional lesson, one advanced lesson, two phase-one lessons, two phase-two lessons, two phase-three lessons, two phase-four lessons, and two phase-five lessons. The expanded module maps and references define the larger intended scope, but are not substitutes for the remaining authored lessons, worked examples, exercises, and assessments. The next curriculum batches must expand each track toward the 25-lesson minimum, with module coverage and practical assessments reviewed before release.
+- The academy currently contains fifteen authored lessons per listed language/technology: one foundation lesson, one additional lesson, one advanced lesson, two phase-one lessons, two phase-two lessons, two phase-three lessons, two phase-four lessons, two phase-five lessons, and two phase-six lessons. The expanded module maps and references define the larger intended scope, but are not substitutes for the remaining authored lessons, worked examples, exercises, and assessments. The next curriculum batches must expand each track toward the 25-lesson minimum, with module coverage and practical assessments reviewed before release.
 - Cybersecurity labs are not yet implemented. The planned labs are for owned or explicitly authorized environments.
 - Workspace notes, snippets, projects, and Code Studio projects are stored on the current device/browser only. Manual JSON export/import is available, but there is no remote database, account system, cloud sync, or automatic backup. Keep exported backup files somewhere safe.
 - The Android workflow produces a debug APK for testing. It is not a signed release build for store distribution.
@@ -60,7 +60,7 @@ The browser app never stores a model API key. The Worker uses a server-side Work
 
 ## Curriculum structure
 
-CODEVERSE currently contains **182 authored lessons across 14 language tracks** (13 lessons per track) and **224 assessment questions** (16 questions per track). The phase-one, phase-two, phase-three, phase-four, and phase-five lessons are mapped to module IDs and lesson stages, and include multi-paragraph explanations, code examples, key points, practical exercises, a scored question with explanation, practice tasks with acceptance criteria, and common mistakes to review.
+CODEVERSE currently contains **210 authored lessons across 14 language tracks** (15 lessons per track) and **252 assessment questions** (18 questions per track). The phase-one, phase-two, phase-three, phase-four, phase-five, and phase-six lessons are mapped to module IDs and lesson stages, and include multi-paragraph explanations, code examples, key points, practical exercises, a scored question with explanation, practice tasks with acceptance criteria, and common mistakes to review.
 
 Each track is organized around a progressive path: fundamentals, application, advanced concepts, and a project-oriented checkpoint. The module map provides the broader subject scope and links to its published lessons. This is an actively expanding curriculum, not a claim that every ecosystem, framework, version, or specialization in each language has already been exhaustively documented.
 
@@ -71,6 +71,6 @@ The AI tutor interface and its server-side Cloudflare Worker source are included
 
 ### Curriculum expansion
 
-The authored curriculum now contains 13 structured lessons per language track. Lesson entries are connected to the module map and include explanations, code samples, practical exercises, knowledge checks with explanations, practice tasks, acceptance criteria, and common pitfalls. The assessment pool draws from the lesson-level checks as well as the original question bank.
+The authored curriculum now contains 15 structured lessons per language track. Lesson entries are connected to the module map and include explanations, code samples, practical exercises, knowledge checks with explanations, practice tasks, acceptance criteria, and common pitfalls. The assessment pool draws from the lesson-level checks as well as the original question bank.
 
 The module maps and official references provide a broader route for further study. Language ecosystems evolve, so framework-specific paths, version updates, and specialist topics remain subject to continuing review.
