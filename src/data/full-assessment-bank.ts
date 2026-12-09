@@ -74,20 +74,4 @@ export const assessmentQuestions: AssessmentQuestion[] = [
   ...phaseFiveQuestions,
 ]
 
-const phaseFiveQuestions: AssessmentQuestion[] = Object.entries(phaseFiveLessons).flatMap(([courseId, lessons]) =>
-  lessons.map((lesson, index) => ({
-    id: `${courseId}-phase5-${index + 1}`,
-    courseId,
-    difficulty: 'medium' as const,
-    question: lesson.quiz.question,
-    options: lesson.quiz.options,
-    answer: lesson.quiz.answer,
-    explanation: lesson.quiz.explanation,
-  })),
-)
-
-export const expandedAssessmentQuestions: AssessmentQuestion[] = [
-  ...assessmentQuestions,
-  ...phaseFiveQuestions,
-]
 export type { AssessmentQuestion } from './assessment-bank'
