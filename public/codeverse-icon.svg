@@ -1,16 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">CODEVERSE geometric programming emblem</title>
   <defs>
-    <linearGradient id="bg" x1="8" y1="5" x2="58" y2="60" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#83f0d9"/>
-      <stop offset="1" stop-color="#279fa7"/>
-    </linearGradient>
-    <linearGradient id="glyph" x1="13" y1="14" x2="51" y2="49" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#102b38"/>
-      <stop offset="1" stop-color="#07131d"/>
-    </linearGradient>
+    <linearGradient id="cyan" x1="80" y1="80" x2="420" y2="430" gradientUnits="userSpaceOnUse"><stop stop-color="#57E7F0"/><stop offset="1" stop-color="#38BFD0"/></linearGradient>
+    <linearGradient id="mint" x1="160" y1="110" x2="350" y2="410" gradientUnits="userSpaceOnUse"><stop stop-color="#8CF4D1"/><stop offset="1" stop-color="#45D6A8"/></linearGradient>
   </defs>
-  <rect width="64" height="64" rx="18" fill="#091522"/>
-  <rect x="5" y="5" width="54" height="54" rx="15" fill="url(#bg)"/>
-  <path d="M24 19 13 32l11 13M40 19l11 13-11 13M36 15l-8 34" fill="none" stroke="url(#glyph)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="48" cy="15" r="3" fill="#e6fff8"/>
+  <rect width="512" height="512" rx="112" fill="#07111F"/>
+  <rect x="70" y="70" width="372" height="372" rx="82" fill="#0C1C2C" stroke="#1A3A4A" stroke-width="8"/>
+  <path d="m206 178-83 78 83 78M306 178l83 78-83 78" fill="none" stroke="url(#cyan)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M256 144v224M220 256h72" fill="none" stroke="url(#mint)" stroke-width="18" stroke-linecap="round"/>
+  <circle cx="256" cy="144" r="17" fill="#8CF4D1"/><circle cx="256" cy="368" r="17" fill="#8CF4D1"/>
+  <circle cx="220" cy="256" r="10" fill="#57E7F0"/><circle cx="292" cy="256" r="10" fill="#57E7F0"/>
+  <path d="M256 90 266 111 288 121 266 131 256 153 246 131 224 121 246 111Z" fill="#D9FFF4"/>
 </svg>
