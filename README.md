@@ -9,7 +9,7 @@ CODEVERSE is an Arabic-first, local-first developer learning and workspace appli
 - Local learning progress tracking, included in version 4 workspace backups.
 - Defensive cybersecurity learning categories and safe practice direction.
 - A working JSON formatter and compact mode that run locally in the browser.
-- A randomized assessment bank with 84 language-specific questions, per-language or mixed exams, scoring, and answer explanations.
+- A randomized assessment bank with 140 language-specific questions, per-language or mixed exams, scoring, and answer explanations.
 - A searchable starter technical glossary.
 - A personal workspace with local notes, saved code snippets, and a project organizer.
 - A multi-file Code Studio powered by CodeMirror, with language-aware editing, local autosave, project import/export, file tabs, and isolated HTML/CSS/JavaScript preview. Other language editors are available, but their execution runtimes are not connected yet.
@@ -55,3 +55,14 @@ CODEVERSE is being developed in small, testable stages. Features should be marke
 
 The browser app never stores a model API key. The Worker uses a server-side Workers AI binding and accepts only configured origins. Before deploying it, the account owner should review current Workers AI pricing and configure request rate limits. Set `APP_ORIGINS` in `workers/ai-proxy/wrangler.toml` to the exact web origin and the Capacitor origin used by the installed app. Set `VITE_AI_PROXY_URL` to the deployed Worker URL in the build environment. Do not publish the endpoint until origin restrictions and rate limits are configured.
 
+
+
+## Curriculum structure
+
+CODEVERSE currently contains **98 authored lessons across 14 language tracks** (7 lessons per track) and **140 assessment questions** (10 questions per track). The additional lessons are mapped to module IDs and lesson stages, and include multi-paragraph explanations, code examples, key points, practical exercises, a scored question with explanation, practice tasks with acceptance criteria, and common mistakes to review.
+
+Each track is organized around a progressive path: fundamentals, application, advanced concepts, and a project-oriented checkpoint. The module map provides the broader subject scope and links to its published lessons. This is an actively expanding curriculum, not a claim that every ecosystem, framework, version, or specialization in each language has already been exhaustively documented.
+
+The Code Studio stores projects locally in the browser/app storage and supports syntax-aware editing for the available languages. Browser execution and preview are currently available for HTML, CSS, and JavaScript. Other language tracks can be edited, but do not yet have an in-app compiler/runtime connected.
+
+The AI tutor interface and its server-side Cloudflare Worker source are included, but the Worker is not deployed or configured in a live environment. No AI provider key is embedded in the client.
