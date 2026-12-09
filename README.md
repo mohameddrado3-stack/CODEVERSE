@@ -7,6 +7,7 @@ CODEVERSE is an Arabic-first, local-first developer learning and workspace appli
 - Responsive Arabic RTL dashboard with navigation between dedicated section pages.
 - A searchable academy with 14 language/technology paths, a source-linked syllabus map for each, and five authored lessons per path (70 lessons total in the current curriculum batch). Each authored lesson includes explanations, a worked code example, key points, an exercise, and a knowledge check. The full module maps are not misrepresented as finished lessons.
 - Local learning progress tracking, included in version 4 workspace backups.
+- Authored lessons are linked from their matching syllabus modules, and each phase-one lesson shows practical tasks, acceptance criteria, and common mistakes.
 - Defensive cybersecurity learning categories and safe practice direction.
 - A working JSON formatter and compact mode that run locally in the browser.
 - A randomized assessment bank with 112 language-specific questions, per-language or mixed exams, scoring, and answer explanations.
