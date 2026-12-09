@@ -2,6 +2,7 @@ import { assessmentQuestions as baseQuestions, type AssessmentQuestion } from '.
 import { phaseOneLessons } from './curriculum-phase-one'
 import { phaseTwoLessons } from './curriculum-phase-two'
 import { phaseThreeLessons } from './curriculum-phase-three'
+import { phaseFourLessons } from './curriculum-phase-four'
 
 const curriculumQuestions: AssessmentQuestion[] = Object.entries(phaseOneLessons).flatMap(([courseId, lessons]) =>
   lessons.map((lesson, index) => ({
@@ -39,10 +40,23 @@ const phaseThreeQuestions: AssessmentQuestion[] = Object.entries(phaseThreeLesso
   })),
 )
 
+const phaseFourQuestions: AssessmentQuestion[] = Object.entries(phaseFourLessons).flatMap(([courseId, lessons]) =>
+  lessons.map((lesson, index) => ({
+    id: `${courseId}-phase4-${index + 1}`,
+    courseId,
+    difficulty: 'medium' as const,
+    question: lesson.quiz.question,
+    options: lesson.quiz.options,
+    answer: lesson.quiz.answer,
+    explanation: lesson.quiz.explanation,
+  })),
+)
+
 export const assessmentQuestions: AssessmentQuestion[] = [
   ...baseQuestions,
   ...curriculumQuestions,
   ...phaseTwoQuestions,
   ...phaseThreeQuestions,
+  ...phaseFourQuestions,
 ]
 export type { AssessmentQuestion } from './assessment-bank'
