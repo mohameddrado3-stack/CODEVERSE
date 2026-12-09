@@ -96,7 +96,8 @@ function App() {
       return []
     }
   })
-  const [noteDraft, setNoteDraft] = useState('')\n  const [backupMessage, setBackupMessage] = useState('')
+  const [noteDraft, setNoteDraft] = useState('')
+  const [backupMessage, setBackupMessage] = useState('')
 
   useEffect(() => {
     try {
