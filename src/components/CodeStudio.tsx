@@ -88,6 +88,34 @@ export default function CodeStudio() {
   }, [activeFile?.id, activeFile?.language])
 
   useEffect(() => {
+    const pending = sessionStorage.getItem('codeverse-studio-pending')
+    if (!pending) return
+    try {
+      const data = JSON.parse(pending) as { language?: string; fileName?: string; code?: string; title?: string }
+      if (typeof data.language !== 'string' || typeof data.fileName !== 'string' || typeof data.code !== 'string' || data.code.length > 200000) {
+        throw new Error('بيانات الدرس غير صالحة.')
+      }
+      const file: StudioFile = { id: makeId(), name: data.fileName.slice(0, 100), language: data.language, content: data.code }
+      const project: StudioProject = {
+        id: makeId(),
+        name: (data.title || data.language + ' lesson project').slice(0, 80),
+        language: data.language,
+        files: [file],
+        activeFileId: file.id,
+        updatedAt: Date.now(),
+      }
+      setProjects(current => [project, ...current].slice(0, 100))
+      setActiveProjectId(project.id)
+      setOutput('تم فتح مثال الدرس في مشروع مستقل. تعديلاتك ستُحفظ تلقائيًا.')
+      setNotice('تم نقل مثال الدرس إلى المحرر الرئيسي.')
+      sessionStorage.removeItem('codeverse-studio-pending')
+    } catch {
+      sessionStorage.removeItem('codeverse-studio-pending')
+      setNotice('تعذر فتح مثال الدرس في المحرر.')
+    }
+  }, [])
+
+  useEffect(() => {
     const listener = (event: MessageEvent) => {
       if (event.source !== frameRef.current?.contentWindow) return
       if (!event.data || event.data.type !== 'codeverse-console') return
