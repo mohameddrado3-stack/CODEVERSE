@@ -2487,3 +2487,16 @@ label.import-button:focus-within {
 .lesson-mistakes li + li {
   margin-top: 0.35rem;
 }
+
+.course-module > summary {
+  cursor: pointer;
+}
+.course-module > summary:focus-visible {
+  outline: 2px solid var(--accent, #70e7d1);
+  outline-offset: 4px;
+  border-radius: 0.45rem;
+}
+.module-lesson-row .text-button {
+  min-height: 2.4rem;
+  padding-inline: 0.75rem;
+}
