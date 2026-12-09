@@ -103,6 +103,20 @@ function App() {
   const [backupMessage, setBackupMessage] = useState('')
 
   useEffect(() => {
+    if (!menuOpen) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [menuOpen])
+
+  useEffect(() => {
     try {
       localStorage.setItem('codeverse-notes-v1', JSON.stringify(notes))
     } catch {
@@ -387,7 +401,7 @@ function App() {
 
   return (
     <div className="app-shell">
-      <aside className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`}>
+      <aside id="primary-sidebar" className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`} aria-label="القائمة الرئيسية">
         <div className="brand">
           <div className="brand-mark"><img src="/codeverse-icon.svg" alt="" /></div>
           <div><strong>CODE<span>VERSE</span></strong><small>YOUR DEVELOPER SPACE</small><small className="brand-author">DEV MOHAMED SAMIR</small></div>
@@ -401,9 +415,9 @@ function App() {
         </div>
 
         <p className="nav-caption">القائمة الرئيسية</p>
-        <nav className="side-nav">
+        <nav className="side-nav" aria-label="التنقل الرئيسي">
           {navigation.map(({ id, title, icon: Icon }) => (
-            <button key={id} className={activePage === id ? 'nav-item active' : 'nav-item'} onClick={() => navigate(id)}>
+            <button type="button" key={id} className={activePage === id ? 'nav-item active' : 'nav-item'} onClick={() => navigate(id)} aria-current={activePage === id ? 'page' : undefined}>
               <Icon size={18} /><span>{title}</span>{activePage === id && <span className="active-mark" />}
             </button>
           ))}
@@ -420,7 +434,7 @@ function App() {
       <main className="main-content">
         <header className="topbar">
           <div className="topbar-start">
-            <button className="icon-button mobile-menu" onClick={() => setMenuOpen(true)} aria-label="فتح القائمة"><Menu size={21} /></button>
+            <button type="button" className="icon-button mobile-menu" onClick={() => setMenuOpen(true)} aria-label="فتح القائمة" aria-expanded={menuOpen} aria-controls="primary-sidebar"><Menu size={21} /></button>
             <div className="breadcrumb">CODEVERSE <ChevronLeft size={14} /> <span>{activeTitle}</span></div>
           </div>
           <div className="topbar-actions">
@@ -451,9 +465,32 @@ function App() {
                 <div className="hero-foot"><span>01 / 06</span><div className="hero-progress"><i /></div><span>EXPLORE YOUR POTENTIAL</span></div>
               </section>
 
+              <section className="quick-stats" aria-label="ملخص مساحة العمل">
+                <article className="stat-card">
+                  <span className="stat-icon mint"><GraduationCap size={18} /></span>
+                  <div><strong>{languageCourses.length}</strong><span>مسار برمجي</span></div>
+                  <small>تعلّم منظّم</small>
+                </article>
+                <article className="stat-card">
+                  <span className="stat-icon blue"><BookOpen size={18} /></span>
+                  <div><strong>{languageCourses.reduce((total, course) => total + course.lessons.length, 0)}</strong><span>درس متاح</span></div>
+                  <small>محتوى تأسيسي</small>
+                </article>
+                <article className="stat-card">
+                  <span className="stat-icon gold"><Check size={18} /></span>
+                  <div><strong>{completedLessons.length}</strong><span>درس مكتمل</span></div>
+                  <small>تقدمك محفوظ</small>
+                </article>
+                <article className="stat-card">
+                  <span className="stat-icon orange"><Layers3 size={18} /></span>
+                  <div><strong>{notes.length + snippets.length + projects.length}</strong><span>عنصر محفوظ</span></div>
+                  <small>في مساحة عملك</small>
+                </article>
+              </section>
+
               <section className="welcome-row">
                 <div><span className="section-kicker">اكتشف إمكانياتك</span><h2>كل أدواتك في مكان واحد<span>.</span></h2><p>اختار نقطة البداية، والباقي هيتبني خطوة بخطوة.</p></div>
-                <label className="search-box"><Search size={18} /><input value={homeQuery} onChange={(event) => setHomeQuery(event.target.value)} placeholder="ابحث في أقسام CODEVERSE..." /><kbd>⌕</kbd></label>
+                <label className="search-box"><Search size={18} /><input type="search" aria-label="ابحث في أقسام CODEVERSE" value={homeQuery} onChange={(event) => setHomeQuery(event.target.value)} placeholder="ابحث في أقسام CODEVERSE..." /><kbd>⌕</kbd></label>
               </section>
 
               <section className="section-grid">
@@ -549,12 +586,15 @@ function App() {
                 </div>
               ) : (
                 <>
-                  <label className="search-box academy-search"><Search size={18} /><input value={academyQuery} onChange={(event) => setAcademyQuery(event.target.value)} placeholder="ابحث عن لغة أو مجال..." /></label>
+                  <label className="search-box academy-search"><Search size={18} /><input type="search" aria-label="ابحث عن لغة أو مجال" value={academyQuery} onChange={(event) => setAcademyQuery(event.target.value)} placeholder="ابحث عن لغة أو مجال..." /></label>
                   <div className="path-grid">{filteredCourses.map((course, index) => {
                     const completed = course.lessons.filter((lesson) => completedLessons.includes(lesson.id)).length
                     return <button className="path-card" key={course.id} onClick={() => setSelectedTrack(course.id)}>
                       <div className="path-card-top"><span className="path-number">{String(index + 1).padStart(2, '0')}</span><span className="level-badge">{course.level}</span></div>
                       <div className="course-card-meta"><span>{course.category}</span><span>{completed}/{course.lessons.length} مكتمل</span></div>
+                      <div className="course-progress" role="progressbar" aria-label={`تقدم مسار ${course.name}`} aria-valuemin={0} aria-valuemax={course.lessons.length} aria-valuenow={completed}>
+                        <i style={{ width: `${course.lessons.length ? (completed / course.lessons.length) * 100 : 0}%` }} />
+                      </div>
                       <h2>{course.name}</h2><p>{course.description}</p>
                       <span className="path-action">عرض المنهج والدروس <ArrowLeft size={15} /></span>
                     </button>
@@ -621,7 +661,7 @@ function App() {
           {activePage === 'library' && (
             <section className="content-page">
               <div className="page-heading"><span className="section-kicker">TECH LIBRARY</span><h1>المكتبة التقنية<span>.</span></h1><p>قاموس تأسيسي للمفاهيم المتكررة في البرمجة والشبكات والأمن.</p></div>
-              <label className="search-box library-search"><Search size={18} /><input value={libraryQuery} onChange={(event) => setLibraryQuery(event.target.value)} placeholder="ابحث عن مصطلح أو شرح..." /></label>
+              <label className="search-box library-search"><Search size={18} /><input type="search" aria-label="ابحث في المكتبة التقنية" value={libraryQuery} onChange={(event) => setLibraryQuery(event.target.value)} placeholder="ابحث عن مصطلح أو شرح..." /></label>
               <div className="library-list">{filteredLibrary.map((item) => <article className="library-item" key={item.term}><div><span className="library-category">{item.category}</span><h2>{item.term}</h2></div><p>{item.definition}</p></article>)}{filteredLibrary.length === 0 && <div className="empty-state">لم يتم العثور على مصطلح مطابق.</div>}</div>
             </section>
           )}
