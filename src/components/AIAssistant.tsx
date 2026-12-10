@@ -4,7 +4,7 @@ import { Bot, Check, CircleAlert, LoaderCircle, MessageSquare, RotateCcw, Send, 
 type Message = { role: 'user' | 'assistant'; content: string }
 type HealthState = 'checking' | 'connected' | 'offline' | 'unconfigured'
 
-const proxyUrl = ((import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_AI_PROXY_URL ?? '').trim().replace(/\/+$/, '')
+const proxyUrl = ((import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_AI_PROXY_URL ?? 'https://codeverse-ai-proxy.mohameddrado3.workers.dev').trim().replace(/\/+$/, '')
 
 export default function AIAssistant() {
   const [messages, setMessages] = useState<Message[]>([
@@ -90,7 +90,7 @@ export default function AIAssistant() {
 
   return (
     <section className="content-page ai-page">
-      <div className="page-heading"><span className="section-kicker">CODEVERSE AI TUTOR</span><h1>مساعد الذكاء الاصطناعي<span>.</span></h1><p>مساعد تعليمي لشرح الدروس ومراجعة الأكواد وفهم رسائل الخطأ. الاتصال يتم عبر خدمة وسيطة ولا يوضع مفتاح النموذج داخل التطبيق.</p></div>
+      <div className="page-heading"><span className="section-kicker">CODEVERSE AI TUTOR</span><h1>مساعد الذكاء الاصطناعي<span>.</span></h1><p>مساعد تعليمي لشرح الدروس ومراجعة الأكواد وفهم رسائل الخطأ. يستخدم نموذجًا متاحًا ضمن حصة Workers AI المجانية، دون مفتاح داخل التطبيق.</p></div>
       <div className="ai-service-status">
         <div className="ai-service-indicator"><HealthIcon size={16} className={health === 'checking' ? 'ai-spin' : ''} /><span>{healthLabel}</span></div>
         <span className="ai-privacy-label"><ShieldCheck size={14} /> لا يوجد مفتاح API داخل التطبيق</span>
@@ -116,7 +116,7 @@ export default function AIAssistant() {
         </form>
       </div>
       {error && <div className="ai-error" role="alert"><CircleAlert size={17} /><span>{error}</span></div>}
-      {health === 'unconfigured' && <div className="ai-setup-note"><CircleAlert size={18} /><div><strong>الاتصال لم يُعدّ بعد</strong><p>يلزم نشر Worker الخاص بالمشروع، تفعيل AI binding، وضبط VITE_AI_PROXY_URL في إعدادات البناء. لا توجد استجابات تجريبية أو وهمية في هذه الشاشة.</p></div></div>}
+      {health === 'unconfigured' && <div className="ai-setup-note"><CircleAlert size={18} /><div><strong>الاتصال لم يُعدّ بعد</strong><p>سيتم الاتصال بخدمة Workers AI المجانية عند توفرها. إذا تعذر الاتصال، راجع حالة الخدمة والاتصال بالإنترنت.</p></div></div>}
       <div className="ai-safety-note"><Check size={15} /> لا ترسل كلمات مرور أو مفاتيح سرية أو بيانات شخصية. قد تتم معالجة الرسائل بواسطة مزود النموذج بعد نشر الخدمة.</div>
     </section>
   )
