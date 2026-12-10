@@ -61,7 +61,7 @@ export default {
 
     const url = new URL(request.url)
     if (request.method === 'GET' && url.pathname === '/health') {
-      return json({ ok: true, model: env.AI_MODEL || '@cf/google/gemma-4-26b-a4b-it' }, 200, origin)
+      return json({ ok: true, model: env.AI_MODEL || '@cf/qwen/qwen2.5-coder-32b-instruct' }, 200, origin)
     }
     if (request.method !== 'POST' || url.pathname !== '/chat') {
       return json({ error: 'Not found.' }, 404, origin)
@@ -94,7 +94,7 @@ export default {
         return json({ error: 'The last message must be from the learner.' }, 400, origin)
       }
 
-      const result = await env.AI.run(env.AI_MODEL || '@cf/google/gemma-4-26b-a4b-it', {
+      const result = await env.AI.run(env.AI_MODEL || '@cf/qwen/qwen2.5-coder-32b-instruct', {
         messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...messages],
         max_tokens: 1400,
         temperature: 0.35,
