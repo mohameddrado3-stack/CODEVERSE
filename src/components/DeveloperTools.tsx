@@ -24,6 +24,7 @@ export default function DeveloperTools() {
   const [sample, setSample] = useState('Welcome to CODEVERSE. Learn code, review code, and build projects.')
   const [regexResult, setRegexResult] = useState<RegexMatch[] | null>(null)
   const [regexError, setRegexError] = useState('')
+  const [regexBusy, setRegexBusy] = useState(false)
   const [textValue, setTextValue] = useState('مرحباً بك في CODEVERSE — مساحة المطوّر.')
   const [base64Result, setBase64Result] = useState('')
   const [base64Error, setBase64Error] = useState('')
@@ -37,18 +38,40 @@ export default function DeveloperTools() {
     setRegexResult(null)
     if (!pattern.trim()) { setRegexError('اكتب تعبيرًا نمطيًا أولًا.'); return }
     if (pattern.length > 200 || sample.length > 5000) { setRegexError('الحد الأقصى 200 حرف للنمط و5000 حرف للنص.'); return }
+
+    let worker: Worker
     try {
-      const safeFlags = Array.from(new Set(flags.replace(/[^dgimsuvy]/g, '').split(''))).join('')
-      const regex = new RegExp(pattern, safeFlags.includes('g') ? safeFlags : safeFlags + 'g')
-      const matches: RegexMatch[] = []
-      for (const match of sample.matchAll(regex)) {
-        matches.push({ text: match[0], index: match.index ?? 0, groups: match.slice(1, 5).map(item => item ?? '') })
-        if (matches.length >= 50) break
-      }
-      setRegexResult(matches)
-    } catch (error) {
-      setRegexError(error instanceof Error ? error.message : 'التعبير النمطي غير صالح.')
+      worker = new Worker(new URL('../workers/regex.worker.ts', import.meta.url), { type: 'module' })
+    } catch {
+      setRegexError('تعذر تشغيل بيئة الفحص المعزولة في هذا المتصفح.')
+      return
     }
+
+    setRegexBusy(true)
+    let settled = false
+    const finish = () => {
+      if (settled) return
+      settled = true
+      window.clearTimeout(timeout)
+      worker.terminate()
+      setRegexBusy(false)
+    }
+    const timeout = window.setTimeout(() => {
+      finish()
+      setRegexError('النمط استغرق وقتًا أطول من الحد الآمن. بسّطه ثم أعد المحاولة.')
+    }, 350)
+
+    worker.onmessage = event => {
+      const result = event.data as { matches?: RegexMatch[]; error?: string }
+      finish()
+      if (result.error) setRegexError(result.error)
+      else setRegexResult(Array.isArray(result.matches) ? result.matches.slice(0, 50) : [])
+    }
+    worker.onerror = () => {
+      finish()
+      setRegexError('حدث خطأ أثناء فحص التعبير النمطي.')
+    }
+    worker.postMessage({ pattern, sample, flags })
   }
 
   const convertBase64 = () => {
@@ -89,7 +112,7 @@ export default function DeveloperTools() {
           <label>Pattern<input value={pattern} onChange={event => setPattern(event.target.value)} maxLength={200} dir="ltr" spellCheck={false} /></label>
           <div className="developer-tool-inline"><label>Flags<input value={flags} onChange={event => setFlags(event.target.value)} maxLength={8} dir="ltr" /></label><span>g · i · m · s · u · y</span></div>
           <label>Test text<textarea value={sample} onChange={event => setSample(event.target.value)} maxLength={5000} rows={3} dir="ltr" /></label>
-          <button type="button" className="secondary-button" onClick={testRegex}><Regex size={14} /> Test pattern</button>
+          <button type="button" className="secondary-button" onClick={testRegex} disabled={regexBusy}>{regexBusy ? 'Testing…' : 'Test pattern'} <Regex size={14} /></button>
           {regexError && <p className="developer-tool-error" role="alert">{regexError}</p>}
           {regexResult && <div className="developer-tool-result" role="status"><strong>{regexResult.length} match(es)</strong>{regexResult.length === 0 ? <p>No matches found.</p> : regexResult.map((match, index) => <p key={index}><code>{match.text}</code> <small>index {match.index}{match.groups.length ? ' · groups: ' + match.groups.join(', ') : ''}</small></p>)}</div>}
         </article>
