@@ -213,7 +213,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
     const htmlFile = activeProject.files.find(file => file.language === 'HTML' || file.name.endsWith('.html'))
     const css = activeProject.files.filter(file => file.language === 'CSS' || file.name.endsWith('.css')).map(file => file.content).join('\n')
     const js = activeProject.files.filter(file => file.language === 'JavaScript' || file.name.endsWith('.js')).map(file => file.content).join('\n')
-    const policyMeta = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src \'none\'; frame-src \'none\'; object-src \'none\'; form-action \'none\'; base-uri \'none\;">'
+    const policyMeta = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none';">`
 
     if (activeFile.language === 'HTML' || htmlFile) {
       const html = htmlFile?.content ?? activeFile.content
