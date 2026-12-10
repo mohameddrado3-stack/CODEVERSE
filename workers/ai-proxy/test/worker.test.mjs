@@ -1,0 +1,194 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import worker from '../.test-dist/index.js'
+
+const ORIGIN = 'https://floot.com'
+const IP = '203.0.113.42'
+
+function makeEnv(options = {}) {
+  const calls = {
+    ai: [],
+    limits: [],
+  }
+  const env = {
+    APP_ORIGINS: ORIGIN,
+    AI_MODEL: '@cf/qwen/qwen2.5-coder-32b-instruct',
+    CHAT_RATE_LIMITER: {
+      async limit(input) {
+        calls.limits.push(input)
+        if (options.rateLimitError) throw new Error('rate limiter unavailable')
+        return { success: options.rateAllowed !== false }
+      },
+    },
+    AI: {
+      async run(model, input) {
+        calls.ai.push({ model, input })
+        if (options.aiError) throw new Error('AI unavailable')
+        return options.aiResult ?? { response: 'Hello from CODEVERSE.' }
+      },
+    },
+  }
+  return { env, calls }
+}
+
+function makeRequest(path = '/chat', options = {}) {
+  const headers = new Headers({
+    Origin: options.origin ?? ORIGIN,
+    'CF-Connecting-IP': options.ip ?? IP,
+    ...(options.contentType ? { 'Content-Type': options.contentType } : { 'Content-Type': 'application/json' }),
+  })
+  for (const [key, value] of Object.entries(options.headers ?? {})) headers.set(key, value)
+  const init = {
+    method: options.method ?? 'POST',
+    headers,
+  }
+  if (options.body !== undefined) init.body = options.body
+  if (options.stream !== undefined) {
+    init.body = options.stream
+    init.duplex = 'half'
+  }
+  return new Request('https://codeverse-worker.test' + path, init)
+}
+
+const validBody = {
+  messages: [{ role: 'user', content: 'Explain a JavaScript closure.' }],
+}
+
+test('rejects an origin not present in the allowlist before using bindings', async () => {
+  const { env, calls } = makeEnv()
+  const response = await worker.fetch(makeRequest('/chat', { origin: 'https://untrusted.example', body: JSON.stringify(validBody) }), env)
+  assert.equal(response.status, 403)
+  assert.equal(calls.limits.length, 0)
+  assert.equal(calls.ai.length, 0)
+})
+
+test('answers CORS preflight without invoking rate limiter or AI', async () => {
+  const { env, calls } = makeEnv()
+  const response = await worker.fetch(makeRequest('/chat', { method: 'OPTIONS' }), env)
+  assert.equal(response.status, 204)
+  assert.equal(response.headers.get('access-control-allow-origin'), ORIGIN)
+  assert.equal(calls.limits.length, 0)
+  assert.equal(calls.ai.length, 0)
+})
+
+test('health endpoint returns the configured model without calling AI', async () => {
+  const { env, calls } = makeEnv()
+  const response = await worker.fetch(makeRequest('/health', { method: 'GET' }), env)
+  assert.equal(response.status, 200)
+  assert.deepEqual(await response.json(), { ok: true, model: env.AI_MODEL })
+  assert.equal(calls.limits.length, 0)
+  assert.equal(calls.ai.length, 0)
+})
+
+test('rejects a request after the per-client rate limit is exceeded', async () => {
+  const { env, calls } = makeEnv({ rateAllowed: false })
+  const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
+  assert.equal(response.status, 429)
+  assert.equal(response.headers.get('retry-after'), '60')
+  assert.equal(calls.limits.length, 1)
+  assert.deepEqual(calls.limits[0], { key: IP })
+  assert.equal(calls.ai.length, 0)
+})
+
+test('fails closed when the rate limiter is unavailable', async () => {
+  const { env, calls } = makeEnv({ rateLimitError: true })
+  const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
+  assert.equal(response.status, 503)
+  assert.equal(calls.ai.length, 0)
+})
+
+test('rejects non-JSON content types', async () => {
+  const { env, calls } = makeEnv()
+  const response = await worker.fetch(makeRequest('/chat', { contentType: 'text/plain', body: JSON.stringify(validBody) }), env)
+  assert.equal(response.status, 415)
+  assert.equal(calls.ai.length, 0)
+})
+
+test('rejects oversized streamed bodies even without a Content-Length header', async () => {
+  const { env, calls } = makeEnv()
+  let cancelled = false
+  const stream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new Uint8Array(40001))
+      controller.close()
+    },
+    cancel() {
+      cancelled = true
+    },
+  })
+  const request = makeRequest('/chat', { stream })
+  assert.equal(request.headers.has('content-length'), false)
+  const response = await worker.fetch(request, env)
+  assert.equal(response.status, 413)
+  assert.equal(cancelled, false)
+  assert.equal(calls.ai.length, 0)
+})
+
+test('rejects malformed JSON', async () => {
+  const { env, calls } = makeEnv()
+  const response = await worker.fetch(makeRequest('/chat', { body: '{"messages":' }), env)
+  assert.equal(response.status, 400)
+  assert.equal(calls.ai.length, 0)
+})
+
+test('rejects missing, empty, or too many messages', async t => {
+  const cases = [
+    { name: 'missing list', body: {} },
+    { name: 'empty list', body: { messages: [] } },
+    { name: 'more than twelve', body: { messages: Array.from({ length: 13 }, () => ({ role: 'user', content: 'x' })) } },
+  ]
+  for (const item of cases) {
+    await t.test(item.name, async () => {
+      const { env, calls } = makeEnv()
+      const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(item.body) }), env)
+      assert.equal(response.status, 400)
+      assert.equal(calls.ai.length, 0)
+    })
+  }
+})
+
+test('rejects a conversation whose last message is not from the learner', async () => {
+  const { env, calls } = makeEnv()
+  const response = await worker.fetch(makeRequest('/chat', {
+    body: JSON.stringify({ messages: [{ role: 'assistant', content: 'Previous answer.' }] }),
+  }), env)
+  assert.equal(response.status, 400)
+  assert.equal(calls.ai.length, 0)
+})
+
+test('rejects an individual message that exceeds the per-message limit', async () => {
+  const { env, calls } = makeEnv()
+  const response = await worker.fetch(makeRequest('/chat', {
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'x'.repeat(6001) }] }),
+  }), env)
+  assert.equal(response.status, 400)
+  assert.equal(calls.ai.length, 0)
+})
+
+test('passes valid conversation to AI with the server-owned system prompt', async () => {
+  const { env, calls } = makeEnv()
+  const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
+  assert.equal(response.status, 200)
+  assert.deepEqual(await response.json(), { response: 'Hello from CODEVERSE.' })
+  assert.equal(calls.ai.length, 1)
+  assert.equal(calls.ai[0].model, env.AI_MODEL)
+  assert.equal(calls.ai[0].input.messages[0].role, 'system')
+  assert.match(calls.ai[0].input.messages[0].content, /educational programming tutor/i)
+  assert.deepEqual(calls.ai[0].input.messages[1], validBody.messages[0])
+  assert.equal(calls.ai[0].input.max_tokens, 1400)
+  assert.equal(calls.ai[0].input.temperature, 0.35)
+})
+
+test('returns a gateway error when AI returns an empty answer', async () => {
+  const { env, calls } = makeEnv({ aiResult: { response: '   ' } })
+  const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
+  assert.equal(response.status, 502)
+  assert.equal(calls.ai.length, 1)
+})
+
+test('returns a gateway error when the AI binding fails', async () => {
+  const { env, calls } = makeEnv({ aiError: true })
+  const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
+  assert.equal(response.status, 502)
+  assert.equal(calls.ai.length, 1)
+})
