@@ -13,6 +13,9 @@ interface Env {
   }
   APP_ORIGINS?: string
   AI_MODEL?: string
+  CHAT_RATE_LIMITER: {
+    limit(input: { key: string; delta?: number }): Promise<{ success: boolean }>
+  }
 }
 
 const SYSTEM_PROMPT = [
@@ -65,6 +68,28 @@ export default {
     }
     if (request.method !== 'POST' || url.pathname !== '/chat') {
       return json({ error: 'Not found.' }, 404, origin)
+    }
+
+    const clientAddress = request.headers.get('CF-Connecting-IP') ?? 'unknown'
+    try {
+      const rateLimit = await env.CHAT_RATE_LIMITER.limit({ key: clientAddress })
+      if (!rateLimit.success) {
+        return new Response(JSON.stringify({ error: 'Too many requests. Please try again in a minute.' }), {
+          status: 429,
+          headers: {
+            'content-type': 'application/json; charset=utf-8',
+            'cache-control': 'no-store',
+            'retry-after': '60',
+            'x-content-type-options': 'nosniff',
+            'access-control-allow-origin': origin,
+            'access-control-allow-methods': 'POST, OPTIONS',
+            'access-control-allow-headers': 'Content-Type',
+            'vary': 'Origin',
+          },
+        })
+      }
+    } catch {
+      return json({ error: 'Rate limiting is temporarily unavailable. Please retry shortly.' }, 503, origin)
     }
 
     if (!(request.headers.get('content-type') ?? '').toLowerCase().includes('application/json')) {
