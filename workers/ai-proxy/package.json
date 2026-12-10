@@ -1,0 +1,15 @@
+{
+  "name": "codeverse-ai-proxy",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "typecheck": "tsc --noEmit --pretty",
+    "build": "wrangler deploy --dry-run"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3",
+    "wrangler": "4.172.1"
+  }
+}
