@@ -42,6 +42,7 @@
 - Add local Regex Tester, UTF-8-aware Base64 encoder/decoder, and UUID generator.
 - Enforce the AI proxy's body-size limit against the actual request bytes and reject malformed/non-JSON requests cleanly.
 - Add a Worker-side 20 requests / 60 seconds per client-IP rate-limit binding for chat. Cloudflare documents this limiter as approximate per data-center location, not a strict global cap.
+- Add a dedicated AI Worker CI job that typechecks the Worker TypeScript and runs Wrangler dry-run packaging without deploying.
 - Keep cloud accounts, sync, public community, admin privileges, production AI configuration changes, and signed release builds gated on their required infrastructure and owner settings. The AI Worker is already deployed; the remaining gate is verifying the app's real production origin and deploying the reviewed update.
 
 ## Required owner-side work before public release
