@@ -9,7 +9,7 @@
 - React 19 + TypeScript + Vite + Capacitor 7.
 - 14 learning tracks, 238 authored lessons, and 280 assessment questions.
 - CodeMirror multi-file editor, local autosave, import/export, and HTML/CSS/JavaScript preview.
-- AI chat UI and a Cloudflare Workers AI proxy source file; the Worker is not confirmed deployed or configured.
+- AI chat UI with a deployed Cloudflare Workers AI proxy and confirmed AI binding. The currently deployed allowlist includes floot.com, Capacitor localhost, and local development origins; end-to-end health/chat testing from the actual production app origin remains required.
 - Local notes, snippets, projects, and learning progress with JSON backup; no account service or cloud sync.
 - Defensive cybersecurity overview only; no hands-on labs on the baseline branch.
 - CI and debug Android APK workflows. A successful CI run and debug APK workflow were observed for the baseline commit on 2026-12-10.
@@ -20,7 +20,7 @@
 |---|---|---|---|
 | 1 | Education and curriculum | Partial | Every published lesson has an objective, explanation, worked example, exercise, knowledge check, and reviewed prerequisite chain. The 14 tracks reach the agreed depth without counting syllabus headings as authored lessons. |
 | 2 | Code Studio / IDE | Partial | Multi-file editing, diagnostics, export/import, autosave, and isolated web preview work. Each additional language runtime is individually integrated, bounded, tested, and clearly labeled; no fake execution output. |
-| 3 | AI tutor | Partial / deployment-blocked | Proxy deployed, exact origins configured, model binding enabled, abuse controls/rate limits active, health check passing, and privacy notice verified. No browser-side secret. |
+| 3 | AI tutor | Worker deployed; end-to-end verification pending | Proxy deployed, exact origins configured, model binding enabled, abuse controls/rate limits active, health check passing, and privacy notice verified. No browser-side secret. |
 | 4 | Cyber Lab | In progress on this branch | Local synthetic scenarios teach defensive triage, secure development, and incident response. No external target scanning or unauthorized activity. |
 | 5 | Challenges and achievements | Partial | Question bank is validated, score history is persistent, challenge rotation avoids immediate repeats, and XP/badges derive from verifiable completions. |
 | 6 | Technical Library | In progress on this branch | Searchable glossary is deduplicated, definitions are reviewed, references are attached to deeper guides, and stale material can be revised. |
@@ -41,11 +41,12 @@
 - Expand the searchable technical glossary.
 - Add local Regex Tester, UTF-8-aware Base64 encoder/decoder, and UUID generator.
 - Enforce the AI proxy's body-size limit against the actual request bytes and reject malformed/non-JSON requests cleanly.
-- Keep cloud accounts, sync, public community, admin privileges, AI deployment, and signed release builds explicitly blocked until their required infrastructure and owner settings are available.
+- Add a Worker-side 20 requests / 60 seconds per client-IP rate-limit binding for chat. Cloudflare documents this limiter as approximate per data-center location, not a strict global cap.
+- Keep cloud accounts, sync, public community, admin privileges, production AI configuration changes, and signed release builds gated on their required infrastructure and owner settings. The AI Worker is already deployed; the remaining gate is verifying the app's real production origin and deploying the reviewed update.
 
 ## Required owner-side work before public release
 
-1. Deploy the Worker from `workers/ai-proxy`, enable its Workers AI binding, configure only the production site origin and the real Capacitor origin, and add Cloudflare rate limiting. The repository alone cannot prove deployment.
+1. The Worker is already deployed and its Workers AI binding is active. Verify the live health/chat flow from the real production site and Capacitor app origins, confirm the allowlist, then deploy the reviewed Worker update with the new rate-limit binding. Do not expose the endpoint publicly without an origin check and rate control.
 2. Choose an account/database provider before implementing remote accounts or syncing. Do not put credentials in the frontend or commit secrets.
 3. Decide whether the first release remains local-first and unsigned/debug-only, or whether a signed release pipeline is required. Signing secrets must be configured in GitHub Actions secrets, never committed.
 4. Run manual Android smoke tests on a real device, including import/export, editor preview, keyboard behavior, and offline startup.
