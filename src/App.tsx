@@ -26,7 +26,7 @@ const readExamHistory = (): ExamAttempt[] => {
     const value: unknown = JSON.parse(localStorage.getItem('codeverse-exam-history-v1') ?? '[]')
     if (!Array.isArray(value)) return []
     return value.filter((item): item is ExamAttempt => !!item && typeof item === 'object' &&
-      typeof item.id === 'string' && typeof item.courseId === 'string' &&
+      typeof item.id === 'string' && typeof item.courseId === 'string' && (item.courseId === 'all' || languageCourses.some(course => course.id === item.courseId)) &&
       typeof item.score === 'number' && Number.isInteger(item.score) && item.score >= 0 &&
       typeof item.total === 'number' && Number.isInteger(item.total) && item.total > 0 &&
       item.score <= item.total && typeof item.completedAt === 'number' && Number.isFinite(item.completedAt)
@@ -37,7 +37,7 @@ const readExamHistory = (): ExamAttempt[] => {
 const readActivityDays = (): string[] => {
   try {
     const value: unknown = JSON.parse(localStorage.getItem('codeverse-activity-days-v1') ?? '[]')
-    return Array.isArray(value) ? Array.from(new Set(value.filter((item): item is string => typeof item === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(item)))).slice(-365) : []
+    return Array.isArray(value) ? Array.from(new Set(value.filter((item): item is string => typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item)))).slice(-365) : []
   } catch { return [] }
 }
 
@@ -351,7 +351,7 @@ function App() {
       anchor.click()
       anchor.remove()
       window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-      setBackupMessage('تم إنشاء ملف النسخة الاحتياطية للملاحظات ومقاطع الكود.')
+      setBackupMessage('تم إنشاء نسخة احتياطية للملاحظات والمقاطع والمشاريع والتقدم وسجل الاختبارات.')
     } catch {
       setBackupMessage('تعذر إنشاء النسخة الاحتياطية.')
     }
@@ -423,7 +423,7 @@ function App() {
         'completedAt' in item && typeof item.completedAt === 'number' && Number.isFinite(item.completedAt),
       ).slice(0, 100)
       const importedActivityDays = backup.version === 5
-        ? Array.from(new Set((backup.activityDays as unknown[]).filter((item): item is string => typeof item === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(item)))).slice(-365)
+        ? Array.from(new Set((backup.activityDays as unknown[]).filter((item): item is string => typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item)))).slice(-365)
         : []
       const importedProjects = rawProjects.filter((item): item is WorkspaceProject =>
         !!item &&
