@@ -67,7 +67,7 @@ const inspectSource = (file: StudioFile | null): EditorDiagnostic[] => {
   if (file.language === 'HTML') {
     const voidTags = new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr'])
     const stack: string[] = []
-    for (const match of source.matchAll(/<\\/?([a-zA-Z][\\w:-]*)\\b[^>]*>/g)) {
+    for (const match of source.matchAll(/<\/?([a-zA-Z][\w:-]*)\b[^>]*>/g)) {
       const token = match[0], tag = (match[1] ?? '').toLowerCase()
       if (token.startsWith('</')) { const last = stack.pop(); if (last !== tag) return [{ severity: 'warning', message: `وسم الإغلاق </${tag}> لا يطابق ${last ? `<${last}>` : 'أي وسم مفتوح'}.` }] }
       else if (!token.endsWith('/>') && !voidTags.has(tag)) stack.push(tag)
