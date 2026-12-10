@@ -112,7 +112,7 @@ export default {
     }
 
     const contentType = request.headers.get('content-type') ?? ''
-    if (!/^application\\/json(?:\\s*;|$)/i.test(contentType.trim())) {
+    if (!/^application\/json(?:\s*;|$)/i.test(contentType.trim())) {
       return json({ error: 'Content-Type must be application/json.' }, 415, origin)
     }
 
