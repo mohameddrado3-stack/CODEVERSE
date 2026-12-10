@@ -119,7 +119,7 @@ test('rejects oversized streamed bodies even without a Content-Length header', a
   assert.equal(request.headers.has('content-length'), false)
   const response = await worker.fetch(request, env)
   assert.equal(response.status, 413)
-  assert.equal(cancelled, false)
+  assert.equal(cancelled, true)
   assert.equal(calls.ai.length, 0)
 })
 
