@@ -39,7 +39,7 @@ const readBoundedBody = async (request: Request, maxBytes: number): Promise<{ bo
       if (result.done) break
       totalBytes += result.value.byteLength
       if (totalBytes > maxBytes) {
-        await reader.cancel()
+        try { await reader.cancel() } catch { /* Preserve the size-limit result even if cancellation fails. */ }
         return { error: 'too-large' }
       }
       chunks.push(result.value)
