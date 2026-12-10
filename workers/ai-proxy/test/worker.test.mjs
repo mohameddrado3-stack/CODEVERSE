@@ -109,7 +109,7 @@ test('rejects oversized streamed bodies even without a Content-Length header', a
   let cancelled = false
   const stream = new ReadableStream({
     start(controller) {
-      controller.enqueue(new Uint8Array(40001))
+      controller.enqueue(new Uint8Array(120001))
     },
     cancel() {
       cancelled = true
@@ -155,10 +155,22 @@ test('rejects a conversation whose last message is not from the learner', async 
   assert.equal(calls.ai.length, 0)
 })
 
+test('rejects conversations that exceed the total character limit', async () => {
+  const { env, calls } = makeEnv()
+  const response = await worker.fetch(makeRequest('/chat', {
+    body: JSON.stringify({ messages: [
+      { role: 'assistant', content: 'a'.repeat(14000) },
+      { role: 'user', content: 'b'.repeat(10001) },
+    ] }),
+  }), env)
+  assert.equal(response.status, 413)
+  assert.equal(calls.ai.length, 0)
+})
+
 test('rejects an individual message that exceeds the per-message limit', async () => {
   const { env, calls } = makeEnv()
   const response = await worker.fetch(makeRequest('/chat', {
-    body: JSON.stringify({ messages: [{ role: 'user', content: 'x'.repeat(6001) }] }),
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'x'.repeat(14001) }] }),
   }), env)
   assert.equal(response.status, 400)
   assert.equal(calls.ai.length, 0)
