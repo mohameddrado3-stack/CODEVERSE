@@ -61,5 +61,8 @@ jobs:
       - name: Typecheck Worker
         run: npm run typecheck
 
+      - name: Test Worker request handling
+        run: npm test
+
       - name: Package Worker without deploying
         run: npm run build
