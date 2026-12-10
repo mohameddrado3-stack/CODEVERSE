@@ -147,7 +147,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
     const listener = (event: MessageEvent) => {
       if (event.source !== frameRef.current?.contentWindow) return
       if (!event.data || event.data.type !== 'codeverse-console') return
-      setOutput(current => (current === 'جاري التنفيذ...' ? '' : current) + '\n' + String(event.data.value).slice(0, 4000))
+      setOutput(current => (current.startsWith('جاري التنفيذ داخل إطار معزول') ? '' : current) + '\n' + String(event.data.value).slice(0, 4000))
     }
     window.addEventListener('message', listener)
     return () => window.removeEventListener('message', listener)
