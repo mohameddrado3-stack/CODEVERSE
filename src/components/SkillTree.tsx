@@ -1,4 +1,4 @@
-import { CheckCircle2, Circle, Flag, LockKeyhole } from 'lucide-react'
+import { CheckCircle2, Flag, LockKeyhole } from 'lucide-react'
 
 type SkillTreeProps = {
   course: { name: string; lessons: Array<{ id: string }> }
