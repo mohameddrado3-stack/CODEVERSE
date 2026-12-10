@@ -58,7 +58,7 @@ const inspectSource = (file: StudioFile | null): EditorDiagnostic[] => {
   if (!file) return []
   const source = file.content
   if (file.language === 'JavaScript') {
-    try { new Function(source); return [] } catch (error) { return [{ severity: 'error', message: error instanceof Error ? error.message : 'Syntax error' }] }
+    return [{ severity: 'info', message: 'الفحص النحوي الكامل غير مفعّل هنا. استخدم التشغيل المعزول للتحقق من الكود ورؤية أخطاء التنفيذ.' }]
   }
   if (file.language === 'CSS') {
     const opens = (source.match(/{/g) ?? []).length, closes = (source.match(/}/g) ?? []).length
