@@ -11,7 +11,7 @@ interface Env {
       temperature: number
     }): Promise<unknown>
   }
-  APP_ORIGINS: string
+  APP_ORIGINS?: string
   AI_MODEL?: string
 }
 
@@ -43,7 +43,7 @@ const json = (body: unknown, status = 200, origin = '') => new Response(JSON.str
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const origin = request.headers.get('Origin') ?? ''
-    const allowedOrigins = (env.APP_ORIGINS ?? '').split(',').map(value => value.trim()).filter(Boolean)
+    const allowedOrigins = (env.APP_ORIGINS ?? 'https://floot.com,https://localhost,capacitor://localhost,http://localhost:5173,http://127.0.0.1:5173').split(',').map(value => value.trim()).filter(Boolean)
     if (!origin || !allowedOrigins.includes(origin)) return json({ error: 'Origin not allowed.' }, 403)
 
     if (request.method === 'OPTIONS') {
