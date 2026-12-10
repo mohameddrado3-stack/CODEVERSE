@@ -236,11 +236,11 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
         'const format = value => { try { return typeof value === "string" ? value : JSON.stringify(value) ?? String(value) } catch { return String(value) } };',
         'const emit = (level, values) => self.postMessage({ type: "log", value: level + values.map(format).join(" ") });',
         'const console = { log: (...values) => emit("", values), info: (...values) => emit("", values), warn: (...values) => emit("WARN: ", values), error: (...values) => emit("ERROR: ", values) };',
-        'try {',
+        'self.addEventListener("unhandledrejection", event => self.postMessage({ type: "error", value: "Unhandled rejection: " + String(event.reason) }));',
+        '(async () => { try {',
         activeFile.content,
         'self.postMessage({ type: "done" });',
-        '} catch (error) { self.postMessage({ type: "error", value: error && error.name ? error.name + ": " + error.message : String(error) }); }',
-        'self.addEventListener("unhandledrejection", event => self.postMessage({ type: "error", value: "Unhandled rejection: " + String(event.reason) }));',
+        '} catch (error) { self.postMessage({ type: "error", value: error && error.name ? error.name + ": " + error.message : String(error) }); } })();',
       ].join('\n')
       const safeWorkerSource = JSON.stringify(workerSource).replace(/</g, '\\u003c')
       const runnerScript =
