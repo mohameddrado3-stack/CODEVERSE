@@ -221,7 +221,9 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
       const withJs = withCss.includes('</body>') ? withCss.replace('</body>', '<script>' + safeScript(js) + '</script></body>') : withCss + '<script>' + safeScript(js) + '</script>'
       const securedDocument = /<head\b[^>]*>/i.test(withJs)
         ? withJs.replace(/<head\b[^>]*>/i, head => head + policyMeta)
-        : withJs.replace(/<html\b[^>]*>/i, htmlTag => htmlTag + '<head>' + policyMeta + '</head>')
+        : /<html\b[^>]*>/i.test(withJs)
+          ? withJs.replace(/<html\b[^>]*>/i, htmlTag => htmlTag + '<head>' + policyMeta + '</head>')
+          : policyMeta + withJs
       previewStartedAt.current = performance.now()
       setPreviewTime(null)
       setPreviewDocument(securedDocument)
