@@ -121,8 +121,10 @@ export default {
     }
 
     const boundedBody = await readBoundedBody(request, 40000)
-    if (boundedBody.error === 'too-large') return json({ error: 'Request is too large.' }, 413, origin)
-    if (boundedBody.error === 'unreadable') return json({ error: 'Request body could not be read as valid UTF-8.' }, 400, origin)
+    if ('error' in boundedBody) {
+      if (boundedBody.error === 'too-large') return json({ error: 'Request is too large.' }, 413, origin)
+      return json({ error: 'Request body could not be read as valid UTF-8.' }, 400, origin)
+    }
     const rawBody = boundedBody.body
 
     try {
