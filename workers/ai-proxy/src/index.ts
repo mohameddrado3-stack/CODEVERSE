@@ -111,7 +111,8 @@ export default {
       return json({ error: 'Rate limiting is temporarily unavailable. Please retry shortly.' }, 503, origin)
     }
 
-    if (!(request.headers.get('content-type') ?? '').toLowerCase().includes('application/json')) {
+    const contentType = request.headers.get('content-type') ?? ''
+    if (!/^application\\/json(?:\\s*;|$)/i.test(contentType.trim())) {
       return json({ error: 'Content-Type must be application/json.' }, 415, origin)
     }
 
@@ -133,6 +134,9 @@ export default {
         body = JSON.parse(rawBody) as { messages?: unknown }
       } catch {
         return json({ error: 'Request body must contain valid JSON.' }, 400, origin)
+      }
+      if (!body || typeof body !== 'object' || Array.isArray(body)) {
+        return json({ error: 'Request body must be a JSON object.' }, 400, origin)
       }
       if (!Array.isArray(body.messages) || body.messages.length < 1 || body.messages.length > 12) {
         return json({ error: 'Send between 1 and 12 messages.' }, 400, origin)
