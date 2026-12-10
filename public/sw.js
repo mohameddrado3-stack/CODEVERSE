@@ -39,7 +39,10 @@ self.addEventListener('fetch', event => {
         if (response.ok) await cache.put(request, response.clone())
         return response
       } catch {
-        return await cache.match(request) || await cache.match('/')
+        return (await cache.match(request)) || (await cache.match('/')) || new Response(
+          '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Offline</title><body style="font:16px system-ui;padding:24px;background:#10151f;color:#edf3f8"><h1>You are offline</h1><p>Open CODEVERSE once while connected to the internet to save the app shell for offline use.</p></body></html>',
+          { status: 503, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } },
+        )
       }
     })())
     return
