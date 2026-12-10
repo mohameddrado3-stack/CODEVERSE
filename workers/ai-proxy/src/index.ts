@@ -67,11 +67,32 @@ export default {
       return json({ error: 'Not found.' }, 404, origin)
     }
 
+    if (!(request.headers.get('content-type') ?? '').toLowerCase().includes('application/json')) {
+      return json({ error: 'Content-Type must be application/json.' }, 415, origin)
+    }
+
     const declaredLength = Number(request.headers.get('content-length') ?? '0')
-    if (declaredLength > 40000) return json({ error: 'Request is too large.' }, 413, origin)
+    if (Number.isFinite(declaredLength) && declaredLength > 40000) {
+      return json({ error: 'Request is too large.' }, 413, origin)
+    }
+
+    let rawBody = ''
+    try {
+      rawBody = await request.text()
+    } catch {
+      return json({ error: 'Request body could not be read.' }, 400, origin)
+    }
+    if (new TextEncoder().encode(rawBody).byteLength > 40000) {
+      return json({ error: 'Request is too large.' }, 413, origin)
+    }
 
     try {
-      const body = await request.json() as { messages?: unknown }
+      let body: { messages?: unknown }
+      try {
+        body = JSON.parse(rawBody) as { messages?: unknown }
+      } catch {
+        return json({ error: 'Request body must contain valid JSON.' }, 400, origin)
+      }
       if (!Array.isArray(body.messages) || body.messages.length < 1 || body.messages.length > 12) {
         return json({ error: 'Send between 1 and 12 messages.' }, 400, origin)
       }
