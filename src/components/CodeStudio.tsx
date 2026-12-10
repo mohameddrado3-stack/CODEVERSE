@@ -213,23 +213,35 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
     const htmlFile = activeProject.files.find(file => file.language === 'HTML' || file.name.endsWith('.html'))
     const css = activeProject.files.filter(file => file.language === 'CSS' || file.name.endsWith('.css')).map(file => file.content).join('\n')
     const js = activeProject.files.filter(file => file.language === 'JavaScript' || file.name.endsWith('.js')).map(file => file.content).join('\n')
+    const policyMeta = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src \'none\'; frame-src \'none\'; object-src \'none\'; form-action \'none\'; base-uri \'none\;">'
+
     if (activeFile.language === 'HTML' || htmlFile) {
       const html = htmlFile?.content ?? activeFile.content
       const withCss = html.includes('</head>') ? html.replace('</head>', '<style>' + safeStyle(css) + '</style></head>') : '<style>' + safeStyle(css) + '</style>' + html
       const withJs = withCss.includes('</body>') ? withCss.replace('</body>', '<script>' + safeScript(js) + '</script></body>') : withCss + '<script>' + safeScript(js) + '</script>'
+      const securedDocument = /<head\b[^>]*>/i.test(withJs)
+        ? withJs.replace(/<head\b[^>]*>/i, head => head + policyMeta)
+        : withJs.replace(/<html\b[^>]*>/i, htmlTag => htmlTag + '<head>' + policyMeta + '</head>')
       previewStartedAt.current = performance.now()
       setPreviewTime(null)
-      setPreviewDocument(withJs)
+      setPreviewDocument(securedDocument)
       setActiveTab('preview')
-      setOutput('تم تحديث المعاينة داخل إطار معزول. لا يُسمح للكود بالوصول إلى بيانات التطبيق.')
+      setOutput('تم تحديث المعاينة داخل إطار معزول. طلبات الشبكة الخارجية والوصول إلى بيانات التطبيق محظوران.')
       return
     }
     if (activeFile.language === 'JavaScript') {
-      const source = JSON.stringify(activeFile.content)
-      const documentHtml = '<!doctype html><html><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\';"></head><body style="margin:0;padding:16px;background:#081320;color:#dcece8;font:14px monospace"><pre id="output">Running...</pre><script>' +
-        'const out=document.getElementById("output");const send=(value)=>parent.postMessage({type:"codeverse-console",value:String(value)},"*");const safeConsole={log:(...v)=>send(v.join(" ")),info:(...v)=>send(v.join(" ")),warn:(...v)=>send("WARN: "+v.join(" ")),error:(...v)=>send("ERROR: "+v.join(" "))};try{new Function("console",' + source + ')(safeConsole);out.textContent="Execution finished. See console output above.";}catch(error){out.textContent=error.name+": "+error.message;send(error.name+": "+error.message);}' +
+      const runnerScript =
+        'const out=document.getElementById("output");' +
+        'const send=(value)=>parent.postMessage({type:"codeverse-console",value:String(value)},"*");' +
+        'const safeConsole={log:(...v)=>send(v.join(" ")),info:(...v)=>send(v.join(" ")),warn:(...v)=>send("WARN: "+v.join(" ")),error:(...v)=>send("ERROR: "+v.join(" "))};' +
+        'window.console=safeConsole;' +
+        'try {\n' + safeScript(activeFile.content) + '\n' +
+        'out.textContent="Execution finished. See console output above."; ' +
+        '} catch(error) { out.textContent=error.name+": "+error.message; send(error.name+": "+error.message); }'
+      const documentHtml = '<!doctype html><html><head><meta charset="UTF-8">' + policyMeta + '</head><body style="margin:0;padding:16px;background:#081320;color:#dcece8;font:14px monospace"><pre id="output">Running...</pre><script>' +
+        runnerScript +
         '<\/script></body></html>'
-      setOutput('جاري التنفيذ...')
+      setOutput('جاري التنفيذ داخل إطار معزول...')
       previewStartedAt.current = performance.now()
       setPreviewTime(null)
       setPreviewDocument(documentHtml)
