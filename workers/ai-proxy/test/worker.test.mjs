@@ -123,6 +123,27 @@ test('rejects oversized streamed bodies even without a Content-Length header', a
   assert.equal(calls.ai.length, 0)
 })
 
+test('rejects JSON values that are valid syntax but not request objects', async t => {
+  for (const body of ['null', '[]', '"text"', '42']) {
+    await t.test(body, async () => {
+      const { env, calls } = makeEnv()
+      const response = await worker.fetch(makeRequest('/chat', { body }), env)
+      assert.equal(response.status, 400)
+      assert.equal(calls.ai.length, 0)
+    })
+  }
+})
+
+test('rejects Content-Type values that only begin with application/json', async () => {
+  const { env, calls } = makeEnv()
+  const response = await worker.fetch(makeRequest('/chat', {
+    contentType: 'application/jsonp',
+    body: JSON.stringify(validBody),
+  }), env)
+  assert.equal(response.status, 415)
+  assert.equal(calls.ai.length, 0)
+})
+
 test('rejects malformed JSON', async () => {
   const { env, calls } = makeEnv()
   const response = await worker.fetch(makeRequest('/chat', { body: '{"messages":' }), env)
