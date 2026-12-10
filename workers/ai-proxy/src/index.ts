@@ -28,6 +28,35 @@ const SYSTEM_PROMPT = [
   'Respond in the same language as the learner. For Arabic, use clear Egyptian-friendly Modern Standard Arabic.',
 ].join(' ')
 
+const readBoundedBody = async (request: Request, maxBytes: number): Promise<{ body: string } | { error: 'too-large' | 'unreadable' }> => {
+  if (!request.body) return { body: '' }
+  const reader = request.body.getReader()
+  const chunks: Uint8Array[] = []
+  let totalBytes = 0
+  try {
+    while (true) {
+      const result = await reader.read()
+      if (result.done) break
+      totalBytes += result.value.byteLength
+      if (totalBytes > maxBytes) {
+        await reader.cancel()
+        return { error: 'too-large' }
+      }
+      chunks.push(result.value)
+    }
+    const bytes = new Uint8Array(totalBytes)
+    let offset = 0
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset)
+      offset += chunk.byteLength
+    }
+    return { body: new TextDecoder('utf-8', { fatal: true }).decode(bytes) }
+  } catch {
+    try { await reader.cancel() } catch { /* The stream may already be closed. */ }
+    return { error: 'unreadable' }
+  }
+}
+
 const json = (body: unknown, status = 200, origin = '') => new Response(JSON.stringify(body), {
   status,
   headers: {
@@ -74,19 +103,9 @@ export default {
     try {
       const rateLimit = await env.CHAT_RATE_LIMITER.limit({ key: clientAddress })
       if (!rateLimit.success) {
-        return new Response(JSON.stringify({ error: 'Too many requests. Please try again in a minute.' }), {
-          status: 429,
-          headers: {
-            'content-type': 'application/json; charset=utf-8',
-            'cache-control': 'no-store',
-            'retry-after': '60',
-            'x-content-type-options': 'nosniff',
-            'access-control-allow-origin': origin,
-            'access-control-allow-methods': 'POST, OPTIONS',
-            'access-control-allow-headers': 'Content-Type',
-            'vary': 'Origin',
-          },
-        })
+        const limited = json({ error: 'Too many requests. Please try again in a minute.' }, 429, origin)
+        limited.headers.set('retry-after', '60')
+        return limited
       }
     } catch {
       return json({ error: 'Rate limiting is temporarily unavailable. Please retry shortly.' }, 503, origin)
@@ -101,15 +120,10 @@ export default {
       return json({ error: 'Request is too large.' }, 413, origin)
     }
 
-    let rawBody = ''
-    try {
-      rawBody = await request.text()
-    } catch {
-      return json({ error: 'Request body could not be read.' }, 400, origin)
-    }
-    if (new TextEncoder().encode(rawBody).byteLength > 40000) {
-      return json({ error: 'Request is too large.' }, 413, origin)
-    }
+    const boundedBody = await readBoundedBody(request, 40000)
+    if (boundedBody.error === 'too-large') return json({ error: 'Request is too large.' }, 413, origin)
+    if (boundedBody.error === 'unreadable') return json({ error: 'Request body could not be read as valid UTF-8.' }, 400, origin)
+    const rawBody = boundedBody.body
 
     try {
       let body: { messages?: unknown }
