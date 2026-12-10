@@ -116,11 +116,11 @@ export default {
     }
 
     const declaredLength = Number(request.headers.get('content-length') ?? '0')
-    if (Number.isFinite(declaredLength) && declaredLength > 40000) {
+    if (Number.isFinite(declaredLength) && declaredLength > 120000) {
       return json({ error: 'Request is too large.' }, 413, origin)
     }
 
-    const boundedBody = await readBoundedBody(request, 40000)
+    const boundedBody = await readBoundedBody(request, 120000)
     if ('error' in boundedBody) {
       if (boundedBody.error === 'too-large') return json({ error: 'Request is too large.' }, 413, origin)
       return json({ error: 'Request body could not be read as valid UTF-8.' }, 400, origin)
@@ -145,7 +145,7 @@ export default {
         }
         const role = item.role
         const content = item.content
-        if ((role !== 'user' && role !== 'assistant') || typeof content !== 'string' || !content.trim() || content.length > 6000) {
+        if ((role !== 'user' && role !== 'assistant') || typeof content !== 'string' || !content.trim() || content.length > 14000) {
           return json({ error: 'Message role or content is invalid.' }, 400, origin)
         }
         totalLength += content.length
