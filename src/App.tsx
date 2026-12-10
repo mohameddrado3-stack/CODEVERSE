@@ -8,6 +8,7 @@ import CyberLab from './components/CyberLab'
 import DeveloperTools from './components/DeveloperTools'
 import SkillTree from './components/SkillTree'
 import { technicalGlossary as libraryItems } from './data/technical-glossary'
+import ProgressCenter, { type ExamAttempt } from './components/ProgressCenter'
 import {
   Activity, ArrowLeft, ArrowUpLeft, BookOpen, Bot, Braces,
   Check, ChevronLeft, Code2, Compass, Copy, Cpu, FileJson, GraduationCap,
@@ -19,6 +20,32 @@ type PageId = 'home' | 'academy' | 'cyber' | 'studio' | 'tools' | 'ai' | 'challe
 type Note = { id: string; text: string; createdAt: number }
 type Snippet = { id: string; title: string; language: string; code: string; createdAt: number }
 type WorkspaceProject = { id: string; name: string; stack: string; description: string; status: 'active' | 'completed'; createdAt: number }
+
+const readExamHistory = (): ExamAttempt[] => {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem('codeverse-exam-history-v1') ?? '[]')
+    if (!Array.isArray(value)) return []
+    return value.filter((item): item is ExamAttempt => !!item && typeof item === 'object' &&
+      typeof item.id === 'string' && typeof item.courseId === 'string' &&
+      typeof item.score === 'number' && Number.isInteger(item.score) && item.score >= 0 &&
+      typeof item.total === 'number' && Number.isInteger(item.total) && item.total > 0 &&
+      item.score <= item.total && typeof item.completedAt === 'number' && Number.isFinite(item.completedAt)
+    ).slice(0, 100)
+  } catch { return [] }
+}
+
+const readActivityDays = (): string[] => {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem('codeverse-activity-days-v1') ?? '[]')
+    return Array.isArray(value) ? Array.from(new Set(value.filter((item): item is string => typeof item === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(item)))).slice(-365) : []
+  } catch { return [] }
+}
+
+const getCairoDateKey = () => {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date())
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]))
+  return values.year + '-' + values.month + '-' + values.day
+}
 
 const navigation: { id: PageId; title: string; icon: typeof Compass }[] = [
   { id: 'home', title: 'الرئيسية', icon: Compass },
@@ -70,6 +97,8 @@ function App() {
   const [answers, setAnswers] = useState<number[]>([])
   const [examCourse, setExamCourse] = useState('all')
   const [questions, setQuestions] = useState<AssessmentQuestion[]>(() => createExam('all'))
+  const [examHistory, setExamHistory] = useState<ExamAttempt[]>(readExamHistory)
+  const [activityDays, setActivityDays] = useState<string[]>(readActivityDays)
   const [notes, setNotes] = useState<Note[]>(() => {
     try {
       const saved = localStorage.getItem('codeverse-notes-v1')
@@ -116,6 +145,14 @@ function App() {
       window.removeEventListener('keydown', handleKeyDown)
     }
   }, [menuOpen])
+
+  useEffect(() => {
+    try { localStorage.setItem('codeverse-exam-history-v1', JSON.stringify(examHistory.slice(0, 100))) } catch { return }
+  }, [examHistory])
+
+  useEffect(() => {
+    try { localStorage.setItem('codeverse-activity-days-v1', JSON.stringify(activityDays.slice(-365))) } catch { return }
+  }, [activityDays])
 
   useEffect(() => {
     try {
@@ -281,6 +318,11 @@ function App() {
     setBackupMessage('تم حفظ المشروع على هذا الجهاز.')
   }
 
+  const recordLearningActivity = () => {
+    const today = getCairoDateKey()
+    setActivityDays(current => current.includes(today) ? current : [...current, today].sort().slice(-365))
+  }
+
   const toggleProjectStatus = (id: string) => {
     setProjects((current) => current.map((project) => project.id === id
       ? { ...project, status: project.status === 'active' ? 'completed' : 'active' }
@@ -291,12 +333,14 @@ function App() {
     try {
       const payload = {
         format: 'CODEVERSE_BACKUP',
-        version: 4,
+        version: 5,
         exportedAt: new Date().toISOString(),
         notes,
         snippets,
         projects,
         completedLessons,
+        examHistory,
+        activityDays,
       }
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
       const url = URL.createObjectURL(blob)
@@ -322,8 +366,8 @@ function App() {
       if (!parsed || typeof parsed !== 'object' || !('format' in parsed) || !('version' in parsed) || !('notes' in parsed)) {
         throw new Error('صيغة الملف غير صحيحة.')
       }
-      const backup = parsed as { format: unknown; version: unknown; notes: unknown; snippets?: unknown; projects?: unknown; completedLessons?: unknown }
-      if (backup.format !== 'CODEVERSE_BACKUP' || (backup.version !== 1 && backup.version !== 2 && backup.version !== 3 && backup.version !== 4) || !Array.isArray(backup.notes)) {
+      const backup = parsed as { format: unknown; version: unknown; notes: unknown; snippets?: unknown; projects?: unknown; completedLessons?: unknown; examHistory?: unknown; activityDays?: unknown }
+      if (backup.format !== 'CODEVERSE_BACKUP' || (backup.version !== 1 && backup.version !== 2 && backup.version !== 3 && backup.version !== 4 && backup.version !== 5) || !Array.isArray(backup.notes)) {
         throw new Error('ملف النسخة الاحتياطية غير مدعوم.')
       }
       if (backup.version >= 2 && !Array.isArray(backup.snippets)) {
@@ -332,8 +376,11 @@ function App() {
       if (backup.version >= 3 && !Array.isArray(backup.projects)) {
         throw new Error('ملف النسخة لا يحتوي على قائمة مشاريع صالحة.')
       }
-      if (backup.version === 4 && !Array.isArray(backup.completedLessons)) {
+      if (backup.version >= 4 && !Array.isArray(backup.completedLessons)) {
         throw new Error('ملف النسخة لا يحتوي على تقدم تعلّم صالح.')
+      }
+      if (backup.version === 5 && (!Array.isArray(backup.examHistory) || !Array.isArray(backup.activityDays))) {
+        throw new Error('ملف النسخة لا يحتوي على سجل التقدم والإنجازات صالح.')
       }
       const importedNotes = backup.notes.filter((item): item is Note =>
         !!item &&
@@ -363,8 +410,20 @@ function App() {
       ).slice(0, 200)
       const rawProjects = backup.version >= 3 ? backup.projects as unknown[] : []
       const knownLessonIds = new Set(languageCourses.flatMap((course) => course.lessons.map((lesson) => lesson.id)))
-      const importedProgress = backup.version === 4
+      const importedProgress = backup.version >= 4
         ? (backup.completedLessons as unknown[]).filter((id): id is string => typeof id === 'string' && knownLessonIds.has(id))
+        : []
+      const rawAttempts = backup.version === 5 ? backup.examHistory as unknown[] : []
+      const importedAttempts = rawAttempts.filter((item): item is ExamAttempt =>
+        !!item && typeof item === 'object' &&
+        'id' in item && typeof item.id === 'string' &&
+        'courseId' in item && typeof item.courseId === 'string' &&
+        'score' in item && typeof item.score === 'number' && Number.isInteger(item.score) && item.score >= 0 &&
+        'total' in item && typeof item.total === 'number' && Number.isInteger(item.total) && item.total > 0 && item.score <= item.total &&
+        'completedAt' in item && typeof item.completedAt === 'number' && Number.isFinite(item.completedAt),
+      ).slice(0, 100)
+      const importedActivityDays = backup.version === 5
+        ? Array.from(new Set((backup.activityDays as unknown[]).filter((item): item is string => typeof item === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(item)))).slice(-365)
         : []
       const importedProjects = rawProjects.filter((item): item is WorkspaceProject =>
         !!item &&
@@ -406,7 +465,12 @@ function App() {
         return Array.from(byId.values()).sort((a, b) => b.createdAt - a.createdAt).slice(0, 100)
       })
       setCompletedLessons((current) => Array.from(new Set([...current, ...importedProgress])))
-      setBackupMessage(`تم استيراد ${importedNotes.length} ملاحظة و${importedSnippets.length} مقطع كود و${importedProjects.length} مشروع و${importedProgress.length} درس مكتمل.`)
+      setExamHistory(current => [...importedAttempts, ...current].reduce((items, attempt) => {
+        if (!items.some(item => item.id === attempt.id)) items.push(attempt)
+        return items
+      }, [] as ExamAttempt[]).sort((a, b) => b.completedAt - a.completedAt).slice(0, 100))
+      setActivityDays(current => Array.from(new Set([...current, ...importedActivityDays])).sort().slice(-365))
+      setBackupMessage(`تم استيراد ${importedNotes.length} ملاحظة و${importedSnippets.length} مقطع كود و${importedProjects.length} مشروع و${importedProgress.length} درس مكتمل و${importedAttempts.length} اختبار.`)
     } catch (error) {
       setBackupMessage(error instanceof Error ? error.message : 'تعذر قراءة ملف النسخة الاحتياطية.')
     } finally {
@@ -426,6 +490,21 @@ function App() {
   }
 
   const restartQuiz = () => startExam(examCourse)
+
+  const advanceExam = () => {
+    if (questionIndex === questions.length - 1) {
+      const attempt: ExamAttempt = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        courseId: examCourse,
+        score: answers.reduce((total, answer, index) => total + (answer === questions[index]?.answer ? 1 : 0), 0),
+        total: questions.length,
+        completedAt: Date.now(),
+      }
+      setExamHistory(current => [attempt, ...current].slice(0, 100))
+      recordLearningActivity()
+    }
+    setQuestionIndex(current => current + 1)
+  }
 
   const score = answers.reduce((total, answer, index) => total + (answer === questions[index]?.answer ? 1 : 0), 0)
   const quizFinished = questionIndex >= questions.length
@@ -518,6 +597,7 @@ function App() {
                   <small>في مساحة عملك</small>
                 </article>
               </section>
+              <ProgressCenter completedLessons={completedLessons.length} examHistory={examHistory} activityDays={activityDays} />
 
               <section className="welcome-row">
                 <div><span className="section-kicker">اكتشف إمكانياتك</span><h2>كل أدواتك في مكان واحد<span>.</span></h2><p>اختار نقطة البداية، والباقي هيتبني خطوة بخطوة.</p></div>
@@ -608,6 +688,7 @@ function App() {
                                 {lessonAnswer === lesson.quiz.answer && (
                                   <button className="primary-button" onClick={() => {
                                     setCompletedLessons((current) => current.includes(lesson.id) ? current : [...current, lesson.id])
+                                    recordLearningActivity()
                                     setLessonOpen(false)
                                     setLessonAnswer(null)
                                   }}>{completedLessons.includes(lesson.id) ? 'تم تسجيل إكمال الدرس' : 'تسجيل الدرس كمكتمل'} <Check size={15} /></button>
@@ -736,7 +817,7 @@ function App() {
                     <div className="quiz-progress"><i style={{ width: `${(answers.length / questions.length) * 100}%` }} /></div>
                     <h2>{questions[questionIndex].question}</h2>
                     <div className="answer-list">{questions[questionIndex].options.map((option, index) => <button key={option} className={answers.length > questionIndex && answers[questionIndex] === index ? 'answer-option selected' : 'answer-option'} onClick={() => chooseAnswer(index)} disabled={answers.length > questionIndex}><span>{String.fromCharCode(65 + index)}</span>{option}</button>)}</div>
-                    {answers.length > questionIndex && <div className="answer-feedback"><strong>{answers[questionIndex] === questions[questionIndex].answer ? 'إجابة صحيحة' : 'مش الإجابة الصحيحة'}</strong><p>{questions[questionIndex].explanation}</p><button className="primary-button" onClick={() => setQuestionIndex((current) => current + 1)}>{questionIndex === questions.length - 1 ? "عرض النتيجة" : "السؤال التالي"} <ArrowLeft size={15} /></button></div>}
+                    {answers.length > questionIndex && <div className="answer-feedback"><strong>{answers[questionIndex] === questions[questionIndex].answer ? 'إجابة صحيحة' : 'مش الإجابة الصحيحة'}</strong><p>{questions[questionIndex].explanation}</p><button className="primary-button" onClick={advanceExam}>{questionIndex === questions.length - 1 ? "عرض النتيجة" : "السؤال التالي"} <ArrowLeft size={15} /></button></div>}
                   </>
                 ) : (
                   <div className="quiz-result">
