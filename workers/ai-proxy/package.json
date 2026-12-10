@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "wrangler dev",
     "typecheck": "tsc --noEmit --pretty",
-    "build": "wrangler deploy --dry-run"
+    "build": "wrangler deploy --dry-run",
+    "test": "npm run test:runtime",
+    "test:runtime": "tsc -p tsconfig.test.json && node --test test/*.test.mjs"
   },
   "devDependencies": {
     "typescript": "5.8.3",
