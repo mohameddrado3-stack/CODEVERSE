@@ -213,7 +213,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
     const htmlFile = activeProject.files.find(file => file.language === 'HTML' || file.name.endsWith('.html'))
     const css = activeProject.files.filter(file => file.language === 'CSS' || file.name.endsWith('.css')).map(file => file.content).join('\n')
     const js = activeProject.files.filter(file => file.language === 'JavaScript' || file.name.endsWith('.js')).map(file => file.content).join('\n')
-    const policyMeta = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none';">`
+    const policyMeta = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none';">`
 
     if (activeFile.language === 'HTML' || htmlFile) {
       const html = htmlFile?.content ?? activeFile.content
@@ -232,18 +232,32 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
       return
     }
     if (activeFile.language === 'JavaScript') {
+      const workerSource = [
+        'const format = value => { try { return typeof value === "string" ? value : JSON.stringify(value) ?? String(value) } catch { return String(value) } };',
+        'const emit = (level, values) => self.postMessage({ type: "log", value: level + values.map(format).join(" ") });',
+        'const console = { log: (...values) => emit("", values), info: (...values) => emit("", values), warn: (...values) => emit("WARN: ", values), error: (...values) => emit("ERROR: ", values) };',
+        'try {',
+        activeFile.content,
+        'self.postMessage({ type: "done" });',
+        '} catch (error) { self.postMessage({ type: "error", value: error && error.name ? error.name + ": " + error.message : String(error) }); }',
+        'self.addEventListener("unhandledrejection", event => self.postMessage({ type: "error", value: "Unhandled rejection: " + String(event.reason) }));',
+      ].join('\n')
+      const safeWorkerSource = JSON.stringify(workerSource).replace(/</g, '\\u003c')
       const runnerScript =
         'const out=document.getElementById("output");' +
         'const send=(value)=>parent.postMessage({type:"codeverse-console",value:String(value)},"*");' +
-        'const safeConsole={log:(...v)=>send(v.join(" ")),info:(...v)=>send(v.join(" ")),warn:(...v)=>send("WARN: "+v.join(" ")),error:(...v)=>send("ERROR: "+v.join(" "))};' +
-        'window.console=safeConsole;' +
-        'try {\n' + safeScript(activeFile.content) + '\n' +
-        'out.textContent="Execution finished. See console output above."; ' +
-        '} catch(error) { out.textContent=error.name+": "+error.message; send(error.name+": "+error.message); }'
-      const documentHtml = '<!doctype html><html><head><meta charset="UTF-8">' + policyMeta + '</head><body style="margin:0;padding:16px;background:#081320;color:#dcece8;font:14px monospace"><pre id="output">Running...</pre><script>' +
+        'const blob=new Blob([' + safeWorkerSource + '],{type:"text/javascript"});' +
+        'const workerUrl=URL.createObjectURL(blob);' +
+        'const worker=new Worker(workerUrl);' +
+        'let stopped=false;let settleTimer=0;' +
+        'const finish=()=>{if(stopped)return;stopped=true;clearTimeout(hardTimeout);clearTimeout(settleTimer);worker.terminate();URL.revokeObjectURL(workerUrl);};' +
+        'const hardTimeout=setTimeout(()=>{finish();out.textContent="Execution stopped after the 2.5 second safety limit.";send("Execution stopped after the 2.5 second safety limit.");},2500);' +
+        'worker.onmessage=(event)=>{const data=event.data||{};if(data.type==="log"){send(data.value);}else if(data.type==="done"){out.textContent="Execution finished. Short asynchronous tasks may still complete.";settleTimer=setTimeout(finish,700);}else if(data.type==="error"){out.textContent=String(data.value||"Execution error.");send(data.value||"Execution error.");finish();}};' +
+        'worker.onerror=(event)=>{out.textContent="Worker error: "+event.message;send("Worker error: "+event.message);finish();};'
+      const documentHtml = '<!doctype html><html><head><meta charset="UTF-8">' + policyMeta + '</head><body style="margin:0;padding:16px;background:#081320;color:#dcece8;font:14px monospace"><pre id="output">Running in a timed worker...</pre><script>' +
         runnerScript +
-        '<\/script></body></html>'
-      setOutput('جاري التنفيذ داخل إطار معزول...')
+        '<\\/script></body></html>'
+      setOutput('جاري التنفيذ داخل إطار عامل بمهلة أمان...')
       previewStartedAt.current = performance.now()
       setPreviewTime(null)
       setPreviewDocument(documentHtml)
