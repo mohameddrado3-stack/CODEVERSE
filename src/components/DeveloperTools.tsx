@@ -59,7 +59,7 @@ export default function DeveloperTools() {
     const timeout = window.setTimeout(() => {
       finish()
       setRegexError('النمط استغرق وقتًا أطول من الحد الآمن. بسّطه ثم أعد المحاولة.')
-    }, 350)
+    }, 1200)
 
     worker.onmessage = event => {
       const result = event.data as { matches?: RegexMatch[]; error?: string }
@@ -96,12 +96,18 @@ export default function DeveloperTools() {
     }
   }
 
-  const createUuid = () => setUuid(typeof crypto.randomUUID === 'function'
-    ? crypto.randomUUID()
-    : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, value => {
-      const random = Math.random() * 16 | 0
-      return (value === 'x' ? random : (random & 3 | 8)).toString(16)
-    }))
+  const createUuid = () => {
+    const cryptoApi = globalThis.crypto
+    if (typeof cryptoApi.randomUUID === 'function') {
+      setUuid(cryptoApi.randomUUID())
+      return
+    }
+    const bytes = cryptoApi.getRandomValues(new Uint8Array(16))
+    bytes[6] = (bytes[6] & 0x0f) | 0x40
+    bytes[8] = (bytes[8] & 0x3f) | 0x80
+    const hex = Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('')
+    setUuid(`${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`)
+  }
 
   return (
     <section className="developer-tools-extra" aria-labelledby="developer-tools-extra-title">
