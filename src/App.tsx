@@ -4,6 +4,10 @@ import { courseLibraryById } from './data/course-library'
 import { assessmentQuestions, type AssessmentQuestion } from './data/full-assessment-bank'
 import CodeStudio from './components/CodeStudio'
 import AIAssistant from './components/AIAssistant'
+import CyberLab from './components/CyberLab'
+import DeveloperTools from './components/DeveloperTools'
+import SkillTree from './components/SkillTree'
+import { technicalGlossary as libraryItems } from './data/technical-glossary'
 import {
   Activity, ArrowLeft, ArrowUpLeft, BookOpen, Bot, Braces,
   Check, ChevronLeft, Code2, Compass, Copy, Cpu, FileJson, GraduationCap,
@@ -36,19 +40,6 @@ const sections = [
   { page: 'ai' as const, icon: Bot, title: 'مساعد الذكاء الاصطناعي', description: 'مساحة مخصصة لمساعد برمجي ذكي', tag: 'اسأل', color: 'violet' },
   { page: 'challenges' as const, icon: Trophy, title: 'التحديات والمسابقات', description: 'اختبر مهاراتك وتدرّج في مستوياتك', tag: 'تحدَّ', color: 'gold' },
   { page: 'library' as const, icon: BookOpen, title: 'المكتبة التقنية', description: 'مراجع وتوثيق ومفاهيم في مكان واحد', tag: 'اكتشف', color: 'pink' },
-]
-
-const libraryItems = [
-  { term: 'API', category: 'تطوير', definition: 'واجهة تتيح لبرنامج أن يطلب بيانات أو وظائف من برنامج أو خدمة أخرى وفق قواعد محددة.' },
-  { term: 'Backend', category: 'تطوير', definition: 'الجزء الذي يعمل خلف الواجهة ويتولى منطق التطبيق والبيانات والعمليات على الخادم.' },
-  { term: 'Frontend', category: 'تطوير', definition: 'الجزء الذي يتفاعل معه المستخدم مباشرة، مثل الصفحات والأزرار والنماذج.' },
-  { term: 'HTTP', category: 'شبكات', definition: 'بروتوكول يُستخدم لتبادل الطلبات والاستجابات بين العملاء والخوادم على الويب.' },
-  { term: 'DNS', category: 'شبكات', definition: 'نظام يترجم أسماء النطاقات إلى عناوين IP يمكن للأجهزة استخدامها للوصول إلى الخدمات.' },
-  { term: 'Git', category: 'أدوات', definition: 'نظام لإدارة إصدارات الملفات وتتبع التغييرات والعمل على فروع مختلفة.' },
-  { term: 'JSON', category: 'بيانات', definition: 'صيغة نصية خفيفة لتبادل البيانات، تعتمد على أزواج المفاتيح والقيم والمصفوفات.' },
-  { term: 'Authentication', category: 'أمن', definition: 'عملية التحقق من هوية المستخدم أو النظام قبل منحه حق الوصول.' },
-  { term: 'Encryption', category: 'أمن', definition: 'تحويل البيانات إلى صيغة غير مقروءة دون مفتاح أو وسيلة فك مناسبة.' },
-  { term: 'Database', category: 'بيانات', definition: 'نظام منظم لتخزين البيانات وإدارتها واسترجاعها.' },
 ]
 
 const createExam = (courseId: string): AssessmentQuestion[] => {
@@ -632,6 +623,7 @@ function App() {
                       <button className="back-link" onClick={() => setSelectedTrack(null)}><ArrowLeft size={16} /> كل المسارات</button>
                       <div className="course-detail-heading"><span className="feature-tag">{selectedCourse.category.toUpperCase()} · {selectedCourse.level}</span><h2>{selectedCourse.name}</h2><p className="muted-copy">{selectedCourse.description}</p></div>
                       <div className="info-callout"><strong>المتطلبات:</strong> {selectedCourse.prerequisites}</div>
+                      <SkillTree course={selectedCourse} completedLessonIds={completedLessons} />
                       <h3 className="subheading">المنهج التفصيلي للمسار</h3>
                       <div className="course-module-list">
                         {(courseLibraryById[selectedCourse.id]?.modules ?? []).map((module, moduleIndex) => (
@@ -699,7 +691,8 @@ function App() {
                 <article className="cyber-card"><div className="feature-icon orange"><Code2 size={22} /></div><h2>أمن تطبيقات الويب</h2><p>افهم التحقق من المدخلات وإدارة الجلسات ومبادئ التطوير الآمن.</p><span>تطوير آمن</span></article>
                 <article className="cyber-card"><div className="feature-icon gold"><Activity size={22} /></div><h2>المراقبة والاستجابة</h2><p>قراءة السجلات، ملاحظة الأنشطة غير المعتادة، وتوثيق الحوادث والتعامل معها.</p><span>استجابة للحوادث</span></article>
               </div>
-              <div className="info-callout">المختبرات العملية ستعمل على أمثلة محلية أو منصات تدريب مصرح بها. لا توجد حاليًا أدوات لفحص أهداف خارجية أو تنفيذ هجمات.</div>
+              <div className="info-callout">المختبرات العملية ستعمل على أمثلة محلية أو منصات تدريب مصرح بها. لا توجد أدوات لفحص أهداف خارجية أو تنفيذ هجمات.</div>
+              <CyberLab />
             </section>
           )}
 
@@ -716,7 +709,8 @@ function App() {
                 {jsonError && <div className="error-message">JSON غير صالح: {jsonError}</div>}
                 {jsonOutput && <div className="output-wrap"><div className="output-heading"><span>النتيجة</span><button className="copy-button" onClick={() => copyText(jsonOutput, 'تم النسخ')}><Copy size={14} /> {copyState || 'نسخ'}</button></div><pre className="code-output" dir="ltr">{jsonOutput}</pre></div>}
               </div>
-              <div className="future-strip"><Sparkles size={18} /><div><strong>أدوات قادمة</strong><p>محول الوحدات، مولّد ألوان CSS، وفاحص التعبيرات المنتظمة. لم نعرضها كأدوات جاهزة قبل تنفيذها.</p></div></div>
+              <DeveloperTools />
+              <div className="future-strip"><Sparkles size={18} /><div><strong>أدوات قادمة</strong><p>محول الوحدات ومولّد ألوان CSS. الأدوات المعروضة هنا تعمل محليًا داخل المتصفح.</p></div></div>
             </section>
           )}
 
