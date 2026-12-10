@@ -4,7 +4,7 @@ import { oneDark } from '@codemirror/theme-one-dark'
 import { LanguageDescription } from '@codemirror/language'
 import { languages } from '@codemirror/language-data'
 import type { Extension } from '@codemirror/state'
-import { Check, Code2, Download, FilePlus2, FolderPlus, Play, Plus, Trash2, Upload, X } from 'lucide-react'
+import { ArrowRight, Check, Code2, Download, FilePlus2, FolderPlus, Play, Plus, Trash2, Upload, X } from 'lucide-react'
 
 type StudioFile = { id: string; name: string; language: string; content: string }
 type StudioProject = { id: string; name: string; language: string; files: StudioFile[]; activeFileId: string; updatedAt: number }
@@ -52,7 +52,32 @@ const readProjects = (): StudioProject[] => {
 const safeStyle = (value: string) => value.replace(/<\/style/gi, '<\\/style')
 const safeScript = (value: string) => value.replace(/<\/script/gi, '<\\/script')
 
-export default function CodeStudio() {
+type CodeStudioProps = { onBackToLesson?: () => void }
+type EditorDiagnostic = { severity: 'error' | 'warning' | 'info'; message: string }
+const inspectSource = (file: StudioFile | null): EditorDiagnostic[] => {
+  if (!file) return []
+  const source = file.content
+  if (file.language === 'JavaScript') {
+    try { new Function(source); return [] } catch (error) { return [{ severity: 'error', message: error instanceof Error ? error.message : 'Syntax error' }] }
+  }
+  if (file.language === 'CSS') {
+    const opens = (source.match(/{/g) ?? []).length, closes = (source.match(/}/g) ?? []).length
+    return opens === closes ? [] : [{ severity: 'error', message: opens > closes ? 'يوجد قوس { بلا إغلاق }.' : 'يوجد قوس } زائد.' }]
+  }
+  if (file.language === 'HTML') {
+    const voidTags = new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr'])
+    const stack: string[] = []
+    for (const match of source.matchAll(/<\/?([a-zA-Z][\w:-]*)\b[^>]*>/g)) {
+      const token = match[0], tag = (match[1] ?? '').toLowerCase()
+      if (token.startsWith('</')) { const last = stack.pop(); if (last !== tag) return [{ severity: 'warning', message: `وسم الإغلاق </${tag}> لا يطابق ${last ? `<${last}>` : 'أي وسم مفتوح'}.` }] }
+      else if (!token.endsWith('/>') && !voidTags.has(tag)) stack.push(tag)
+    }
+    return stack.length ? [{ severity: 'warning', message: `وسم <${stack[stack.length - 1]}> لم يتم إغلاقه.` }] : []
+  }
+  return [{ severity: 'info', message: 'الفحص المتقدم غير مفعّل لهذه اللغة؛ الكتابة والتلوين متاحان.' }]
+}
+
+export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
   const [projects, setProjects] = useState<StudioProject[]>(readProjects)
   const [activeProjectId, setActiveProjectId] = useState(() => localStorage.getItem(LAST_PROJECT_KEY) ?? '')
   const [language, setLanguage] = useState('JavaScript')
@@ -63,6 +88,8 @@ export default function CodeStudio() {
   const [previewDocument, setPreviewDocument] = useState('')
   const [activeTab, setActiveTab] = useState<'console' | 'preview'>('console')
   const [notice, setNotice] = useState('')
+  const [previewTime, setPreviewTime] = useState<number | null>(null)
+  const previewStartedAt = useRef<number | null>(null)
   const [showFileForm, setShowFileForm] = useState(false)
   const [newFileName, setNewFileName] = useState('')
   const frameRef = useRef<HTMLIFrameElement>(null)
@@ -70,6 +97,7 @@ export default function CodeStudio() {
 
   const activeProject = projects.find(project => project.id === activeProjectId) ?? null
   const activeFile = activeProject?.files.find(file => file.id === activeProject.activeFileId) ?? activeProject?.files[0] ?? null
+  const diagnostics = useMemo(() => inspectSource(activeFile), [activeFile?.id, activeFile?.content, activeFile?.language])
 
   useEffect(() => {
     try {
@@ -189,6 +217,8 @@ export default function CodeStudio() {
       const html = htmlFile?.content ?? activeFile.content
       const withCss = html.includes('</head>') ? html.replace('</head>', '<style>' + safeStyle(css) + '</style></head>') : '<style>' + safeStyle(css) + '</style>' + html
       const withJs = withCss.includes('</body>') ? withCss.replace('</body>', '<script>' + safeScript(js) + '</script></body>') : withCss + '<script>' + safeScript(js) + '</script>'
+      previewStartedAt.current = performance.now()
+      setPreviewTime(null)
       setPreviewDocument(withJs)
       setActiveTab('preview')
       setOutput('تم تحديث المعاينة داخل إطار معزول. لا يُسمح للكود بالوصول إلى بيانات التطبيق.')
@@ -200,6 +230,8 @@ export default function CodeStudio() {
         'const out=document.getElementById("output");const send=(value)=>parent.postMessage({type:"codeverse-console",value:String(value)},"*");const safeConsole={log:(...v)=>send(v.join(" ")),info:(...v)=>send(v.join(" ")),warn:(...v)=>send("WARN: "+v.join(" ")),error:(...v)=>send("ERROR: "+v.join(" "))};try{new Function("console",' + source + ')(safeConsole);out.textContent="Execution finished. See console output above.";}catch(error){out.textContent=error.name+": "+error.message;send(error.name+": "+error.message);}' +
         '<\/script></body></html>'
       setOutput('جاري التنفيذ...')
+      previewStartedAt.current = performance.now()
+      setPreviewTime(null)
       setPreviewDocument(documentHtml)
       setActiveTab('console')
       return
@@ -241,7 +273,7 @@ export default function CodeStudio() {
 
   return (
     <section className="content-page code-studio-page">
-      <div className="page-heading"><span className="section-kicker">CODEVERSE IDE</span><h1>المحرر الرئيسي<span>.</span></h1><p>بيئة كتابة مشاريع متعددة الملفات، مع حفظ تلقائي محلي ومعاينة آمنة لمشاريع الويب.</p></div>
+      <div className="page-heading studio-page-heading"><div><span className="section-kicker">CODEVERSE IDE</span><h1>المحرر الرئيسي<span>.</span></h1><p>بيئة كتابة مشاريع متعددة الملفات، مع حفظ تلقائي محلي ومعاينة آمنة لمشاريع الويب.</p></div>{onBackToLesson && <button type="button" className="studio-back-lesson" onClick={onBackToLesson}><ArrowRight size={16} /> الرجوع إلى الدرس</button>}</div>
       <div className="studio-layout">
         <aside className="studio-project-rail">
           <div className="studio-rail-head"><div><strong>مشاريعي</strong><small>{projects.length} مشروع محفوظ</small></div><button type="button" className="studio-square-button" onClick={() => setShowNewProject(true)} aria-label="مشروع جديد"><Plus size={17} /></button></div>
@@ -260,8 +292,9 @@ export default function CodeStudio() {
             <div className="studio-toolbar"><div className="studio-project-title"><span className="studio-live-dot" /><div><strong>{activeProject.name}</strong><small>{activeProject.language} · {activeProject.files.length} ملفات</small></div></div><div className="studio-toolbar-actions"><button type="button" className="studio-tool-button" onClick={exportProject}><Download size={14} /> تصدير</button><button type="button" className="studio-run-button" onClick={runCode}><Play size={14} fill="currentColor" /> تشغيل / معاينة</button></div></div>
             <div className="studio-filebar"><div className="studio-tabs">{activeProject.files.map(file => <button type="button" key={file.id} className={'studio-file-tab ' + (file.id === activeFile?.id ? 'active' : '')} onClick={() => selectFile(file.id)}><span className="studio-file-dot" />{file.name}{activeProject.files.length > 1 && <span className="studio-file-remove" role="button" aria-label={'حذف ' + file.name} onClick={event => { event.stopPropagation(); deleteFile(file.id) }}><X size={11} /></span>}</button>)}</div><button type="button" className="studio-add-file" onClick={() => setShowFileForm(true)}><FilePlus2 size={14} /> ملف</button></div>
             {activeFile && <div className="studio-editor-wrap" dir="ltr"><CodeMirror value={activeFile.content} height="430px" theme={oneDark} extensions={editorExtensions} onChange={updateActiveFile} basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true, highlightActiveLineGutter: true, autocompletion: true, bracketMatching: true, closeBrackets: true }} /> </div>}
-            <div className="studio-output"><div className="studio-output-head"><div><Code2 size={16} /><strong>منطقة التشغيل</strong><span className="studio-output-state">Sandbox</span></div><div className="studio-output-tabs"><button type="button" className={activeTab === 'console' ? 'active' : ''} onClick={() => setActiveTab('console')}>Console</button><button type="button" className={activeTab === 'preview' ? 'active' : ''} onClick={() => setActiveTab('preview')}>Preview</button><button type="button" onClick={() => { setOutput('تم مسح المخرجات.'); setPreviewDocument('') }}><Trash2 size={12} /></button></div></div>
-              {activeTab === 'console' ? <pre className="studio-console" dir="ltr">{output}</pre> : <iframe ref={frameRef} className="studio-preview" title="معاينة المشروع داخل بيئة معزولة" sandbox="allow-scripts" referrerPolicy="no-referrer" srcDoc={previewDocument || '<!doctype html><html><body style="background:#0b1725;color:#dcece8;font:14px system-ui;padding:20px">اضغط تشغيل / معاينة لعرض مشروعك.</body></html>'} />}
+            <div className="studio-diagnostics" role="status"><div className="studio-diagnostics-head"><strong>فحص الكود المبدئي</strong><span className={diagnostics.some(item => item.severity === 'error') ? 'has-errors' : diagnostics.some(item => item.severity === 'warning') ? 'has-warnings' : diagnostics.some(item => item.severity === 'info') ? 'has-info' : 'is-clean'}>{diagnostics.some(item => item.severity === 'error') ? 'يوجد خطأ' : diagnostics.some(item => item.severity === 'warning') ? 'يحتاج مراجعة' : diagnostics.some(item => item.severity === 'info') ? 'فحص محدود' : 'لا توجد أخطاء ظاهرة'}</span></div>{diagnostics.map((item, index) => <p className={'studio-diagnostic-item ' + item.severity} key={index}>{item.message}</p>)}<small>الفحص المبدئي لا يغني عن تشغيل البرنامج أو المترجم الحقيقي.</small></div>
+            <div className="studio-output"><div className="studio-output-head"><div><Code2 size={16} /><strong>منطقة التشغيل</strong><span className="studio-output-state">Sandbox</span>{previewTime !== null && <span className="studio-render-time">العارض: {previewTime} ms</span>}</div><div className="studio-output-tabs"><button type="button" className={activeTab === 'console' ? 'active' : ''} onClick={() => setActiveTab('console')}>Console</button><button type="button" className={activeTab === 'preview' ? 'active' : ''} onClick={() => setActiveTab('preview')}>Preview</button><button type="button" onClick={() => { setOutput('تم مسح المخرجات.'); setPreviewDocument('') }}><Trash2 size={12} /></button></div></div>
+              {activeTab === 'console' ? <pre className="studio-console" dir="ltr">{output}</pre> : <iframe ref={frameRef} className="studio-preview" title="معاينة المشروع داخل بيئة معزولة" sandbox="allow-scripts" referrerPolicy="no-referrer" onLoad={() => { if (previewStartedAt.current !== null) { setPreviewTime(Math.max(0, Math.round(performance.now() - previewStartedAt.current))); previewStartedAt.current = null } }} srcDoc={previewDocument || '<!doctype html><html><body style="background:#0b1725;color:#dcece8;font:14px system-ui;padding:20px">اضغط تشغيل / معاينة لعرض مشروعك.</body></html>'} />}
             </div>
           </>}
         </div>

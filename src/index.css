@@ -2519,3 +2519,49 @@ label.import-button:focus-within {
 .module-linked-lessons button:hover, .module-linked-lessons button:focus-visible { border-color: rgba(112, 231, 209, .35); outline: none; }
 .module-linked-lessons button span { flex: 1; font-size: 12px; }
 .module-linked-lessons button small { color: var(--mint); font-size: 10px; }
+
+
+/* CODEVERSE visual system — complete palette refresh */
+:root { color-scheme: dark; --bg:#10151f; --panel:#1a2230; --muted:#a5afbd; --line:rgba(185,199,220,.15); --mint:#f2a65a; --accent:#f2a65a; }
+html,body { background:#10151f; color:#f4f1eb; }
+body { background:radial-gradient(ellipse at 12% 0%,rgba(71,94,135,.18),transparent 36%),#10151f; }
+.sidebar { background:#151d29; border-color:rgba(190,203,221,.14); }
+.profile-card,.search-box,.tool-panel,.detail-panel,.stat-card,.feature-card,.course-module,.lesson-practice-card,.ai-chat-shell,.studio-project-rail,.studio-workbench,.workspace-card,.library-card,.exam-card { background:linear-gradient(145deg,#202b3a,#192331); border-color:rgba(190,203,221,.14); color:#f4f1eb; }
+.nav-item { color:#aab5c4; }
+.nav-item:hover,.nav-item.active { background:rgba(242,166,90,.12); color:#ffc17e; }
+.nav-item.active .active-mark { background:#f2a65a; }
+.brand-mark { color:#1c2028; background:linear-gradient(145deg,#ffd08c,#e98b4d); box-shadow:0 7px 24px rgba(242,166,90,.18); }
+.brand strong span,.breadcrumb span,.section-kicker,.feature-tag,.welcome-row h2 span,.hero h1 span,.hero .eyebrow,.feature-card:hover .card-arrow { color:#ffc17e; }
+.hero { background:radial-gradient(ellipse at 77% 35%,#3b465e 0%,#283348 35%,#202b3c 70%,#1a2432 100%); border-color:rgba(242,166,90,.28); }
+.eyebrow { background:rgba(242,166,90,.12); border-color:rgba(242,166,90,.25); }
+.core { color:#ffd08c; background:linear-gradient(145deg,#5c4b3d,#303748); border-color:rgba(242,166,90,.45); box-shadow:0 0 65px rgba(242,166,90,.13),inset 0 0 24px rgba(242,166,90,.08); }
+.float-card { color:#ffd08c; background:#283548; border-color:rgba(242,166,90,.28); }
+.primary-button,.studio-run-button { color:#211a15; background:linear-gradient(135deg,#ffd08c,#ed9a5a); box-shadow:0 7px 24px rgba(242,166,90,.18); }
+.secondary-button,.help-button,.back-link { color:#ffc17e; }
+.feature-icon.mint,.stat-icon.mint { color:#ffd08c; background:rgba(242,166,90,.13); }
+.feature-icon.blue,.stat-icon.blue { color:#9fc2ff; background:rgba(94,145,218,.15); }
+.feature-icon.orange,.stat-icon.orange { color:#ffad8c; background:rgba(235,126,95,.15); }
+.feature-icon.gold,.stat-icon.gold { color:#f4d58a; background:rgba(219,180,92,.14); }
+.feature-icon.violet { color:#c4b2ff; background:rgba(142,116,213,.14); }
+.feature-icon.pink { color:#f5a9c8; background:rgba(220,112,159,.14); }
+.topbar { background:rgba(16,21,31,.88); border-color:rgba(190,203,221,.12); }
+.feature-card:hover,.module-linked-lessons button:hover { border-color:rgba(242,166,90,.42); }
+.lesson-code,.code-output,.studio-console { background:#101722; border-color:rgba(190,203,221,.14); }
+.module-linked-lessons { background:rgba(242,166,90,.055); border-color:rgba(242,166,90,.18); }
+.module-linked-lessons button { background:rgba(18,25,36,.86); }
+.module-linked-lessons button small { color:#ffc17e; }
+.lesson-mistakes { background:rgba(242,166,90,.07); border-color:rgba(242,166,90,.22); }
+.studio-page-heading { display:flex; align-items:center; justify-content:space-between; gap:18px; }
+.studio-back-lesson { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; padding:0 15px; border:1px solid rgba(242,166,90,.36); border-radius:11px; background:rgba(242,166,90,.1); color:#ffd08c; font:inherit; font-size:12px; font-weight:800; }
+.studio-back-lesson:hover { background:rgba(242,166,90,.17); }
+.studio-diagnostics { margin:12px 0 16px; padding:13px 15px; border:1px solid var(--line); border-radius:12px; background:#182231; color:#e8edf4; }
+.studio-diagnostics-head { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:12px; }
+.studio-diagnostics-head span { font-size:11px; font-weight:800; }
+.studio-diagnostics-head .has-errors,.studio-diagnostic-item.error { color:#ff8e8e; }
+.studio-diagnostics-head .has-warnings,.studio-diagnostic-item.warning { color:#ffd08c; }
+.studio-diagnostics-head .is-clean { color:#a5d6a7; }
+.studio-diagnostics-head .has-info,.studio-diagnostic-item.info { color:#9fc2ff; }
+.studio-diagnostic-item { margin:9px 0 0; font-size:12px; line-height:1.7; }
+.studio-diagnostics>small { display:block; margin-top:8px; color:#9caabd; font-size:10px; }
+.studio-render-time { margin-inline-start:9px; color:#ffd08c; font-size:10px; }
+@media(max-width:680px){.studio-page-heading{align-items:stretch;flex-direction:column}.studio-back-lesson{align-self:flex-start}.topbar{background:rgba(16,21,31,.96)}}

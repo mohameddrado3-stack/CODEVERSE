@@ -1,10 +1,10 @@
 name = "codeverse-ai-proxy"
 main = "src/index.ts"
-compatibility_date = "2026-12-09"
+compatibility_date = "2026-12-10"
 
 [ai]
 binding = "AI"
 
 [vars]
-AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"
-APP_ORIGINS = "https://YOUR-CODEVERSE-DOMAIN,capacitor://localhost,http://localhost:5173,http://127.0.0.1:5173"
+AI_MODEL = "@cf/qwen/qwen2.5-coder-32b-instruct"
+APP_ORIGINS = "https://floot.com,https://localhost,capacitor://localhost,http://localhost:5173,http://127.0.0.1:5173"

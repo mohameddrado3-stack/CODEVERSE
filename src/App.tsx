@@ -70,6 +70,7 @@ function App() {
   const [lessonOpen, setLessonOpen] = useState(false)
   const [activeLessonId, setActiveLessonId] = useState<string | null>(null)
   const [lessonAnswer, setLessonAnswer] = useState<number | null>(null)
+  const [lessonReturn, setLessonReturn] = useState<{ track: string; lessonId: string } | null>(null)
   const [jsonInput, setJsonInput] = useState('{\n  "name": "CODEVERSE",\n  "version": 1,\n  "active": true\n}')
   const [jsonOutput, setJsonOutput] = useState('')
   const [jsonError, setJsonError] = useState('')
@@ -176,9 +177,22 @@ function App() {
     setSelectedTrack(null)
     setActiveLessonId(null)
     setLessonOpen(false)
+    if (page !== 'studio') setLessonReturn(null)
+  }
+
+  const returnToLesson = () => {
+    if (!lessonReturn) return
+    setActivePage('academy')
+    setSelectedTrack(lessonReturn.track)
+    setActiveLessonId(lessonReturn.lessonId)
+    setLessonOpen(true)
+    setLessonAnswer(null)
+    setLessonReturn(null)
+    setMenuOpen(false)
   }
 
   const openLessonInEditor = (language: string, fileName: string, code: string) => {
+    if (selectedTrack && activeLessonId) setLessonReturn({ track: selectedTrack, lessonId: activeLessonId })
     try {
       sessionStorage.setItem('codeverse-studio-pending', JSON.stringify({ language, fileName, code, title: language + ' lesson project' }))
     } catch {
@@ -689,7 +703,7 @@ function App() {
             </section>
           )}
 
-          {activePage === 'studio' && <CodeStudio />}
+          {activePage === 'studio' && <CodeStudio onBackToLesson={lessonReturn ? returnToLesson : undefined} />}
 
           {activePage === 'tools' && (
             <section className="content-page">
