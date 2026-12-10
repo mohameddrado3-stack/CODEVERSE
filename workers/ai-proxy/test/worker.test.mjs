@@ -110,7 +110,6 @@ test('rejects oversized streamed bodies even without a Content-Length header', a
   const stream = new ReadableStream({
     start(controller) {
       controller.enqueue(new Uint8Array(40001))
-      controller.close()
     },
     cancel() {
       cancelled = true
