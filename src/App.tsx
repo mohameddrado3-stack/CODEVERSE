@@ -70,9 +70,28 @@ const sections = [
   { page: 'library' as const, icon: BookOpen, title: 'المكتبة التقنية', description: 'مراجع وتوثيق ومفاهيم في مكان واحد', tag: 'اكتشف', color: 'pink' },
 ]
 
-const createExam = (courseId: string): AssessmentQuestion[] => {
+const RECENT_QUESTION_IDS_KEY = 'codeverse-recent-question-ids-v1'
+
+const readRecentQuestionIds = (): string[] => {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(RECENT_QUESTION_IDS_KEY) ?? '[]')
+    return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string').slice(-30) : []
+  } catch {
+    return []
+  }
+}
+
+const createExam = (courseId: string, recentIds: string[] = []): AssessmentQuestion[] => {
   const pool = courseId === 'all' ? assessmentQuestions : assessmentQuestions.filter((question) => question.courseId === courseId)
-  return [...pool].sort(() => Math.random() - 0.5).slice(0, Math.min(10, pool.length))
+  const required = Math.min(10, pool.length)
+  const unseen = pool.filter(question => !recentIds.includes(question.id))
+  const source = unseen.length >= required ? unseen : pool
+  const shuffled = [...source]
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1))
+    ;[shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]]
+  }
+  return shuffled.slice(0, required)
 }
 
 
@@ -418,7 +437,7 @@ function App() {
       const importedAttempts = rawAttempts.filter((item): item is ExamAttempt =>
         !!item && typeof item === 'object' &&
         'id' in item && typeof item.id === 'string' &&
-        'courseId' in item && typeof item.courseId === 'string' &&
+        'courseId' in item && typeof item.courseId === 'string' && (item.courseId === 'all' || languageCourses.some(course => course.id === item.courseId)) &&
         'score' in item && typeof item.score === 'number' && Number.isInteger(item.score) && item.score >= 0 &&
         'total' in item && typeof item.total === 'number' && Number.isInteger(item.total) && item.total > 0 && item.score <= item.total &&
         'completedAt' in item && typeof item.completedAt === 'number' && Number.isFinite(item.completedAt),
@@ -485,7 +504,14 @@ function App() {
 
   const startExam = (courseId = examCourse) => {
     setExamCourse(courseId)
-    setQuestions(createExam(courseId))
+    const recentIds = readRecentQuestionIds()
+    const nextQuestions = createExam(courseId, recentIds)
+    setQuestions(nextQuestions)
+    try {
+      localStorage.setItem(RECENT_QUESTION_IDS_KEY, JSON.stringify([...recentIds, ...nextQuestions.map(question => question.id)].slice(-30)))
+    } catch {
+      setBackupMessage('تعذر حفظ سجل تدوير الأسئلة، لكن الاختبار الحالي جاهز.')
+    }
     setQuestionIndex(0)
     setAnswers([])
   }
