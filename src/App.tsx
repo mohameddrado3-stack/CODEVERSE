@@ -9,6 +9,7 @@ import DeveloperTools from './components/DeveloperTools'
 import SkillTree from './components/SkillTree'
 import { technicalGlossary as libraryItems } from './data/technical-glossary'
 import ProgressCenter, { type ExamAttempt } from './components/ProgressCenter'
+import AlgorithmVisualizer from './components/AlgorithmVisualizer'
 import {
   Activity, ArrowLeft, ArrowUpLeft, BookOpen, Bot, Braces,
   Check, ChevronLeft, Code2, Compass, Copy, Cpu, FileJson, GraduationCap,
@@ -791,6 +792,7 @@ function App() {
                 {jsonOutput && <div className="output-wrap"><div className="output-heading"><span>النتيجة</span><button className="copy-button" onClick={() => copyText(jsonOutput, 'تم النسخ')}><Copy size={14} /> {copyState || 'نسخ'}</button></div><pre className="code-output" dir="ltr">{jsonOutput}</pre></div>}
               </div>
               <DeveloperTools />
+              <AlgorithmVisualizer />
               <div className="future-strip"><Sparkles size={18} /><div><strong>أدوات قادمة</strong><p>محول الوحدات ومولّد ألوان CSS. الأدوات المعروضة هنا تعمل محليًا داخل المتصفح.</p></div></div>
             </section>
           )}
