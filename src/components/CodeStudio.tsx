@@ -4,7 +4,7 @@ import { oneDark } from '@codemirror/theme-one-dark'
 import { LanguageDescription } from '@codemirror/language'
 import { languages } from '@codemirror/language-data'
 import type { Extension } from '@codemirror/state'
-import { ArrowRight, Check, Code2, Download, FilePlus2, FolderPlus, Play, Plus, Trash2, Upload, X } from 'lucide-react'
+import { ArrowRight, Check, Code2, Download, FilePlus2, FolderPlus, Play, Plus, Square, Trash2, Upload, X } from 'lucide-react'
 
 type StudioFile = { id: string; name: string; language: string; content: string }
 type StudioProject = { id: string; name: string; language: string; files: StudioFile[]; activeFileId: string; updatedAt: number }
@@ -89,10 +89,12 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
   const [activeTab, setActiveTab] = useState<'console' | 'preview'>('console')
   const [notice, setNotice] = useState('')
   const [previewTime, setPreviewTime] = useState<number | null>(null)
+  const [pythonBusy, setPythonBusy] = useState(false)
   const previewStartedAt = useRef<number | null>(null)
   const [showFileForm, setShowFileForm] = useState(false)
   const [newFileName, setNewFileName] = useState('')
   const frameRef = useRef<HTMLIFrameElement>(null)
+  const pythonWorkerRef = useRef<Worker | null>(null)
   const importRef = useRef<HTMLInputElement>(null)
 
   const activeProject = projects.find(project => project.id === activeProjectId) ?? null
@@ -153,6 +155,8 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
     return () => window.removeEventListener('message', listener)
   }, [])
 
+  useEffect(() => () => { pythonWorkerRef.current?.terminate() }, [])
+
   const updateProject = (updater: (project: StudioProject) => StudioProject) => {
     setProjects(current => current.map(project => project.id === activeProjectId ? updater({ ...project, updatedAt: Date.now() }) : project))
   }
@@ -208,8 +212,73 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
     }
   }
 
+  const stopPython = () => {
+    pythonWorkerRef.current?.terminate()
+    pythonWorkerRef.current = null
+    setPythonBusy(false)
+    setOutput('تم إيقاف تنفيذ Python.')
+  }
+
   const runCode = () => {
     if (!activeProject || !activeFile) return
+
+    if (activeFile.language === 'Python') {
+      const worker = pythonWorkerRef.current ?? new Worker(new URL('../workers/python.worker.ts', import.meta.url), { type: 'module' })
+      pythonWorkerRef.current = worker
+      setPythonBusy(true)
+      setActiveTab('console')
+      setPreviewDocument('')
+      setOutput('يتم تجهيز بيئة Python المضمنة. أول تشغيل قد يستغرق وقتًا إضافيًا...')
+      let finished = false
+      let executionTimer: number | null = null
+      const finish = (message: string, terminate = false) => {
+        if (finished) return
+        finished = true
+        window.clearTimeout(startupTimer)
+        if (executionTimer !== null) window.clearTimeout(executionTimer)
+        setPythonBusy(false)
+        setOutput(message)
+        if (terminate) {
+          worker.terminate()
+          if (pythonWorkerRef.current === worker) pythonWorkerRef.current = null
+        }
+      }
+      const startupTimer = window.setTimeout(() => finish('انتهت مهلة بدء Python بعد 60 ثانية. تحقق من ملفات Runtime ثم أعد المحاولة.', true), 60000)
+      worker.onmessage = event => {
+        const data = event.data as { type?: string; version?: string; stdout?: string; stderr?: string; result?: string; message?: string }
+        if (data.type === 'loading') {
+          setOutput('يتم تحميل مفسّر Python المحلي...')
+          return
+        }
+        if (data.type === 'ready') {
+          setOutput('بيئة Python جاهزة · ' + (data.version || 'Pyodide'))
+          return
+        }
+        if (data.type === 'running') {
+          window.clearTimeout(startupTimer)
+          executionTimer = window.setTimeout(() => finish('تم إيقاف التنفيذ تلقائيًا بعد 8 ثوانٍ لحماية التطبيق من المهام الطويلة.'), 8000)
+          setOutput('جاري تنفيذ الكود داخل Web Worker...')
+          return
+        }
+        if (data.type === 'complete') {
+          const sections = [
+            data.stdout ? 'STDOUT\n' + data.stdout : '',
+            data.stderr ? 'STDERR\n' + data.stderr : '',
+            data.result ? 'RESULT\n' + data.result : '',
+          ].filter(Boolean)
+          finish(sections.join('\n\n') || 'اكتمل التنفيذ. لم ينتج الكود مخرجات.')
+          return
+        }
+        if (data.type === 'error') finish('PYTHON ERROR\n' + (data.message || 'تعذر تنفيذ الكود.'))
+      }
+      worker.onerror = event => finish('تعذر تشغيل بيئة Python: ' + (event.message || 'Worker error'), true)
+      try {
+        worker.postMessage({ type: 'run', code: activeFile.content })
+      } catch (error) {
+        finish(error instanceof Error ? error.message : 'تعذر إرسال الكود إلى بيئة Python.', true)
+      }
+      return
+    }
     const htmlFile = activeProject.files.find(file => file.language === 'HTML' || file.name.endsWith('.html'))
     const css = activeProject.files.filter(file => file.language === 'CSS' || file.name.endsWith('.css')).map(file => file.content).join('\n')
     const js = activeProject.files.filter(file => file.language === 'JavaScript' || file.name.endsWith('.js')).map(file => file.content).join('\n')
@@ -317,7 +386,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
         </aside>
         <div className="studio-workbench">
           {!activeProject ? <div className="studio-welcome"><div className="studio-welcome-icon"><Code2 size={32} /></div><span className="section-kicker">YOUR DEVELOPMENT SPACE</span><h2>ابدأ مشروعك التالي</h2><p>أنشئ مشروعًا، اختر اللغة، اكتب ملفاتك، وسيتم حفظ التعديلات تلقائيًا على جهازك.</p><button type="button" className="primary-button" onClick={() => setShowNewProject(true)}><FolderPlus size={16} /> إنشاء مشروع</button></div> : <>
-            <div className="studio-toolbar"><div className="studio-project-title"><span className="studio-live-dot" /><div><strong>{activeProject.name}</strong><small>{activeProject.language} · {activeProject.files.length} ملفات</small></div></div><div className="studio-toolbar-actions"><button type="button" className="studio-tool-button" onClick={exportProject}><Download size={14} /> تصدير</button><button type="button" className="studio-run-button" onClick={runCode}><Play size={14} fill="currentColor" /> تشغيل / معاينة</button></div></div>
+            <div className="studio-toolbar"><div className="studio-project-title"><span className="studio-live-dot" /><div><strong>{activeProject.name}</strong><small>{activeProject.language} · {activeProject.files.length} ملفات</small></div></div><div className="studio-toolbar-actions"><button type="button" className="studio-tool-button" onClick={exportProject}><Download size={14} /> تصدير</button>{pythonBusy && <button type="button" className="studio-stop-button" onClick={stopPython}><Square size={13} fill="currentColor" /> إيقاف التنفيذ</button>}<button type="button" className="studio-run-button" onClick={runCode}><Play size={14} fill="currentColor" /> تشغيل / معاينة</button></div></div>
             <div className="studio-filebar"><div className="studio-tabs">{activeProject.files.map(file => <button type="button" key={file.id} className={'studio-file-tab ' + (file.id === activeFile?.id ? 'active' : '')} onClick={() => selectFile(file.id)}><span className="studio-file-dot" />{file.name}{activeProject.files.length > 1 && <span className="studio-file-remove" role="button" aria-label={'حذف ' + file.name} onClick={event => { event.stopPropagation(); deleteFile(file.id) }}><X size={11} /></span>}</button>)}</div><button type="button" className="studio-add-file" onClick={() => setShowFileForm(true)}><FilePlus2 size={14} /> ملف</button></div>
             {activeFile && <div className="studio-editor-wrap" dir="ltr"><CodeMirror value={activeFile.content} height="430px" theme={oneDark} extensions={editorExtensions} onChange={updateActiveFile} basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true, highlightActiveLineGutter: true, autocompletion: true, bracketMatching: true, closeBrackets: true }} /> </div>}
             <div className="studio-diagnostics" role="status"><div className="studio-diagnostics-head"><strong>فحص الكود المبدئي</strong><span className={diagnostics.some(item => item.severity === 'error') ? 'has-errors' : diagnostics.some(item => item.severity === 'warning') ? 'has-warnings' : diagnostics.some(item => item.severity === 'info') ? 'has-info' : 'is-clean'}>{diagnostics.some(item => item.severity === 'error') ? 'يوجد خطأ' : diagnostics.some(item => item.severity === 'warning') ? 'يحتاج مراجعة' : diagnostics.some(item => item.severity === 'info') ? 'فحص محدود' : 'لا توجد أخطاء ظاهرة'}</span></div>{diagnostics.map((item, index) => <p className={'studio-diagnostic-item ' + item.severity} key={index}>{item.message}</p>)}<small>الفحص المبدئي لا يغني عن تشغيل البرنامج أو المترجم الحقيقي.</small></div>
