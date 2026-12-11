@@ -8,8 +8,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#10151f",
-  "theme_color": "#10151f",
+  "background_color": "#0b111a",
+  "theme_color": "#0b111a",
   "icons": [
     {
       "src": "/codeverse-icon.svg",
