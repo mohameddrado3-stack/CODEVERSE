@@ -70,15 +70,15 @@ jobs:
               android:height="108dp"
               android:viewportWidth="108"
               android:viewportHeight="108">
-              <path android:fillColor="#0C1C2C" android:pathData="M18,18h72v72h-72z" />
-              <path android:strokeColor="#57E7F0" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="@android:color/transparent" android:pathData="M43,35L29,54L43,73M65,35L79,54L65,73" />
-              <path android:strokeColor="#8CF4D1" android:strokeWidth="4.5" android:strokeLineCap="round" android:fillColor="@android:color/transparent" android:pathData="M54,29L54,79M44,54L64,54" />
-              <path android:fillColor="#8CF4D1" android:pathData="M54,19L58,28L67,32L58,36L54,45L50,36L41,32L50,28Z" />
+              <path android:fillColor="#172b3b" android:pathData="M18,18h72v72h-72z" />
+              <path android:strokeColor="#56D7C6" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="@android:color/transparent" android:pathData="M43,35L29,54L43,73M65,35L79,54L65,73" />
+              <path android:strokeColor="#F0B86D" android:strokeWidth="4.5" android:strokeLineCap="round" android:fillColor="@android:color/transparent" android:pathData="M54,29L54,79M44,54L64,54" />
+              <path android:fillColor="#F0B86D" android:pathData="M54,19L58,28L67,32L58,36L54,45L50,36L41,32L50,28Z" />
           </vector>
           EOF
           cat > android/app/src/main/res/values/codeverse_icon_colors.xml <<'EOF'
           <resources>
-              <color name="codeverse_launcher_background">#07111F</color>
+              <color name="codeverse_launcher_background">#09131F</color>
           </resources>
           EOF
           cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
@@ -99,11 +99,11 @@ jobs:
               android:height="48dp"
               android:viewportWidth="108"
               android:viewportHeight="108">
-              <path android:fillColor="#07111F" android:pathData="M0,0h108v108h-108z" />
-              <path android:fillColor="#0C1C2C" android:pathData="M18,18h72v72h-72z" />
-              <path android:strokeColor="#57E7F0" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="@android:color/transparent" android:pathData="M43,35L29,54L43,73M65,35L79,54L65,73" />
-              <path android:strokeColor="#8CF4D1" android:strokeWidth="4.5" android:strokeLineCap="round" android:fillColor="@android:color/transparent" android:pathData="M54,29L54,79M44,54L64,54" />
-              <path android:fillColor="#8CF4D1" android:pathData="M54,19L58,28L67,32L58,36L54,45L50,36L41,32L50,28Z" />
+              <path android:fillColor="#09131F" android:pathData="M0,0h108v108h-108z" />
+              <path android:fillColor="#172b3b" android:pathData="M18,18h72v72h-72z" />
+              <path android:strokeColor="#56D7C6" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="@android:color/transparent" android:pathData="M43,35L29,54L43,73M65,35L79,54L65,73" />
+              <path android:strokeColor="#F0B86D" android:strokeWidth="4.5" android:strokeLineCap="round" android:fillColor="@android:color/transparent" android:pathData="M54,29L54,79M44,54L64,54" />
+              <path android:fillColor="#F0B86D" android:pathData="M54,19L58,28L67,32L58,36L54,45L50,36L41,32L50,28Z" />
           </vector>
           EOF
           cp android/app/src/main/res/mipmap-anydpi/ic_launcher.xml android/app/src/main/res/mipmap-anydpi/ic_launcher_round.xml
