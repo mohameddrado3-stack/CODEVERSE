@@ -25,8 +25,8 @@
 | 5 | Challenges and achievements | Partial | Question bank is validated, score history is persistent, challenge rotation avoids immediate repeats, and XP/badges derive from verifiable completions. |
 | 6 | Technical Library | In progress on this branch | Searchable glossary is deduplicated, definitions are reviewed, references are attached to deeper guides, and stale material can be revised. |
 | 7 | Community | Not started | Accounts, moderation, reporting, block controls, abuse prevention, and data deletion are implemented before public posting or messaging is enabled. |
-| 8 | UI/UX and accessibility | Partial | Mobile/tablet/desktop layouts, keyboard access, focus visibility, readable typography, reduced motion, and user preferences pass manual checks. |
-| 9 | Accounts, storage, sync | Local-only baseline | A documented migration path preserves local-first use. Cloud sync requires authenticated ownership, conflict resolution, export/delete paths, and explicit opt-in. |
+| 8 | UI/UX and accessibility | Design-system refresh in progress | Shared dark/light visual tokens, improved mobile navigation controls, focus visibility, reduced motion, and persistent theme preference are implemented; device-level accessibility acceptance remains pending. |
+| 9 | Accounts, storage, sync | Local-only mobile profile | Android/iOS profile stores a personal name and Gmail address locally in the app WebView; no remote account database or cloud sync is used. The current profile form does not verify Gmail ownership; verified Google Sign-In requires OAuth client configuration and a separate implementation step. |
 | 10 | Security and privacy | Partial | Sandbox boundaries, strict input validation, upload limits, secure session design, rate limits, privacy disclosures, and dependency audits are verified. |
 | 11 | Technical architecture | Partial | UI, domain logic, storage, and external services have explicit boundaries; runtime execution is isolated from the app shell. |
 | 12 | Performance and monitoring | Partial | CI reports build/type errors; app performance, errors, and service health have privacy-safe diagnostics and documented retention. |
@@ -43,14 +43,14 @@
 - Enforce the AI proxy's body-size limit against the actual request bytes and reject malformed/non-JSON requests cleanly.
 - Add a Worker-side 20 requests / 60 seconds per client-IP rate-limit binding for chat. Cloudflare documents this limiter as approximate per data-center location, not a strict global cap.
 - Add a dedicated AI Worker CI job that typechecks the Worker TypeScript, runs Node runtime tests for CORS/allowlist, request validation, streaming body limits, rate-limit behavior, and AI results, then runs Wrangler dry-run packaging without deploying.
-- Keep cloud accounts, sync, public community, admin privileges, production AI configuration changes, and signed release builds gated on their required infrastructure and owner settings. The AI Worker is already deployed; the remaining gate is verifying the app's real production origin and deploying the reviewed update.
+- Add a mobile-only local profile form for name and Gmail without a remote database; make the lack of Google identity verification explicit. Keep cloud accounts, sync, public community, admin privileges, production AI configuration changes, and signed release builds gated on their required infrastructure and owner settings. The AI Worker is already deployed; the remaining gate is verifying the app's real production origin and deploying the reviewed update.
 
 ## Required owner-side work before public release
 
 1. The Worker is already deployed and its Workers AI binding is active. Verify the live health/chat flow from the real production site and Capacitor app origins, confirm the allowlist, then deploy the reviewed Worker update with the new rate-limit binding. Do not expose the endpoint publicly without an origin check and rate control.
 2. Choose an account/database provider before implementing remote accounts or syncing. Do not put credentials in the frontend or commit secrets.
 3. Decide whether the first release remains local-first and unsigned/debug-only, or whether a signed release pipeline is required. Signing secrets must be configured in GitHub Actions secrets, never committed.
-4. Run manual Android smoke tests on a real device, including import/export, editor preview, keyboard behavior, and offline startup.
+4. Configure a Google OAuth Android client (package name and SHA-1 signing fingerprints) before representing the local Gmail profile as verified Google Sign-In. Until then, the app labels it as a local profile and performs no email ownership check.\n5. Run manual Android smoke tests on a real device, including profile persistence, theme changes, import/export, editor preview, keyboard behavior, and offline startup.
 
 ## Release gate
 
