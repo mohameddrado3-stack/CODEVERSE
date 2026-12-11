@@ -18,8 +18,8 @@ type Props = {
 }
 
 const MAX_FILES = 3
-const MAX_FILE_BYTES = 4 * 1024 * 1024
-const MAX_EXTRACTED_CHARS = 18000
+const MAX_FILE_BYTES = 40 * 1024 * 1024
+const MAX_EXTRACTED_CHARS = 30000
 const TEXT_EXTENSIONS = new Set(['txt', 'md', 'markdown', 'json', 'csv', 'tsv', 'html', 'htm', 'css', 'js', 'jsx', 'ts', 'tsx', 'py', 'sql', 'xml', 'yaml', 'yml', 'log', 'java', 'kt', 'c', 'cpp', 'h', 'sh', 'toml', 'ini'])
 
 GlobalWorkerOptions.workerSrc = pdfWorkerUrl
@@ -28,7 +28,7 @@ async function readPdf(file: File): Promise<{ text: string; pages: number }> {
   const data = new Uint8Array(await file.arrayBuffer())
   const pdf = await getDocument({ data, isEvalSupported: false, useWorkerFetch: false }).promise
   try {
-    const pageLimit = Math.min(pdf.numPages, 20)
+    const pageLimit = Math.min(pdf.numPages, 95)
     const collected: string[] = []
     for (let pageNumber = 1; pageNumber <= pageLimit; pageNumber += 1) {
       const page = await pdf.getPage(pageNumber)
@@ -69,13 +69,13 @@ export default function AssistantFileAttachments({ attachments, onChange, disabl
     const added: AssistantAttachment[] = []
     try {
       for (const file of selected) {
-        if (file.size > MAX_FILE_BYTES) throw new Error(file.name + ': الحد الأقصى 4 MB للملف الواحد.')
+        if (file.size > MAX_FILE_BYTES) throw new Error(file.name + ': الحد الأقصى 40 MB للملف الواحد.')
         const extension = file.name.split('.').pop()?.toLowerCase() ?? ''
         if (extension !== 'pdf' && !TEXT_EXTENSIONS.has(extension)) throw new Error(file.name + ': نوع الملف غير مدعوم. أرفق PDF أو ملف نص أو كود.')
         const content = extension === 'pdf' ? await readPdf(file) : { text: await readText(file), pages: undefined }
         const existingLength = attachments.reduce((sum, item) => sum + item.text.length, 0) + added.reduce((sum, item) => sum + item.text.length, 0)
-        if (existingLength + content.text.length > MAX_EXTRACTED_CHARS) throw new Error('إجمالي النص المستخرج تجاوز 18,000 حرف. قلل عدد الملفات أو قسم المستند.')
-        added.push({ id: crypto.randomUUID(), name: file.name, size: file.size, text: content.text, pages: content.pages })
+        if (existingLength + content.text.length > MAX_EXTRACTED_CHARS) throw new Error('إجمالي النص المستخرج تجاوز 30,000 حرف. قلل عدد الملفات أو قسم المستند.')
+        added.push({ id: (globalThis.crypto?.randomUUID?.() ?? (Date.now().toString(36) + '-' + Math.random().toString(36).slice(2))), name: file.name, size: file.size, text: content.text, pages: content.pages })
       }
       onChange([...attachments, ...added])
     } catch (cause) {
@@ -92,7 +92,7 @@ export default function AssistantFileAttachments({ attachments, onChange, disabl
         <Paperclip size={16}/> إرفاق ملف
       </button>
       <input ref={inputRef} type="file" hidden multiple accept=".pdf,.txt,.md,.markdown,.json,.csv,.tsv,.html,.htm,.css,.js,.jsx,.ts,.tsx,.py,.sql,.xml,.yaml,.yml,.log,.java,.kt,.c,.cpp,.h,.sh,.toml,.ini" onChange={handleFiles}/>
-      <small>PDF أو نصوص أو كود · 3 ملفات · 4 MB للملف</small>
+      <small>PDF أو نصوص أو كود · 3 ملفات · 40 MB للملف</small>
     </div>
     {attachments.length > 0 && <div className="ai-attachment-list">{attachments.map(file => <span key={file.id}><FileText size={13}/><b>{file.name}</b><small>{file.pages ? file.pages + ' صفحة' : file.text.length.toLocaleString('en-US') + ' حرف'}</small>
       <button type="button" onClick={() => onChange(attachments.filter(item => item.id !== file.id))} disabled={disabled} aria-label={'إزالة ' + file.name}><X size={13}/></button></span>)}</div>}
