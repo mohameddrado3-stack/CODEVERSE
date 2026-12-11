@@ -2901,3 +2901,60 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   .profile-dialog h2 { font-size: 21px; }
 }
 @media (max-width: 390px) { .status-pill { display: none; } .topbar-actions { gap: 6px; } }
+
+
+/* Consistent surfaces for the new learning panels in light mode */
+:root[data-theme="light"] .cyber-lab,
+:root[data-theme="light"] .skill-tree,
+:root[data-theme="light"] .developer-tools-extra,
+:root[data-theme="light"] .progress-center {
+  color: #203542;
+  background: linear-gradient(145deg, #ffffff, #f0f6f7);
+  border-color: #d8e5e8;
+  box-shadow: 0 10px 28px rgba(31, 57, 73, .055);
+}
+:root[data-theme="light"] .cyber-lab-choice,
+:root[data-theme="light"] .cyber-lab-scenario,
+:root[data-theme="light"] .cyber-lab-question,
+:root[data-theme="light"] .cyber-lab-option,
+:root[data-theme="light"] .skill-tree-stage,
+:root[data-theme="light"] .developer-tool-card,
+:root[data-theme="light"] .developer-tool-result,
+:root[data-theme="light"] .progress-center-stats > div,
+:root[data-theme="light"] .progress-badge {
+  color: #29414e;
+  background: #f7fafb;
+  border-color: #dce7e9;
+}
+:root[data-theme="light"] .cyber-lab-choice.active,
+:root[data-theme="light"] .skill-tree-stage.active {
+  background: #e8f4f1;
+  border-color: #addbd3;
+}
+:root[data-theme="light"] .cyber-lab-option.selected {
+  color: #176e67;
+  background: #e5f3f0;
+  border-color: #9dd6cd;
+}
+:root[data-theme="light"] .cyber-lab-question p,
+:root[data-theme="light"] .cyber-lab-option,
+:root[data-theme="light"] .skill-tree-stage strong,
+:root[data-theme="light"] .developer-tool-card,
+:root[data-theme="light"] .progress-center-heading h2,
+:root[data-theme="light"] .progress-center-stats strong,
+:root[data-theme="light"] .progress-badge strong { color: #29414e; }
+:root[data-theme="light"] .cyber-lab-choice-copy small,
+:root[data-theme="light"] .skill-tree-stage small,
+:root[data-theme="light"] .progress-center-heading p,
+:root[data-theme="light"] .progress-center-stats span,
+:root[data-theme="light"] .developer-tools-heading p,
+:root[data-theme="light"] .developer-tools-foot { color: #687f8b; }
+:root[data-theme="light"] .developer-tool-error {
+  color: #9a3535;
+  background: #fff1ef;
+  border-color: #f0ceca;
+}
+@media (max-width: 620px) {
+  .cyber-lab-layout { grid-template-columns: 1fr; }
+  .cyber-lab-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
