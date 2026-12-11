@@ -63,6 +63,10 @@ const json = (body: unknown, status = 200, origin = '') => new Response(JSON.str
     'content-type': 'application/json; charset=utf-8',
     'cache-control': 'no-store',
     'x-content-type-options': 'nosniff',
+    'referrer-policy': 'no-referrer',
+    'vary': 'Origin',
+    'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff',
     ...(origin ? {
       'access-control-allow-origin': origin,
       'access-control-allow-methods': 'POST, OPTIONS',
@@ -99,7 +103,10 @@ export default {
       return json({ error: 'Not found.' }, 404, origin)
     }
 
-    const clientAddress = request.headers.get('CF-Connecting-IP') ?? 'unknown'
+    const clientAddress = request.headers.get('CF-Connecting-IP')?.trim() ?? ''
+    if (!clientAddress || clientAddress.length > 64) {
+      return json({ error: 'A valid client network address is required for rate limiting.' }, 503, origin)
+    }
     try {
       const rateLimit = await env.CHAT_RATE_LIMITER.limit({ key: clientAddress })
       if (!rateLimit.success) {
@@ -168,7 +175,7 @@ export default {
       const answer = result && typeof result === 'object' && 'response' in result && typeof result.response === 'string'
         ? result.response
         : ''
-      if (!answer.trim()) return json({ error: 'The model returned an empty response.' }, 502, origin)
+      if (!answer.trim() || answer.length > 24000) return json({ error: 'The model returned an invalid or oversized response.' }, 502, origin)
       return json({ response: answer }, 200, origin)
     } catch {
       return json({ error: 'The AI service could not complete this request. Check the Worker model binding and service limits.' }, 502, origin)
