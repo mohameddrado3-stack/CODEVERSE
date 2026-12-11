@@ -7,6 +7,7 @@ import { viteStaticCopy } from 'vite-plugin-static-copy'
 const pyodideDirectory = dirname(fileURLToPath(import.meta.resolve('pyodide')))
 
 export default defineConfig({
+  worker: { format: 'es' },
   optimizeDeps: { exclude: ['pyodide'] },
   plugins: [
     react(),
