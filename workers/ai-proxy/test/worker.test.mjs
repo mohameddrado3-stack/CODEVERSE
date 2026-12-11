@@ -55,6 +55,34 @@ const validBody = {
   messages: [{ role: 'user', content: 'Explain a JavaScript closure.' }],
 }
 
+
+function makeExamBody(count = 10) {
+  return { count, lessons: [{ id: '1-1', title: 'IT and society', content: 'Lesson material '.repeat(40) }] }
+}
+
+function makeExamResult(count = 10) {
+  const questions = Array.from({ length: count }, (_, index) => index < count / 2
+    ? {
+        id: 'mcq-' + index,
+        type: 'mcq',
+        prompt: 'Which statement best explains this lesson concept ' + index + '?',
+        options: ['Option one', 'Option two', 'Option three', 'Option four'],
+        answerIndex: 1,
+        explanation: 'Option two follows from the supplied lesson content.',
+        level: 'عليا',
+      }
+    : {
+        id: 'essay-' + index,
+        type: 'essay',
+        prompt: 'Analyze this lesson concept and justify your answer ' + index + '.',
+        marks: 6,
+        rubric: ['Define the concept (2 marks).', 'Apply it to the case (2 marks).', 'Justify the conclusion (2 marks).'],
+        explanation: 'The answer should use the lesson evidence and explain the reasoning.',
+        level: 'متوسط',
+      })
+  return { response: JSON.stringify({ title: 'Cumulative test', questions }) }
+}
+
 test('rejects an origin not present in the allowlist before using bindings', async () => {
   const { env, calls } = makeEnv()
   const response = await worker.fetch(makeRequest('/chat', { origin: 'https://untrusted.example', body: JSON.stringify(validBody) }), env)
@@ -118,7 +146,7 @@ test('rejects oversized streamed bodies even without a Content-Length header', a
   let cancelled = false
   const stream = new ReadableStream({
     start(controller) {
-      controller.enqueue(new Uint8Array(120001))
+      controller.enqueue(new Uint8Array(140001))
     },
     cancel() {
       cancelled = true
@@ -189,8 +217,8 @@ test('rejects conversations that exceed the total character limit', async () => 
   const { env, calls } = makeEnv()
   const response = await worker.fetch(makeRequest('/chat', {
     body: JSON.stringify({ messages: [
-      { role: 'assistant', content: 'a'.repeat(14000) },
-      { role: 'user', content: 'b'.repeat(10001) },
+      { role: 'assistant', content: 'a'.repeat(30000) },
+      { role: 'user', content: 'b'.repeat(23001) },
     ] }),
   }), env)
   assert.equal(response.status, 413)
@@ -200,7 +228,7 @@ test('rejects conversations that exceed the total character limit', async () => 
 test('rejects an individual message that exceeds the per-message limit', async () => {
   const { env, calls } = makeEnv()
   const response = await worker.fetch(makeRequest('/chat', {
-    body: JSON.stringify({ messages: [{ role: 'user', content: 'x'.repeat(14001) }] }),
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'x'.repeat(38001) }] }),
   }), env)
   assert.equal(response.status, 400)
   assert.equal(calls.ai.length, 0)
@@ -219,7 +247,7 @@ test('passes valid conversation to AI with the server-owned system prompt', asyn
   assert.equal(calls.ai[0].input.messages[0].role, 'system')
   assert.match(calls.ai[0].input.messages[0].content, /educational programming tutor/i)
   assert.deepEqual(calls.ai[0].input.messages[1], validBody.messages[0])
-  assert.equal(calls.ai[0].input.max_tokens, 1400)
+  assert.equal(calls.ai[0].input.max_tokens, 2200)
   assert.equal(calls.ai[0].input.temperature, 0.35)
 })
 
@@ -233,6 +261,54 @@ test('returns a gateway error when AI returns an empty answer', async () => {
 test('returns a gateway error when the AI binding fails', async () => {
   const { env, calls } = makeEnv({ aiError: true })
   const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
+  assert.equal(response.status, 502)
+  assert.equal(calls.ai.length, 1)
+})
+
+
+test('accepts the creative mode and applies the selected generation profile', async () => {
+  const { env, calls } = makeEnv()
+  const response = await worker.fetch(makeRequest('/chat', {
+    body: JSON.stringify({ ...validBody, mode: 'creative' }),
+  }), env)
+  assert.equal(response.status, 200)
+  assert.match(calls.ai[0].input.messages[0].content, /Creative mode/)
+  assert.equal(calls.ai[0].input.temperature, 0.78)
+})
+
+test('rejects unknown assistant modes', async () => {
+  const { env, calls } = makeEnv()
+  const response = await worker.fetch(makeRequest('/chat', {
+    body: JSON.stringify({ ...validBody, mode: 'unrestricted' }),
+  }), env)
+  assert.equal(response.status, 400)
+  assert.equal(calls.ai.length, 0)
+})
+
+test('generates a validated cumulative exam with an exact 50/50 split', async () => {
+  const { env, calls } = makeEnv({ aiResult: makeExamResult(10) })
+  const response = await worker.fetch(makeRequest('/exam', { body: JSON.stringify(makeExamBody(10)) }), env)
+  assert.equal(response.status, 200)
+  const payload = await response.json()
+  assert.equal(payload.exam.questions.length, 10)
+  assert.equal(payload.exam.questions.filter(question => question.type === 'mcq').length, 5)
+  assert.equal(payload.exam.questions.filter(question => question.type === 'essay').length, 5)
+  assert.equal(calls.ai.length, 1)
+  assert.match(calls.ai[0].input.messages[0].content, /assessment writer/)
+  assert.match(calls.ai[0].input.messages[1].content, /Lesson material/)
+  assert.equal(calls.ai[0].input.max_tokens, 3500)
+})
+
+test('rejects an exam request with an odd or unsupported question count', async () => {
+  const { env, calls } = makeEnv()
+  const response = await worker.fetch(makeRequest('/exam', { body: JSON.stringify(makeExamBody(9)) }), env)
+  assert.equal(response.status, 400)
+  assert.equal(calls.ai.length, 0)
+})
+
+test('does not return a partial or structurally invalid AI exam', async () => {
+  const { env, calls } = makeEnv({ aiResult: { response: JSON.stringify({ title: 'Broken', questions: [] }) } })
+  const response = await worker.fetch(makeRequest('/exam', { body: JSON.stringify(makeExamBody(10)) }), env)
   assert.equal(response.status, 502)
   assert.equal(calls.ai.length, 1)
 })
