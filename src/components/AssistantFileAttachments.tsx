@@ -27,7 +27,8 @@ GlobalWorkerOptions.workerSrc = pdfWorkerUrl
 
 async function readPdf(file: File): Promise<{ text: string; pages: number }> {
   const data = new Uint8Array(await file.arrayBuffer())
-  const pdf = await getDocument({ data, isEvalSupported: false, useWorkerFetch: false }).promise
+  const loadingTask = getDocument({ data, useWorkerFetch: false })
+  const pdf = await loadingTask.promise
   try {
     const pageLimit = Math.min(pdf.numPages, 95)
     const collected: string[] = []
@@ -41,7 +42,7 @@ async function readPdf(file: File): Promise<{ text: string; pages: number }> {
     if (text.trim().length < 80) throw new Error('لم يُستخرج نص كافٍ من PDF. قد يكون الملف صورًا ممسوحة ضوئيًا؛ هذا الإصدار لا يحول الصور إلى نص.')
     return { text, pages: pageLimit }
   } finally {
-    await pdf.destroy()
+    await loadingTask.destroy()
   }
 }
 
