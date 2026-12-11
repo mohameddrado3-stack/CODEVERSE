@@ -168,3 +168,4 @@ export default function BaccalaureateAcademy() {
     </div>}
     <footer className="bac-footer">الكتاب هو مرجع الإطار الدراسي. راجع نص الوزارة عند التعارض، وأبلغ عن أي نقطة علمية تحتاج مراجعة.</footer>
   </section>
+}
