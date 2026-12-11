@@ -1,4 +1,5 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { Capacitor } from '@capacitor/core'
 import { languageCourses } from './data/full-curriculum'
 import { courseLibraryById } from './data/course-library'
 import { assessmentQuestions, type AssessmentQuestion } from './data/full-assessment-bank'
@@ -7,6 +8,7 @@ import AIAssistant from './components/AIAssistant'
 import CyberLab from './components/CyberLab'
 import DeveloperTools from './components/DeveloperTools'
 import SkillTree from './components/SkillTree'
+import LocalProfileDialog, { type LocalProfile } from './components/LocalProfileDialog'
 import { technicalGlossary as libraryItems } from './data/technical-glossary'
 import ProgressCenter, { type ExamAttempt } from './components/ProgressCenter'
 import AlgorithmVisualizer from './components/AlgorithmVisualizer'
@@ -14,7 +16,7 @@ import {
   Activity, ArrowLeft, ArrowUpLeft, BookOpen, Bot, Braces,
   Check, ChevronLeft, Code2, Compass, Copy, Cpu, FileJson, GraduationCap,
   Layers3, LockKeyhole, Menu, Network, RotateCcw, Save, Search,
-  ShieldCheck, Sparkles, Terminal, Trash2, Trophy, Wrench, X,
+  ShieldCheck, Sparkles, Terminal, Trash2, Trophy, Wrench, X, Moon, Sun, UserRound,
 } from 'lucide-react'
 
 type PageId = 'home' | 'academy' | 'cyber' | 'studio' | 'tools' | 'ai' | 'challenges' | 'library' | 'workspace'
@@ -70,6 +72,21 @@ const sections = [
   { page: 'library' as const, icon: BookOpen, title: 'المكتبة التقنية', description: 'مراجع وتوثيق ومفاهيم في مكان واحد', tag: 'اكتشف', color: 'pink' },
 ]
 
+
+const LOCAL_PROFILE_KEY = 'codeverse-local-profile-v1'
+
+const readLocalProfile = (): LocalProfile | null => {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(LOCAL_PROFILE_KEY) ?? 'null')
+    if (!value || typeof value !== 'object' || !('name' in value) || !('email' in value)) return null
+    const name = typeof value.name === 'string' ? value.name.trim().slice(0, 50) : ''
+    const email = typeof value.email === 'string' ? value.email.trim().toLowerCase().slice(0, 254) : ''
+    return name.length >= 2 && /^[a-z0-9._%+-]+@gmail\.com$/i.test(email)
+      ? { name, email, updatedAt: Date.now() }
+      : null
+  } catch { return null }
+}
+
 const RECENT_QUESTION_IDS_KEY = 'codeverse-recent-question-ids-v1'
 
 const readRecentQuestionIds = (): string[] => {
@@ -98,6 +115,11 @@ const createExam = (courseId: string, recentIds: string[] = []): AssessmentQuest
 function App() {
   const [activePage, setActivePage] = useState<PageId>('home')
   const [menuOpen, setMenuOpen] = useState(false)
+  const [localProfile, setLocalProfile] = useState<LocalProfile | null>(() => readLocalProfile())
+  const [profileDialogOpen, setProfileDialogOpen] = useState(() => Capacitor.isNativePlatform() && !readLocalProfile())
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    try { return localStorage.getItem('codeverse-theme-v1') === 'light' ? 'light' : 'dark' } catch { return 'dark' }
+  })
   const [homeQuery, setHomeQuery] = useState('')
   const [libraryQuery, setLibraryQuery] = useState('')
   const [academyQuery, setAcademyQuery] = useState('')
@@ -151,6 +173,24 @@ function App() {
   const [projectStack, setProjectStack] = useState('')
   const [projectDescription, setProjectDescription] = useState('')
   const [backupMessage, setBackupMessage] = useState('')
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    const themeColor = document.querySelector('meta[name="theme-color"]')
+    themeColor?.setAttribute('content', theme === 'dark' ? '#0b111a' : '#f2f6f8')
+    try { localStorage.setItem('codeverse-theme-v1', theme) } catch { /* Theme remains available for this session. */ }
+  }, [theme])
+
+  const saveLocalProfile = (nextProfile: LocalProfile) => {
+    try {
+      localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(nextProfile))
+      setLocalProfile(nextProfile)
+      setProfileDialogOpen(false)
+      setBackupMessage('تم حفظ ملفك الشخصي محليًا على هذا الجهاز.')
+    } catch {
+      setBackupMessage('تعذر حفظ الملف الشخصي. تحقق من مساحة التخزين المتاحة.')
+    }
+  }
 
   useEffect(() => {
     if (!menuOpen) return
@@ -545,11 +585,17 @@ function App() {
           <button className="icon-button close-menu" onClick={() => setMenuOpen(false)} aria-label="إغلاق القائمة"><X size={19} /></button>
         </div>
 
-        <div className="profile-card">
-          <div className="profile-avatar"><Code2 size={21} /></div>
-          <div><strong>مساحة المطوّر</strong><small>حفظ محلي على الجهاز</small></div>
-          <span className="online-dot" />
-        </div>
+        <button
+          type="button"
+          className="profile-card"
+          onClick={() => { if (Capacitor.isNativePlatform()) setProfileDialogOpen(true) }}
+          aria-label="إدارة الملف الشخصي المحلي"
+          disabled={!Capacitor.isNativePlatform()}
+        >
+          <div className="profile-avatar"><UserRound size={20} /></div>
+          <div><strong>{localProfile?.name ?? (Capacitor.isNativePlatform() ? 'إعداد الملف الشخصي' : 'مساحة المطوّر')}</strong><small>{localProfile?.email ?? (Capacitor.isNativePlatform() ? 'ملف محلي على الجهاز' : 'حفظ محلي على الجهاز')}</small></div>
+          <span className={localProfile ? 'online-dot' : 'profile-idle-dot'} />
+        </button>
 
         <p className="nav-caption">القائمة الرئيسية</p>
         <nav className="side-nav" aria-label="التنقل الرئيسي">
@@ -576,6 +622,18 @@ function App() {
           </div>
           <div className="topbar-actions">
             <div className="status-pill"><span /> نسخة تجريبية محلية</div>
+            <button
+              type="button"
+              className="icon-button preference-button"
+              onClick={() => setTheme(current => current === 'dark' ? 'light' : 'dark')}
+              aria-label={theme === 'dark' ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن'}
+              title={theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}
+            >{theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}</button>
+            {Capacitor.isNativePlatform() && (
+              <button type="button" className="icon-button account-button" onClick={() => setProfileDialogOpen(true)} aria-label="الملف الشخصي">
+                <UserRound size={17} />
+              </button>
+            )}
             <button className="help-button" onClick={() => navigate('home')}>الرئيسية <ArrowUpLeft size={15} /></button>
           </div>
         </header>
@@ -932,6 +990,12 @@ function App() {
           <footer className="footer"><span>© 2026 CODEVERSE</span><span>MADE BY DEV MOHAMED SAMIR <span className="footer-star">✦</span></span></footer>
         </div>
       </main>
+      <LocalProfileDialog
+        open={profileDialogOpen && Capacitor.isNativePlatform()}
+        profile={localProfile}
+        onClose={() => setProfileDialogOpen(false)}
+        onSave={saveLocalProfile}
+      />
     </div>
   )
 }
