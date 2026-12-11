@@ -2958,3 +2958,32 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   .cyber-lab-layout { grid-template-columns: 1fr; }
   .cyber-lab-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+
+/* Python runtime and release interaction polish */
+.studio-stop-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 8px 11px;
+  border: 1px solid rgba(239, 125, 125, .38);
+  border-radius: 10px;
+  background: rgba(239, 125, 125, .09);
+  color: #f49b9b;
+  font: 700 10px 'Cairo', sans-serif;
+}
+.studio-console { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 620px) {
+  .studio-toolbar-actions { flex-wrap: wrap; }
+  .studio-stop-button, .studio-tool-button, .studio-run-button { min-height: 40px; }
+}
+:root[data-theme="light"] .studio-stop-button {
+  color: #a43e3e;
+  background: #fff0ee;
+  border-color: #f0ceca;
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-stop-button { transition: none; }
+}
