@@ -65,8 +65,6 @@ const json = (body: unknown, status = 200, origin = '') => new Response(JSON.str
     'x-content-type-options': 'nosniff',
     'referrer-policy': 'no-referrer',
     'vary': 'Origin',
-    'cache-control': 'no-store',
-    'x-content-type-options': 'nosniff',
     ...(origin ? {
       'access-control-allow-origin': origin,
       'access-control-allow-methods': 'POST, OPTIONS',
