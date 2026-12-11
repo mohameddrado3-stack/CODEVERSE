@@ -256,7 +256,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
         }
         if (data.type === 'running') {
           window.clearTimeout(startupTimer)
-          executionTimer = window.setTimeout(() => finish('تم إيقاف التنفيذ تلقائيًا بعد 8 ثوانٍ لحماية التطبيق من المهام الطويلة.'), 8000)
+          executionTimer = window.setTimeout(() => finish('تم إيقاف التنفيذ تلقائيًا بعد 8 ثوانٍ لحماية التطبيق من المهام الطويلة.', true), 8000)
           setOutput('جاري تنفيذ الكود داخل Web Worker...')
           return
         }
@@ -370,7 +370,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
 
   return (
     <section className="content-page code-studio-page">
-      <div className="page-heading studio-page-heading"><div><span className="section-kicker">CODEVERSE IDE</span><h1>المحرر الرئيسي<span>.</span></h1><p>بيئة كتابة مشاريع متعددة الملفات، مع حفظ تلقائي محلي ومعاينة آمنة لمشاريع الويب.</p></div>{onBackToLesson && <button type="button" className="studio-back-lesson" onClick={onBackToLesson}><ArrowRight size={16} /> الرجوع إلى الدرس</button>}</div>
+      <div className="page-heading studio-page-heading"><div><span className="section-kicker">CODEVERSE IDE</span><h1>المحرر الرئيسي<span>.</span></h1><p>بيئة كتابة مشاريع متعددة الملفات، مع حفظ تلقائي محلي ومعاينة الويب وتشغيل Python محليًا.</p></div>{onBackToLesson && <button type="button" className="studio-back-lesson" onClick={onBackToLesson}><ArrowRight size={16} /> الرجوع إلى الدرس</button>}</div>
       <div className="studio-layout">
         <aside className="studio-project-rail">
           <div className="studio-rail-head"><div><strong>مشاريعي</strong><small>{projects.length} مشروع محفوظ</small></div><button type="button" className="studio-square-button" onClick={() => setShowNewProject(true)} aria-label="مشروع جديد"><Plus size={17} /></button></div>
