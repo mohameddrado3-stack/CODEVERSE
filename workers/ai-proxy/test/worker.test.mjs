@@ -38,6 +38,7 @@ function makeRequest(path = '/chat', options = {}) {
     ...(options.contentType ? { 'Content-Type': options.contentType } : { 'Content-Type': 'application/json' }),
   })
   for (const [key, value] of Object.entries(options.headers ?? {})) headers.set(key, value)
+  if (options.noIp) headers.delete('CF-Connecting-IP')
   const init = {
     method: options.method ?? 'POST',
     headers,
@@ -76,6 +77,14 @@ test('health endpoint returns the configured model without calling AI', async ()
   const response = await worker.fetch(makeRequest('/health', { method: 'GET' }), env)
   assert.equal(response.status, 200)
   assert.deepEqual(await response.json(), { ok: true, model: env.AI_MODEL })
+  assert.equal(calls.limits.length, 0)
+  assert.equal(calls.ai.length, 0)
+})
+
+test('fails closed when the request has no client IP for rate limiting', async () => {
+  const { env, calls } = makeEnv()
+  const response = await worker.fetch(makeRequest('/chat', { noIp: true, body: JSON.stringify(validBody) }), env)
+  assert.equal(response.status, 503)
   assert.equal(calls.limits.length, 0)
   assert.equal(calls.ai.length, 0)
 })
@@ -201,6 +210,9 @@ test('passes valid conversation to AI with the server-owned system prompt', asyn
   const { env, calls } = makeEnv()
   const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
   assert.equal(response.status, 200)
+  assert.equal(response.headers.get('cache-control'), 'no-store')
+  assert.equal(response.headers.get('x-content-type-options'), 'nosniff')
+  assert.equal(response.headers.get('referrer-policy'), 'no-referrer')
   assert.deepEqual(await response.json(), { response: 'Hello from CODEVERSE.' })
   assert.equal(calls.ai.length, 1)
   assert.equal(calls.ai[0].model, env.AI_MODEL)
