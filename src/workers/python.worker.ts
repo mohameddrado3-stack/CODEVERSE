@@ -23,7 +23,7 @@ let running = false
 
 const getRuntime = () => {
   if (!runtimePromise) {
-    const indexURL = new URL('/assets/pyodide/', scope.location.origin).href
+    const indexURL = new URL('/assets/pyodide/node_modules/pyodide/', scope.location.origin).href
     runtimePromise = loadPyodide({ indexURL })
   }
   return runtimePromise
