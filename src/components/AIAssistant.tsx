@@ -44,6 +44,7 @@ export default function AIAssistant() {
   const [draft, setDraft] = useState('')
   const [codeContext, setCodeContext] = useState('')
   const [attachments, setAttachments] = useState<AssistantAttachment[]>([])
+  const [readingFiles, setReadingFiles] = useState(false)
   const [mode, setMode] = useState<ChatMode>('tutor')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -156,7 +157,7 @@ export default function AIAssistant() {
   const sendMessage = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const text = draft.trim()
-    if ((!text && !codeContext.trim() && !attachments.length) || busy) return
+    if ((!text && !codeContext.trim() && !attachments.length) || busy || readingFiles) return
     if (!proxyUrl) {
       setError('لم يتم ضبط VITE_AI_PROXY_URL. يجب إعداد خدمة AI Proxy أولًا.')
       return
@@ -210,7 +211,7 @@ export default function AIAssistant() {
       <div className="ai-chat-shell">
         <div className="ai-chat-head">
           <div className="ai-chat-avatar"><Bot size={22} /></div>
-          <div><strong>CODEVERSE Tutor</strong><small>تعليم البرمجة · شرح · مراجعة كود</small></div>
+          <div><strong>CODEVERSE Tutor</strong><small>{activeMode.label} · {activeMode.description}</small></div>
           <button type="button" onClick={resetChat} className="ai-reset-button" disabled={busy}><RotateCcw size={14} /> محادثة جديدة</button>
         </div>
         <div className="ai-messages" aria-live="polite">
@@ -222,9 +223,9 @@ export default function AIAssistant() {
           <div ref={bottomRef} />
         </div>
         <form className="ai-composer" onSubmit={sendMessage}>
-          <AssistantFileAttachments attachments={attachments} onChange={setAttachments} disabled={busy} />
+          <AssistantFileAttachments attachments={attachments} onChange={setAttachments} disabled={busy} onReadingChange={setReadingFiles} />
           <label className="ai-code-context">إرفاق كود للمراجعة (اختياري)<textarea value={codeContext} onChange={event => setCodeContext(event.target.value)} dir="ltr" spellCheck={false} placeholder="الصق الكود هنا..." rows={3} maxLength={12000} /></label>
-          <div className="ai-input-row"><textarea ref={inputRef} value={draft} onChange={event => setDraft(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); event.currentTarget.form?.requestSubmit() } }} placeholder="اسأل عن مفهوم، خطأ، أو طريقة كتابة كود..." rows={2} maxLength={6000} disabled={busy} /><button type="submit" disabled={busy || (!draft.trim() && !codeContext.trim() && !attachments.length)} aria-label="إرسال الرسالة"><Send size={18} /></button></div>
+          <div className="ai-input-row"><textarea ref={inputRef} value={draft} onChange={event => setDraft(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); event.currentTarget.form?.requestSubmit() } }} placeholder="اسأل عن مفهوم، حل مشكلة، فكرة إبداعية، أو محتوى الملف..." rows={2} maxLength={6000} disabled={busy} /><button type="submit" disabled={busy || readingFiles || (!draft.trim() && !codeContext.trim() && !attachments.length)} aria-label="إرسال الرسالة"><Send size={18} /></button></div>
           <div className="ai-composer-foot"><span>Enter للإرسال · Shift + Enter لسطر جديد</span><span>{draft.length}/6000</span></div>
         </form>
       </div>
