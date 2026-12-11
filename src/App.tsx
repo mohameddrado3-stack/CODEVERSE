@@ -4,6 +4,7 @@ import { languageCourses } from './data/full-curriculum'
 import { courseLibraryById } from './data/course-library'
 import { assessmentQuestions, type AssessmentQuestion } from './data/full-assessment-bank'
 import CodeStudio from './components/CodeStudio'
+import BaccalaureateAcademy from './components/BaccalaureateAcademy'
 import AIAssistant from './components/AIAssistant'
 import CyberLab from './components/CyberLab'
 import DeveloperTools from './components/DeveloperTools'
@@ -11,7 +12,6 @@ import SkillTree from './components/SkillTree'
 import LocalProfileDialog, { type LocalProfile } from './components/LocalProfileDialog'
 import { technicalGlossary as libraryItems } from './data/technical-glossary'
 import ProgressCenter, { type ExamAttempt } from './components/ProgressCenter'
-import AlgorithmVisualizer from './components/AlgorithmVisualizer'
 import {
   Activity, ArrowLeft, ArrowUpLeft, BookOpen, Bot, Braces,
   Check, ChevronLeft, Code2, Compass, Copy, Cpu, FileJson, GraduationCap,
@@ -19,7 +19,7 @@ import {
   ShieldCheck, Sparkles, Terminal, Trash2, Trophy, Wrench, X, Moon, Sun, UserRound,
 } from 'lucide-react'
 
-type PageId = 'home' | 'academy' | 'cyber' | 'studio' | 'tools' | 'ai' | 'challenges' | 'library' | 'workspace'
+type PageId = 'home' | 'academy' | 'baccalaureate' | 'cyber' | 'studio' | 'tools' | 'ai' | 'challenges' | 'library' | 'workspace'
 type Note = { id: string; text: string; createdAt: number }
 type Snippet = { id: string; title: string; language: string; code: string; createdAt: number }
 type WorkspaceProject = { id: string; name: string; stack: string; description: string; status: 'active' | 'completed'; createdAt: number }
@@ -53,6 +53,7 @@ const getCairoDateKey = () => {
 const navigation: { id: PageId; title: string; icon: typeof Compass }[] = [
   { id: 'home', title: 'الرئيسية', icon: Compass },
   { id: 'academy', title: 'أكاديمية البرمجة', icon: GraduationCap },
+  { id: 'baccalaureate', title: 'منهج البكالوريا', icon: BookOpen },
   { id: 'studio', title: 'المحرر الرئيسي', icon: Code2 }, 
   { id: 'cyber', title: 'الأمن السيبراني', icon: LockKeyhole },
   { id: 'tools', title: 'أدوات المطور', icon: Wrench },
@@ -64,6 +65,7 @@ const navigation: { id: PageId; title: string; icon: typeof Compass }[] = [
 
 const sections = [
   { page: 'academy' as const, icon: GraduationCap, title: 'أكاديمية البرمجة', description: 'اتعلم من الصفر لحد بناء مشاريع حقيقية', tag: 'تعلّم', color: 'mint' },
+  { page: 'baccalaureate' as const, icon: BookOpen, title: 'منهج البرمجة والذكاء الاصطناعي', description: 'شرح الجزء الأول من منهج الصف الثاني بكالوريا مع امتحانات تراكمية', tag: 'ذاكر', color: 'gold' },
   { page: 'studio' as const, icon: Code2, title: 'المحرر الرئيسي', description: 'اكتب ملفات متعددة وشغّل معاينة مشاريع الويب واحفظ عملك', tag: 'ابنِ', color: 'blue' }, 
   { page: 'cyber' as const, icon: ShieldCheck, title: 'الأمن السيبراني', description: 'مسارات دفاعية ومختبرات تدريب آمنة', tag: 'احمِ', color: 'blue' },
   { page: 'tools' as const, icon: Wrench, title: 'أدوات المطور', description: 'أدوات يومية تساعدك تكتب وتفهم الكود', tag: 'أنجز', color: 'orange' },
@@ -709,6 +711,8 @@ function App() {
             </>
           )}
 
+          {activePage === 'baccalaureate' && <BaccalaureateAcademy />}
+
           {activePage === 'academy' && (
             <section className="content-page">
               <div className="page-heading"><span className="section-kicker">MULTI-LANGUAGE ACADEMY</span><h1>أكاديمية البرمجة<span>.</span></h1><p>مناهج منظمة للغات وتقنيات مختلفة، مع شرح وأمثلة وتمارين واختبارات قصيرة. تقدمك يُحفظ محليًا على جهازك.</p></div>
@@ -876,8 +880,6 @@ function App() {
                 {jsonOutput && <div className="output-wrap"><div className="output-heading"><span>النتيجة</span><button className="copy-button" onClick={() => copyText(jsonOutput, 'تم النسخ')}><Copy size={14} /> {copyState || 'نسخ'}</button></div><pre className="code-output" dir="ltr">{jsonOutput}</pre></div>}
               </div>
               <DeveloperTools />
-              <AlgorithmVisualizer />
-              <div className="future-strip"><Sparkles size={18} /><div><strong>أدوات قادمة</strong><p>محول الوحدات ومولّد ألوان CSS. الأدوات المعروضة هنا تعمل محليًا داخل المتصفح.</p></div></div>
             </section>
           )}
 
