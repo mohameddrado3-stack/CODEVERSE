@@ -111,8 +111,15 @@ const parseRequestBody = (rawBody: string): Record<string, unknown> | Response =
 }
 
 const getModelResponse = (result: unknown): string => {
-  if (!result || typeof result !== 'object' || !('response' in result) || typeof result.response !== 'string') return ''
-  return result.response
+  if (!result || typeof result !== 'object') return ''
+  if ('response' in result && typeof result.response === 'string' && result.response.trim()) return result.response
+  if ('choices' in result && Array.isArray(result.choices)) {
+    const first = result.choices[0]
+    if (first && typeof first === 'object' && 'message' in first &&
+      first.message && typeof first.message === 'object' && 'content' in first.message &&
+      typeof first.message.content === 'string') return first.message.content
+  }
+  return ''
 }
 
 const parseExamJson = (raw: string): unknown => {
