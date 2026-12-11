@@ -1,8 +1,18 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import AssistantFileAttachments, { type AssistantAttachment } from './AssistantFileAttachments'
 import { Bot, Check, CircleAlert, LoaderCircle, MessageSquare, RefreshCw, RotateCcw, Send, ShieldCheck, Sparkles, Wifi, WifiOff } from 'lucide-react'
 
-type Message = { role: 'user' | 'assistant'; content: string }
+type ChatMode = 'tutor' | 'creative' | 'code-review' | 'debug' | 'study'
+type Message = { role: 'user' | 'assistant'; content: string; fileNames?: string[] }
 type HealthState = 'checking' | 'connected' | 'offline' | 'unconfigured'
+
+const modeOptions: { id: ChatMode; label: string; description: string }[] = [
+  { id: 'tutor', label: 'شرح وتعليم', description: 'شرح متدرج وأمثلة واضحة.' },
+  { id: 'creative', label: 'إبداع وأفكار', description: 'بدائل متنوعة وحلول مبتكرة.' },
+  { id: 'code-review', label: 'مراجعة كود', description: 'تحليل الجودة والأخطاء والمخاطر.' },
+  { id: 'debug', label: 'تحليل أخطاء', description: 'فرضيات تشخيص وخطوات تحقق.' },
+  { id: 'study', label: 'مدرب مذاكرة', description: 'شرح ثم تدريب وأسئلة.' },
+]
 
 const proxyUrl = ((import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_AI_PROXY_URL ?? 'https://codeverse-ai-proxy.mohameddrado3.workers.dev').trim().replace(/\/+$/, '')
 
@@ -17,6 +27,8 @@ const parseResponse = async (response: Response): Promise<{ response?: string; e
 
 const explainStatus = (status: number, detail?: string) => {
   if (status === 403) return 'الخادم رفض عنوان التطبيق (Origin). يجب إضافة عنوان التطبيق الفعلي إلى قائمة Origins المسموح بها.'
+  if (status === 413) return 'الرسالة أو الملفات أكبر من الحد المسموح. قلل عدد الملفات أو اختصر محتواها.'
+  if (status === 415) return 'نوع الطلب غير مدعوم من خدمة المساعد.'
   if (status === 404) return 'مسار خدمة المساعد غير موجود. راجع عنوان AI Proxy ومسارات /health و/chat.'
   if (status === 429) return 'وصل المساعد إلى الحد المؤقت للطلبات. انتظر دقيقة ثم أعد إرسال السؤال.'
   if (status === 502) return 'وصل السؤال إلى الخادم، لكن تشغيل نموذج الذكاء الاصطناعي فشل. راجع ربط AI والنموذج وحصة الاستخدام.'
@@ -31,6 +43,8 @@ export default function AIAssistant() {
   ])
   const [draft, setDraft] = useState('')
   const [codeContext, setCodeContext] = useState('')
+  const [attachments, setAttachments] = useState<AssistantAttachment[]>([])
+  const [mode, setMode] = useState<ChatMode>('tutor')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [failedMessages, setFailedMessages] = useState<Message[] | null>(null)
@@ -91,7 +105,7 @@ export default function AIAssistant() {
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
-  }, [messages, busy, error])
+  }, [messages, busy, error, attachments])
 
   const sendConversation = async (conversation: Message[]) => {
     if (!proxyUrl || busy) return
@@ -106,7 +120,7 @@ export default function AIAssistant() {
       const response = await fetch(proxyUrl + '/chat', {
         method: 'POST',
         headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: conversation.slice(-12) }),
+        body: JSON.stringify({ messages: conversation.slice(-12).map(message => ({ role: message.role, content: message.content })), mode }),
         cache: 'no-store',
         signal: controller.signal,
       })
@@ -116,7 +130,7 @@ export default function AIAssistant() {
         throw new Error('وصل رد من الخادم لكنه لا يحتوي على إجابة. جرّب مرة أخرى.')
       }
       if (requestId !== requestIdRef.current) return
-      setMessages(current => [...current, { role: 'assistant', content: data.response!.slice(0, 12000) }])
+      setMessages(current => [...current, { role: 'assistant', content: data.response!.slice(0, 24000) }])
       setFailedMessages(null)
       setHealth('connected')
       setHealthDetail('وصل رد من نموذج الذكاء الاصطناعي بنجاح.')
@@ -142,22 +156,22 @@ export default function AIAssistant() {
   const sendMessage = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const text = draft.trim()
-    if (!text || busy) return
+    if ((!text && !codeContext.trim() && !attachments.length) || busy) return
     if (!proxyUrl) {
       setError('لم يتم ضبط VITE_AI_PROXY_URL. يجب إعداد خدمة AI Proxy أولًا.')
       return
     }
-    const content = codeContext.trim()
-      ? text + '\n\nالكود المرفق للمراجعة:\n' + codeContext.trim().slice(0, 12000)
-      : text
-    if (content.length > 14000) {
-      setError('الرسالة والكود طويلان جدًا. اختصرهما ثم أعد الإرسال.')
+    const fileContext = attachments.map(file => 'ملف مرفق: ' + file.name + '\nالنص المستخرج من الملف:\n' + file.text).join('\n\n---\n\n')
+    const content = [text, codeContext.trim() ? 'الكود المرفق للمراجعة:\n' + codeContext.trim().slice(0, 12000) : '', fileContext].filter(Boolean).join('\n\n')
+    if (content.length > 38000) {
+      setError('الرسالة مع الملفات طويلة جدًا. اختصر النص أو أرسل الملفات على دفعات.')
       return
     }
-    const nextMessages: Message[] = [...messages, { role: 'user', content }]
+    const nextMessages: Message[] = [...messages, { role: 'user', content, fileNames: attachments.map(file => file.name) }]
     setMessages(nextMessages)
     setDraft('')
     setCodeContext('')
+    setAttachments([])
     setFailedMessages(null)
     await sendConversation(nextMessages)
   }
@@ -177,19 +191,22 @@ export default function AIAssistant() {
     setError('')
     setDraft('')
     setCodeContext('')
+    setAttachments([])
   }
 
   const healthLabel = health === 'connected' ? 'الخادم متاح' : health === 'checking' ? 'جارٍ فحص الاتصال' : health === 'offline' ? 'تعذر الوصول للخادم' : 'لم يتم إعداد الاتصال'
   const HealthIcon = health === 'connected' ? Wifi : health === 'checking' ? LoaderCircle : WifiOff
+  const activeMode = modeOptions.find(option => option.id === mode) ?? modeOptions[0]
 
   return (
     <section className="content-page ai-page">
-      <div className="page-heading"><span className="section-kicker">CODEVERSE AI TUTOR</span><h1>مساعد الذكاء الاصطناعي<span>.</span></h1><p>مساعد تعليمي لشرح الدروس ومراجعة الأكواد وفهم رسائل الخطأ. تعتمد الخدمة على إعدادات Workers AI وحدود الحساب.</p></div>
+      <div className="page-heading"><span className="section-kicker">CODEVERSE AI TUTOR</span><h1>مساعد الذكاء الاصطناعي<span>.</span></h1><p>مساعد مرن للتعلم والإبداع وإرسال الملفات ومراجعة الأكواد وتحليل الأخطاء. اختر النمط المناسب للمهمة.</p></div>
       <div className="ai-service-status">
         <div className="ai-service-indicator"><HealthIcon size={16} className={health === 'checking' ? 'ai-spin' : ''} /><span>{healthLabel}</span><small className="ai-health-detail">{healthDetail}</small></div>
         <button type="button" className="ai-health-retry" onClick={() => void checkService()} disabled={health === 'checking'}><RefreshCw size={14} className={health === 'checking' ? 'ai-spin' : ''} /> إعادة فحص</button>
         <span className="ai-privacy-label"><ShieldCheck size={14} /> لا يوجد مفتاح API داخل التطبيق</span>
       </div>
+      <div className="ai-mode-picker"><label htmlFor="ai-mode-select">نمط المساعدة</label><select id="ai-mode-select" value={mode} onChange={event => setMode(event.target.value as ChatMode)} disabled={busy}>{modeOptions.map(option => <option value={option.id} key={option.id}>{option.label}</option>)}</select><small>{activeMode.description}</small></div>
       <div className="ai-chat-shell">
         <div className="ai-chat-head">
           <div className="ai-chat-avatar"><Bot size={22} /></div>
@@ -199,20 +216,21 @@ export default function AIAssistant() {
         <div className="ai-messages" aria-live="polite">
           {messages.map((message, index) => <article className={'ai-message ' + message.role} key={index}>
             <div className="ai-message-icon">{message.role === 'assistant' ? <Sparkles size={15} /> : <MessageSquare size={15} />}</div>
-            <div className="ai-message-body"><span>{message.role === 'assistant' ? 'CODEVERSE' : 'أنت'}</span><p>{message.content}</p></div>
+            <div className="ai-message-body"><span>{message.role === 'assistant' ? 'CODEVERSE' : 'أنت'}</span>{message.fileNames?.length ? <div className="ai-message-files">{message.fileNames.map(name => <small key={name}>📎 {name}</small>)}</div> : null}<p>{message.content}</p></div>
           </article>)}
           {busy && <div className="ai-thinking"><LoaderCircle size={16} className="ai-spin" /> المساعد بيجهز الرد...</div>}
           <div ref={bottomRef} />
         </div>
         <form className="ai-composer" onSubmit={sendMessage}>
+          <AssistantFileAttachments attachments={attachments} onChange={setAttachments} disabled={busy} />
           <label className="ai-code-context">إرفاق كود للمراجعة (اختياري)<textarea value={codeContext} onChange={event => setCodeContext(event.target.value)} dir="ltr" spellCheck={false} placeholder="الصق الكود هنا..." rows={3} maxLength={12000} /></label>
-          <div className="ai-input-row"><textarea ref={inputRef} value={draft} onChange={event => setDraft(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); event.currentTarget.form?.requestSubmit() } }} placeholder="اسأل عن مفهوم، خطأ، أو طريقة كتابة كود..." rows={2} maxLength={6000} disabled={busy} /><button type="submit" disabled={busy || !draft.trim()} aria-label="إرسال الرسالة"><Send size={18} /></button></div>
+          <div className="ai-input-row"><textarea ref={inputRef} value={draft} onChange={event => setDraft(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); event.currentTarget.form?.requestSubmit() } }} placeholder="اسأل عن مفهوم، خطأ، أو طريقة كتابة كود..." rows={2} maxLength={6000} disabled={busy} /><button type="submit" disabled={busy || (!draft.trim() && !codeContext.trim() && !attachments.length)} aria-label="إرسال الرسالة"><Send size={18} /></button></div>
           <div className="ai-composer-foot"><span>Enter للإرسال · Shift + Enter لسطر جديد</span><span>{draft.length}/6000</span></div>
         </form>
       </div>
       {error && <div className="ai-error" role="alert"><CircleAlert size={17} /><span>{error}</span>{failedMessages && <button type="button" className="ai-retry-button" onClick={() => void retryLastMessage()} disabled={busy}><RotateCcw size={14} /> إعادة إرسال آخر رسالة</button>}</div>}
       {health === 'unconfigured' && <div className="ai-setup-note"><CircleAlert size={18} /><div><strong>الاتصال لم يُعدّ بعد</strong><p>يجب ضبط عنوان خدمة AI Proxy قبل إرسال الرسائل. لا تضع أي مفتاح سري داخل التطبيق.</p></div></div>}
-      <div className="ai-safety-note"><Check size={15} /> لا ترسل كلمات مرور أو مفاتيح سرية أو بيانات شخصية. قد تتم معالجة الرسائل بواسطة مزود النموذج بعد نشر الخدمة.</div>
+      <div className="ai-safety-note"><Check size={15} /> يتم استخراج نص الملفات على جهازك، ثم يُرسل نص المحادثة ومحتوى الملفات إلى مزود النموذج عند الإرسال. لا ترسل كلمات مرور أو مفاتيح سرية أو بيانات شخصية.</div>
     </section>
   )
 }
