@@ -50,7 +50,8 @@
 1. The Worker is already deployed and its Workers AI binding is active. Verify the live health/chat flow from the real production site and Capacitor app origins, confirm the allowlist, then deploy the reviewed Worker update with the new rate-limit binding. Do not expose the endpoint publicly without an origin check and rate control.
 2. Choose an account/database provider before implementing remote accounts or syncing. Do not put credentials in the frontend or commit secrets.
 3. Decide whether the first release remains local-first and unsigned/debug-only, or whether a signed release pipeline is required. Signing secrets must be configured in GitHub Actions secrets, never committed.
-4. Configure a Google OAuth Android client (package name and SHA-1 signing fingerprints) before representing the local Gmail profile as verified Google Sign-In. Until then, the app labels it as a local profile and performs no email ownership check.\n5. Run manual Android smoke tests on a real device, including profile persistence, theme changes, import/export, editor preview, keyboard behavior, and offline startup.
+4. Configure a Google OAuth Android client (package name and SHA-1 signing fingerprints) before representing the local Gmail profile as verified Google Sign-In. Until then, the app labels it as a local profile and performs no email ownership check.
+5. Run manual Android smoke tests on a real device, including profile persistence, theme changes, import/export, editor preview, keyboard behavior, and offline startup.
 
 ## Release gate
 
