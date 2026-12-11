@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'codeverse-'
-const CACHE_NAME = 'codeverse-app-v1'
+const CACHE_NAME = 'codeverse-app-v2'
 const SHELL_URLS = ['/', '/codeverse-icon.svg', '/manifest.webmanifest']
 const MAX_CACHED_ASSETS = 80
 
@@ -30,6 +30,21 @@ self.addEventListener('fetch', event => {
   const request = event.request
   const url = new URL(request.url)
   if (request.method !== 'GET' || url.origin !== self.location.origin) return
+
+  if (url.pathname.startsWith('/assets/pyodide/')) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME)
+      const cached = await cache.match(request)
+      if (cached) return cached
+      const response = await fetch(request)
+      if (response.ok && response.type === 'basic') {
+        await cache.put(request, response.clone())
+        await trimCache(cache)
+      }
+      return response
+    })())
+    return
+  }
 
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
