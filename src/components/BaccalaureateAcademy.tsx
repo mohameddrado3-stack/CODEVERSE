@@ -96,14 +96,14 @@ export default function BaccalaureateAcademy() {
   const createExam = async () => {
     if (busy) return
     if (!selected.length) { setError('اختر درسًا واحدًا على الأقل.'); return }
-    const chosen = lessons.filter(item => selected.includes(item.id))
-    const lessons = chosen.map(item => ({ id: item.id, title: item.title, content: lessonContext(item) }))
-    if (lessons.reduce((sum, item) => sum + item.content.length, 0) > 90000) {
+    const chosenLessons = lessons.filter(item => selected.includes(item.id))
+    const lessonPayload = chosenLessons.map(item => ({ id: item.id, title: item.title, content: lessonContext(item) }))
+    if (lessonPayload.reduce((sum, item) => sum + item.content.length, 0) > 90000) {
       setError('المحتوى المختار كبير جدًا لطلب واحد. قلل عدد الدروس إلى مجموعة أصغر.'); return
     }
     setBusy(true); setError(''); setExam(null); setSubmitted(false); setAnswers({}); setEssayDrafts({})
     try {
-      const response = await fetch(proxyUrl + '/exam', { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ lessons, count }), cache: 'no-store' })
+      const response = await fetch(proxyUrl + '/exam', { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ lessons: lessonPayload, count }), cache: 'no-store' })
       const raw = await response.text()
       let data: { exam?: GeneratedExam; error?: string } = {}
       try { data = raw ? JSON.parse(raw) as { exam?: GeneratedExam; error?: string } : {} } catch { throw new Error('استجابة خدمة الامتحانات غير مفهومة.') }
