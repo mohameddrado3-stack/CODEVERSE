@@ -312,3 +312,24 @@ test('does not return a partial or structurally invalid AI exam', async () => {
   assert.equal(response.status, 502)
   assert.equal(calls.ai.length, 1)
 })
+
+
+test('extracts a final answer from chat-completion response format', async () => {
+  const { env } = makeEnv({ aiResult: {
+    choices: [{ message: { role: 'assistant', content: 'Final Arabic answer.' }, finish_reason: 'stop' }],
+  } })
+  const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
+  assert.equal(response.status, 200)
+  assert.deepEqual(await response.json(), { response: 'Final Arabic answer.' })
+})
+
+test('does not expose reasoning-only output when the final answer is empty', async () => {
+  const { env } = makeEnv({ aiResult: {
+    choices: [{ message: { role: 'assistant', content: '', reasoning_content: 'private reasoning text' }, finish_reason: 'length' }],
+  } })
+  const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
+  assert.equal(response.status, 502)
+  const payload = await response.json()
+  assert.equal(payload.response, undefined)
+  assert.match(payload.error, /invalid or oversized response/)
+})
