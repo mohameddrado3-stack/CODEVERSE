@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import pdfWorkerUrl from 'pdfjs-dist/legacy/build/pdf.worker.mjs?url'
-import { FileText, LoaderCircle, Paperclip, Trash2, X } from 'lucide-react'
+import { FileText, LoaderCircle, Paperclip, X } from 'lucide-react'
 
 export type AssistantAttachment = {
   id: string
@@ -15,6 +15,7 @@ type Props = {
   attachments: AssistantAttachment[]
   onChange: (attachments: AssistantAttachment[]) => void
   disabled?: boolean
+  onReadingChange?: (reading: boolean) => void
 }
 
 const MAX_FILES = 3
@@ -51,7 +52,7 @@ async function readText(file: File): Promise<string> {
   return value.slice(0, MAX_EXTRACTED_CHARS)
 }
 
-export default function AssistantFileAttachments({ attachments, onChange, disabled = false }: Props) {
+export default function AssistantFileAttachments({ attachments, onChange, disabled = false, onReadingChange }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [reading, setReading] = useState(false)
   const [error, setError] = useState('')
@@ -65,6 +66,7 @@ export default function AssistantFileAttachments({ attachments, onChange, disabl
       return
     }
     setReading(true)
+    onReadingChange?.(true)
     setError('')
     const added: AssistantAttachment[] = []
     try {
@@ -82,6 +84,7 @@ export default function AssistantFileAttachments({ attachments, onChange, disabl
       setError(cause instanceof Error ? cause.message : 'تعذر قراءة الملف.')
     } finally {
       setReading(false)
+      onReadingChange?.(false)
     }
   }
 
@@ -98,6 +101,6 @@ export default function AssistantFileAttachments({ attachments, onChange, disabl
       <button type="button" onClick={() => onChange(attachments.filter(item => item.id !== file.id))} disabled={disabled} aria-label={'إزالة ' + file.name}><X size={13}/></button></span>)}</div>}
     {reading && <div className="ai-file-reading"><LoaderCircle size={14} className="ai-spin"/> جارٍ استخراج النص محليًا...</div>}
     {error && <p className="ai-file-error" role="alert">{error}</p>}
-    <div className="ai-file-notice">يتم استخراج النص داخل جهازك، ثم يُرسل النص المستخرج فقط إلى النموذج عند إرسال الرسالة. لا يدعم النموذج الحالي فهم الصور أو ملفات PDF الممسوحة ضوئيًا دون نص.</div>
+    <div className="ai-file-notice">يُستخرج النص محليًا (حتى 95 صفحة و30,000 حرف إجمالًا)، ثم يُرسل النص المستخرج فقط عند الإرسال. حد الملف 40 MB. ملفات PDF المصورة دون طبقة نصية غير مدعومة حاليًا.</div>
   </div>
 }
