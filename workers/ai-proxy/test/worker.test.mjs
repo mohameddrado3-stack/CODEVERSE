@@ -321,6 +321,57 @@ test('redirects unrelated lifestyle, entertainment, food, and sports prompts wit
   }
 })
 
+test('defaults to CODEVERSE scope for unrelated questions without known off-topic keywords', async t => {
+  const prompts = [
+    'What should I wear to a wedding?',
+    'Can you write a story about a cat?',
+    'اكتب لي قصة عن رحلة إلى البحر.',
+    'How do I plan a birthday party?',
+  ]
+  for (const prompt of prompts) {
+    await t.test(prompt, async () => {
+      const { env, calls } = makeEnv()
+      const response = await worker.fetch(makeRequest('/chat', {
+        body: JSON.stringify({ messages: [{ role: 'user', content: prompt }] }),
+      }), env)
+      assert.equal(response.status, 200)
+      assert.match((await response.json()).response, /CODEVERSE/i)
+      assert.equal(calls.ai.length, 0)
+    })
+  }
+})
+
+test('allows programming questions and technical follow-ups', async t => {
+  const cases = [
+    [{ role: 'user', content: 'How do I reverse a string in JavaScript?' }],
+    [
+      { role: 'user', content: 'I am debugging a JavaScript array method.' },
+      { role: 'assistant', content: 'The map method returns a new array.' },
+      { role: 'user', content: 'Why does it return a new array?' },
+    ],
+  ]
+  for (const messages of cases) {
+    await t.test(messages[messages.length - 1].content, async () => {
+      const { env, calls } = makeEnv()
+      const response = await worker.fetch(makeRequest('/chat', {
+        body: JSON.stringify({ messages }),
+      }), env)
+      assert.equal(response.status, 200)
+      assert.equal(calls.ai.length, 1)
+    })
+  }
+})
+
+test('greets briefly without invoking the AI model', async () => {
+  const { env, calls } = makeEnv()
+  const response = await worker.fetch(makeRequest('/chat', {
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'السلام عليكم' }] }),
+  }), env)
+  assert.equal(response.status, 200)
+  assert.match((await response.json()).response, /CODEVERSE/i)
+  assert.equal(calls.ai.length, 0)
+})
+
 test('answers creator questions deterministically with Mohamed Samir', async () => {
   const { env, calls } = makeEnv()
   const response = await worker.fetch(makeRequest('/chat', {
