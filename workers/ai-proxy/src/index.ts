@@ -363,8 +363,9 @@ export default {
 
       const latestText = messages[messages.length - 1].content
       const technicalContext = /\b(code|coding|program|programming|developer|software|database|api|html|css|javascript|typescript|python|java|kotlin|sql|cybersecurity|network|artificial intelligence|machine learning|debug|bug|algorithm|web|app|application|computer|technology|baccalaureate)\b|(?:كود|برمج|تطبيق|موقع|قاعدة بيانات|واجهات برمجة|ذكاء اصطناعي|تعلم آلي|شبك|أمن سيبراني|خوارزم|منهج|بكالوريا|حاسب|تقنية)/i.test(latestText)
-      const clearlyExternal = /\b(weather|forecast|football|soccer|basketball|celebrity|gossip|relationship advice|dating advice|recipe|cooking|shopping|stock tips|politics|election|travel itinerary)\b|(?:الطقس|حالة الجو|مباراة|الدوري|كرة القدم|كرة السلة|المشاهير|أخبار الفنانين|علاقة عاطفية|نصيحة عاطفية|وصفة طبخ|التسوق|سعر الذهب|انتخابات|سياسة|رحلة سياحية)/i.test(latestText)
-      if (clearlyExternal && !technicalContext) {
+      const clearlyExternal = /\b(weather|forecast|football|soccer|basketball|celebrity|gossip|relationship advice|dating advice|recipe|cooking|shopping|stock tips|politics|election|travel itinerary|movie|film|tv series|music|song|singer|actor|joke|poem|restaurant|food|cook|sports|match|concert|horoscope|fashion|vacation|tourism)\b|(?:الطقس|حالة الجو|مباراة|الدوري|كرة القدم|كرة السلة|المشاهير|أخبار الفنانين|علاقة عاطفية|نصيحة عاطفية|وصفة طبخ|التسوق|سعر الذهب|انتخابات|سياسة|رحلة سياحية|فيلم|أفلام|مسلسل|مسلسلات|موسيقى|أغنية|اغنية|مطرب|ممثل|نكتة|نكات|قصيدة|شعر|مطعم|أكل|طبخ|رياضة|ماتش|حفلة|برج|أزياء|سياحة|إجازة)/i.test(latestText)
+      const explicitOffTopicRequest = /\b(recommend|suggest|tell me a joke|write a poem|pick a movie|what should i cook)\b|(?:رشح|اقترح|احكيلي نكتة|اكتبلي شعر|اكتب قصيدة|اختارلي فيلم)/i.test(latestText)
+      if (clearlyExternal && (!technicalContext || explicitOffTopicRequest)) {
         return json({ response: 'أنا مساعد CODEVERSE المخصص للتعلّم والعمل داخل التطبيق. أقدر أساعدك في البرمجة، والذكاء الاصطناعي، والأمن السيبراني الدفاعي، وأدوات المطور، ومنهج البكالوريا الموجود هنا. افتح القسم المناسب داخل CODEVERSE واسألني عن محتواه.' }, 200, origin)
       }
 
