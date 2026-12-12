@@ -5,12 +5,14 @@ import { oneDark } from '@codemirror/theme-one-dark'
 import { LanguageDescription } from '@codemirror/language'
 import { languages } from '@codemirror/language-data'
 import type { Extension } from '@codemirror/state'
-import { ArrowRight, Check, Code2, Download, FilePlus2, FolderPlus, Play, Plus, Square, Trash2, Upload, X } from 'lucide-react'
+import { ArrowRight, Check, Code2, Download, FilePlus2, FolderPlus, History, Play, Plus, Square, Trash2, Upload, X } from 'lucide-react'
 
 type StudioFile = { id: string; name: string; language: string; content: string; folder?: string }
 type StudioProject = { id: string; name: string; language: string; files: StudioFile[]; folders?: string[]; activeFileId: string; updatedAt: number }
+type StudioRevision = { id: string; fileId: string; content: string; createdAt: number }
 const STORAGE_KEY = 'codeverse-studio-projects-v1'
 const LAST_PROJECT_KEY = 'codeverse-studio-active-project-v1'
+const REVISION_STORAGE_KEY = 'codeverse-studio-revisions-v1'
 const supportedLanguages = ['HTML', 'CSS', 'JavaScript', 'TypeScript', 'Python', 'Java', 'Kotlin', 'C++', 'C#', 'SQL', 'PHP', 'Go', 'Rust', 'Bash']
 const makeId = () => String(Date.now()) + '-' + Math.random().toString(36).slice(2, 8)
 
@@ -50,6 +52,16 @@ const readProjects = (): StudioProject[] => {
       Array.isArray(item.files) && typeof item.activeFileId === 'string' && typeof item.updatedAt === 'number').slice(0, 100)
   } catch { return [] }
 }
+const readRevisions = (): StudioRevision[] => {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(REVISION_STORAGE_KEY) ?? '[]')
+    if (!Array.isArray(value)) return []
+    return value.filter((item): item is StudioRevision => !!item && typeof item === 'object' &&
+      typeof item.id === 'string' && typeof item.fileId === 'string' &&
+      typeof item.content === 'string' && item.content.length <= 200000 &&
+      typeof item.createdAt === 'number' && Number.isFinite(item.createdAt)).slice(0, 150)
+  } catch { return [] }
+}
 const safeStyle = (value: string) => value.replace(/<\/style/gi, '<\\/style')
 const safeScript = (value: string) => value.replace(/<\/script/gi, '<\\/script')
 
@@ -80,6 +92,8 @@ const inspectSource = (file: StudioFile | null): EditorDiagnostic[] => {
 
 export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
   const [projects, setProjects] = useState<StudioProject[]>(readProjects)
+  const [revisions, setRevisions] = useState<StudioRevision[]>(readRevisions)
+  const [showHistory, setShowHistory] = useState(false)
   const [activeProjectId, setActiveProjectId] = useState(() => localStorage.getItem(LAST_PROJECT_KEY) ?? '')
   const [language, setLanguage] = useState('JavaScript')
   const [newProjectName, setNewProjectName] = useState('')
@@ -113,6 +127,24 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
       if (activeProjectId) localStorage.setItem(LAST_PROJECT_KEY, activeProjectId)
     } catch { setNotice('مساحة التخزين ممتلئة. صدّر مشاريعك ثم احذف الملفات غير المستخدمة.') }
   }, [projects, activeProjectId])
+
+  useEffect(() => {
+    try { localStorage.setItem(REVISION_STORAGE_KEY, JSON.stringify(revisions.slice(0, 150))) }
+    catch { setNotice('سجل النسخ ممتلئ. صدّر مشروعك أو احذف نسخًا قديمة.') }
+  }, [revisions])
+
+  useEffect(() => {
+    if (!activeFile || !activeFile.content.trim()) return
+    const fileId = activeFile.id
+    const content = activeFile.content
+    const timer = window.setTimeout(() => {
+      setRevisions(current => {
+        if (current.some(item => item.fileId === fileId && item.content === content)) return current
+        return [{ id: makeId(), fileId, content, createdAt: Date.now() }, ...current].slice(0, 150)
+      })
+    }, 20000)
+    return () => window.clearTimeout(timer)
+  }, [activeFile?.id, activeFile?.content])
 
   useEffect(() => {
     let current = true
@@ -248,6 +280,21 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
     }
   }
 
+  const saveRevision = () => {
+    if (!activeFile) return
+    setRevisions(current => {
+      if (current[0]?.fileId === activeFile.id && current[0]?.content === activeFile.content) return current
+      return [{ id: makeId(), fileId: activeFile.id, content: activeFile.content, createdAt: Date.now() }, ...current].slice(0, 150)
+    })
+    setNotice('تم حفظ نسخة من الملف الحالي.')
+  }
+  const restoreRevision = (revision: StudioRevision) => {
+    if (!activeProject || !activeFile) return
+    updateProject(project => ({ ...project, files: project.files.map(file => file.id === revision.fileId ? { ...file, content: revision.content } : file) }))
+    setShowHistory(false)
+    setNotice('تمت استعادة النسخة المحددة. النسخة الحالية ستظل محفوظة ضمن سجل النسخ.')
+  }
+
   const stopPython = () => {
     pythonWorkerRef.current?.terminate()
     pythonWorkerRef.current = null
@@ -374,7 +421,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
 
   const exportProject = () => {
     if (!activeProject) return
-    const blob = new Blob([JSON.stringify({ format: 'CODEVERSE_STUDIO_PROJECT', version: 1, project: activeProject }, null, 2)], { type: 'application/json' })
+    const blob = new Blob([JSON.stringify({ format: 'CODEVERSE_STUDIO_PROJECT', version: 2, project: activeProject, revisions: revisions.filter(item => activeProject.files.some(file => file.id === item.fileId)) }, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const anchor = document.createElement('a')
     anchor.href = url
@@ -396,6 +443,13 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
       if (files.length !== project.files.length) throw new Error('بعض ملفات المشروع غير صالحة.')
       const folders = Array.isArray(project.folders) ? project.folders.filter((folder): folder is string => typeof folder === 'string' && folder.length > 0 && folder.length <= 40 && !/[\\/:*?"<>|]/.test(folder)).slice(0, 50) : []
       const imported: StudioProject = { id: makeId(), name: project.name.slice(0, 80), language: supportedLanguages.includes(project.language) ? project.language : 'JavaScript', files, folders, activeFileId: files.some(file => file.id === project.activeFileId) ? project.activeFileId : files[0].id, updatedAt: Date.now() }
+      if ('revisions' in data && Array.isArray(data.revisions)) {
+        const importedRevisions = data.revisions.filter((item): item is StudioRevision => !!item && typeof item === 'object' &&
+          'id' in item && typeof item.id === 'string' && 'fileId' in item && typeof item.fileId === 'string' &&
+          files.some(file => file.id === item.fileId) && 'content' in item && typeof item.content === 'string' &&
+          item.content.length <= 200000 && 'createdAt' in item && typeof item.createdAt === 'number' && Number.isFinite(item.createdAt)).slice(0, 100)
+        setRevisions(current => [...importedRevisions, ...current].slice(0, 150))
+      }
       setProjects(current => [imported, ...current].slice(0, 100))
       setActiveProjectId(imported.id)
       setNotice('تم استيراد المشروع بنجاح.')
@@ -423,7 +477,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
         </aside>
         <div className="studio-workbench">
           {!activeProject ? <div className="studio-welcome"><div className="studio-welcome-icon"><Code2 size={32} /></div><span className="section-kicker">YOUR DEVELOPMENT SPACE</span><h2>ابدأ مشروعك التالي</h2><p>أنشئ مشروعًا، اختر اللغة، اكتب ملفاتك، وسيتم حفظ التعديلات تلقائيًا على جهازك.</p><button type="button" className="primary-button" onClick={() => setShowNewProject(true)}><FolderPlus size={16} /> إنشاء مشروع</button></div> : <>
-            <div className="studio-toolbar"><div className="studio-project-title"><span className="studio-live-dot" /><div><strong>{activeProject.name}</strong><small>{activeProject.language} · {activeProject.files.length} ملفات</small></div></div><div className="studio-toolbar-actions"><button type="button" className="studio-tool-button" onClick={exportProject}><Download size={14} /> تصدير</button>{pythonBusy && <button type="button" className="studio-stop-button" onClick={stopPython}><Square size={13} fill="currentColor" /> إيقاف التنفيذ</button>}<button type="button" className="studio-run-button" onClick={runCode}><Play size={14} fill="currentColor" /> تشغيل / معاينة</button></div></div>
+            <div className="studio-toolbar"><div className="studio-project-title"><span className="studio-live-dot" /><div><strong>{activeProject.name}</strong><small>{activeProject.language} · {activeProject.files.length} ملفات</small></div></div><div className="studio-toolbar-actions"><button type="button" className="studio-tool-button" onClick={exportProject}><Download size={14} /> تصدير</button><button type="button" className="studio-tool-button" onClick={() => setShowHistory(true)}><History size={14} /> سجل النسخ</button>{pythonBusy && <button type="button" className="studio-stop-button" onClick={stopPython}><Square size={13} fill="currentColor" /> إيقاف التنفيذ</button>}<button type="button" className="studio-run-button" onClick={runCode}><Play size={14} fill="currentColor" /> تشغيل / معاينة</button></div></div>
             <div className="studio-folderbar"><button type="button" className={activeFolder === '*' ? 'active' : ''} onClick={() => selectFolder('*')}>كل الملفات</button><button type="button" className={activeFolder === '' ? 'active' : ''} onClick={() => selectFolder('')}>الجذر</button>{(activeProject.folders ?? []).map(folder => <button type="button" key={folder} className={activeFolder === folder ? 'active' : ''} onClick={() => selectFolder(folder)}>{folder}</button>)}<button type="button" className="studio-folder-create" onClick={() => setShowFolderForm(true)}><FolderPlus size={13}/> مجلد جديد</button><input type="search" value={fileSearch} onChange={event => setFileSearch(event.target.value)} placeholder="بحث عن ملف..." aria-label="بحث عن ملف داخل المشروع" /></div><div className="studio-filebar"><div className="studio-tabs">{visibleFiles.map(file => <button type="button" key={file.id} className={'studio-file-tab ' + (file.id === activeFile?.id ? 'active' : '')} onClick={() => selectFile(file.id)}><span className="studio-file-dot" />{file.name}{activeProject.files.length > 1 && <span className="studio-file-remove" role="button" aria-label={'حذف ' + file.name} onClick={event => { event.stopPropagation(); deleteFile(file.id) }}><X size={11} /></span>}</button>)}{visibleFiles.length === 0 && <small className="studio-no-files">لا توجد ملفات في هذا العرض.</small>}</div><button type="button" className="studio-add-file" onClick={() => setShowFileForm(true)}><FilePlus2 size={14} /> ملف</button></div>
             {activeFile && visibleFiles.some(file => file.id === activeFile.id) ? <div className="studio-editor-wrap" dir="ltr"><CodeMirror value={activeFile.content} height="430px" theme={oneDark} extensions={editorExtensions} onChange={updateActiveFile} basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true, highlightActiveLineGutter: true, autocompletion: true, bracketMatching: true, closeBrackets: true }} /> </div> : <div className="studio-no-files-state">لا توجد ملفات تطابق المجلد أو البحث الحالي. أضف ملفًا أو غيّر التصفية.</div>}
             <div className="studio-diagnostics" role="status"><div className="studio-diagnostics-head"><strong>فحص الكود المبدئي</strong><span className={diagnostics.some(item => item.severity === 'error') ? 'has-errors' : diagnostics.some(item => item.severity === 'warning') ? 'has-warnings' : diagnostics.some(item => item.severity === 'info') ? 'has-info' : 'is-clean'}>{diagnostics.some(item => item.severity === 'error') ? 'يوجد خطأ' : diagnostics.some(item => item.severity === 'warning') ? 'يحتاج مراجعة' : diagnostics.some(item => item.severity === 'info') ? 'فحص محدود' : 'لا توجد أخطاء ظاهرة'}</span></div>{diagnostics.map((item, index) => <p className={'studio-diagnostic-item ' + item.severity} key={index}>{item.message}</p>)}<small>الفحص المبدئي لا يغني عن تشغيل البرنامج أو المترجم الحقيقي.</small></div>
@@ -434,6 +488,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
         </div>
       </div>
       {showNewProject && <div className="studio-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setShowNewProject(false) }}><form className="studio-modal" onSubmit={createProject}><div className="studio-modal-head"><div><span className="section-kicker">NEW PROJECT</span><h2>إنشاء مشروع جديد</h2></div><button type="button" onClick={() => setShowNewProject(false)} aria-label="إغلاق"><X size={18} /></button></div><label>اسم المشروع<input autoFocus value={newProjectName} onChange={event => setNewProjectName(event.target.value)} maxLength={80} placeholder="مثال: أول تطبيق ويب" required /></label><label>لغة المشروع<select value={language} onChange={event => setLanguage(event.target.value)}>{supportedLanguages.map(item => <option key={item}>{item}</option>)}</select></label><div className="studio-modal-actions"><button type="button" className="studio-tool-button" onClick={() => setShowNewProject(false)}>إلغاء</button><button type="submit" className="studio-run-button"><FolderPlus size={15} /> إنشاء المشروع</button></div></form></div>}
+      {showHistory && activeFile && <div className="studio-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setShowHistory(false) }}><div className="studio-modal studio-history-modal"><div className="studio-modal-head"><div><span className="section-kicker">LOCAL VERSION HISTORY</span><h2>سجل نسخ الملف</h2></div><button type="button" onClick={() => setShowHistory(false)} aria-label="إغلاق"><X size={18}/></button></div><p className="studio-history-description">تُحفظ نسخة تلقائيًا بعد 20 ثانية من توقف التعديل، ويمكنك حفظ نسخة يدويًا.</p><button type="button" className="studio-run-button" onClick={saveRevision}><Check size={14}/> حفظ نسخة الآن</button><div className="studio-history-list">{revisions.filter(item => item.fileId === activeFile.id).slice(0,20).map(item=><article key={item.id}><div><strong>{new Date(item.createdAt).toLocaleString('ar-EG')}</strong><small>{item.content.length.toLocaleString('en-US')} characters</small></div><button type="button" className="studio-tool-button" onClick={()=>restoreRevision(item)}>استعادة هذه النسخة</button></article>)}{!revisions.some(item=>item.fileId===activeFile.id)&&<p className="studio-empty-mini">لا توجد نسخ محفوظة لهذا الملف بعد.</p>}</div></div></div>}
       {showFolderForm && activeProject && <div className="studio-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setShowFolderForm(false) }}><form className="studio-modal" onSubmit={createFolder}><div className="studio-modal-head"><div><span className="section-kicker">PROJECT FOLDER</span><h2>إنشاء مجلد</h2></div><button type="button" onClick={() => setShowFolderForm(false)} aria-label="إغلاق"><X size={18}/></button></div><label>اسم المجلد<input autoFocus value={newFolderName} onChange={event => setNewFolderName(event.target.value)} maxLength={40} placeholder="مثال: components" required /></label><div className="studio-modal-actions"><button type="button" className="studio-tool-button" onClick={() => setShowFolderForm(false)}>إلغاء</button><button type="submit" className="studio-run-button"><FolderPlus size={15}/> إنشاء المجلد</button></div></form></div>}
       {showFileForm && activeProject && <div className="studio-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setShowFileForm(false) }}><form className="studio-modal" onSubmit={addFile}><div className="studio-modal-head"><div><span className="section-kicker">PROJECT FILE</span><h2>إضافة ملف</h2></div><button type="button" onClick={() => setShowFileForm(false)} aria-label="إغلاق"><X size={18} /></button></div><label>اسم الملف<input autoFocus value={newFileName} onChange={event => setNewFileName(event.target.value)} maxLength={100} placeholder="مثال: utils.js" required /></label><div className="studio-modal-actions"><button type="button" className="studio-tool-button" onClick={() => setShowFileForm(false)}>إلغاء</button><button type="submit" className="studio-run-button"><FilePlus2 size={15} /> إضافة</button></div></form></div>}
       {notice && <div className="studio-toast" role="status"><span>{notice}</span><button type="button" onClick={() => setNotice('')} aria-label="إغلاق"><X size={14} /></button></div>}
