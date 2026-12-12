@@ -1,0 +1,201 @@
+import '../styles/academy.css'
+import { lazy, Suspense, useMemo, useState } from 'react'
+import { baccalaureateLessons, schoolChapters, type SchoolLesson, type SchoolQuestion } from '../data/baccalaureate-curriculum'
+import { enrichBaccalaureateLessons } from '../data/baccalaureate-curriculum-extensions'
+import { BookOpen, CheckCircle2, ChevronDown, CircleAlert, FileQuestion, FileText, GraduationCap, LoaderCircle, RefreshCw, Sparkles } from 'lucide-react'
+
+const LocalBookViewer = lazy(() => import('./LocalBookViewer'))
+
+type ExamQuestion = {
+  id: string; type: 'mcq' | 'essay'; prompt: string; options?: string[]; answerIndex?: number
+  explanation: string; level: 'أساسي' | 'متوسط' | 'عليا'; marks?: number; rubric?: Array<{criterion:string;marks:number}>; modelAnswer?: string; lessonId?: string
+}
+type GeneratedExam = { title: string; questions: ExamQuestion[] }
+
+const lessons = enrichBaccalaureateLessons(baccalaureateLessons)
+
+const proxyUrl = ((import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_AI_PROXY_URL ?? 'https://codeverse-ai-proxy.mohameddrado3.workers.dev').trim().replace(/\/+$/, '')
+
+function lessonContext(lesson: SchoolLesson): string {
+  return [
+    'الدرس: ' + lesson.id + ' — ' + lesson.title,
+    'الأهداف: ' + lesson.objectives.join(' | '),
+    ...lesson.sections.map((section, index) => 'المحور ' + (index + 1) + ': ' + section.title + '\n' + section.explanation + '\nمثال: ' + section.example),
+    'المصطلحات: ' + lesson.terms.map(term => term.term + ': ' + term.meaning).join(' | '),
+    'أمثلة محلولة: ' + lesson.workedExamples.map(example => example.title + ': ' + example.case + ' ' + example.reasoning.join('؛ ') + ' ' + example.conclusion).join('\n'),
+    'أخطاء شائعة: ' + lesson.mistakes.join(' | '),
+  ].join('\n\n')
+}
+
+function validateGeneratedExam(raw: string, expected: number): GeneratedExam {
+  const cleaned = raw.trim().replace(/^\x60{3}(?:json)?\s*/i, '').replace(/\s*\x60{3}$/, '')
+  const first = cleaned.indexOf('{'), last = cleaned.lastIndexOf('}')
+  if (first < 0 || last <= first) throw new Error('النموذج لم يُرجع JSON صالحًا.')
+  const value = JSON.parse(cleaned.slice(first, last + 1)) as Partial<GeneratedExam>
+  if (!Array.isArray(value.questions) || value.questions.length !== expected) throw new Error('عدد الأسئلة لا يطابق العدد المطلوب؛ لم نعرض امتحانًا ناقصًا.')
+  const mcq = value.questions.filter(question => question.type === 'mcq')
+  const essay = value.questions.filter(question => question.type === 'essay')
+  if (mcq.length !== expected / 2 || essay.length !== expected / 2) throw new Error('التوزيع لم يحقق 50% اختيار و50% مقالي.')
+  mcq.forEach(question => {
+    if (!question.prompt?.trim() || !Array.isArray(question.options) || question.options.length !== 4 ||
+      new Set((question.options as string[]).map(option => option.trim().toLocaleLowerCase('ar'))).size !== 4 ||
+      !Number.isInteger(question.answerIndex) || (question.answerIndex as number) < 0 || (question.answerIndex as number) > 3 || !question.explanation?.trim()) {
+      throw new Error('يوجد سؤال اختياري غير مكتمل أو بلا أربعة اختيارات وإجابة محددة.')
+    }
+  })
+  essay.forEach(question => {
+    if (!question.prompt?.trim() || !Array.isArray(question.rubric) || question.rubric.length < 3 ||
+      !Number.isInteger(question.marks) || (question.marks as number) < 4 || (question.marks as number) > 8 ||
+      question.rubric.some(point => !point || typeof point.criterion !== 'string' || !point.criterion.trim() || !Number.isInteger(point.marks) || point.marks < 1) ||
+      question.rubric.reduce((sum, point) => sum + point.marks, 0) !== question.marks) {
+      throw new Error('يوجد سؤال مقالي بلا عناصر تصحيح أو درجة واضحة.')
+    }
+  })
+  return { title: value.title?.trim() || 'امتحان تراكمي', questions: value.questions.map((question, index) => ({ ...question, id: question.id || 'generated-' + index })) }
+}
+
+function PracticeQuestion({ question, index }: { question: SchoolQuestion; index: number }) {
+  const [answer, setAnswer] = useState<number | null>(null)
+  const [showRubric, setShowRubric] = useState(false)
+  const [draft, setDraft] = useState('')
+  const isMcq = Boolean(question.options)
+  return <article className="bac-question-card">
+    <div className="bac-question-meta"><span>{isMcq ? 'اختيار من متعدد' : 'مقالي'}</span><span className={'bac-level ' + (question.level === 'عليا' ? 'advanced' : '')}>{question.level}</span><span>{index + 1}</span></div>
+    <h4>{question.prompt}</h4>
+    {isMcq && question.options && <div className="bac-options">{question.options.map((option, optionIndex) => <button type="button" key={optionIndex}
+      className={'bac-option' + (answer !== null && question.answerIndex === optionIndex ? ' correct' : '') + (answer === optionIndex && answer !== question.answerIndex ? ' wrong' : '')}
+      disabled={answer !== null} onClick={() => setAnswer(optionIndex)}><span>{['أ', 'ب', 'ج', 'د'][optionIndex]}</span>{option}</button>)}</div>}
+    {!isMcq && <div className="bac-essay-practice"><textarea value={draft} onChange={event => setDraft(event.target.value)} rows={4} placeholder="اكتب إجابتك ثم راجع عناصر التصحيح..." />
+      <button type="button" className="bac-inline-button" onClick={() => setShowRubric(value => !value)}>{showRubric ? 'إخفاء عناصر التصحيح' : 'عرض عناصر التصحيح'}</button>
+      {showRubric && <div className="bac-rubric"><strong>الدرجة: {question.marks ?? '—'}</strong><ul>{(question.rubric ?? []).map((item, i) => <li key={i}>{item}</li>)}</ul></div>}</div>}
+    {answer !== null && <div className="bac-feedback"><strong>{answer === question.answerIndex ? 'إجابة صحيحة' : 'راجع الإجابة الصحيحة'}</strong><p>{question.explanation}</p></div>}
+  </article>
+}
+
+export default function BaccalaureateAcademy() {
+  const [tab, setTab] = useState<'lessons' | 'exam' | 'book'>('lessons')
+  const [activeId, setActiveId] = useState('1-1')
+  const [search, setSearch] = useState('')
+  const [questionsOpen, setQuestionsOpen] = useState(true)
+  const [selected, setSelected] = useState<string[]>(['1-1'])
+  const [count, setCount] = useState(10)
+  const [exam, setExam] = useState<GeneratedExam | null>(null)
+  const [answers, setAnswers] = useState<Record<string, number>>({})
+  const [essayDrafts, setEssayDrafts] = useState<Record<string, string>>({})
+  const [submitted, setSubmitted] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  const lesson = lessons.find(item => item.id === activeId) ?? lessons[0]
+  const filtered = useMemo(() => lessons.filter(item => (item.id + item.title + item.sections.map(s => s.title).join(' ')).toLowerCase().includes(search.trim().toLowerCase())), [search])
+  const mcqTotal = exam?.questions.filter(question => question.type === 'mcq').length ?? 0
+  const essayTotal = exam?.questions.filter(question => question.type === 'essay').length ?? 0
+  const mcqScore = exam?.questions.filter(question => question.type === 'mcq' && answers[question.id] === question.answerIndex).length ?? 0
+  const answered = exam?.questions.filter(question => question.type === 'mcq' && answers[question.id] !== undefined).length ?? 0
+
+  const selectLesson = (id: string) => { setActiveId(id); setQuestionsOpen(true) }
+  const toggleSelected = (id: string) => {
+    setSelected(current => current.includes(id) ? current.filter(value => value !== id) : [...current, id])
+    setExam(null); setSubmitted(false); setError('')
+  }
+
+  const createExam = async () => {
+    if (busy) return
+    if (!selected.length) { setError('اختر درسًا واحدًا على الأقل.'); return }
+    const chosenLessons = lessons.filter(item => selected.includes(item.id))
+    const lessonPayload = chosenLessons.map(item => ({ id: item.id, title: item.title, content: lessonContext(item) }))
+    if (lessonPayload.reduce((sum, item) => sum + item.content.length, 0) > 90000) {
+      setError('المحتوى المختار كبير جدًا لطلب واحد. قلل عدد الدروس إلى مجموعة أصغر.'); return
+    }
+    setBusy(true); setError(''); setExam(null); setSubmitted(false); setAnswers({}); setEssayDrafts({})
+    const controller = new AbortController()
+    const timeout = window.setTimeout(() => controller.abort(), 120000)
+    try {
+      const response = await fetch(proxyUrl + '/exam', {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lessons: lessonPayload, count }),
+        cache: 'no-store',
+        signal: controller.signal,
+      })
+      const raw = await response.text()
+      let data: { exam?: GeneratedExam; error?: string } = {}
+      try { data = raw ? JSON.parse(raw) as { exam?: GeneratedExam; error?: string } : {} }
+      catch { throw new Error('خدمة الامتحانات أرسلت استجابة غير مفهومة. لم يتم إنشاء امتحان ناقص.') }
+      if (!response.ok) {
+        if (response.status === 404) throw new Error('مسار الامتحان غير منشور على خادم CODEVERSE بعد. يلزم تحديث Worker.')
+        if (response.status === 429) throw new Error('وصلت إلى حد الطلبات المؤقت. انتظر دقيقة ثم أعد المحاولة.')
+        if (response.status === 503) throw new Error('خدمة الامتحانات غير مكتملة الإعداد. تحقق من ربط خدمة تحديد الطلبات على Worker.')
+        throw new Error(data.error || 'تعذر إنشاء الامتحان (HTTP ' + response.status + ').')
+      }
+      if (!data.exam) throw new Error('الخادم لم يرسل امتحانًا.')
+      setExam(validateGeneratedExam(JSON.stringify(data.exam), count))
+    } catch (cause) {
+      if (controller.signal.aborted) setError('استغرق إنشاء الامتحان وقتًا أطول من دقيقتين. لم يتم اعتماد نتيجة ناقصة؛ قلّل الدروس أو حاول مرة أخرى.')
+      else setError(cause instanceof Error ? cause.message : 'حدث خطأ أثناء إنشاء الامتحان.')
+    } finally {
+      window.clearTimeout(timeout)
+      setBusy(false)
+    }
+  }
+
+  const currentIndex = lessons.findIndex(item => item.id === lesson.id)
+
+  return <section className="content-page bac-page">
+    <header className="bac-hero"><div><span className="section-kicker">EGYPTIAN BACCALAUREATE · TERM ONE</span><h1>البرمجة والذكاء الاصطناعي<span>.</span></h1>
+      <p>شرح منهجي للجزء الأول: الفصول الأربعة، أمثلة محلولة، تدريب متدرج، واختبارات تراكمية تختار دروسها بنفسك.</p></div>
+      <div className="bac-hero-icon"><GraduationCap size={35}/><strong>14</strong><small>درسًا</small></div></header>
+    <div className="bac-source-note"><BookOpen size={17}/><span>الشرح والأمثلة والأسئلة صياغة تعليمية أصلية مبنية على موضوعات الجزء الأول من الكتاب الرسمي، مع إمكانية فتح صفحات الكتاب من داخل CODEVERSE.</span></div>
+    <div className="bac-tabs" role="tablist" aria-label="أقسام المنهج">
+      <button type="button" role="tab" aria-selected={tab === 'lessons'} className={tab === 'lessons' ? 'active' : ''} onClick={() => setTab('lessons')}><BookOpen size={16}/> شرح الدروس والتدريب</button>
+      <button type="button" role="tab" aria-selected={tab === 'exam'} className={tab === 'exam' ? 'active' : ''} onClick={() => setTab('exam')}><FileQuestion size={16}/> امتحان تراكمي بالذكاء الاصطناعي</button>
+      <button type="button" role="tab" aria-selected={tab === 'book'} className={tab === 'book' ? 'active' : ''} onClick={() => setTab('book')}><FileText size={16}/> كتاب الوزارة داخل التطبيق</button>
+    </div>
+
+    {tab === 'lessons' && <div className="bac-learning-layout">
+      <aside className="bac-lesson-nav"><label className="bac-search"><span>ابحث في الدروس</span><input value={search} onChange={event => setSearch(event.target.value)} placeholder="اسم الدرس أو موضوعه..."/></label>
+        {schoolChapters.map(chapter => {
+          const list = filtered.filter(item => item.chapter === chapter.id)
+          if (!list.length) return null
+          return <div className="bac-chapter-group" key={chapter.id}><h3><span>الفصل {chapter.id}</span>{chapter.title}</h3>
+            {list.map(item => <button type="button" key={item.id} className={'bac-lesson-link' + (item.id === activeId ? ' active' : '')} onClick={() => selectLesson(item.id)}><span>{item.id}</span>{item.title}</button>)}
+          </div>
+        })}
+      </aside>
+      <article className="bac-lesson-content">
+        <div className="bac-lesson-heading"><span className="section-kicker">LESSON {lesson.id}</span><h2>{lesson.title}</h2><p>ادرس المحاور بالترتيب، وحاول شرح كل فكرة بلغتك قبل حل الأسئلة.</p></div>
+        <section className="bac-panel"><h3>أهداف التعلم</h3><ul className="bac-objectives">{lesson.objectives.map((item, i) => <li key={i}><CheckCircle2 size={16}/>{item}</li>)}</ul></section>
+        <div className="bac-sections">{lesson.sections.map((section, i) => <section className="bac-explain-card" key={i}><div className="bac-explain-index">{String(i + 1).padStart(2, '0')}</div><div><h3>{section.title}</h3><p>{section.explanation}</p><div className="bac-example"><strong>مثال توضيحي</strong><p>{section.example}</p></div></div></section>)}</div>
+        <section className="bac-panel"><h3>أمثلة محلولة خطوة بخطوة</h3>{lesson.workedExamples.map((item, i) => <div className="bac-worked-example" key={i}><h4>{i + 1}. {item.title}</h4><p><strong>الموقف:</strong> {item.case}</p><ol>{item.reasoning.map((step, j) => <li key={j}>{step}</li>)}</ol><div className="bac-conclusion"><strong>الاستنتاج:</strong> {item.conclusion}</div></div>)}</section>
+        <section className="bac-panel"><h3>مصطلحات الدرس</h3><div className="bac-terms">{lesson.terms.map((term, i) => <div key={i}><strong>{term.term}</strong><p>{term.meaning}</p></div>)}</div></section>
+        <section className="bac-panel"><h3>أخطاء شائعة يجب تجنبها</h3><ul className="bac-mistakes">{lesson.mistakes.map((item, i) => <li key={i}>{item}</li>)}</ul></section>
+        <section className="bac-panel bac-practice-panel"><button type="button" className="bac-section-toggle" onClick={() => setQuestionsOpen(value => !value)}><span><FileQuestion size={18}/> بنك أسئلة الدرس ({lesson.mcq.length} اختيارية + {lesson.essay.length} مقالية)</span><ChevronDown size={17} className={questionsOpen ? 'turned' : ''}/></button>
+          {questionsOpen && <div className="bac-question-list"><h3>أولًا: اختر الإجابة الصحيحة</h3>{lesson.mcq.map((question, i) => <PracticeQuestion key={question.id} question={question} index={i}/>)}<h3>ثانيًا: الأسئلة المقالية</h3>{lesson.essay.map((question, i) => <PracticeQuestion key={question.id} question={question} index={lesson.mcq.length + i}/>)}</div>}
+        </section>
+        <div className="bac-lesson-pager"><button type="button" className="bac-inline-button" disabled={currentIndex <= 0} onClick={() => selectLesson(lessons[currentIndex - 1].id)}>الدرس السابق</button>
+          <button type="button" className="primary-button" disabled={currentIndex >= lessons.length - 1} onClick={() => selectLesson(lessons[currentIndex + 1].id)}>الدرس التالي</button></div>
+      </article>
+    </div>}
+
+    {tab === 'book' && <Suspense fallback={<div className="book-empty-state"><LoaderCircle className="ai-spin" size={20}/> جارٍ تحميل قارئ الكتاب...</div>}><LocalBookViewer /></Suspense>}
+
+    {tab === 'exam' && <div className="bac-exam-builder">
+      <div className="bac-exam-intro"><Sparkles size={22}/><div><h2>كوّن امتحانك التراكمي</h2><p>محتوى الدروس التي تختارها يُرسل إلى النموذج لبناء امتحان جديد. يتم فحص عدد الأسئلة ونوعها وبنية الاختيارات والتصحيح قبل العرض.</p></div></div>
+      <div className="bac-exam-controls"><label>عدد الأسئلة <select value={count} onChange={event => { setCount(Number(event.target.value)); setExam(null); setSubmitted(false) }}><option value={10}>10 أسئلة (5 اختيار + 5 مقالي)</option><option value={20}>20 سؤالًا (10 اختيار + 10 مقالي)</option></select></label><span>العدد زوجي حتى يكون التقسيم نصفًا بنصف بدقة.</span></div>
+      <div className="bac-select-all"><strong>اختر الدروس الداخلة في الامتحان</strong><div><button type="button" className="bac-inline-button" onClick={() => setSelected(lessons.map(item => item.id))}>اختيار الكل</button><button type="button" className="bac-inline-button" onClick={() => setSelected([])}>إلغاء الكل</button></div></div>
+      {schoolChapters.map(chapter => <div className="bac-exam-chapter" key={chapter.id}><h3>الفصل {chapter.id}: {chapter.title}</h3><div className="bac-exam-lessons">{lessons.filter(item => item.chapter === chapter.id).map(item => <label key={item.id} className={selected.includes(item.id) ? 'selected' : ''}><input type="checkbox" checked={selected.includes(item.id)} onChange={() => toggleSelected(item.id)}/><span><b>{item.id}</b>{item.title}</span></label>)}</div></div>)}
+      <div className="bac-generate-row"><span>{selected.length} درس محدد · {count / 2} اختيار + {count / 2} مقالي</span><button type="button" className="primary-button" onClick={() => void createExam()} disabled={busy || !selected.length}>{busy ? <><LoaderCircle size={17} className="bac-spin"/> جارٍ إعداد الامتحان...</> : <><Sparkles size={17}/> إنشاء الامتحان</>}</button></div>
+      {error && <div className="bac-exam-error" role="alert"><CircleAlert size={17}/>{error}</div>}
+      {exam && <section className="bac-generated-exam"><div className="bac-generated-heading"><div><span className="section-kicker">GENERATED EXAM</span><h2>{exam.title}</h2><p>{mcqTotal} اختيار من متعدد · {essayTotal} مقالي · {selected.length} درس</p></div><button type="button" className="bac-inline-button" onClick={() => { setExam(null); setSubmitted(false); setAnswers({}); setEssayDrafts({}) }}><RefreshCw size={15}/> امتحان جديد</button></div>
+        {!submitted && <p className="bac-exam-reminder">لن تظهر صحة الإجابات أو عناصر التصحيح قبل تسليم الامتحان.</p>}
+        {exam.questions.map((question, index) => <article className="bac-generated-question" key={question.id}><div className="bac-question-meta"><span>{question.type === 'mcq' ? 'اختيار من متعدد' : 'مقالي'}</span>{question.lessonId ? <span>الدرس {question.lessonId}</span> : null}<span className={'bac-level ' + (question.level === 'عليا' ? 'advanced' : '')}>{question.level}</span><span>{index + 1}</span></div><h3>{question.prompt}</h3>
+          {question.type === 'mcq' && question.options && <div className="bac-options">{question.options.map((option, i) => <button type="button" key={i} disabled={submitted} className={'bac-option' + (submitted && i === question.answerIndex ? ' correct' : '') + (submitted && answers[question.id] === i && i !== question.answerIndex ? ' wrong' : '')} onClick={() => setAnswers(current => ({ ...current, [question.id]: i }))}><span>{['أ', 'ب', 'ج', 'د'][i]}</span>{option}</button>)}</div>}
+          {question.type === 'essay' && <div className="bac-generated-essay"><p>الدرجة المقترحة: {question.marks}</p><textarea rows={5} disabled={submitted} value={essayDrafts[question.id] ?? ''} onChange={event => setEssayDrafts(current => ({ ...current, [question.id]: event.target.value }))} placeholder="اكتب إجابتك المقالية هنا..."/></div>}
+          {submitted && <div className="bac-feedback"><strong>{question.type === 'mcq' ? (answers[question.id] === question.answerIndex ? 'إجابة صحيحة' : 'راجع الإجابة الصحيحة') : 'عناصر تقييم الإجابة المقالية'}</strong><p>{question.explanation}</p>{question.type === 'mcq' && <p>الإجابة الصحيحة: {question.options?.[question.answerIndex ?? -1] ?? 'غير محددة'}</p>}{question.type === 'essay' && <ul>{(question.rubric ?? []).map((item, i) => <li key={i}>{item.criterion} — {item.marks} درجات</li>)}</ul>}{question.type === 'essay' && question.modelAnswer && <p><strong>إجابة استرشادية:</strong> {question.modelAnswer}</p>}</div>}
+        </article>)}
+        {submitted ? <div className="bac-exam-result"><strong>نتيجة الاختيار من متعدد: {mcqScore} / {mcqTotal}</strong><span>أجبت عن {answered} من {mcqTotal}. المقالات لا تحصل على درجة آلية غير موثوقة؛ راجعها وفق عناصر التصحيح.</span></div> : <button type="button" className="primary-button bac-submit-exam" onClick={() => setSubmitted(true)}>تسليم الامتحان وإظهار التصحيح</button>}
+      </section>}
+    </div>}
+    <footer className="bac-footer">الكتاب هو مرجع الإطار الدراسي. راجع نص الوزارة عند التعارض، وأبلغ عن أي نقطة علمية تحتاج مراجعة.</footer>
+  </section>
+}

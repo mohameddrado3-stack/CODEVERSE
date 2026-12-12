@@ -1,24 +1,74 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
-import { languageCourses } from './data/full-curriculum'
-import { courseLibraryById } from './data/course-library'
-import { assessmentQuestions, type AssessmentQuestion } from './data/full-assessment-bank'
-import CodeStudio from './components/CodeStudio'
-import AIAssistant from './components/AIAssistant'
+import { lazy, Suspense, useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { Capacitor } from '@capacitor/core'
+import type { LanguageCourse } from './data/language-curriculum'
+import type { CourseLibraryEntry } from './data/course-library'
+import type { AssessmentQuestion } from './data/assessment-bank'
+import type { GlossaryItem } from './data/technical-glossary'
+import type { LocalProfile } from './components/LocalProfileDialog'
+import { CURRICULUM_STATS, loadCourseDirectory } from './data/course-directory'
+import { readOfflineLearningPayload } from './data/offline-learning-store'
+const CodeStudio = lazy(() => import('./components/CodeStudio'))
+const BaccalaureateAcademy = lazy(() => import('./components/BaccalaureateAcademy'))
+const LearningSuite = lazy(() => import('./components/LearningSuite'))
+const AIAssistant = lazy(() => import('./components/AIAssistant'))
+const CyberLab = lazy(() => import('./components/CyberLab'))
+const DeveloperTools = lazy(() => import('./components/DeveloperTools'))
+const BuildLabs = lazy(() => import('./components/BuildLabs'))
+const SkillTree = lazy(() => import('./components/SkillTree'))
+const LocalProfileDialog = lazy(() => import('./components/LocalProfileDialog'))
+import type { ExamAttempt } from './components/ProgressCenter'
+const ProgressCenter = lazy(() => import('./components/ProgressCenter'))
 import {
-  Activity, ArrowLeft, ArrowUpLeft, BookOpen, Bot, Braces,
+  Activity, ArrowLeft, ArrowUpLeft, BookOpen, Bot, Braces, BrainCircuit,
   Check, ChevronLeft, Code2, Compass, Copy, Cpu, FileJson, GraduationCap,
-  Layers3, LockKeyhole, Menu, Network, RotateCcw, Save, Search,
-  ShieldCheck, Sparkles, Terminal, Trash2, Trophy, Wrench, X,
+  Layers3, LockKeyhole, Menu, RotateCcw, Save, Search,
+  ShieldCheck, Sparkles, Terminal, Trash2, Trophy, Wrench, X, Moon, Sun, UserRound,
 } from 'lucide-react'
 
-type PageId = 'home' | 'academy' | 'cyber' | 'studio' | 'tools' | 'ai' | 'challenges' | 'library' | 'workspace'
+function RouteLoading() {
+  return <div className="route-loading" role="status" aria-live="polite">
+    <span className="route-loading-mark" />
+    <span>جارٍ تجهيز القسم...</span>
+  </div>
+}
+
+type PageId = 'home' | 'academy' | 'learning' | 'baccalaureate' | 'cyber' | 'studio' | 'tools' | 'ai' | 'challenges' | 'library' | 'workspace'
 type Note = { id: string; text: string; createdAt: number }
 type Snippet = { id: string; title: string; language: string; code: string; createdAt: number }
 type WorkspaceProject = { id: string; name: string; stack: string; description: string; status: 'active' | 'completed'; createdAt: number }
 
+const readExamHistory = (): ExamAttempt[] => {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem('codeverse-exam-history-v1') ?? '[]')
+    if (!Array.isArray(value)) return []
+    return value.filter((item): item is ExamAttempt => !!item && typeof item === 'object' &&
+      typeof item.id === 'string' && typeof item.courseId === 'string' && item.courseId.length > 0 &&
+      typeof item.score === 'number' && Number.isInteger(item.score) && item.score >= 0 &&
+      typeof item.total === 'number' && Number.isInteger(item.total) && item.total > 0 &&
+      item.score <= item.total && typeof item.completedAt === 'number' && Number.isFinite(item.completedAt) &&
+      (!('wrongQuestionIds' in item) || (Array.isArray(item.wrongQuestionIds) && item.wrongQuestionIds.every((id: unknown) => typeof id === 'string')))
+    ).slice(0, 100)
+  } catch { return [] }
+}
+
+const readActivityDays = (): string[] => {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem('codeverse-activity-days-v1') ?? '[]')
+    return Array.isArray(value) ? Array.from(new Set(value.filter((item): item is string => typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item)))).slice(-365) : []
+  } catch { return [] }
+}
+
+const getCairoDateKey = () => {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date())
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]))
+  return values.year + '-' + values.month + '-' + values.day
+}
+
 const navigation: { id: PageId; title: string; icon: typeof Compass }[] = [
   { id: 'home', title: 'الرئيسية', icon: Compass },
   { id: 'academy', title: 'أكاديمية البرمجة', icon: GraduationCap },
+  { id: 'learning', title: 'مركز التعلم الذكي', icon: BrainCircuit },
+  { id: 'baccalaureate', title: 'منهج البكالوريا', icon: BookOpen },
   { id: 'studio', title: 'المحرر الرئيسي', icon: Code2 }, 
   { id: 'cyber', title: 'الأمن السيبراني', icon: LockKeyhole },
   { id: 'tools', title: 'أدوات المطور', icon: Wrench },
@@ -30,6 +80,8 @@ const navigation: { id: PageId; title: string; icon: typeof Compass }[] = [
 
 const sections = [
   { page: 'academy' as const, icon: GraduationCap, title: 'أكاديمية البرمجة', description: 'اتعلم من الصفر لحد بناء مشاريع حقيقية', tag: 'تعلّم', color: 'mint' },
+  { page: 'learning' as const, icon: BrainCircuit, title: 'مركز التعلم الذكي', description: 'مدرس شخصي ومراجع كود وخريطة معرفة ومراجعة دون إنترنت', tag: 'طوّر', color: 'blue' },
+  { page: 'baccalaureate' as const, icon: BookOpen, title: 'منهج البرمجة والذكاء الاصطناعي', description: 'شرح الجزء الأول من منهج الصف الثاني بكالوريا مع امتحانات تراكمية', tag: 'ذاكر', color: 'gold' },
   { page: 'studio' as const, icon: Code2, title: 'المحرر الرئيسي', description: 'اكتب ملفات متعددة وشغّل معاينة مشاريع الويب واحفظ عملك', tag: 'ابنِ', color: 'blue' }, 
   { page: 'cyber' as const, icon: ShieldCheck, title: 'الأمن السيبراني', description: 'مسارات دفاعية ومختبرات تدريب آمنة', tag: 'احمِ', color: 'blue' },
   { page: 'tools' as const, icon: Wrench, title: 'أدوات المطور', description: 'أدوات يومية تساعدك تكتب وتفهم الكود', tag: 'أنجز', color: 'orange' },
@@ -38,28 +90,103 @@ const sections = [
   { page: 'library' as const, icon: BookOpen, title: 'المكتبة التقنية', description: 'مراجع وتوثيق ومفاهيم في مكان واحد', tag: 'اكتشف', color: 'pink' },
 ]
 
-const libraryItems = [
-  { term: 'API', category: 'تطوير', definition: 'واجهة تتيح لبرنامج أن يطلب بيانات أو وظائف من برنامج أو خدمة أخرى وفق قواعد محددة.' },
-  { term: 'Backend', category: 'تطوير', definition: 'الجزء الذي يعمل خلف الواجهة ويتولى منطق التطبيق والبيانات والعمليات على الخادم.' },
-  { term: 'Frontend', category: 'تطوير', definition: 'الجزء الذي يتفاعل معه المستخدم مباشرة، مثل الصفحات والأزرار والنماذج.' },
-  { term: 'HTTP', category: 'شبكات', definition: 'بروتوكول يُستخدم لتبادل الطلبات والاستجابات بين العملاء والخوادم على الويب.' },
-  { term: 'DNS', category: 'شبكات', definition: 'نظام يترجم أسماء النطاقات إلى عناوين IP يمكن للأجهزة استخدامها للوصول إلى الخدمات.' },
-  { term: 'Git', category: 'أدوات', definition: 'نظام لإدارة إصدارات الملفات وتتبع التغييرات والعمل على فروع مختلفة.' },
-  { term: 'JSON', category: 'بيانات', definition: 'صيغة نصية خفيفة لتبادل البيانات، تعتمد على أزواج المفاتيح والقيم والمصفوفات.' },
-  { term: 'Authentication', category: 'أمن', definition: 'عملية التحقق من هوية المستخدم أو النظام قبل منحه حق الوصول.' },
-  { term: 'Encryption', category: 'أمن', definition: 'تحويل البيانات إلى صيغة غير مقروءة دون مفتاح أو وسيلة فك مناسبة.' },
-  { term: 'Database', category: 'بيانات', definition: 'نظام منظم لتخزين البيانات وإدارتها واسترجاعها.' },
-]
 
-const createExam = (courseId: string): AssessmentQuestion[] => {
-  const pool = courseId === 'all' ? assessmentQuestions : assessmentQuestions.filter((question) => question.courseId === courseId)
-  return [...pool].sort(() => Math.random() - 0.5).slice(0, Math.min(10, pool.length))
+let languageCoursesPromise: Promise<LanguageCourse[]> | null = null
+let courseLibraryPromise: Promise<Record<string, CourseLibraryEntry>> | null = null
+let assessmentBankPromise: Promise<AssessmentQuestion[]> | null = null
+let glossaryPromise: Promise<GlossaryItem[]> | null = null
+
+const loadLanguageCourses = () => languageCoursesPromise ??= (async () => { const offline = await readOfflineLearningPayload(); if (offline?.curriculum) return offline.curriculum; return (await import('./data/full-curriculum')).languageCourses })().catch(error => { languageCoursesPromise = null; throw error })
+const loadCourseLibrary = () => courseLibraryPromise ??= (async () => { const offline = await readOfflineLearningPayload(); if (offline?.library) return offline.library; return (await import('./data/course-library')).courseLibraryById })().catch(error => { courseLibraryPromise = null; throw error })
+const loadAssessmentBank = () => assessmentBankPromise ??= (async () => { const offline = await readOfflineLearningPayload(); if (offline?.assessment) return offline.assessment; return (await import('./data/full-assessment-bank')).assessmentQuestions })().catch(error => { assessmentBankPromise = null; throw error })
+const loadGlossary = () => glossaryPromise ??= import('./data/technical-glossary').then(module => module.technicalGlossary).catch(error => { glossaryPromise = null; throw error })
+
+const LOCAL_PROFILE_KEY = 'codeverse-local-profile-v1'
+
+const readLocalProfile = (): LocalProfile | null => {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(LOCAL_PROFILE_KEY) ?? 'null')
+    if (!value || typeof value !== 'object' || !('name' in value) || !('email' in value)) return null
+    const name = typeof value.name === 'string' ? value.name.trim().slice(0, 50) : ''
+    const email = typeof value.email === 'string' ? value.email.trim().toLowerCase().slice(0, 254) : ''
+    return name.length >= 2 && /^[a-z0-9._%+-]+@gmail\.com$/i.test(email)
+      ? { name, email, updatedAt: Date.now() }
+      : null
+  } catch { return null }
+}
+
+const RECENT_QUESTION_IDS_KEY = 'codeverse-recent-question-ids-v1'
+
+const readRecentQuestionIds = (): string[] => {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(RECENT_QUESTION_IDS_KEY) ?? '[]')
+    return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string').slice(-30) : []
+  } catch {
+    return []
+  }
+}
+
+const shuffleQuestions = (items: AssessmentQuestion[]) => {
+  const shuffled = [...items]
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1))
+    ;[shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]]
+  }
+  return shuffled
+}
+
+const createExam = (questions: AssessmentQuestion[], courseId: string, recentIds: string[] = [], weakQuestionIds: string[] = []): AssessmentQuestion[] => {
+  const pool = courseId === 'all' ? questions : questions.filter((question) => question.courseId === courseId)
+  if (pool.length === 0) return []
+  const required = Math.min(10, pool.length)
+  const unseen = pool.filter(question => !recentIds.includes(question.id))
+  const source = unseen.length >= required ? unseen : pool
+  const selected: AssessmentQuestion[] = []
+  const weak = shuffleQuestions(source.filter(question => weakQuestionIds.includes(question.id)))
+  selected.push(...weak.slice(0, Math.min(3, Math.ceil(required * 0.3))))
+  const quotas: Record<AssessmentQuestion['difficulty'], number> = {
+    easy: Math.round(required * 0.3),
+    medium: Math.round(required * 0.4),
+    hard: required - Math.round(required * 0.3) - Math.round(required * 0.4),
+  }
+  const counts = { easy: 0, medium: 0, hard: 0 }
+  selected.forEach(question => { counts[question.difficulty] += 1 })
+  for (const difficulty of ['easy', 'medium', 'hard'] as const) {
+    const candidates = shuffleQuestions(source.filter(question => question.difficulty === difficulty && !selected.some(item => item.id === question.id)))
+    const needed = Math.max(0, quotas[difficulty] - counts[difficulty])
+    selected.push(...candidates.slice(0, needed))
+  }
+  if (selected.length < required) {
+    const remaining = shuffleQuestions(source.filter(question => !selected.some(item => item.id === question.id)))
+    selected.push(...remaining.slice(0, required - selected.length))
+  }
+  return shuffleQuestions(selected).slice(0, required)
 }
 
 
 function App() {
   const [activePage, setActivePage] = useState<PageId>('home')
+  const [languageCourses, setLanguageCourses] = useState<LanguageCourse[]>([])
+  const [courseOptions, setCourseOptions] = useState<Array<{ id: string; name: string }>>([])
+  const [courseOptionsReady, setCourseOptionsReady] = useState(false)
+  const [courseDataLoading, setCourseDataLoading] = useState(false)
+  const [courseLibraryLoading, setCourseLibraryLoading] = useState(false)
+  const [assessmentLoading, setAssessmentLoading] = useState(false)
+  const [libraryLoading, setLibraryLoading] = useState(false)
+  const [courseDataReady, setCourseDataReady] = useState(false)
+  const [courseLibraryById, setCourseLibraryById] = useState<Record<string, CourseLibraryEntry>>({})
+  const [courseLibraryReady, setCourseLibraryReady] = useState(false)
+  const [assessmentQuestions, setAssessmentQuestions] = useState<AssessmentQuestion[]>([])
+  const [assessmentReady, setAssessmentReady] = useState(false)
+  const [libraryItems, setLibraryItems] = useState<GlossaryItem[]>([])
+  const [libraryReady, setLibraryReady] = useState(false)
+  const [dataLoadError, setDataLoadError] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
+  const [localProfile, setLocalProfile] = useState<LocalProfile | null>(() => readLocalProfile())
+  const [profileDialogOpen, setProfileDialogOpen] = useState(() => Capacitor.isNativePlatform() && !readLocalProfile())
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    try { return localStorage.getItem('codeverse-theme-v1') === 'light' ? 'light' : 'dark' } catch { return 'dark' }
+  })
   const [homeQuery, setHomeQuery] = useState('')
   const [libraryQuery, setLibraryQuery] = useState('')
   const [academyQuery, setAcademyQuery] = useState('')
@@ -78,7 +205,9 @@ function App() {
   const [questionIndex, setQuestionIndex] = useState(0)
   const [answers, setAnswers] = useState<number[]>([])
   const [examCourse, setExamCourse] = useState('all')
-  const [questions, setQuestions] = useState<AssessmentQuestion[]>(() => createExam('all'))
+  const [questions, setQuestions] = useState<AssessmentQuestion[]>([])
+  const [examHistory, setExamHistory] = useState<ExamAttempt[]>(readExamHistory)
+  const [activityDays, setActivityDays] = useState<string[]>(readActivityDays)
   const [notes, setNotes] = useState<Note[]>(() => {
     try {
       const saved = localStorage.getItem('codeverse-notes-v1')
@@ -113,6 +242,83 @@ function App() {
   const [backupMessage, setBackupMessage] = useState('')
 
   useEffect(() => {
+    let active = true
+    const load = async () => {
+      setDataLoadError('')
+      const jobs: Promise<void>[] = []
+      if (activePage === 'academy' && !courseDataReady) {
+        setCourseDataLoading(true)
+        jobs.push(loadLanguageCourses().then(data => {
+          if (active) { setLanguageCourses(data); setCourseDataReady(true) }
+        }).catch(() => {
+          if (active) setDataLoadError('تعذر تحميل مسارات التعلم. تحقق من مساحة التخزين ثم أعد فتح القسم.')
+        }).finally(() => { if (active) setCourseDataLoading(false) }))
+      }
+      if (activePage === 'challenges' && !courseOptionsReady) {
+        jobs.push(loadCourseDirectory().then(data => {
+          if (active) { setCourseOptions(data); setCourseOptionsReady(true) }
+        }).catch(() => {
+          if (active) setDataLoadError('تعذر تحميل قائمة المسارات. أعد فتح قسم الاختبارات.')
+        }))
+      }
+      if (activePage === 'academy' && !courseLibraryReady) {
+        setCourseLibraryLoading(true)
+        jobs.push(loadCourseLibrary().then(data => {
+          if (active) { setCourseLibraryById(data); setCourseLibraryReady(true) }
+        }).catch(() => {
+          if (active) setDataLoadError('تعذر تحميل المنهج التفصيلي للمسار.')
+        }).finally(() => { if (active) setCourseLibraryLoading(false) }))
+      }
+      if (activePage === 'challenges' && !assessmentReady) {
+        setAssessmentLoading(true)
+        jobs.push(loadAssessmentBank().then(data => {
+          if (active) {
+            setAssessmentQuestions(data)
+            setQuestions(createExam(data, 'all', readRecentQuestionIds()))
+            setAssessmentReady(true)
+          }
+        }).catch(() => {
+          if (active) setDataLoadError('تعذر تحميل بنك الأسئلة. أعد فتح قسم الاختبارات.')
+        }).finally(() => { if (active) setAssessmentLoading(false) }))
+      }
+      if (activePage === 'library' && !libraryReady) {
+        setLibraryLoading(true)
+        jobs.push(loadGlossary().then(data => {
+          if (active) { setLibraryItems(data); setLibraryReady(true) }
+        }).catch(() => {
+          if (active) setDataLoadError('تعذر تحميل المكتبة التقنية.')
+        }).finally(() => { if (active) setLibraryLoading(false) }))
+      }
+      await Promise.all(jobs)
+    }
+    void load()
+    return () => { active = false }
+  }, [activePage, courseDataReady, courseOptionsReady, courseLibraryReady, assessmentReady, libraryReady])
+
+  useEffect(() => {
+    if (activePage === 'academy') void import('./styles/academy.css')
+    if (activePage === 'challenges') void import('./styles/assessment.css')
+  }, [activePage])
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    const themeColor = document.querySelector('meta[name="theme-color"]')
+    themeColor?.setAttribute('content', theme === 'dark' ? '#0b111a' : '#f2f6f8')
+    try { localStorage.setItem('codeverse-theme-v1', theme) } catch { /* Theme remains available for this session. */ }
+  }, [theme])
+
+  const saveLocalProfile = (nextProfile: LocalProfile) => {
+    try {
+      localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(nextProfile))
+      setLocalProfile(nextProfile)
+      setProfileDialogOpen(false)
+      setBackupMessage('تم حفظ ملفك الشخصي محليًا على هذا الجهاز.')
+    } catch {
+      setBackupMessage('تعذر حفظ الملف الشخصي. تحقق من مساحة التخزين المتاحة.')
+    }
+  }
+
+  useEffect(() => {
     if (!menuOpen) return
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -125,6 +331,14 @@ function App() {
       window.removeEventListener('keydown', handleKeyDown)
     }
   }, [menuOpen])
+
+  useEffect(() => {
+    try { localStorage.setItem('codeverse-exam-history-v1', JSON.stringify(examHistory.slice(0, 100))) } catch { return }
+  }, [examHistory])
+
+  useEffect(() => {
+    try { localStorage.setItem('codeverse-activity-days-v1', JSON.stringify(activityDays.slice(-365))) } catch { return }
+  }, [activityDays])
 
   useEffect(() => {
     try {
@@ -290,6 +504,11 @@ function App() {
     setBackupMessage('تم حفظ المشروع على هذا الجهاز.')
   }
 
+  const recordLearningActivity = () => {
+    const today = getCairoDateKey()
+    setActivityDays(current => current.includes(today) ? current : [...current, today].sort().slice(-365))
+  }
+
   const toggleProjectStatus = (id: string) => {
     setProjects((current) => current.map((project) => project.id === id
       ? { ...project, status: project.status === 'active' ? 'completed' : 'active' }
@@ -300,12 +519,14 @@ function App() {
     try {
       const payload = {
         format: 'CODEVERSE_BACKUP',
-        version: 4,
+        version: 5,
         exportedAt: new Date().toISOString(),
         notes,
         snippets,
         projects,
         completedLessons,
+        examHistory,
+        activityDays,
       }
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
       const url = URL.createObjectURL(blob)
@@ -316,7 +537,7 @@ function App() {
       anchor.click()
       anchor.remove()
       window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-      setBackupMessage('تم إنشاء ملف النسخة الاحتياطية للملاحظات ومقاطع الكود.')
+      setBackupMessage('تم إنشاء نسخة احتياطية للملاحظات والمقاطع والمشاريع والتقدم وسجل الاختبارات.')
     } catch {
       setBackupMessage('تعذر إنشاء النسخة الاحتياطية.')
     }
@@ -331,8 +552,8 @@ function App() {
       if (!parsed || typeof parsed !== 'object' || !('format' in parsed) || !('version' in parsed) || !('notes' in parsed)) {
         throw new Error('صيغة الملف غير صحيحة.')
       }
-      const backup = parsed as { format: unknown; version: unknown; notes: unknown; snippets?: unknown; projects?: unknown; completedLessons?: unknown }
-      if (backup.format !== 'CODEVERSE_BACKUP' || (backup.version !== 1 && backup.version !== 2 && backup.version !== 3 && backup.version !== 4) || !Array.isArray(backup.notes)) {
+      const backup = parsed as { format: unknown; version: unknown; notes: unknown; snippets?: unknown; projects?: unknown; completedLessons?: unknown; examHistory?: unknown; activityDays?: unknown }
+      if (backup.format !== 'CODEVERSE_BACKUP' || (backup.version !== 1 && backup.version !== 2 && backup.version !== 3 && backup.version !== 4 && backup.version !== 5) || !Array.isArray(backup.notes)) {
         throw new Error('ملف النسخة الاحتياطية غير مدعوم.')
       }
       if (backup.version >= 2 && !Array.isArray(backup.snippets)) {
@@ -341,8 +562,11 @@ function App() {
       if (backup.version >= 3 && !Array.isArray(backup.projects)) {
         throw new Error('ملف النسخة لا يحتوي على قائمة مشاريع صالحة.')
       }
-      if (backup.version === 4 && !Array.isArray(backup.completedLessons)) {
+      if (backup.version >= 4 && !Array.isArray(backup.completedLessons)) {
         throw new Error('ملف النسخة لا يحتوي على تقدم تعلّم صالح.')
+      }
+      if (backup.version === 5 && (!Array.isArray(backup.examHistory) || !Array.isArray(backup.activityDays))) {
+        throw new Error('ملف النسخة لا يحتوي على سجل التقدم والإنجازات صالح.')
       }
       const importedNotes = backup.notes.filter((item): item is Note =>
         !!item &&
@@ -371,9 +595,23 @@ function App() {
         Number.isFinite(item.createdAt),
       ).slice(0, 200)
       const rawProjects = backup.version >= 3 ? backup.projects as unknown[] : []
-      const knownLessonIds = new Set(languageCourses.flatMap((course) => course.lessons.map((lesson) => lesson.id)))
-      const importedProgress = backup.version === 4
+      const { languageCourses: importCourses } = await import('./data/full-curriculum')
+      const knownLessonIds = new Set(importCourses.flatMap((course) => course.lessons.map((lesson) => lesson.id)))
+      const importedProgress = backup.version >= 4
         ? (backup.completedLessons as unknown[]).filter((id): id is string => typeof id === 'string' && knownLessonIds.has(id))
+        : []
+      const rawAttempts = backup.version === 5 ? backup.examHistory as unknown[] : []
+      const importedAttempts = rawAttempts.filter((item): item is ExamAttempt =>
+        !!item && typeof item === 'object' &&
+        'id' in item && typeof item.id === 'string' &&
+        'courseId' in item && typeof item.courseId === 'string' && (item.courseId === 'all' || typeof item.courseId === 'string') &&
+        'score' in item && typeof item.score === 'number' && Number.isInteger(item.score) && item.score >= 0 &&
+        'total' in item && typeof item.total === 'number' && Number.isInteger(item.total) && item.total > 0 && item.score <= item.total &&
+        'completedAt' in item && typeof item.completedAt === 'number' && Number.isFinite(item.completedAt) &&
+        (!('wrongQuestionIds' in item) || (Array.isArray(item.wrongQuestionIds) && item.wrongQuestionIds.every((id: unknown) => typeof id === 'string'))),
+      ).slice(0, 100)
+      const importedActivityDays = backup.version === 5
+        ? Array.from(new Set((backup.activityDays as unknown[]).filter((item): item is string => typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item)))).slice(-365)
         : []
       const importedProjects = rawProjects.filter((item): item is WorkspaceProject =>
         !!item &&
@@ -415,7 +653,12 @@ function App() {
         return Array.from(byId.values()).sort((a, b) => b.createdAt - a.createdAt).slice(0, 100)
       })
       setCompletedLessons((current) => Array.from(new Set([...current, ...importedProgress])))
-      setBackupMessage(`تم استيراد ${importedNotes.length} ملاحظة و${importedSnippets.length} مقطع كود و${importedProjects.length} مشروع و${importedProgress.length} درس مكتمل.`)
+      setExamHistory(current => [...importedAttempts, ...current].reduce((items, attempt) => {
+        if (!items.some(item => item.id === attempt.id)) items.push(attempt)
+        return items
+      }, [] as ExamAttempt[]).sort((a, b) => b.completedAt - a.completedAt).slice(0, 100))
+      setActivityDays(current => Array.from(new Set([...current, ...importedActivityDays])).sort().slice(-365))
+      setBackupMessage(`تم استيراد ${importedNotes.length} ملاحظة و${importedSnippets.length} مقطع كود و${importedProjects.length} مشروع و${importedProgress.length} درس مكتمل و${importedAttempts.length} اختبار.`)
     } catch (error) {
       setBackupMessage(error instanceof Error ? error.message : 'تعذر قراءة ملف النسخة الاحتياطية.')
     } finally {
@@ -429,12 +672,37 @@ function App() {
 
   const startExam = (courseId = examCourse) => {
     setExamCourse(courseId)
-    setQuestions(createExam(courseId))
+    const recentIds = readRecentQuestionIds()
+    if (!assessmentReady || assessmentQuestions.length === 0) { setDataLoadError('بنك الأسئلة لم يكتمل تحميله بعد. أعد فتح قسم الاختبارات.'); return }
+    const weakQuestionIds = examHistory.slice(0, 5).flatMap(attempt => attempt.wrongQuestionIds ?? [])
+    const nextQuestions = createExam(assessmentQuestions, courseId, recentIds, weakQuestionIds)
+    setQuestions(nextQuestions)
+    try {
+      localStorage.setItem(RECENT_QUESTION_IDS_KEY, JSON.stringify([...recentIds, ...nextQuestions.map(question => question.id)].slice(-30)))
+    } catch {
+      setBackupMessage('تعذر حفظ سجل تدوير الأسئلة، لكن الاختبار الحالي جاهز.')
+    }
     setQuestionIndex(0)
     setAnswers([])
   }
 
   const restartQuiz = () => startExam(examCourse)
+
+  const advanceExam = () => {
+    if (questionIndex === questions.length - 1) {
+      const attempt: ExamAttempt = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        courseId: examCourse,
+        score: answers.reduce((total, answer, index) => total + (answer === questions[index]?.answer ? 1 : 0), 0),
+        total: questions.length,
+        completedAt: Date.now(),
+        wrongQuestionIds: questions.filter((question, index) => answers[index] !== question.answer).map(question => question.id),
+      }
+      setExamHistory(current => [attempt, ...current].slice(0, 100))
+      recordLearningActivity()
+    }
+    setQuestionIndex(current => current + 1)
+  }
 
   const score = answers.reduce((total, answer, index) => total + (answer === questions[index]?.answer ? 1 : 0), 0)
   const quizFinished = questionIndex >= questions.length
@@ -448,11 +716,17 @@ function App() {
           <button className="icon-button close-menu" onClick={() => setMenuOpen(false)} aria-label="إغلاق القائمة"><X size={19} /></button>
         </div>
 
-        <div className="profile-card">
-          <div className="profile-avatar"><Code2 size={21} /></div>
-          <div><strong>مساحة المطوّر</strong><small>حفظ محلي على الجهاز</small></div>
-          <span className="online-dot" />
-        </div>
+        <button
+          type="button"
+          className="profile-card"
+          onClick={() => { if (Capacitor.isNativePlatform()) setProfileDialogOpen(true) }}
+          aria-label="إدارة الملف الشخصي المحلي"
+          disabled={!Capacitor.isNativePlatform()}
+        >
+          <div className="profile-avatar"><UserRound size={20} /></div>
+          <div><strong>{localProfile?.name ?? (Capacitor.isNativePlatform() ? 'إعداد الملف الشخصي' : 'مساحة المطوّر')}</strong><small>{localProfile?.email ?? (Capacitor.isNativePlatform() ? 'ملف محلي على الجهاز' : 'حفظ محلي على الجهاز')}</small></div>
+          <span className={localProfile ? 'online-dot' : 'profile-idle-dot'} />
+        </button>
 
         <p className="nav-caption">القائمة الرئيسية</p>
         <nav className="side-nav" aria-label="التنقل الرئيسي">
@@ -479,6 +753,18 @@ function App() {
           </div>
           <div className="topbar-actions">
             <div className="status-pill"><span /> نسخة تجريبية محلية</div>
+            <button
+              type="button"
+              className="icon-button preference-button"
+              onClick={() => setTheme(current => current === 'dark' ? 'light' : 'dark')}
+              aria-label={theme === 'dark' ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن'}
+              title={theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}
+            >{theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}</button>
+            {Capacitor.isNativePlatform() && (
+              <button type="button" className="icon-button account-button" onClick={() => setProfileDialogOpen(true)} aria-label="الملف الشخصي">
+                <UserRound size={17} />
+              </button>
+            )}
             <button className="help-button" onClick={() => navigate('home')}>الرئيسية <ArrowUpLeft size={15} /></button>
           </div>
         </header>
@@ -508,12 +794,12 @@ function App() {
               <section className="quick-stats" aria-label="ملخص مساحة العمل">
                 <article className="stat-card">
                   <span className="stat-icon mint"><GraduationCap size={18} /></span>
-                  <div><strong>{languageCourses.length}</strong><span>مسار برمجي</span></div>
+                  <div><strong>{CURRICULUM_STATS.tracks}</strong><span>مسار برمجي</span></div>
                   <small>تعلّم منظّم</small>
                 </article>
                 <article className="stat-card">
                   <span className="stat-icon blue"><BookOpen size={18} /></span>
-                  <div><strong>{languageCourses.reduce((total, course) => total + course.lessons.length, 0)}</strong><span>درس متاح</span></div>
+                  <div><strong>{CURRICULUM_STATS.authoredLessons}</strong><span>درس متاح</span></div>
                   <small>محتوى تأسيسي</small>
                 </article>
                 <article className="stat-card">
@@ -527,6 +813,7 @@ function App() {
                   <small>في مساحة عملك</small>
                 </article>
               </section>
+              <Suspense fallback={<RouteLoading />}><ProgressCenter completedLessons={completedLessons.length} examHistory={examHistory} activityDays={activityDays} /></Suspense>
 
               <section className="welcome-row">
                 <div><span className="section-kicker">اكتشف إمكانياتك</span><h2>كل أدواتك في مكان واحد<span>.</span></h2><p>اختار نقطة البداية، والباقي هيتبني خطوة بخطوة.</p></div>
@@ -553,15 +840,21 @@ function App() {
             </>
           )}
 
+          {activePage === 'learning' && <Suspense fallback={<RouteLoading />}><LearningSuite completedLessonIds={completedLessons} examHistory={examHistory} activityDays={activityDays} /></Suspense>}
+
+          {activePage === 'baccalaureate' && <Suspense fallback={<RouteLoading />}><BaccalaureateAcademy /></Suspense>}
+
           {activePage === 'academy' && (
             <section className="content-page">
               <div className="page-heading"><span className="section-kicker">MULTI-LANGUAGE ACADEMY</span><h1>أكاديمية البرمجة<span>.</span></h1><p>مناهج منظمة للغات وتقنيات مختلفة، مع شرح وأمثلة وتمارين واختبارات قصيرة. تقدمك يُحفظ محليًا على جهازك.</p></div>
-              <div className="academy-summary">
+              {!courseDataReady && (courseDataLoading ? <RouteLoading /> : <div className="empty-state">تعذر تحميل المنهج. أعد فتح القسم.</div>)}
+              {dataLoadError && <div className="bac-exam-error" role="alert">{dataLoadError}</div>}
+              {courseDataReady && <div className="academy-summary">
                 <div><strong>{languageCourses.length}</strong><span>مسارًا تقنيًا</span></div>
                 <div><strong>{languageCourses.reduce((total, course) => total + course.lessons.length, 0)}</strong><span>درسًا تفصيليًا متاحًا</span></div>
                 <div><strong>{completedLessons.length}</strong><span>درسًا مكتملًا</span></div>
-              </div>
-              {selectedCourse ? (
+              </div>}
+              {courseDataReady && (selectedCourse ? (
                 <div className="detail-panel">
                   {lessonOpen ? (
                     <div className="lesson-content">
@@ -617,6 +910,7 @@ function App() {
                                 {lessonAnswer === lesson.quiz.answer && (
                                   <button className="primary-button" onClick={() => {
                                     setCompletedLessons((current) => current.includes(lesson.id) ? current : [...current, lesson.id])
+                                    recordLearningActivity()
                                     setLessonOpen(false)
                                     setLessonAnswer(null)
                                   }}>{completedLessons.includes(lesson.id) ? 'تم تسجيل إكمال الدرس' : 'تسجيل الدرس كمكتمل'} <Check size={15} /></button>
@@ -632,8 +926,10 @@ function App() {
                       <button className="back-link" onClick={() => setSelectedTrack(null)}><ArrowLeft size={16} /> كل المسارات</button>
                       <div className="course-detail-heading"><span className="feature-tag">{selectedCourse.category.toUpperCase()} · {selectedCourse.level}</span><h2>{selectedCourse.name}</h2><p className="muted-copy">{selectedCourse.description}</p></div>
                       <div className="info-callout"><strong>المتطلبات:</strong> {selectedCourse.prerequisites}</div>
+                      <Suspense fallback={<RouteLoading />}><SkillTree course={selectedCourse} completedLessonIds={completedLessons} /></Suspense>
                       <h3 className="subheading">المنهج التفصيلي للمسار</h3>
-                      <div className="course-module-list">
+                      {courseLibraryLoading && <RouteLoading />}
+              {courseLibraryReady && <div className="course-module-list">
                         {(courseLibraryById[selectedCourse.id]?.modules ?? []).map((module, moduleIndex) => (
                           <details className="course-module" key={module.id}>
                             <summary><span className="course-module-index">{String(moduleIndex + 1).padStart(2, '0')}</span><span className="course-module-title"><strong>{module.title}</strong><small>{module.objective}</small></span><span className="course-module-count">{module.topics.length} موضوعات</span></summary>
@@ -650,8 +946,8 @@ function App() {
                             )}
                           </details>
                         ))}
-                      </div>
-                      <h3 className="subheading">المراجع المعتمدة لبناء المنهج</h3>
+                      </div>}
+                       <h3 className="subheading">المراجع المعتمدة لبناء المنهج</h3>
                       <div className="course-reference-list">
                         {(courseLibraryById[selectedCourse.id]?.references ?? []).map(reference => (
                           <a href={reference.url} target="_blank" rel="noreferrer" key={reference.url}>
@@ -686,24 +982,19 @@ function App() {
                     </button>
                   })}{filteredCourses.length === 0 && <div className="empty-state">لا توجد لغة مطابقة لبحثك.</div>}</div>
                 </>
-              )}
+              ))}
             </section>
           )}
 
           {activePage === 'cyber' && (
             <section className="content-page">
-              <div className="page-heading"><span className="section-kicker">CYBER SECURITY</span><h1>الأمن السيبراني<span>.</span></h1><p>تعلم فهم الأنظمة وحمايتها عبر مسارات دفاعية وتدريبات قانونية داخل بيئات تملكها أو لديك تصريح باستخدامها.</p></div>
-              <div className="cyber-grid">
-                <article className="cyber-card"><div className="feature-icon blue"><Network size={22} /></div><h2>أساسيات الشبكات</h2><p>تعرف على IP وDNS وHTTP وTCP وكيف تنتقل البيانات بين الأجهزة.</p><span>مفاهيم تأسيسية</span></article>
-                <article className="cyber-card"><div className="feature-icon mint"><ShieldCheck size={22} /></div><h2>الدفاع وحماية الأنظمة</h2><p>إدارة التحديثات والصلاحيات والمصادقة والنسخ الاحتياطي وتقليل المخاطر.</p><span>دفاع وقائي</span></article>
-                <article className="cyber-card"><div className="feature-icon orange"><Code2 size={22} /></div><h2>أمن تطبيقات الويب</h2><p>افهم التحقق من المدخلات وإدارة الجلسات ومبادئ التطوير الآمن.</p><span>تطوير آمن</span></article>
-                <article className="cyber-card"><div className="feature-icon gold"><Activity size={22} /></div><h2>المراقبة والاستجابة</h2><p>قراءة السجلات، ملاحظة الأنشطة غير المعتادة، وتوثيق الحوادث والتعامل معها.</p><span>استجابة للحوادث</span></article>
-              </div>
-              <div className="info-callout">المختبرات العملية ستعمل على أمثلة محلية أو منصات تدريب مصرح بها. لا توجد حاليًا أدوات لفحص أهداف خارجية أو تنفيذ هجمات.</div>
+              <div className="page-heading"><span className="section-kicker">CYBER SECURITY</span><h1>الأمن السيبراني<span>.</span></h1><p>منهج دفاعي متدرج يجمع المفاهيم الأساسية والتطبيق الآمن وتحليل الأدلة والاستجابة للحوادث.</p></div>
+              <div className="info-callout">التجارب تعمل على بيانات مصطنعة داخل التطبيق. لا توجد عمليات فحص لأهداف خارجية أو اتصال بأجهزة لا تملكها.</div>
+              <Suspense fallback={<RouteLoading />}><CyberLab /></Suspense>
             </section>
           )}
 
-          {activePage === 'studio' && <CodeStudio onBackToLesson={lessonReturn ? returnToLesson : undefined} />}
+          {activePage === 'studio' && <Suspense fallback={<RouteLoading />}><CodeStudio onBackToLesson={lessonReturn ? returnToLesson : undefined} /></Suspense>}
 
           {activePage === 'tools' && (
             <section className="content-page">
@@ -716,33 +1007,36 @@ function App() {
                 {jsonError && <div className="error-message">JSON غير صالح: {jsonError}</div>}
                 {jsonOutput && <div className="output-wrap"><div className="output-heading"><span>النتيجة</span><button className="copy-button" onClick={() => copyText(jsonOutput, 'تم النسخ')}><Copy size={14} /> {copyState || 'نسخ'}</button></div><pre className="code-output" dir="ltr">{jsonOutput}</pre></div>}
               </div>
-              <div className="future-strip"><Sparkles size={18} /><div><strong>أدوات قادمة</strong><p>محول الوحدات، مولّد ألوان CSS، وفاحص التعبيرات المنتظمة. لم نعرضها كأدوات جاهزة قبل تنفيذها.</p></div></div>
+              <Suspense fallback={<RouteLoading />}><DeveloperTools /></Suspense>
+              <Suspense fallback={<RouteLoading />}><BuildLabs onOpenInStudio={openLessonInEditor} /></Suspense>
             </section>
           )}
 
-          {activePage === 'ai' && <AIAssistant />}
+          {activePage === 'ai' && <Suspense fallback={<RouteLoading />}><AIAssistant /></Suspense>}
 
           {activePage === 'challenges' && (
             <section className="content-page">
               <div className="page-heading"><span className="section-kicker">ASSESSMENT CENTER</span><h1>الاختبارات والتحديات<span>.</span></h1><p>بنك أسئلة متعدد اللغات. اختر مسارًا أو اختبارًا شاملًا، وستُسحب الأسئلة عشوائيًا مع تفسير الإجابات.</p></div>
+              {!assessmentReady && (assessmentLoading ? <RouteLoading /> : <div className="empty-state">تعذر تحميل بنك الأسئلة.</div>)}
+              {dataLoadError && <div className="bac-exam-error" role="alert">{dataLoadError}</div>}
               <div className="exam-controls">
                 <label>المادة / اللغة
-                  <select value={examCourse} onChange={(event) => startExam(event.target.value)}>
+                  <select value={examCourse} onChange={(event) => startExam(event.target.value)} disabled={!assessmentReady || !courseOptionsReady}>
                     <option value="all">اختبار شامل من كل اللغات</option>
-                    {languageCourses.map((course) => <option key={course.id} value={course.id}>{course.name}</option>)}
+                    {courseOptions.map((course) => <option key={course.id} value={course.id}>{course.name}</option>)}
                   </select>
                 </label>
-                <div><strong>{assessmentQuestions.length}</strong><span>سؤالًا في بنك الأسئلة</span></div>
-                <button className="secondary-button" onClick={restartQuiz}><RotateCcw size={14} /> اختبار جديد</button>
+                <div><strong>{assessmentReady ? assessmentQuestions.length : '…'}</strong><span>سؤالًا في بنك الأسئلة</span></div>
+                <button className="secondary-button" onClick={restartQuiz} disabled={!assessmentReady}><RotateCcw size={14} /> اختبار جديد</button>
               </div>
-              <div className="quiz-panel">
+              {assessmentReady && questions.length > 0 && <div className="quiz-panel">
                 {!quizFinished ? (
                   <>
                     <div className="quiz-top"><span>السؤال {questionIndex + 1} من {questions.length}</span><span>{answers.length} إجابات مكتملة · {questions[questionIndex]?.difficulty === 'hard' ? 'متقدم' : questions[questionIndex]?.difficulty === 'medium' ? 'متوسط' : 'أساسي'}</span></div>
                     <div className="quiz-progress"><i style={{ width: `${(answers.length / questions.length) * 100}%` }} /></div>
                     <h2>{questions[questionIndex].question}</h2>
                     <div className="answer-list">{questions[questionIndex].options.map((option, index) => <button key={option} className={answers.length > questionIndex && answers[questionIndex] === index ? 'answer-option selected' : 'answer-option'} onClick={() => chooseAnswer(index)} disabled={answers.length > questionIndex}><span>{String.fromCharCode(65 + index)}</span>{option}</button>)}</div>
-                    {answers.length > questionIndex && <div className="answer-feedback"><strong>{answers[questionIndex] === questions[questionIndex].answer ? 'إجابة صحيحة' : 'مش الإجابة الصحيحة'}</strong><p>{questions[questionIndex].explanation}</p><button className="primary-button" onClick={() => setQuestionIndex((current) => current + 1)}>{questionIndex === questions.length - 1 ? "عرض النتيجة" : "السؤال التالي"} <ArrowLeft size={15} /></button></div>}
+                    {answers.length > questionIndex && <div className="answer-feedback"><strong>{answers[questionIndex] === questions[questionIndex].answer ? 'إجابة صحيحة' : 'مش الإجابة الصحيحة'}</strong><p>{questions[questionIndex].explanation}</p><button className="primary-button" onClick={advanceExam}>{questionIndex === questions.length - 1 ? "عرض النتيجة" : "السؤال التالي"} <ArrowLeft size={15} /></button></div>}
                   </>
                 ) : (
                   <div className="quiz-result">
@@ -762,6 +1056,8 @@ function App() {
                   </div>
                 )}
               </div>
+              }
+              {assessmentReady && questions.length === 0 && <div className="empty-state">لا توجد أسئلة متاحة لهذا المسار حاليًا.</div>}
             </section>
           )}
 
@@ -769,7 +1065,9 @@ function App() {
             <section className="content-page">
               <div className="page-heading"><span className="section-kicker">TECH LIBRARY</span><h1>المكتبة التقنية<span>.</span></h1><p>قاموس تأسيسي للمفاهيم المتكررة في البرمجة والشبكات والأمن.</p></div>
               <label className="search-box library-search"><Search size={18} /><input type="search" aria-label="ابحث في المكتبة التقنية" value={libraryQuery} onChange={(event) => setLibraryQuery(event.target.value)} placeholder="ابحث عن مصطلح أو شرح..." /></label>
-              <div className="library-list">{filteredLibrary.map((item) => <article className="library-item" key={item.term}><div><span className="library-category">{item.category}</span><h2>{item.term}</h2></div><p>{item.definition}</p></article>)}{filteredLibrary.length === 0 && <div className="empty-state">لم يتم العثور على مصطلح مطابق.</div>}</div>
+              {!libraryReady && (libraryLoading ? <RouteLoading /> : <div className="empty-state">تعذر تحميل المكتبة التقنية.</div>)}
+              {dataLoadError && <div className="bac-exam-error" role="alert">{dataLoadError}</div>}
+              {libraryReady && <div className="library-list">{filteredLibrary.map((item) => <article className="library-item" key={item.term}><div><span className="library-category">{item.category}</span><h2>{item.term}</h2></div><p>{item.definition}</p></article>)}{filteredLibrary.length === 0 && <div className="empty-state">لم يتم العثور على مصطلح مطابق.</div>}</div>}
             </section>
           )}
 
@@ -829,6 +1127,14 @@ function App() {
           <footer className="footer"><span>© 2026 CODEVERSE</span><span>MADE BY DEV MOHAMED SAMIR <span className="footer-star">✦</span></span></footer>
         </div>
       </main>
+      {profileDialogOpen && Capacitor.isNativePlatform() && <Suspense fallback={<RouteLoading />}>
+        <LocalProfileDialog
+          open={profileDialogOpen}
+          profile={localProfile}
+          onClose={() => setProfileDialogOpen(false)}
+          onSave={saveLocalProfile}
+        />
+      </Suspense>}
     </div>
   )
 }
