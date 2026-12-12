@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import worker from '../.test-dist/index.js'
 
-const ORIGIN = 'https://floot.com'
+const ORIGIN = 'https://localhost'
 const IP = '203.0.113.42'
 
 function makeEnv(options = {}) {
