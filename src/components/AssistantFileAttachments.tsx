@@ -34,7 +34,7 @@ async function readPdf(file: File): Promise<{ text: string; pages: number }> {
     for (let pageNumber = 1; pageNumber <= pageLimit; pageNumber += 1) {
       const page = await pdf.getPage(pageNumber)
       const pageText = await page.getTextContent()
-      const line = pageText.items.map(item => 'str' in item && typeof item.str === 'string' ? item.str : '').filter(Boolean).join(' ')
+      const line = pageText.items.map((item: { str?: unknown }) => typeof item.str === 'string' ? item.str : '').filter(Boolean).join(' ')
       if (line.trim()) collected.push('صفحة ' + pageNumber + ': ' + line)
     }
     const text = collected.join('\n\n').replace(/\u0000/g, '').slice(0, MAX_EXTRACTED_CHARS)
