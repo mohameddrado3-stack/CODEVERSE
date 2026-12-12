@@ -144,11 +144,11 @@ export default function BaccalaureateAcademy() {
     <header className="bac-hero"><div><span className="section-kicker">EGYPTIAN BACCALAUREATE · TERM ONE</span><h1>البرمجة والذكاء الاصطناعي<span>.</span></h1>
       <p>شرح منهجي للجزء الأول: الفصول الأربعة، أمثلة محلولة، تدريب متدرج، واختبارات تراكمية تختار دروسها بنفسك.</p></div>
       <div className="bac-hero-icon"><GraduationCap size={35}/><strong>14</strong><small>درسًا</small></div></header>
-    <div className="bac-source-note"><BookOpen size={17}/><span>هذا الإصدار يغطي الجزء الأول المرفوع فقط: الترم الأول، أربعة فصول وأربعة عشر درسًا. الشرح والأمثلة والأسئلة صياغة تعليمية أصلية مبنية على موضوعات الكتاب، وليست نقلًا حرفيًا.</span></div>
+    <div className="bac-source-note"><BookOpen size={17}/><span>الشرح والأمثلة والأسئلة صياغة تعليمية أصلية مبنية على موضوعات الجزء الأول من الكتاب الرسمي، مع إمكانية فتح صفحات الكتاب من داخل CODEVERSE.</span></div>
     <div className="bac-tabs" role="tablist" aria-label="أقسام المنهج">
       <button type="button" role="tab" aria-selected={tab === 'lessons'} className={tab === 'lessons' ? 'active' : ''} onClick={() => setTab('lessons')}><BookOpen size={16}/> شرح الدروس والتدريب</button>
       <button type="button" role="tab" aria-selected={tab === 'exam'} className={tab === 'exam' ? 'active' : ''} onClick={() => setTab('exam')}><FileQuestion size={16}/> امتحان تراكمي بالذكاء الاصطناعي</button>
-      <button type="button" role="tab" aria-selected={tab === 'book'} className={tab === 'book' ? 'active' : ''} onClick={() => setTab('book')}><FileText size={16}/> كتاب الوزارة PDF</button>
+      <button type="button" role="tab" aria-selected={tab === 'book'} className={tab === 'book' ? 'active' : ''} onClick={() => setTab('book')}><FileText size={16}/> كتاب الوزارة داخل التطبيق</button>
     </div>
 
     {tab === 'lessons' && <div className="bac-learning-layout">
