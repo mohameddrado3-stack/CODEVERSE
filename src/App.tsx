@@ -933,7 +933,7 @@ function App() {
                     </button>
                   })}{filteredCourses.length === 0 && <div className="empty-state">لا توجد لغة مطابقة لبحثك.</div>}</div>
                 </>
-              )}
+              ))}
             </section>
           )}
 
