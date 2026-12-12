@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'codeverse-'
-const CACHE_NAME = 'codeverse-app-v2'
+const CACHE_NAME = 'codeverse-app-v3'
 const SHELL_URLS = ['/', '/codeverse-icon.svg', '/manifest.webmanifest']
 const MAX_CACHED_ASSETS = 80
 
@@ -68,19 +68,15 @@ self.addEventListener('fetch', event => {
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME)
-    const cachedPromise = cache.match(request)
-    const refreshPromise = fetch(request).then(async response => {
+    const cached = await cache.match(request)
+    if (cached) return cached
+    try {
+      const response = await fetch(request)
       if (response.ok && response.type === 'basic') {
         await cache.put(request, response.clone())
         await trimCache(cache)
       }
       return response
-    })
-    event.waitUntil(refreshPromise.then(() => undefined).catch(() => undefined))
-    const cached = await cachedPromise
-    if (cached) return cached
-    try {
-      return await refreshPromise
     } catch {
       return Response.error()
     }

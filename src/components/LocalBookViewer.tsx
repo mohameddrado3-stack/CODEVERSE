@@ -36,6 +36,7 @@ export default function LocalBookViewer({ onClose }: Props) {
   const [showLessonJump, setShowLessonJump] = useState(false)
   const [offlineSaved, setOfflineSaved] = useState(false)
   const [savingOffline, setSavingOffline] = useState(false)
+  const [containerWidth, setContainerWidth] = useState(0)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const pageContainerRef = useRef<HTMLDivElement>(null)
   const renderTaskRef = useRef<any>(null)
@@ -83,6 +84,16 @@ export default function LocalBookViewer({ onClose }: Props) {
   }, [])
 
   useEffect(() => {
+    if (!pdfDocument || !pageContainerRef.current || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(entries => {
+      const width = entries[0]?.contentRect.width
+      if (typeof width === 'number' && width > 0) setContainerWidth(Math.round(width))
+    })
+    observer.observe(pageContainerRef.current)
+    return () => observer.disconnect()
+  }, [pdfDocument])
+
+  useEffect(() => {
     if (!pdfDocument || !canvasRef.current || !pageContainerRef.current) return
     let active = true
     try { renderTaskRef.current?.cancel() } catch { /* Previous render may already be complete. */ }
@@ -91,7 +102,7 @@ export default function LocalBookViewer({ onClose }: Props) {
         const pdfPage = await pdfDocument.getPage(page)
         if (!active || !canvasRef.current || !pageContainerRef.current) return
         const baseViewport = pdfPage.getViewport({ scale: 1 })
-        const availableWidth = Math.max(280, pageContainerRef.current.clientWidth - 18)
+        const availableWidth = Math.max(280, (containerWidth || pageContainerRef.current.clientWidth) - 18)
         const ratio = Math.min(window.devicePixelRatio || 1, 2)
         const scale = Math.min(2, Math.max(0.6, availableWidth / baseViewport.width))
         const viewport = pdfPage.getViewport({ scale })
@@ -117,7 +128,7 @@ export default function LocalBookViewer({ onClose }: Props) {
       active = false
       try { renderTaskRef.current?.cancel() } catch { /* Render may already be complete. */ }
     }
-  }, [pdfDocument, page])
+  }, [pdfDocument, page, containerWidth])
 
   const downloadBookForOffline = async () => {
     if (savingOffline || offlineSaved) return
