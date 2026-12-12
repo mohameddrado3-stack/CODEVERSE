@@ -46,14 +46,25 @@ export default function LocalBookViewer({ onClose }: Props) {
 
   useEffect(() => {
     let active = true
+    let timedOut = false
     let loadingTask: any = null
+    const timeoutId = window.setTimeout(() => {
+      if (!active) return
+      timedOut = true
+      try { void loadingTask?.destroy().catch(() => undefined) } catch { /* Loading may not have started. */ }
+      setError('استغرق الاتصال بمصدر الكتاب وقتًا أطول من المتوقع. يمكنك إعادة المحاولة أو استيراد نسخة PDF من جهازك.')
+      setStatus('')
+      setLoading(false)
+    }, 25000)
     setLoading(true)
     setError('')
     setStatus('يتم الاتصال بمصدر الكتاب الرسمي...')
     void (async () => {
       try {
         const { getDocument } = await loadPdfEngine()
+        if (!active || timedOut) return
         const cachedBook = await readOfflineBook()
+        if (!active || timedOut) return
         loadingTask = cachedBook
           ? getDocument({ data: new Uint8Array(cachedBook), isEvalSupported: false })
           : getDocument({
@@ -64,7 +75,7 @@ export default function LocalBookViewer({ onClose }: Props) {
               rangeChunkSize: 65536,
             })
         const document = await loadingTask.promise
-        if (!active) {
+        if (!active || timedOut) {
           await document.destroy()
           return
         }
@@ -74,18 +85,20 @@ export default function LocalBookViewer({ onClose }: Props) {
         setOfflineSaved(Boolean(cachedBook))
         setStatus(cachedBook ? 'الكتاب محفوظ محليًا · يعمل دون اتصال بالإنترنت' : 'الكتاب الرسمي جاهز · ' + document.numPages + ' صفحة')
       } catch (cause) {
-        if (!active) return
+        if (!active || timedOut) return
         const detail = cause instanceof Error ? cause.message : ''
         setError('تعذر تحميل الكتاب الرسمي داخل التطبيق. تحقق من الإنترنت أو من إتاحة الاتصال بمصدر وزارة التربية والتعليم. ' + detail)
         setStatus('')
       } finally {
-        if (active) setLoading(false)
+        window.clearTimeout(timeoutId)
+        if (active && !timedOut) setLoading(false)
       }
     })()
     return () => {
       active = false
+      window.clearTimeout(timeoutId)
       try { renderTaskRef.current?.cancel() } catch { /* Render may already be complete. */ }
-      try { loadingTask?.destroy() } catch { /* Loading task may already be closed. */ }
+      try { void loadingTask?.destroy().catch(() => undefined) } catch { /* Loading task may already be closed. */ }
     }
   }, [loadAttempt])
 
@@ -140,8 +153,10 @@ export default function LocalBookViewer({ onClose }: Props) {
     if (savingOffline || offlineSaved) return
     setSavingOffline(true)
     setError('')
+    const controller = new AbortController()
+    const timeoutId = window.setTimeout(() => controller.abort(), 30000)
     try {
-      const response = await fetch(BOOK_URL, { method: 'GET', credentials: 'omit', cache: 'no-store' })
+      const response = await fetch(BOOK_URL, { method: 'GET', credentials: 'omit', cache: 'no-store', signal: controller.signal })
       if (!response.ok) throw new Error('مصدر الكتاب أعاد HTTP ' + response.status + '.')
       const contentType = response.headers.get('content-type') ?? ''
       if (contentType && !contentType.toLowerCase().includes('pdf') && !contentType.toLowerCase().includes('octet-stream')) throw new Error('مصدر الكتاب لم يُرجع ملف PDF صالحًا.')
@@ -155,9 +170,12 @@ export default function LocalBookViewer({ onClose }: Props) {
       setOfflineSaved(true)
       setStatus('تم حفظ الكتاب على هذا الجهاز · ' + (bytes.byteLength / 1024 / 1024).toFixed(1) + ' MB · يمكنك فتحه دون إنترنت.')
     } catch (cause) {
-      const detail = cause instanceof Error ? cause.message : 'خطأ غير معروف.'
+      const detail = cause instanceof DOMException && cause.name === 'AbortError'
+        ? 'انتهت مهلة تنزيل الملف. يمكنك استيراد نسخة PDF من جهازك.'
+        : cause instanceof Error ? cause.message : 'خطأ غير معروف.'
       setError('تعذر حفظ الكتاب دون إنترنت. تحقق من الاتصال ومساحة التخزين. ' + detail)
     } finally {
+      window.clearTimeout(timeoutId)
       setSavingOffline(false)
     }
   }
