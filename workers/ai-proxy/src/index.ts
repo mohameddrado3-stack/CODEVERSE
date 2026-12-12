@@ -404,11 +404,14 @@ export default {
     const lessonMaterial = lessons.map(lesson => 'LESSON ' + lesson.id + ': ' + lesson.title + '\n' + lesson.content).join('\n\n---\n\n')
     const half = count / 2
     try {
-      const mcqQuestions = await createExamBatch(env, 'mcq', half, lessons, lessonMaterial)
-      if (!mcqQuestions) return json({ error: 'تعذر إنشاء الاختياري بجودة مطلوبة بعد محاولتين. لم يتم اعتماد امتحان ناقص؛ جرّب عدد أسئلة أقل أو قلّل الدروس المحددة.' }, 502, origin)
-
-      const essayQuestions = await createExamBatch(env, 'essay', half, lessons, lessonMaterial)
-      if (!essayQuestions) return json({ error: 'تعذر إنشاء الأسئلة المقالية أو توزيع درجاتها بدقة بعد محاولتين. لم يتم اعتماد امتحان ناقص؛ أعد المحاولة.' }, 502, origin)
+      const [mcqQuestions, essayQuestions] = await Promise.all([
+        createExamBatch(env, 'mcq', half, lessons, lessonMaterial),
+        createExamBatch(env, 'essay', half, lessons, lessonMaterial),
+      ])
+      if (!mcqQuestions || !essayQuestions) {
+        const failedParts = [!mcqQuestions ? 'الاختيار من متعدد' : '', !essayQuestions ? 'الأسئلة المقالية' : ''].filter(Boolean).join(' و')
+        return json({ error: 'تعذر إكمال ' + failedParts + ' بعد محاولات التحقق. لم يتم اعتماد امتحان ناقص؛ أعد المحاولة أو قلّل عدد الدروس.' }, 502, origin)
+      }
 
       const questions: ExamQuestion[] = []
       for (let index = 0; index < half; index += 1) {
