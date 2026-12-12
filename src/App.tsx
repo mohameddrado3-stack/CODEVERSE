@@ -804,7 +804,7 @@ function App() {
                 <div><strong>{languageCourses.length}</strong><span>مسارًا تقنيًا</span></div>
                 <div><strong>{languageCourses.reduce((total, course) => total + course.lessons.length, 0)}</strong><span>درسًا تفصيليًا متاحًا</span></div>
                 <div><strong>{completedLessons.length}</strong><span>درسًا مكتملًا</span></div>
-              </div>
+              </div>}
               {courseDataReady && (selectedCourse ? (
                 <div className="detail-panel">
                   {lessonOpen ? (
