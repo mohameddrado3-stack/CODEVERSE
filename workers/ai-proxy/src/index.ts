@@ -340,7 +340,7 @@ export default {
       if (!Object.prototype.hasOwnProperty.call(MODE_PROMPTS, mode)) return json({ error: 'Unsupported assistant mode.' }, 400, origin)
       const latestUserText = [...body.messages].reverse().find((item: { role?: unknown }) => item?.role === 'user')
       const latestContent = latestUserText && typeof latestUserText.content === 'string' ? latestUserText.content : ''
-      if (/\b(who\s+(made|created|designed|developed)\s+(codeverse|this app|you)|who is (your|the) creator)\b|(?:مين|من)\s+(?:هو\s+)?(?:اللي\s+)?(?:عمل|صمم|طور|أنشأ)\s*(?:كودفيرس|التطبيق|البرنامج|المساعد|إنت|أنت)?/i.test(latestContent)) {
+      if (/\b(who\s+(made|created|designed|developed)\s+(codeverse|this app|you)|who is (your|the) creator)\b|(?:مين|من)\s+(?:هو\s+)?(?:اللي\s+)?(?:عملك|عاملك|صممك|طورك|أنشأك|عمل|صمم|طور|أنشأ)\s*(?:كودفيرس|التطبيق|البرنامج|المساعد|إنت|أنت)?/i.test(latestContent)) {
         return json({ response: 'تم تصميم وتطوير CODEVERSE بواسطة Mohamed Samir.' }, 200, origin)
       }
       const messages: ChatMessage[] = []
@@ -357,6 +357,13 @@ export default {
         messages.push({ role, content })
       }
       if (messages[messages.length - 1].role !== 'user') return json({ error: 'The last message must be from the learner.' }, 400, origin)
+
+      const latestText = messages[messages.length - 1].content
+      const technicalContext = /\b(code|coding|program|programming|developer|software|database|api|html|css|javascript|typescript|python|java|kotlin|sql|cybersecurity|network|artificial intelligence|machine learning|debug|bug|algorithm|web|app|application|computer|technology|baccalaureate)\b|(?:كود|برمج|تطبيق|موقع|قاعدة بيانات|واجهات برمجة|ذكاء اصطناعي|تعلم آلي|شبك|أمن سيبراني|خوارزم|منهج|بكالوريا|حاسب|تقنية)/i.test(latestText)
+      const clearlyExternal = /\b(weather|forecast|football|soccer|basketball|celebrity|gossip|relationship advice|dating advice|recipe|cooking|shopping|stock tips|politics|election|travel itinerary)\b|(?:الطقس|حالة الجو|مباراة|الدوري|كرة القدم|كرة السلة|المشاهير|أخبار الفنانين|علاقة عاطفية|نصيحة عاطفية|وصفة طبخ|التسوق|سعر الذهب|انتخابات|سياسة|رحلة سياحية)/i.test(latestText)
+      if (clearlyExternal && !technicalContext) {
+        return json({ response: 'أنا مساعد CODEVERSE المخصص للتعلّم والعمل داخل التطبيق. أقدر أساعدك في البرمجة، والذكاء الاصطناعي، والأمن السيبراني الدفاعي، وأدوات المطور، ومنهج البكالوريا الموجود هنا. افتح القسم المناسب داخل CODEVERSE واسألني عن محتواه.' }, 200, origin)
+      }
 
       try {
         const result = await env.AI.run(env.AI_MODEL || MODEL, {
