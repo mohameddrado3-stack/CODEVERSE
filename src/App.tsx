@@ -43,7 +43,8 @@ const readExamHistory = (): ExamAttempt[] => {
       typeof item.id === 'string' && typeof item.courseId === 'string' && item.courseId.length > 0 &&
       typeof item.score === 'number' && Number.isInteger(item.score) && item.score >= 0 &&
       typeof item.total === 'number' && Number.isInteger(item.total) && item.total > 0 &&
-      item.score <= item.total && typeof item.completedAt === 'number' && Number.isFinite(item.completedAt)
+      item.score <= item.total && typeof item.completedAt === 'number' && Number.isFinite(item.completedAt) &&
+      (!('wrongQuestionIds' in item) || (Array.isArray(item.wrongQuestionIds) && item.wrongQuestionIds.every(id => typeof id === 'string')))
     ).slice(0, 100)
   } catch { return [] }
 }
@@ -121,18 +122,41 @@ const readRecentQuestionIds = (): string[] => {
   }
 }
 
-const createExam = (questions: AssessmentQuestion[], courseId: string, recentIds: string[] = []): AssessmentQuestion[] => {
+const shuffleQuestions = (items: AssessmentQuestion[]) => {
+  const shuffled = [...items]
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1))
+    ;[shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]]
+  }
+  return shuffled
+}
+
+const createExam = (questions: AssessmentQuestion[], courseId: string, recentIds: string[] = [], weakQuestionIds: string[] = []): AssessmentQuestion[] => {
   const pool = courseId === 'all' ? questions : questions.filter((question) => question.courseId === courseId)
   if (pool.length === 0) return []
   const required = Math.min(10, pool.length)
   const unseen = pool.filter(question => !recentIds.includes(question.id))
   const source = unseen.length >= required ? unseen : pool
-  const shuffled = [...source]
-  for (let index = shuffled.length - 1; index > 0; index -= 1) {
-    const swapIndex = Math.floor(Math.random() * (index + 1))
-    ;[shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]]
+  const selected: AssessmentQuestion[] = []
+  const weak = shuffleQuestions(pool.filter(question => weakQuestionIds.includes(question.id)))
+  selected.push(...weak.slice(0, Math.min(3, Math.ceil(required * 0.3))))
+  const quotas: Record<AssessmentQuestion['difficulty'], number> = {
+    easy: Math.round(required * 0.3),
+    medium: Math.round(required * 0.4),
+    hard: required - Math.round(required * 0.3) - Math.round(required * 0.4),
   }
-  return shuffled.slice(0, required)
+  const counts = { easy: 0, medium: 0, hard: 0 }
+  selected.forEach(question => { counts[question.difficulty] += 1 })
+  for (const difficulty of ['easy', 'medium', 'hard'] as const) {
+    const candidates = shuffleQuestions(source.filter(question => question.difficulty === difficulty && !selected.some(item => item.id === question.id)))
+    const needed = Math.max(0, quotas[difficulty] - counts[difficulty])
+    selected.push(...candidates.slice(0, needed))
+  }
+  if (selected.length < required) {
+    const remaining = shuffleQuestions(source.filter(question => !selected.some(item => item.id === question.id)))
+    selected.push(...remaining.slice(0, required - selected.length))
+  }
+  return shuffleQuestions(selected).slice(0, required)
 }
 
 
@@ -579,7 +603,8 @@ function App() {
         'courseId' in item && typeof item.courseId === 'string' && (item.courseId === 'all' || typeof item.courseId === 'string') &&
         'score' in item && typeof item.score === 'number' && Number.isInteger(item.score) && item.score >= 0 &&
         'total' in item && typeof item.total === 'number' && Number.isInteger(item.total) && item.total > 0 && item.score <= item.total &&
-        'completedAt' in item && typeof item.completedAt === 'number' && Number.isFinite(item.completedAt),
+        'completedAt' in item && typeof item.completedAt === 'number' && Number.isFinite(item.completedAt) &&
+        (!('wrongQuestionIds' in item) || (Array.isArray(item.wrongQuestionIds) && item.wrongQuestionIds.every(id => typeof id === 'string'))),
       ).slice(0, 100)
       const importedActivityDays = backup.version === 5
         ? Array.from(new Set((backup.activityDays as unknown[]).filter((item): item is string => typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item)))).slice(-365)
@@ -645,7 +670,8 @@ function App() {
     setExamCourse(courseId)
     const recentIds = readRecentQuestionIds()
     if (!assessmentReady || assessmentQuestions.length === 0) { setDataLoadError('بنك الأسئلة لم يكتمل تحميله بعد. أعد فتح قسم الاختبارات.'); return }
-    const nextQuestions = createExam(assessmentQuestions, courseId, recentIds)
+    const weakQuestionIds = examHistory.slice(0, 5).flatMap(attempt => attempt.wrongQuestionIds ?? [])
+    const nextQuestions = createExam(assessmentQuestions, courseId, recentIds, weakQuestionIds)
     setQuestions(nextQuestions)
     try {
       localStorage.setItem(RECENT_QUESTION_IDS_KEY, JSON.stringify([...recentIds, ...nextQuestions.map(question => question.id)].slice(-30)))
@@ -666,6 +692,7 @@ function App() {
         score: answers.reduce((total, answer, index) => total + (answer === questions[index]?.answer ? 1 : 0), 0),
         total: questions.length,
         completedAt: Date.now(),
+        wrongQuestionIds: questions.filter((question, index) => answers[index] !== question.answer).map(question => question.id),
       }
       setExamHistory(current => [attempt, ...current].slice(0, 100))
       recordLearningActivity()

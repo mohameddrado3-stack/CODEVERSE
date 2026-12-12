@@ -7,6 +7,7 @@ export type ExamAttempt = {
   score: number
   total: number
   completedAt: number
+  wrongQuestionIds?: string[]
 }
 
 type ProgressCenterProps = {
