@@ -9,6 +9,7 @@ import { CURRICULUM_STATS, loadCourseDirectory } from './data/course-directory'
 import { readOfflineLearningPayload } from './data/offline-learning-store'
 const CodeStudio = lazy(() => import('./components/CodeStudio'))
 const BaccalaureateAcademy = lazy(() => import('./components/BaccalaureateAcademy'))
+const LearningSuite = lazy(() => import('./components/LearningSuite'))
 const AIAssistant = lazy(() => import('./components/AIAssistant'))
 const CyberLab = lazy(() => import('./components/CyberLab'))
 const DeveloperTools = lazy(() => import('./components/DeveloperTools'))
@@ -18,7 +19,7 @@ const LocalProfileDialog = lazy(() => import('./components/LocalProfileDialog'))
 import type { ExamAttempt } from './components/ProgressCenter'
 const ProgressCenter = lazy(() => import('./components/ProgressCenter'))
 import {
-  Activity, ArrowLeft, ArrowUpLeft, BookOpen, Bot, Braces,
+  Activity, ArrowLeft, ArrowUpLeft, BookOpen, Bot, Braces, BrainCircuit,
   Check, ChevronLeft, Code2, Compass, Copy, Cpu, FileJson, GraduationCap,
   Layers3, LockKeyhole, Menu, RotateCcw, Save, Search,
   ShieldCheck, Sparkles, Terminal, Trash2, Trophy, Wrench, X, Moon, Sun, UserRound,
@@ -31,7 +32,7 @@ function RouteLoading() {
   </div>
 }
 
-type PageId = 'home' | 'academy' | 'baccalaureate' | 'cyber' | 'studio' | 'tools' | 'ai' | 'challenges' | 'library' | 'workspace'
+type PageId = 'home' | 'academy' | 'learning' | 'baccalaureate' | 'cyber' | 'studio' | 'tools' | 'ai' | 'challenges' | 'library' | 'workspace'
 type Note = { id: string; text: string; createdAt: number }
 type Snippet = { id: string; title: string; language: string; code: string; createdAt: number }
 type WorkspaceProject = { id: string; name: string; stack: string; description: string; status: 'active' | 'completed'; createdAt: number }
@@ -66,6 +67,7 @@ const getCairoDateKey = () => {
 const navigation: { id: PageId; title: string; icon: typeof Compass }[] = [
   { id: 'home', title: 'الرئيسية', icon: Compass },
   { id: 'academy', title: 'أكاديمية البرمجة', icon: GraduationCap },
+  { id: 'learning', title: 'مركز التعلم الذكي', icon: BrainCircuit },
   { id: 'baccalaureate', title: 'منهج البكالوريا', icon: BookOpen },
   { id: 'studio', title: 'المحرر الرئيسي', icon: Code2 }, 
   { id: 'cyber', title: 'الأمن السيبراني', icon: LockKeyhole },
@@ -78,6 +80,7 @@ const navigation: { id: PageId; title: string; icon: typeof Compass }[] = [
 
 const sections = [
   { page: 'academy' as const, icon: GraduationCap, title: 'أكاديمية البرمجة', description: 'اتعلم من الصفر لحد بناء مشاريع حقيقية', tag: 'تعلّم', color: 'mint' },
+  { page: 'learning' as const, icon: BrainCircuit, title: 'مركز التعلم الذكي', description: 'مدرس شخصي ومراجع كود وخريطة معرفة ومراجعة دون إنترنت', tag: 'طوّر', color: 'blue' },
   { page: 'baccalaureate' as const, icon: BookOpen, title: 'منهج البرمجة والذكاء الاصطناعي', description: 'شرح الجزء الأول من منهج الصف الثاني بكالوريا مع امتحانات تراكمية', tag: 'ذاكر', color: 'gold' },
   { page: 'studio' as const, icon: Code2, title: 'المحرر الرئيسي', description: 'اكتب ملفات متعددة وشغّل معاينة مشاريع الويب واحفظ عملك', tag: 'ابنِ', color: 'blue' }, 
   { page: 'cyber' as const, icon: ShieldCheck, title: 'الأمن السيبراني', description: 'مسارات دفاعية ومختبرات تدريب آمنة', tag: 'احمِ', color: 'blue' },
@@ -139,7 +142,7 @@ const createExam = (questions: AssessmentQuestion[], courseId: string, recentIds
   const unseen = pool.filter(question => !recentIds.includes(question.id))
   const source = unseen.length >= required ? unseen : pool
   const selected: AssessmentQuestion[] = []
-  const weak = shuffleQuestions(pool.filter(question => weakQuestionIds.includes(question.id)))
+  const weak = shuffleQuestions(source.filter(question => weakQuestionIds.includes(question.id)))
   selected.push(...weak.slice(0, Math.min(3, Math.ceil(required * 0.3))))
   const quotas: Record<AssessmentQuestion['difficulty'], number> = {
     easy: Math.round(required * 0.3),
@@ -836,6 +839,8 @@ function App() {
               </section>
             </>
           )}
+
+          {activePage === 'learning' && <Suspense fallback={<RouteLoading />}><LearningSuite completedLessonIds={completedLessons} examHistory={examHistory} activityDays={activityDays} /></Suspense>}
 
           {activePage === 'baccalaureate' && <Suspense fallback={<RouteLoading />}><BaccalaureateAcademy /></Suspense>}
 

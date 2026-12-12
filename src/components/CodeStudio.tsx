@@ -52,6 +52,9 @@ const readProjects = (): StudioProject[] => {
       Array.isArray(item.files) && typeof item.activeFileId === 'string' && typeof item.updatedAt === 'number').slice(0, 100)
   } catch { return [] }
 }
+const readLastProjectId = () => {
+  try { return localStorage.getItem(LAST_PROJECT_KEY) ?? '' } catch { return '' }
+}
 const readRevisions = (): StudioRevision[] => {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(REVISION_STORAGE_KEY) ?? '[]')
@@ -94,7 +97,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
   const [projects, setProjects] = useState<StudioProject[]>(readProjects)
   const [revisions, setRevisions] = useState<StudioRevision[]>(readRevisions)
   const [showHistory, setShowHistory] = useState(false)
-  const [activeProjectId, setActiveProjectId] = useState(() => localStorage.getItem(LAST_PROJECT_KEY) ?? '')
+  const [activeProjectId, setActiveProjectId] = useState(readLastProjectId)
   const [language, setLanguage] = useState('JavaScript')
   const [newProjectName, setNewProjectName] = useState('')
   const [showNewProject, setShowNewProject] = useState(false)
@@ -115,6 +118,11 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
   const frameRef = useRef<HTMLIFrameElement>(null)
   const pythonWorkerRef = useRef<Worker | null>(null)
   const importRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    setActiveFolder('*')
+    setFileSearch('')
+  }, [activeProjectId])
 
   const activeProject = projects.find(project => project.id === activeProjectId) ?? null
   const visibleFiles = useMemo(() => activeProject?.files.filter(file => (activeFolder === '*' || (file.folder ?? '') === activeFolder) && (!fileSearch.trim() || (file.name + ' ' + file.content).toLowerCase().includes(fileSearch.trim().toLowerCase()))) ?? [], [activeProject?.files, activeFolder, fileSearch])
@@ -439,19 +447,30 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
       if (!data || typeof data !== 'object' || !('format' in data) || !('project' in data) || data.format !== 'CODEVERSE_STUDIO_PROJECT') throw new Error('ملف المشروع غير صالح.')
       const project = data.project as StudioProject
       if (typeof project.id !== 'string' || typeof project.name !== 'string' || !Array.isArray(project.files) || project.files.length < 1 || project.files.length > 50) throw new Error('بنية المشروع غير صالحة.')
-      const files = project.files.filter(file => file && typeof file.id === 'string' && typeof file.name === 'string' && typeof file.language === 'string' && typeof file.content === 'string' && file.name.length <= 100 && file.content.length <= 200000 && (!('folder' in file) || typeof file.folder === 'string'))
-      if (files.length !== project.files.length) throw new Error('بعض ملفات المشروع غير صالحة.')
+      const validFiles = project.files.filter(file => file && typeof file.id === 'string' && file.id.length > 0 && typeof file.name === 'string' && file.name.trim().length > 0 && typeof file.language === 'string' && typeof file.content === 'string' && file.name.length <= 100 && file.content.length <= 200000 && (!('folder' in file) || typeof file.folder === 'string'))
+      if (validFiles.length !== project.files.length) throw new Error('بعض ملفات المشروع غير صالحة.')
+      if (new Set(validFiles.map(file => file.id)).size !== validFiles.length) throw new Error('معرّفات الملفات داخل النسخة الاحتياطية مكررة.')
+      const fileIdMap = new Map<string, string>()
+      const files: StudioFile[] = validFiles.map(sourceFile => {
+        const id = makeId()
+        fileIdMap.set(sourceFile.id, id)
+        return { ...sourceFile, id }
+      })
       const folders = Array.isArray(project.folders) ? project.folders.filter((folder): folder is string => typeof folder === 'string' && folder.length > 0 && folder.length <= 40 && !/[\\/:*?"<>|]/.test(folder)).slice(0, 50) : []
-      const imported: StudioProject = { id: makeId(), name: project.name.slice(0, 80), language: supportedLanguages.includes(project.language) ? project.language : 'JavaScript', files, folders, activeFileId: files.some(file => file.id === project.activeFileId) ? project.activeFileId : files[0].id, updatedAt: Date.now() }
+      const imported: StudioProject = { id: makeId(), name: project.name.slice(0, 80), language: supportedLanguages.includes(project.language) ? project.language : 'JavaScript', files, folders, activeFileId: fileIdMap.get(project.activeFileId) ?? files[0].id, updatedAt: Date.now() }
       if ('revisions' in data && Array.isArray(data.revisions)) {
         const importedRevisions = data.revisions.filter((item): item is StudioRevision => !!item && typeof item === 'object' &&
           'id' in item && typeof item.id === 'string' && 'fileId' in item && typeof item.fileId === 'string' &&
-          files.some(file => file.id === item.fileId) && 'content' in item && typeof item.content === 'string' &&
+          fileIdMap.has(item.fileId) && 'content' in item && typeof item.content === 'string' &&
           item.content.length <= 200000 && 'createdAt' in item && typeof item.createdAt === 'number' && Number.isFinite(item.createdAt)).slice(0, 20)
+          .map(item => ({ ...item, id: makeId(), fileId: fileIdMap.get(item.fileId)! }))
         setRevisions(current => [...importedRevisions, ...current].slice(0, 20))
       }
       setProjects(current => [imported, ...current].slice(0, 100))
       setActiveProjectId(imported.id)
+      setActiveFolder('*')
+      setFileSearch('')
+      setShowHistory(false)
       setNotice('تم استيراد المشروع بنجاح.')
     } catch (error) { setNotice(error instanceof Error ? error.message : 'تعذر استيراد المشروع.') }
     finally { event.target.value = '' }
