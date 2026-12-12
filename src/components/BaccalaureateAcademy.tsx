@@ -5,7 +5,7 @@ import { BookOpen, CheckCircle2, ChevronDown, CircleAlert, FileQuestion, Graduat
 
 type ExamQuestion = {
   id: string; type: 'mcq' | 'essay'; prompt: string; options?: string[]; answerIndex?: number
-  explanation: string; level: 'أساسي' | 'متوسط' | 'عليا'; marks?: number; rubric?: string[]; modelAnswer?: string
+  explanation: string; level: 'أساسي' | 'متوسط' | 'عليا'; marks?: number; rubric?: Array<{criterion:string;marks:number}>; modelAnswer?: string; lessonId?: string
 }
 type GeneratedExam = { title: string; questions: ExamQuestion[] }
 
@@ -35,13 +35,16 @@ function validateGeneratedExam(raw: string, expected: number): GeneratedExam {
   if (mcq.length !== expected / 2 || essay.length !== expected / 2) throw new Error('التوزيع لم يحقق 50% اختيار و50% مقالي.')
   mcq.forEach(question => {
     if (!question.prompt?.trim() || !Array.isArray(question.options) || question.options.length !== 4 ||
+      new Set((question.options as string[]).map(option => option.trim().toLocaleLowerCase('ar'))).size !== 4 ||
       !Number.isInteger(question.answerIndex) || (question.answerIndex as number) < 0 || (question.answerIndex as number) > 3 || !question.explanation?.trim()) {
       throw new Error('يوجد سؤال اختياري غير مكتمل أو بلا أربعة اختيارات وإجابة محددة.')
     }
   })
   essay.forEach(question => {
-    if (!question.prompt?.trim() || !Array.isArray(question.rubric) || question.rubric.length < 2 ||
-      !Number.isFinite(question.marks) || (question.marks as number) < 2) {
+    if (!question.prompt?.trim() || !Array.isArray(question.rubric) || question.rubric.length < 3 ||
+      !Number.isInteger(question.marks) || (question.marks as number) < 4 || (question.marks as number) > 8 ||
+      question.rubric.some(point => !point || typeof point.criterion !== 'string' || !point.criterion.trim() || !Number.isInteger(point.marks) || point.marks < 1) ||
+      question.rubric.reduce((sum, point) => sum + point.marks, 0) !== question.marks) {
       throw new Error('يوجد سؤال مقالي بلا عناصر تصحيح أو درجة واضحة.')
     }
   })
@@ -61,7 +64,7 @@ function PracticeQuestion({ question, index }: { question: SchoolQuestion; index
       disabled={answer !== null} onClick={() => setAnswer(optionIndex)}><span>{['أ', 'ب', 'ج', 'د'][optionIndex]}</span>{option}</button>)}</div>}
     {!isMcq && <div className="bac-essay-practice"><textarea value={draft} onChange={event => setDraft(event.target.value)} rows={4} placeholder="اكتب إجابتك ثم راجع عناصر التصحيح..." />
       <button type="button" className="bac-inline-button" onClick={() => setShowRubric(value => !value)}>{showRubric ? 'إخفاء عناصر التصحيح' : 'عرض عناصر التصحيح'}</button>
-      {showRubric && <div className="bac-rubric"><strong>الدرجة: {question.marks ?? '—'}</strong><ul>{(question.rubric ?? []).map((item, i) => <li key={i}>{item}</li>)}</ul></div>}</div>}
+      {showRubric && <div className="bac-rubric"><strong>الدرجة: {question.marks ?? '—'}</strong><ul>{(question.rubric ?? []).map((item, i) => <li key={i}>{item.criterion} — {item.marks} درجات</li>)}</ul></div>}</div>}
     {answer !== null && <div className="bac-feedback"><strong>{answer === question.answerIndex ? 'إجابة صحيحة' : 'راجع الإجابة الصحيحة'}</strong><p>{question.explanation}</p></div>}
   </article>
 }
@@ -102,17 +105,35 @@ export default function BaccalaureateAcademy() {
       setError('المحتوى المختار كبير جدًا لطلب واحد. قلل عدد الدروس إلى مجموعة أصغر.'); return
     }
     setBusy(true); setError(''); setExam(null); setSubmitted(false); setAnswers({}); setEssayDrafts({})
+    const controller = new AbortController()
+    const timeout = window.setTimeout(() => controller.abort(), 120000)
     try {
-      const response = await fetch(proxyUrl + '/exam', { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ lessons: lessonPayload, count }), cache: 'no-store' })
+      const response = await fetch(proxyUrl + '/exam', {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lessons: lessonPayload, count }),
+        cache: 'no-store',
+        signal: controller.signal,
+      })
       const raw = await response.text()
       let data: { exam?: GeneratedExam; error?: string } = {}
-      try { data = raw ? JSON.parse(raw) as { exam?: GeneratedExam; error?: string } : {} } catch { throw new Error('استجابة خدمة الامتحانات غير مفهومة.') }
-      if (!response.ok) throw new Error(data.error || 'تعذر إنشاء الامتحان (HTTP ' + response.status + ').')
+      try { data = raw ? JSON.parse(raw) as { exam?: GeneratedExam; error?: string } : {} }
+      catch { throw new Error('خدمة الامتحانات أرسلت استجابة غير مفهومة. لم يتم إنشاء امتحان ناقص.') }
+      if (!response.ok) {
+        if (response.status === 404) throw new Error('مسار الامتحان غير منشور على خادم CODEVERSE بعد. يلزم تحديث Worker.')
+        if (response.status === 429) throw new Error('وصلت إلى حد الطلبات المؤقت. انتظر دقيقة ثم أعد المحاولة.')
+        if (response.status === 503) throw new Error('خدمة الامتحانات غير مكتملة الإعداد. تحقق من ربط خدمة تحديد الطلبات على Worker.')
+        throw new Error(data.error || 'تعذر إنشاء الامتحان (HTTP ' + response.status + ').')
+      }
       if (!data.exam) throw new Error('الخادم لم يرسل امتحانًا.')
       setExam(validateGeneratedExam(JSON.stringify(data.exam), count))
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'حدث خطأ أثناء إنشاء الامتحان.')
-    } finally { setBusy(false) }
+      if (controller.signal.aborted) setError('استغرق إنشاء الامتحان وقتًا أطول من دقيقتين. لم يتم اعتماد نتيجة ناقصة؛ قلّل الدروس أو حاول مرة أخرى.')
+      else setError(cause instanceof Error ? cause.message : 'حدث خطأ أثناء إنشاء الامتحان.')
+    } finally {
+      window.clearTimeout(timeout)
+      setBusy(false)
+    }
   }
 
   const currentIndex = lessons.findIndex(item => item.id === lesson.id)
@@ -161,7 +182,7 @@ export default function BaccalaureateAcademy() {
       {error && <div className="bac-exam-error" role="alert"><CircleAlert size={17}/>{error}</div>}
       {exam && <section className="bac-generated-exam"><div className="bac-generated-heading"><div><span className="section-kicker">GENERATED EXAM</span><h2>{exam.title}</h2><p>{mcqTotal} اختيار من متعدد · {essayTotal} مقالي · {selected.length} درس</p></div><button type="button" className="bac-inline-button" onClick={() => { setExam(null); setSubmitted(false); setAnswers({}); setEssayDrafts({}) }}><RefreshCw size={15}/> امتحان جديد</button></div>
         {!submitted && <p className="bac-exam-reminder">لن تظهر صحة الإجابات أو عناصر التصحيح قبل تسليم الامتحان.</p>}
-        {exam.questions.map((question, index) => <article className="bac-generated-question" key={question.id}><div className="bac-question-meta"><span>{question.type === 'mcq' ? 'اختيار من متعدد' : 'مقالي'}</span><span className={'bac-level ' + (question.level === 'عليا' ? 'advanced' : '')}>{question.level}</span><span>{index + 1}</span></div><h3>{question.prompt}</h3>
+        {exam.questions.map((question, index) => <article className="bac-generated-question" key={question.id}><div className="bac-question-meta"><span>{question.type === 'mcq' ? 'اختيار من متعدد' : 'مقالي'}</span>{question.lessonId ? <span>الدرس {question.lessonId}</span> : null}<span className={'bac-level ' + (question.level === 'عليا' ? 'advanced' : '')}>{question.level}</span><span>{index + 1}</span></div><h3>{question.prompt}</h3>
           {question.type === 'mcq' && question.options && <div className="bac-options">{question.options.map((option, i) => <button type="button" key={i} disabled={submitted} className={'bac-option' + (submitted && i === question.answerIndex ? ' correct' : '') + (submitted && answers[question.id] === i && i !== question.answerIndex ? ' wrong' : '')} onClick={() => setAnswers(current => ({ ...current, [question.id]: i }))}><span>{['أ', 'ب', 'ج', 'د'][i]}</span>{option}</button>)}</div>}
           {question.type === 'essay' && <div className="bac-generated-essay"><p>الدرجة المقترحة: {question.marks}</p><textarea rows={5} disabled={submitted} value={essayDrafts[question.id] ?? ''} onChange={event => setEssayDrafts(current => ({ ...current, [question.id]: event.target.value }))} placeholder="اكتب إجابتك المقالية هنا..."/></div>}
           {submitted && <div className="bac-feedback"><strong>{question.type === 'mcq' ? (answers[question.id] === question.answerIndex ? 'إجابة صحيحة' : 'راجع الإجابة الصحيحة') : 'عناصر تقييم الإجابة المقالية'}</strong><p>{question.explanation}</p>{question.type === 'mcq' && <p>الإجابة الصحيحة: {question.options?.[question.answerIndex ?? -1] ?? 'غير محددة'}</p>}{question.type === 'essay' && <ul>{(question.rubric ?? []).map((item, i) => <li key={i}>{item}</li>)}</ul>}{question.type === 'essay' && question.modelAnswer && <p><strong>إجابة استرشادية:</strong> {question.modelAnswer}</p>}</div>}
