@@ -1,23 +1,32 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { lazy, Suspense, useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { languageCourses } from './data/full-curriculum'
 import { courseLibraryById } from './data/course-library'
 import { assessmentQuestions, type AssessmentQuestion } from './data/full-assessment-bank'
-import CodeStudio from './components/CodeStudio'
-import BaccalaureateAcademy from './components/BaccalaureateAcademy'
-import AIAssistant from './components/AIAssistant'
-import CyberLab from './components/CyberLab'
-import DeveloperTools from './components/DeveloperTools'
-import SkillTree from './components/SkillTree'
-import LocalProfileDialog, { type LocalProfile } from './components/LocalProfileDialog'
+import type { LocalProfile } from './components/LocalProfileDialog'
+const CodeStudio = lazy(() => import('./components/CodeStudio'))
+const BaccalaureateAcademy = lazy(() => import('./components/BaccalaureateAcademy'))
+const AIAssistant = lazy(() => import('./components/AIAssistant'))
+const CyberLab = lazy(() => import('./components/CyberLab'))
+const DeveloperTools = lazy(() => import('./components/DeveloperTools'))
+const SkillTree = lazy(() => import('./components/SkillTree'))
+const LocalProfileDialog = lazy(() => import('./components/LocalProfileDialog'))
 import { technicalGlossary as libraryItems } from './data/technical-glossary'
-import ProgressCenter, { type ExamAttempt } from './components/ProgressCenter'
+import type { ExamAttempt } from './components/ProgressCenter'
+const ProgressCenter = lazy(() => import('./components/ProgressCenter'))
 import {
   Activity, ArrowLeft, ArrowUpLeft, BookOpen, Bot, Braces,
   Check, ChevronLeft, Code2, Compass, Copy, Cpu, FileJson, GraduationCap,
   Layers3, LockKeyhole, Menu, Network, RotateCcw, Save, Search,
   ShieldCheck, Sparkles, Terminal, Trash2, Trophy, Wrench, X, Moon, Sun, UserRound,
 } from 'lucide-react'
+
+function RouteLoading() {
+  return <div className="route-loading" role="status" aria-live="polite">
+    <span className="route-loading-mark" />
+    <span>جارٍ تجهيز القسم...</span>
+  </div>
+}
 
 type PageId = 'home' | 'academy' | 'baccalaureate' | 'cyber' | 'studio' | 'tools' | 'ai' | 'challenges' | 'library' | 'workspace'
 type Note = { id: string; text: string; createdAt: number }
@@ -684,7 +693,7 @@ function App() {
                   <small>في مساحة عملك</small>
                 </article>
               </section>
-              <ProgressCenter completedLessons={completedLessons.length} examHistory={examHistory} activityDays={activityDays} />
+              <Suspense fallback={<RouteLoading />}><ProgressCenter completedLessons={completedLessons.length} examHistory={examHistory} activityDays={activityDays} /></Suspense>
 
               <section className="welcome-row">
                 <div><span className="section-kicker">اكتشف إمكانياتك</span><h2>كل أدواتك في مكان واحد<span>.</span></h2><p>اختار نقطة البداية، والباقي هيتبني خطوة بخطوة.</p></div>
@@ -711,7 +720,7 @@ function App() {
             </>
           )}
 
-          {activePage === 'baccalaureate' && <BaccalaureateAcademy />}
+          {activePage === 'baccalaureate' && <Suspense fallback={<RouteLoading />}><BaccalaureateAcademy /></Suspense>}
 
           {activePage === 'academy' && (
             <section className="content-page">
@@ -793,7 +802,7 @@ function App() {
                       <button className="back-link" onClick={() => setSelectedTrack(null)}><ArrowLeft size={16} /> كل المسارات</button>
                       <div className="course-detail-heading"><span className="feature-tag">{selectedCourse.category.toUpperCase()} · {selectedCourse.level}</span><h2>{selectedCourse.name}</h2><p className="muted-copy">{selectedCourse.description}</p></div>
                       <div className="info-callout"><strong>المتطلبات:</strong> {selectedCourse.prerequisites}</div>
-                      <SkillTree course={selectedCourse} completedLessonIds={completedLessons} />
+                      <Suspense fallback={<RouteLoading />}><SkillTree course={selectedCourse} completedLessonIds={completedLessons} /></Suspense>
                       <h3 className="subheading">المنهج التفصيلي للمسار</h3>
                       <div className="course-module-list">
                         {(courseLibraryById[selectedCourse.id]?.modules ?? []).map((module, moduleIndex) => (
@@ -862,11 +871,11 @@ function App() {
                 <article className="cyber-card"><div className="feature-icon gold"><Activity size={22} /></div><h2>المراقبة والاستجابة</h2><p>قراءة السجلات، ملاحظة الأنشطة غير المعتادة، وتوثيق الحوادث والتعامل معها.</p><span>استجابة للحوادث</span></article>
               </div>
               <div className="info-callout">المختبرات العملية ستعمل على أمثلة محلية أو منصات تدريب مصرح بها. لا توجد أدوات لفحص أهداف خارجية أو تنفيذ هجمات.</div>
-              <CyberLab />
+              <Suspense fallback={<RouteLoading />}><CyberLab /></Suspense>
             </section>
           )}
 
-          {activePage === 'studio' && <CodeStudio onBackToLesson={lessonReturn ? returnToLesson : undefined} />}
+          {activePage === 'studio' && <Suspense fallback={<RouteLoading />}><CodeStudio onBackToLesson={lessonReturn ? returnToLesson : undefined} /></Suspense>}
 
           {activePage === 'tools' && (
             <section className="content-page">
@@ -879,11 +888,11 @@ function App() {
                 {jsonError && <div className="error-message">JSON غير صالح: {jsonError}</div>}
                 {jsonOutput && <div className="output-wrap"><div className="output-heading"><span>النتيجة</span><button className="copy-button" onClick={() => copyText(jsonOutput, 'تم النسخ')}><Copy size={14} /> {copyState || 'نسخ'}</button></div><pre className="code-output" dir="ltr">{jsonOutput}</pre></div>}
               </div>
-              <DeveloperTools />
+              <Suspense fallback={<RouteLoading />}><DeveloperTools /></Suspense>
             </section>
           )}
 
-          {activePage === 'ai' && <AIAssistant />}
+          {activePage === 'ai' && <Suspense fallback={<RouteLoading />}><AIAssistant /></Suspense>}
 
           {activePage === 'challenges' && (
             <section className="content-page">
@@ -992,12 +1001,14 @@ function App() {
           <footer className="footer"><span>© 2026 CODEVERSE</span><span>MADE BY DEV MOHAMED SAMIR <span className="footer-star">✦</span></span></footer>
         </div>
       </main>
-      <LocalProfileDialog
-        open={profileDialogOpen && Capacitor.isNativePlatform()}
-        profile={localProfile}
-        onClose={() => setProfileDialogOpen(false)}
-        onSave={saveLocalProfile}
-      />
+      {profileDialogOpen && Capacitor.isNativePlatform() && <Suspense fallback={<RouteLoading />}>
+        <LocalProfileDialog
+          open={profileDialogOpen}
+          profile={localProfile}
+          onClose={() => setProfileDialogOpen(false)}
+          onSave={saveLocalProfile}
+        />
+      </Suspense>}
     </div>
   )
 }
