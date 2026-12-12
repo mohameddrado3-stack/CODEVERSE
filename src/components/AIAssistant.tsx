@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import AssistantFileAttachments, { type AssistantAttachment } from './AssistantFileAttachments'
 import { Bot, Check, CircleAlert, LoaderCircle, MessageSquare, RefreshCw, RotateCcw, Send, ShieldCheck, Sparkles, Wifi, WifiOff } from 'lucide-react'
 
-type ChatMode = 'tutor' | 'creative' | 'code-review' | 'debug' | 'study'
+type ChatMode = 'tutor' | 'creative' | 'code-review' | 'debug' | 'study' | 'architect' | 'file-analysis' | 'quiz'
 type Message = { role: 'user' | 'assistant'; content: string; fileNames?: string[] }
 type HealthState = 'checking' | 'connected' | 'offline' | 'unconfigured'
 
@@ -12,6 +12,9 @@ const modeOptions: { id: ChatMode; label: string; description: string }[] = [
   { id: 'code-review', label: 'مراجعة كود', description: 'تحليل الجودة والأخطاء والمخاطر.' },
   { id: 'debug', label: 'تحليل أخطاء', description: 'فرضيات تشخيص وخطوات تحقق.' },
   { id: 'study', label: 'مدرب مذاكرة', description: 'شرح ثم تدريب وأسئلة.' },
+  { id: 'architect', label: 'مهندس معماري', description: 'تصميم بنية التطبيقات والواجهات وواجهات API.' },
+  { id: 'file-analysis', label: 'تحليل ملفات', description: 'فهم المستندات والكود المرفق داخل نطاق CODEVERSE.' },
+  { id: 'quiz', label: 'منشئ اختبارات', description: 'إنشاء أسئلة أصلية من منهج CODEVERSE.' },
 ]
 
 const proxyUrl = ((import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_AI_PROXY_URL ?? 'https://codeverse-ai-proxy.mohameddrado3.workers.dev').trim().replace(/\/+$/, '')
@@ -39,7 +42,7 @@ const explainStatus = (status: number, detail?: string) => {
 
 export default function AIAssistant() {
   const [messages, setMessages] = useState<Message[]>([
-    { role: 'assistant', content: 'أهلًا! أنا مساعد CODEVERSE التعليمي. أقدر أشرح مفاهيم البرمجة، أراجع كودك، وأساعدك تفهم الأخطاء خطوة بخطوة. ابعت سؤالك أو جزء الكود اللي عايز تراجعه.' },
+    { role: 'assistant', content: 'أهلًا! أنا مساعد CODEVERSE. دوري مساعدة المستخدم داخل التطبيق في البرمجة والذكاء الاصطناعي والأمن السيبراني الدفاعي ومنهج البكالوريا. اختر نمط المساعدة وأرفق ملفات مرتبطة بالمهمة عند الحاجة.' },
   ])
   const [draft, setDraft] = useState('')
   const [codeContext, setCodeContext] = useState('')
@@ -201,7 +204,7 @@ export default function AIAssistant() {
 
   return (
     <section className="content-page ai-page">
-      <div className="page-heading"><span className="section-kicker">CODEVERSE AI TUTOR</span><h1>مساعد الذكاء الاصطناعي<span>.</span></h1><p>مساعد مرن للتعلم والإبداع وإرسال الملفات ومراجعة الأكواد وتحليل الأخطاء. اختر النمط المناسب للمهمة.</p></div>
+      <div className="page-heading"><span className="section-kicker">CODEVERSE AI TUTOR</span><h1>مساعد الذكاء الاصطناعي<span>.</span></h1><p>مساعد CODEVERSE للتعلم والإبداع وتحليل الملفات والبرمجة. الأسئلة خارج نطاق التطبيق لن أجيب عنها.</p></div>
       <div className="ai-service-status">
         <div className="ai-service-indicator"><HealthIcon size={16} className={health === 'checking' ? 'ai-spin' : ''} /><span>{healthLabel}</span><small className="ai-health-detail">{healthDetail}</small></div>
         <button type="button" className="ai-health-retry" onClick={() => void checkService()} disabled={health === 'checking'}><RefreshCw size={14} className={health === 'checking' ? 'ai-spin' : ''} /> إعادة فحص</button>
