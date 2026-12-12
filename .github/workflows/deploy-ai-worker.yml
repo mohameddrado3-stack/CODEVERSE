@@ -1,0 +1,83 @@
+name: Deploy CODEVERSE AI Worker
+
+on:
+  push:
+    branches: [agent/codeverse-reliability-fixes]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-deploy:
+    name: Verify and deploy AI Worker
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: workers/ai-proxy
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: workers/ai-proxy/package-lock.json
+
+      - name: Install Worker tooling
+        run: npm install
+
+      - name: Typecheck Worker
+        run: npm run typecheck
+
+      - name: Test Worker request handling
+        run: npm test
+
+      - name: Package Worker
+        run: npm run build
+
+      - name: Deploy Worker
+        run: npx wrangler deploy --config wrangler.toml
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+      - name: Smoke test deployed endpoints
+        working-directory: .
+        run: |
+          node --input-type=module <<'NODE'
+          const endpoint = 'https://codeverse-ai-proxy.mohameddrado3.workers.dev'
+          const origin = 'https://localhost'
+          const health = await fetch(endpoint + '/health', { headers: { Origin: origin } })
+          if (!health.ok) throw new Error('Health endpoint returned HTTP ' + health.status)
+          const healthBody = await health.json()
+          if (healthBody.ok !== true) throw new Error('Health endpoint did not return ok=true')
+
+          const exam = await fetch(endpoint + '/exam', {
+            method: 'POST',
+            headers: { Origin: origin, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ count: 9, lessons: [] }),
+          })
+          if (exam.status !== 400) {
+            throw new Error('/exam route should return 400 for an invalid count; received HTTP ' + exam.status)
+          }
+          const examBody = await exam.json()
+          if (!String(examBody.error || '').includes('10 or 20')) {
+            throw new Error('/exam route did not return the expected validation response')
+          }
+
+          const outOfScope = await fetch(endpoint + '/chat', {
+            method: 'POST',
+            headers: { Origin: origin, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ messages: [{ role: 'user', content: 'Tell me a joke.' }] }),
+          })
+          if (!outOfScope.ok) throw new Error('Out-of-scope chat returned HTTP ' + outOfScope.status)
+          const chatBody = await outOfScope.json()
+          if (!String(chatBody.response || '').includes('CODEVERSE')) {
+            throw new Error('Out-of-scope chat did not return the CODEVERSE scope reminder')
+          }
+
+          console.log('Worker health: PASS')
+          console.log('Cumulative exam route validation: PASS')
+          console.log('Out-of-scope assistant guard: PASS')
+          NODE
