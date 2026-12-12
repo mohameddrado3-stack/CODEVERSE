@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { BookOpen, CheckCircle2, ChevronLeft, ChevronRight, Download, LoaderCircle, Search, Trash2, Wifi, X } from 'lucide-react'
+import { BookOpen, ChevronLeft, ChevronRight, Download, LoaderCircle, Search, Trash2, Wifi, X } from 'lucide-react'
 import { loadPdfEngine } from '../utils/pdf-engine'
 import { deleteOfflineBook, readOfflineBook, saveOfflineBook } from '../data/offline-book-store'
 
