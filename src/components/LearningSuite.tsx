@@ -52,7 +52,7 @@ export default function LearningSuite({completedLessonIds,examHistory,activityDa
  const [error,setError]=useState('')
  useEffect(()=>{try{localStorage.setItem('codeverse-knowledge-mastered-v1',JSON.stringify(mastered))}catch{}},[mastered])
  useEffect(()=>{try{localStorage.setItem('codeverse-spaced-repetition-v1',JSON.stringify(reviewState))}catch{}},[reviewState])
- useEffect(()=>{void loadPack().then(setPack).catch(()=>setError('تعذر قراءة الحزمة المحلية.'))},[])
+ useEffect(()=>{void loadPack().then(value=>setPack(value??null)).catch(()=>setError('تعذر قراءة الحزمة المحلية.'))},[])
  const due=useMemo(()=>cards.filter(c=>!reviewState[c.id]||reviewState[c.id].dueAt<=Date.now()),[reviewState])
  const activeCard=due[0]
  const selected=nodes.find(n=>n.id===selectedNode)||nodes[0]
