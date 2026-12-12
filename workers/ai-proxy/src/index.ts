@@ -191,14 +191,6 @@ const validateQuestionBatch = (
   return questions
 }
 
-const parseExamJson = (raw: string): unknown => {
-  const cleaned = raw.trim().replace(/^\x60{3}(?:json)?\s*/i, '').replace(/\s*\x60{3}$/, '')
-  const first = cleaned.indexOf('{')
-  const last = cleaned.lastIndexOf('}')
-  if (first < 0 || last <= first) throw new Error('The model did not return a JSON object.')
-  return JSON.parse(cleaned.slice(first, last + 1)) as unknown
-}
-
 const createExamBatch = async (
   env: Env,
   type: 'mcq' | 'essay',
