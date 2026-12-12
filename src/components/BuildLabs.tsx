@@ -14,6 +14,19 @@ const templates:Template[]=[
 {id:'calculator',title:'آلة حاسبة',description:'آلة حاسبة تعليمية بعمليات أساسية والتحقق من المدخلات.',language:'JavaScript',fileName:'main.js',code:'function calculate(a, operator, b) {\n  if (!Number.isFinite(a) || !Number.isFinite(b)) {\n    throw new TypeError("الأرقام يجب أن تكون صالحة");\n  }\n  if (operator === "+") return a + b;\n  if (operator === "-") return a - b;\n  if (operator === "*") return a * b;\n  if (operator === "/") {\n    if (b === 0) throw new RangeError("لا يمكن القسمة على صفر");\n    return a / b;\n  }\n  throw new Error("عملية غير مدعومة");\n}\n\nconsole.log(calculate(12, "*", 4));',steps:['حدد العمليات المطلوبة','تحقق من نوع الأرقام','نفذ الجمع والطرح','نفذ الضرب والقسمة','اختبر القسمة على صفر والعملية غير المدعومة']},
 {id:'login-demo',title:'نموذج دخول تجريبي',description:'واجهة محلية توضح التحقق من المدخلات دون حسابات حقيقية أو تخزين كلمات مرور.',language:'JavaScript',fileName:'validation.js',code:'function validateLoginInput(username, password) {\n  const errors = [];\n  if (username.trim().length < 3) errors.push("اسم المستخدم قصير");\n  if (password.length < 8) errors.push("كلمة المرور التجريبية قصيرة");\n  return { valid: errors.length === 0, errors };\n}\n\nconsole.log(validateLoginInput("student", "demo-only"));',steps:['افهم الفرق بين التحقق والمصادقة','تحقق من وجود اسم مستخدم','تحقق من طول كلمة المرور دون تسجيلها','اعرض أخطاء واضحة','ناقش لماذا لا يكفي التحقق داخل المتصفح وحده']}
 ]
+const readProjectProgress=():Record<string,string[]>=>{
+ try{
+  const value:unknown=JSON.parse(localStorage.getItem('codeverse-build-labs-progress-v1')||'null')
+  if(!value||typeof value!=='object'||Array.isArray(value))return {}
+  const stored=value as Record<string,unknown>
+  const result:Record<string,string[]>={}
+  for(const template of templates){
+   const steps=stored[template.id]
+   if(Array.isArray(steps))result[template.id]=Array.from(new Set(steps.filter((step):step is string=>typeof step==='string'&&template.steps.includes(step))))
+  }
+  return result
+ }catch{return {}}
+}
 const initialGit:GitState={commits:[{id:'c1',message:'Initial project',parent:null,branch:'main',createdAt:Date.now()-300000},{id:'c2',message:'Add README',parent:'c1',branch:'main',createdAt:Date.now()-200000}],branches:{main:'c2'},currentBranch:'main',conflict:false}
 const readGit=():GitState=>{
  try{
@@ -38,7 +51,9 @@ export default function BuildLabs({onOpenInStudio}:{onOpenInStudio:(language:str
  const [sandboxError,setSandboxError]=useState('')
  const [running,setRunning]=useState(false)
  const [templateId,setTemplateId]=useState('todo')
- const [completedSteps,setCompletedSteps]=useState<string[]>([])
+ const [projectProgress,setProjectProgress]=useState<Record<string,string[]>>(readProjectProgress)
+ const completedSteps=projectProgress[templateId]??[]
+ const [progressSaveError,setProgressSaveError]=useState('')
  const [debugLimit,setDebugLimit]=useState(4)
  const [debugIndex,setDebugIndex]=useState(-1)
  const [git,setGit]=useState<GitState>(readGit)
@@ -66,6 +81,7 @@ export default function BuildLabs({onOpenInStudio}:{onOpenInStudio:(language:str
  ]
  const template=templates.find(item=>item.id===templateId)||templates[0]
  useEffect(()=>{try{localStorage.setItem('codeverse-git-lab-v1',JSON.stringify(git))}catch{}},[git])
+ useEffect(()=>{try{localStorage.setItem('codeverse-build-labs-progress-v1',JSON.stringify(projectProgress));setProgressSaveError('')}catch{setProgressSaveError('تعذر حفظ تقدم المشروع؛ مساحة التخزين قد تكون ممتلئة.')}},[projectProgress])
 
  const runSandbox=()=>{
   if(running)return
@@ -80,7 +96,7 @@ export default function BuildLabs({onOpenInStudio}:{onOpenInStudio:(language:str
   window.addEventListener('message',listener);document.body.append(iframe)
   window.setTimeout(()=>{if(iframe.isConnected){window.removeEventListener('message',listener);iframe.remove();setSandboxError('انتهت مهلة التشغيل بعد 3 ثوانٍ. أوقفنا بيئة التجربة.');setRunning(false)}},3000)
  }
- const toggleStep=(step:string)=>setCompletedSteps(current=>current.includes(step)?current.filter(x=>x!==step):[...current,step])
+ const toggleStep=(step:string)=>setProjectProgress(current=>{const steps=current[templateId]??[];return {...current,[templateId]:steps.includes(step)?steps.filter(item=>item!==step):[...steps,step]}})
  const addCommit=()=>{
   const message=commitMessage.trim();if(!message){setGitNotice('اكتب وصفًا للتغيير أولًا.');return}
   const id='c'+(git.commits.length+1)
@@ -147,10 +163,10 @@ export default function BuildLabs({onOpenInStudio}:{onOpenInStudio:(language:str
   </section>}
   {tab==='projects'&&<section className="build-lab-panel">
    <div className="build-panel-heading"><div><span className="section-kicker">GUIDED PROJECTS</span><h3>من الفكرة إلى مشروع قابل للبناء</h3><p>اختر قالبًا، نفّذ المراحل، ثم افتح نقطة البداية في المحرر الرئيسي.</p></div><span className="build-local-tag">{completedSteps.length}/{template.steps.length} مراحل</span></div>
-   <div className="build-template-grid">{templates.map(item=><button type="button" key={item.id} className={templateId===item.id?'selected':''} onClick={()=>{setTemplateId(item.id);setCompletedSteps([])}}><strong>{item.title}</strong><small>{item.description}</small></button>)}</div>
+   <div className="build-template-grid">{templates.map(item=><button type="button" key={item.id} className={templateId===item.id?'selected':''} onClick={()=>setTemplateId(item.id)}><strong>{item.title}</strong><small>{item.description}</small></button>)}</div>
    <div className="build-project-progress"><span>تقدم المشروع</span><strong>{Math.round(completedSteps.length/template.steps.length*100)}%</strong><i><b style={{width:(completedSteps.length/template.steps.length*100)+'%'}}/></i></div>
    <ol className="build-project-steps">{template.steps.map((step,index)=><li key={step}><button type="button" onClick={()=>toggleStep(step)} className={completedSteps.includes(step)?'done':''}><span>{completedSteps.includes(step)?<Check size={14}/>:index+1}</span><strong>{step}</strong></button></li>)}</ol>
-   <div className="build-project-actions"><button type="button" className="build-primary" onClick={()=>onOpenInStudio(template.language,template.fileName,template.code)}><Code2 size={15}/> فتح في المحرر</button><button type="button" className="build-secondary" onClick={()=>setCompletedSteps([])}><RotateCcw size={14}/> إعادة المراحل</button></div>
+   <div className="build-project-actions"><button type="button" className="build-primary" onClick={()=>onOpenInStudio(template.language,template.fileName,template.code)}><Code2 size={15}/> فتح في المحرر</button><button type="button" className="build-secondary" onClick={()=>setProjectProgress(current=>({...current,[templateId]:[]}))}><RotateCcw size={14}/> إعادة المراحل</button></div>{progressSaveError&&<p className="build-error" role="alert">{progressSaveError}</p>}
   </section>}
   {tab==='debugger'&&<section className="build-lab-panel">
    <div className="build-panel-heading"><div><span className="section-kicker">STEP EXECUTION TRACE</span><h3>مصحح أخطاء مرئي</h3><p>تتبّع حلقة جمع قيم مصفوفة. خطوة بخطوة، مع قيمة الفهرس والمجموع الحالي.</p></div><span className="build-local-tag">5 خطوات أساسية</span></div>
