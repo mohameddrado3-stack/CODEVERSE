@@ -24,6 +24,12 @@ function makeEnv(options = {}) {
       async run(model, input) {
         calls.ai.push({ model, input })
         if (options.aiError) throw new Error('AI unavailable')
+        if (options.aiResultsByType) {
+          const prompt = input.messages?.[1]?.content ?? ''
+          const type = prompt.includes('multiple-choice') ? 'mcq' : 'essay'
+          const queue = options.aiResultsByType[type]
+          if (Array.isArray(queue) && queue.length) return queue.shift()
+        }
         if (Array.isArray(options.aiResults) && options.aiResults.length) return options.aiResults.shift()
         return options.aiResult ?? { response: 'Hello from CODEVERSE.' }
       },
@@ -281,6 +287,25 @@ test('accepts the creative mode and applies the selected generation profile', as
   assert.equal(calls.ai[0].input.temperature, 0.78)
 })
 
+test('redirects clearly unrelated questions back to CODEVERSE without invoking AI', async () => {
+  const { env, calls } = makeEnv()
+  const response = await worker.fetch(makeRequest('/chat', {
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'What is the weather forecast today?' }] }),
+  }), env)
+  assert.equal(response.status, 200)
+  assert.match((await response.json()).response, /inside CODEVERSE/i)
+  assert.equal(calls.ai.length, 0)
+})
+
+test('answers creator questions deterministically with Mohamed Samir', async () => {
+  const { env, calls } = makeEnv()
+  const response = await worker.fetch(makeRequest('/chat', {
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'مين اللي عاملك؟' }] }),
+  }), env)
+  assert.deepEqual(await response.json(), { response: 'تم تصميم وتطوير CODEVERSE بواسطة Mohamed Samir.' })
+  assert.equal(calls.ai.length, 0)
+})
+
 test('rejects unknown assistant modes', async () => {
   const { env, calls } = makeEnv()
   const response = await worker.fetch(makeRequest('/chat', {
@@ -291,7 +316,7 @@ test('rejects unknown assistant modes', async () => {
 })
 
 test('generates a validated cumulative exam with an exact 50/50 split using two batches', async () => {
-  const { env, calls } = makeEnv({ aiResults: [makeExamBatchResult('mcq', 5), makeExamBatchResult('essay', 5)] })
+  const { env, calls } = makeEnv({ aiResultsByType: { mcq: [makeExamBatchResult('mcq', 5)], essay: [makeExamBatchResult('essay', 5)] } })
   const response = await worker.fetch(makeRequest('/exam', { body: JSON.stringify(makeExamBody(10)) }), env)
   assert.equal(response.status, 200)
   const payload = await response.json()
@@ -306,7 +331,7 @@ test('generates a validated cumulative exam with an exact 50/50 split using two 
 })
 
 test('generates a 20-question exam using two 10-question batches', async () => {
-  const { env, calls } = makeEnv({ aiResults: [makeExamBatchResult('mcq', 10), makeExamBatchResult('essay', 10)] })
+  const { env, calls } = makeEnv({ aiResultsByType: { mcq: [makeExamBatchResult('mcq', 10)], essay: [makeExamBatchResult('essay', 10)] } })
   const response = await worker.fetch(makeRequest('/exam', { body: JSON.stringify(makeExamBody(20)) }), env)
   assert.equal(response.status, 200)
   const payload = await response.json()
@@ -318,7 +343,7 @@ test('generates a 20-question exam using two 10-question batches', async () => {
 
 test('retries an invalid question batch once before returning a validated exam', async () => {
   const invalid = { response: JSON.stringify({ questions: [{ prompt: 'broken' }] }) }
-  const { env, calls } = makeEnv({ aiResults: [invalid, makeExamBatchResult('mcq', 5), makeExamBatchResult('essay', 5)] })
+  const { env, calls } = makeEnv({ aiResultsByType: { mcq: [invalid, makeExamBatchResult('mcq', 5)], essay: [makeExamBatchResult('essay', 5)] } })
   const response = await worker.fetch(makeRequest('/exam', { body: JSON.stringify(makeExamBody(10)) }), env)
   assert.equal(response.status, 200)
   assert.equal(calls.ai.length, 3)
@@ -329,7 +354,7 @@ test('rejects an essay rubric when its allocated marks do not equal the question
   const parsed = JSON.parse(invalidEssay.response)
   parsed.questions[0].rubric[0].marks = 1
   invalidEssay.response = JSON.stringify(parsed)
-  const { env, calls } = makeEnv({ aiResults: [makeExamBatchResult('mcq', 5), invalidEssay, invalidEssay] })
+  const { env, calls } = makeEnv({ aiResultsByType: { mcq: [makeExamBatchResult('mcq', 5)], essay: [invalidEssay, invalidEssay] } })
   const response = await worker.fetch(makeRequest('/exam', { body: JSON.stringify(makeExamBody(10)) }), env)
   assert.equal(response.status, 502)
   assert.equal(calls.ai.length, 3)
@@ -344,7 +369,7 @@ test('rejects an exam request with an odd or unsupported question count', async 
 
 test('does not return an exam when a batch remains structurally invalid after retry', async () => {
   const broken = { response: JSON.stringify({ questions: [] }) }
-  const { env, calls } = makeEnv({ aiResults: [broken, broken] })
+  const { env, calls } = makeEnv({ aiResultsByType: { mcq: [broken, broken], essay: [makeExamBatchResult('essay', 5)] } })
   const response = await worker.fetch(makeRequest('/exam', { body: JSON.stringify(makeExamBody(10)) }), env)
   assert.equal(response.status, 502)
   assert.equal(calls.ai.length, 2)
