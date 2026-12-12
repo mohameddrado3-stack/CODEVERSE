@@ -1,8 +1,10 @@
 import '../styles/build-labs.css'
 import { useEffect, useState } from 'react'
-import { Activity, AlertTriangle, ArrowRight, Check, CheckCircle2, Code2, GitBranch, GitCommit, GitMerge, Play, Plus, RotateCcw, ShieldCheck, Terminal } from 'lucide-react'
+import { Activity, AlertTriangle, ArrowRight, Cable, Check, CheckCircle2, Code2, Download, FileSearch, GitBranch, GitCommit, GitMerge, HardDrive, Network, Play, Plus, RotateCcw, ShieldCheck, Terminal } from 'lucide-react'
 
-type Tab='sandbox'|'projects'|'debugger'|'git'
+type Tab='sandbox'|'projects'|'debugger'|'git'|'network'|'forensics'
+type NetworkNode={id:string;label:string;kind:'computer'|'router'|'switch'|'server';ip:string}
+type ForensicLog={time:string;source:string;event:string;detail:string;category:'auth'|'system'|'file';suspicious:boolean}
 type Template={id:string;title:string;description:string;language:string;fileName:string;code:string;steps:string[]}
 type Commit={id:string;message:string;parent:string|null;branch:string;createdAt:number}
 type GitState={commits:Commit[];branches:Record<string,string>;currentBranch:string;conflict:boolean}
@@ -29,6 +31,25 @@ export default function BuildLabs({onOpenInStudio}:{onOpenInStudio:(language:str
  const [commitMessage,setCommitMessage]=useState('')
  const [branchName,setBranchName]=useState('')
  const [gitNotice,setGitNotice]=useState('')
+ const [networkNodes,setNetworkNodes]=useState<NetworkNode[]>([{id:'pc',label:'Student PC',kind:'computer',ip:'192.168.1.10'},{id:'router',label:'Router',kind:'router',ip:'192.168.1.1'},{id:'switch',label:'Switch',kind:'switch',ip:'192.168.1.2'},{id:'server',label:'Web Server',kind:'server',ip:'192.168.1.20'}])
+ const [networkLinks,setNetworkLinks]=useState<Array<[string,string]>>([['pc','router'],['router','switch'],['switch','server']])
+ const [newNodeKind,setNewNodeKind]=useState<NetworkNode['kind']>('computer')
+ const [linkFrom,setLinkFrom]=useState('pc')
+ const [linkTo,setLinkTo]=useState('server')
+ const [packetProtocol,setPacketProtocol]=useState('HTTP')
+ const [packetPath,setPacketPath]=useState<string[]>([])
+ const [networkNotice,setNetworkNotice]=useState('')
+ const [forensicFilter,setForensicFilter]=useState<'all'|'auth'|'system'|'file'|'alerts'>('all')
+ const [forensicReport,setForensicReport]=useState('')
+ const forensicLogs:ForensicLog[]=[
+  {time:'08:42:10',source:'AUTH-SIM-01',event:'LOGIN_SUCCESS',detail:'تسجيل دخول اعتيادي للحساب student-04',category:'auth',suspicious:false},
+  {time:'08:51:33',source:'AUTH-SIM-01',event:'LOGIN_FAILED',detail:'فشل مصادقة واحد؛ كلمة المرور غير مطابقة',category:'auth',suspicious:false},
+  {time:'08:52:04',source:'AUTH-SIM-01',event:'LOGIN_FAILED',detail:'محاولة فاشلة ثانية خلال فترة قصيرة',category:'auth',suspicious:true},
+  {time:'08:52:40',source:'AUTH-SIM-01',event:'LOGIN_SUCCESS',detail:'دخول ناجح من جهاز تدريبي جديد',category:'auth',suspicious:true},
+  {time:'08:55:18',source:'FILE-SIM-02',event:'FILE_PERMISSION_CHANGED',detail:'تغيير صلاحية ملف تجريبي من read إلى write',category:'file',suspicious:true},
+  {time:'09:03:11',source:'SYS-SIM-01',event:'SERVICE_RESTART',detail:'إعادة تشغيل خدمة تعليمية وفق سجل الصيانة',category:'system',suspicious:false},
+  {time:'09:11:27',source:'FILE-SIM-02',event:'BACKUP_CREATED',detail:'إنشاء نسخة احتياطية دورية',category:'file',suspicious:false}
+ ]
  const template=templates.find(item=>item.id===templateId)||templates[0]
  useEffect(()=>{try{localStorage.setItem('codeverse-git-lab-v1',JSON.stringify(git))}catch{}},[git])
 
@@ -75,10 +96,34 @@ export default function BuildLabs({onOpenInStudio}:{onOpenInStudio:(language:str
   setGit(current=>({...current,commits:[...current.commits,commit],branches:{...current.branches,[current.currentBranch]:id},conflict:false}));setGitNotice('تم تسجيل قرار حل التعارض في التاريخ.')
  }
  const resetGit=()=>{setGit(initialGit);setGitNotice('أعيدت المحاكاة إلى الحالة الابتدائية.')}
+ const addNetworkNode=()=>{
+  if(networkNodes.length>=8){setNetworkNotice('وصلت المحاكاة إلى 8 أجهزة كحد أقصى.');return}
+  const index=networkNodes.length+1
+  const kindLabel={computer:'Computer',router:'Router',switch:'Switch',server:'Server'}[newNodeKind]
+  const node:NetworkNode={id:'node-'+Date.now(),label:kindLabel+' '+index,kind:newNodeKind,ip:'192.168.1.'+(20+index)}
+  setNetworkNodes(current=>[...current,node]);setNetworkNotice('تمت إضافة '+node.label+' إلى الشبكة الافتراضية.')
+ }
+ const addNetworkLink=()=>{
+  if(linkFrom===linkTo){setNetworkNotice('اختر جهازين مختلفين.');return}
+  if(networkLinks.some(([a,b])=>(a===linkFrom&&b===linkTo)||(a===linkTo&&b===linkFrom))){setNetworkNotice('الاتصال موجود بالفعل.');return}
+  setNetworkLinks(current=>[...current,[linkFrom,linkTo]]);setPacketPath([]);setNetworkNotice('تم إنشاء اتصال افتراضي بين الجهازين.')
+ }
+ const simulatePacket=()=>{
+  const queue=[linkFrom],previous:Record<string,string|null>={[linkFrom]:null}
+  while(queue.length){const current=queue.shift()!;if(current===linkTo)break;for(const [a,b] of networkLinks){const next=a===current?b:b===current?a:null;if(next&&!Object.prototype.hasOwnProperty.call(previous,next)){previous[next]=current;queue.push(next)}}}
+  if(!Object.prototype.hasOwnProperty.call(previous,linkTo)){setPacketPath([]);setNetworkNotice('لا يوجد مسار متصل بين الجهازين. أضف وصلة أو راجع الرسم.');return}
+  const path:string[]=[];let cursor:string|null=linkTo;while(cursor){path.unshift(cursor);cursor=previous[cursor]??null}
+  setPacketPath(path);setNetworkNotice('تمت محاكاة انتقال '+packetProtocol+' عبر '+path.length+' أجهزة/عقد.')
+ }
+ const exportForensicReport=()=>{
+  const selected=forensicLogs.filter(log=>forensicFilter==='all'||(forensicFilter==='alerts'?log.suspicious:log.category===forensicFilter))
+  const report=['CODEVERSE DIGITAL FORENSICS TRAINING REPORT','Dataset: synthetic training events only','Generated: '+new Date().toISOString(),'Events reviewed: '+selected.length,'','TIMELINE',...selected.map(log=>log.time+' | '+log.source+' | '+log.event+' | '+log.detail+' | '+(log.suspicious?'REVIEW':'NORMAL')),'','ASSESSMENT','Flags are review indicators, not proof of compromise. Verify context and preserve original records.'].join('\n')
+  const url=URL.createObjectURL(new Blob([report],{type:'text/plain;charset=utf-8'}));const anchor=document.createElement('a');anchor.href=url;anchor.download='codeverse-forensics-training-report.txt';anchor.click();URL.revokeObjectURL(url);setForensicReport('تم إنشاء تقرير تدريبي من '+selected.length+' أحداث مصطنعة.')
+ }
 
  return <section className="build-labs">
   <header className="build-labs-head"><div><span className="section-kicker">CODEVERSE BUILD WORKBENCH</span><h2>مختبر البناء والتجربة</h2><p>بيئات تدريب محلية ومحاكاة تعليمية منفصلة عن ملفات التطبيق.</p></div><span className="build-safe-badge"><ShieldCheck size={15}/> Local training</span></header>
-  <nav className="build-labs-tabs" aria-label="مختبرات البرمجة">{[{id:'sandbox',label:'Sandbox',icon:Terminal},{id:'projects',label:'Project Builder',icon:Code2},{id:'debugger',label:'Visual Debugger',icon:Activity},{id:'git',label:'Git Lab',icon:GitBranch}].map(item=><button type="button" key={item.id} className={tab===item.id?'active':''} onClick={()=>setTab(item.id as Tab)}><item.icon size={16}/>{item.label}</button>)}</nav>
+  <nav className="build-labs-tabs" aria-label="مختبرات البرمجة">{[{id:'sandbox',label:'Sandbox',icon:Terminal},{id:'projects',label:'Project Builder',icon:Code2},{id:'debugger',label:'Visual Debugger',icon:Activity},{id:'git',label:'Git Lab',icon:GitBranch},{id:'network',label:'Network Simulator',icon:Network},{id:'forensics',label:'Digital Forensics',icon:FileSearch}].map(item=><button type="button" key={item.id} className={tab===item.id?'active':''} onClick={()=>setTab(item.id as Tab)}><item.icon size={16}/>{item.label}</button>)}</nav>
   {tab==='sandbox'&&<section className="build-lab-panel">
    <div className="build-panel-heading"><div><span className="section-kicker">ISOLATED JAVASCRIPT</span><h3>بيئة تشغيل معزولة</h3><p>JavaScript فقط في هذه النسخة. التشغيل داخل iframe مع sandbox ومنع اتصالات الشبكة وسياسة CSP ومهلة زمنية.</p></div><span className="build-local-tag">بدون خادم</span></div>
    <label className="build-code-label">JavaScript editor<textarea dir="ltr" spellCheck={false} maxLength={12000} value={code} onChange={e=>setCode(e.target.value)}/></label>
@@ -99,6 +144,24 @@ export default function BuildLabs({onOpenInStudio}:{onOpenInStudio:(language:str
    <div className="debugger-controls"><label>عدد القيم<input type="range" min="1" max="4" value={debugLimit} onChange={e=>{setDebugLimit(Number(e.target.value));setDebugIndex(-1)}}/><strong>{debugLimit}</strong></label><div><button type="button" className="build-secondary" onClick={()=>setDebugIndex(-1)}><RotateCcw size={14}/> البداية</button><button type="button" className="build-primary" onClick={()=>setDebugIndex(current=>Math.min(debugLimit,current+1))} disabled={debugIndex>=debugLimit}><ArrowRight size={14}/> الخطوة التالية</button></div></div>
    <div className="debugger-state"><div><small>i</small><strong>{debugIndex<0?'—':debugIndex>=debugLimit?'انتهت':debugIndex}</strong></div><div><small>values[i]</small><strong>{debugIndex<0||debugIndex>=debugLimit?'—':[3,6,9,12][debugIndex]}</strong></div><div><small>total</small><strong>{debugIndex<0?0:[3,9,18,30].slice(0,debugIndex+1).at(-1)??0}</strong></div><div><small>الحالة</small><strong>{debugIndex<0?'جاهز':debugIndex>=debugLimit?'مكتمل':'تنفيذ الحلقة'}</strong></div></div>
    <p className="build-safety-note">هذا متتبع تعليمي لحلقة محددة، وليس مصحح JavaScript عامًا. سيتم توسيع دعم الشروط والدوال والمصفوفات تدريجيًا.</p>
+  </section>}
+  {tab==='network'&&<section className="build-lab-panel">
+   <div className="build-panel-heading"><div><span className="section-kicker">VIRTUAL NETWORK TOPOLOGY</span><h3>محاكي الشبكات</h3><p>ابنِ شبكة افتراضية وشاهد مسار حزمة تجريبية بين الأجهزة. لا توجد اتصالات حقيقية.</p></div><span className="build-local-tag">Simulation only</span></div>
+   <div className="network-controls"><label>إضافة جهاز<select value={newNodeKind} onChange={e=>setNewNodeKind(e.target.value as NetworkNode['kind'])}><option value="computer">Computer</option><option value="router">Router</option><option value="switch">Switch</option><option value="server">Server</option></select></label><button type="button" className="build-secondary" onClick={addNetworkNode}><Plus size={14}/> إضافة جهاز</button></div>
+   <div className="network-map"><svg viewBox="0 0 680 230" role="img" aria-label="رسم تخطيطي للشبكة الافتراضية">{networkLinks.map(([a,b],index)=>{const ai=networkNodes.findIndex(n=>n.id===a),bi=networkNodes.findIndex(n=>n.id===b);if(ai<0||bi<0)return null;const ax=85+(ai%4)*170,ay=65+Math.floor(ai/4)*115,bx=85+(bi%4)*170,by=65+Math.floor(bi/4)*115;const active=packetPath.includes(a)&&packetPath.includes(b)&&Math.abs(packetPath.indexOf(a)-packetPath.indexOf(b))===1;return <line key={index} x1={ax} y1={ay} x2={bx} y2={by} className={active?'network-edge active':'network-edge'}/>})}{networkNodes.map((node,index)=>{const x=85+(index%4)*170,y=65+Math.floor(index/4)*115;return <g key={node.id} className={packetPath.includes(node.id)?'network-node active':'network-node'}><rect x={x-56} y={y-28} width="112" height="56" rx="10"/><text x={x} y={y-3} textAnchor="middle">{node.label.slice(0,15)}</text><text x={x} y={y+13} textAnchor="middle" className="network-ip">{node.ip}</text></g>})}</svg></div>
+   <div className="network-route-controls"><label>من<select value={linkFrom} onChange={e=>setLinkFrom(e.target.value)}>{networkNodes.map(n=><option key={n.id} value={n.id}>{n.label}</option>)}</select></label><label>إلى<select value={linkTo} onChange={e=>setLinkTo(e.target.value)}>{networkNodes.map(n=><option key={n.id} value={n.id}>{n.label}</option>)}</select></label><label>Protocol<select value={packetProtocol} onChange={e=>setPacketProtocol(e.target.value)}><option>DNS</option><option>TCP</option><option>HTTP</option></select></label></div>
+   <div className="build-actions"><button type="button" className="build-secondary" onClick={addNetworkLink}><Cable size={14}/> إضافة اتصال</button><button type="button" className="build-primary" onClick={simulatePacket}><Play size={14}/> محاكاة انتقال حزمة</button><button type="button" className="build-secondary" onClick={()=>{setNetworkNodes([{id:'pc',label:'Student PC',kind:'computer',ip:'192.168.1.10'},{id:'router',label:'Router',kind:'router',ip:'192.168.1.1'},{id:'switch',label:'Switch',kind:'switch',ip:'192.168.1.2'},{id:'server',label:'Web Server',kind:'server',ip:'192.168.1.20'}]);setNetworkLinks([['pc','router'],['router','switch'],['switch','server']]);setPacketPath([])}}><RotateCcw size={14}/> إعادة الشبكة</button></div>
+   {packetPath.length>0&&<div className="network-packet-result"><strong>مسار الحزمة</strong><p>{packetPath.map(id=>networkNodes.find(n=>n.id===id)?.label).join('  →  ')}</p><small>{packetPath.map(id=>networkNodes.find(n=>n.id===id)?.ip).join(' · ')}</small></div>}{networkNotice&&<p className="git-notice" role="status">{networkNotice}</p>}
+   <p className="build-safety-note"><Network size={14}/> تمثيل تعليمي مبسط لـ IP والاتصال والمسار. لا يحاكي كل تفاصيل التوجيه أو البروتوكولات الحقيقية.</p>
+  </section>}
+  {tab==='forensics'&&<section className="build-lab-panel">
+   <div className="build-panel-heading"><div><span className="section-kicker">SYNTHETIC DIGITAL EVIDENCE</span><h3>مختبر الأدلة الرقمية</h3><p>حلّل خطًا زمنيًا وسجلات وبيانات وصفية اصطناعية، ثم أنشئ تقريرًا فنيًا مختصرًا.</p></div><span className="build-local-tag">بيانات وهمية</span></div>
+   <div className="forensic-summary"><div><strong>{forensicLogs.length}</strong><small>أحداث تدريبية</small></div><div><strong>{forensicLogs.filter(log=>log.suspicious).length}</strong><small>إشارات للمراجعة</small></div><div><strong>3</strong><small>مصادر سجلات</small></div></div>
+   <div className="forensic-filter">{[{id:'all',label:'الكل'},{id:'alerts',label:'إشارات للمراجعة'},{id:'auth',label:'المصادقة'},{id:'file',label:'الملفات'},{id:'system',label:'النظام'}].map(item=><button type="button" key={item.id} className={forensicFilter===item.id?'active':''} onClick={()=>setForensicFilter(item.id as typeof forensicFilter)}>{item.label}</button>)}</div>
+   <div className="forensic-timeline">{forensicLogs.filter(log=>forensicFilter==='all'||(forensicFilter==='alerts'?log.suspicious:log.category===forensicFilter)).map(log=><article key={log.time} className={log.suspicious?'review':''}><time>{log.time}</time><div><strong>{log.event}</strong><small>{log.source}</small><p>{log.detail}</p></div><span>{log.suspicious?'راجع':'طبيعي'}</span></article>)}</div>
+   <div className="forensic-metadata"><div className="build-panel-heading"><div><h3>بيانات وصفية لملف تجريبي</h3><p>مثال اصطناعي لقراءة خصائص الملف دون فحص ملفات أشخاص.</p></div><HardDrive size={18}/></div><dl><div><dt>File name</dt><dd>lesson-notes.txt</dd></div><div><dt>Size</dt><dd>18.4 KB</dd></div><div><dt>Created</dt><dd>2026-12-10 08:20 UTC</dd></div><div><dt>Modified</dt><dd>2026-12-11 14:05 UTC</dd></div><div><dt>SHA-256</dt><dd dir="ltr">a4f1...9c2e (masked training value)</dd></div></dl></div>
+   <div className="build-actions"><button type="button" className="build-primary" onClick={exportForensicReport}><Download size={14}/> تصدير التقرير</button></div>{forensicReport&&<p className="git-notice" role="status">{forensicReport}</p>}
+   <p className="build-safety-note"><ShieldCheck size={14}/> الإشارات المشبوهة ليست دليلًا قاطعًا. حافظ على المصدر الأصلي وسجّل السياق وسلسلة التعامل مع الأدلة في الحالات الواقعية.</p>
   </section>}
   {tab==='git'&&<section className="build-lab-panel">
    <div className="build-panel-heading"><div><span className="section-kicker">VERSION CONTROL SIMULATOR</span><h3>مختبر Git</h3><p>محاكاة محلية للمستودعات والفروع والالتزامات والدمج والتعارضات. لا تتصل بـ GitHub.</p></div><span className="build-local-tag">{git.currentBranch}</span></div>
