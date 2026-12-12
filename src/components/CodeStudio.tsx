@@ -310,6 +310,39 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
     setOutput('تم إيقاف تنفيذ Python.')
   }
 
+  const runJavaScriptSandbox = (sourceCode: string, label: string) => {
+    const workerSource = [
+      'const format = value => { try { return typeof value === "string" ? value : JSON.stringify(value) ?? String(value) } catch { return String(value) } };',
+      'const emit = (level, values) => self.postMessage({ type: "log", value: level + values.map(format).join(" ") });',
+      'const console = { log: (...values) => emit("", values), info: (...values) => emit("", values), warn: (...values) => emit("WARN: ", values), error: (...values) => emit("ERROR: ", values) };',
+      'self.addEventListener("unhandledrejection", event => self.postMessage({ type: "error", value: "Unhandled rejection: " + String(event.reason) }));',
+      '(async () => { try {',
+      sourceCode,
+      'self.postMessage({ type: "done" });',
+      '} catch (error) { self.postMessage({ type: "error", value: error && error.name ? error.name + ": " + error.message : String(error) }); } })();',
+    ].join('\n')
+    const safeWorkerSource = JSON.stringify(workerSource).replace(/</g, '\\u003c')
+    const runnerScript =
+      'const out=document.getElementById("output");' +
+      'const send=(value)=>parent.postMessage({type:"codeverse-console",value:String(value)},"*");' +
+      'const blob=new Blob([' + safeWorkerSource + '],{type:"text/javascript"});' +
+      'const workerUrl=URL.createObjectURL(blob);' +
+      'const worker=new Worker(workerUrl);' +
+      'let stopped=false;let settleTimer=0;' +
+      'const finish=()=>{if(stopped)return;stopped=true;clearTimeout(hardTimeout);clearTimeout(settleTimer);worker.terminate();URL.revokeObjectURL(workerUrl);};' +
+      'const hardTimeout=setTimeout(()=>{finish();out.textContent="Execution stopped after the 2.5 second safety limit.";send("Execution stopped after the 2.5 second safety limit.");},2500);' +
+      'worker.onmessage=(event)=>{const data=event.data||{};if(data.type==="log"){send(data.value);}else if(data.type==="done"){out.textContent="Execution finished. Short asynchronous tasks may still complete.";settleTimer=setTimeout(finish,700);}else if(data.type==="error"){out.textContent=String(data.value||"Execution error.");send(data.value||"Execution error.");finish();}};' +
+      'worker.onerror=(event)=>{out.textContent="Worker error: "+event.message;send("Worker error: "+event.message);finish();};'
+    const documentHtml = '<!doctype html><html><head><meta charset="UTF-8">' + policyMeta + '</head><body style="margin:0;padding:16px;background:#081320;color:#dcece8;font:14px monospace"><pre id="output">Running in a timed worker...</pre><script>' +
+      runnerScript +
+      '<\\/script></body></html>'
+    setOutput(label === 'TypeScript' ? 'يتم تشغيل TypeScript بعد تحويله محليًا. فحص الأنواع الكامل غير مشمول في هذا التشغيل.' : 'جاري تنفيذ JavaScript داخل Worker بمهلة أمان...')
+    previewStartedAt.current = performance.now()
+    setPreviewTime(null)
+    setPreviewDocument(documentHtml)
+    setActiveTab('console')
+  }
+
   const runCode = () => {
     if (!activeProject || !activeFile) return
 
@@ -391,37 +424,42 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
       setOutput('تم تحديث المعاينة داخل إطار معزول. طلبات الشبكة الخارجية والوصول إلى بيانات التطبيق محظوران.')
       return
     }
-    if (activeFile.language === 'JavaScript') {
-      const workerSource = [
-        'const format = value => { try { return typeof value === "string" ? value : JSON.stringify(value) ?? String(value) } catch { return String(value) } };',
-        'const emit = (level, values) => self.postMessage({ type: "log", value: level + values.map(format).join(" ") });',
-        'const console = { log: (...values) => emit("", values), info: (...values) => emit("", values), warn: (...values) => emit("WARN: ", values), error: (...values) => emit("ERROR: ", values) };',
-        'self.addEventListener("unhandledrejection", event => self.postMessage({ type: "error", value: "Unhandled rejection: " + String(event.reason) }));',
-        '(async () => { try {',
-        activeFile.content,
-        'self.postMessage({ type: "done" });',
-        '} catch (error) { self.postMessage({ type: "error", value: error && error.name ? error.name + ": " + error.message : String(error) }); } })();',
-      ].join('\n')
-      const safeWorkerSource = JSON.stringify(workerSource).replace(/</g, '\\u003c')
-      const runnerScript =
-        'const out=document.getElementById("output");' +
-        'const send=(value)=>parent.postMessage({type:"codeverse-console",value:String(value)},"*");' +
-        'const blob=new Blob([' + safeWorkerSource + '],{type:"text/javascript"});' +
-        'const workerUrl=URL.createObjectURL(blob);' +
-        'const worker=new Worker(workerUrl);' +
-        'let stopped=false;let settleTimer=0;' +
-        'const finish=()=>{if(stopped)return;stopped=true;clearTimeout(hardTimeout);clearTimeout(settleTimer);worker.terminate();URL.revokeObjectURL(workerUrl);};' +
-        'const hardTimeout=setTimeout(()=>{finish();out.textContent="Execution stopped after the 2.5 second safety limit.";send("Execution stopped after the 2.5 second safety limit.");},2500);' +
-        'worker.onmessage=(event)=>{const data=event.data||{};if(data.type==="log"){send(data.value);}else if(data.type==="done"){out.textContent="Execution finished. Short asynchronous tasks may still complete.";settleTimer=setTimeout(finish,700);}else if(data.type==="error"){out.textContent=String(data.value||"Execution error.");send(data.value||"Execution error.");finish();}};' +
-        'worker.onerror=(event)=>{out.textContent="Worker error: "+event.message;send("Worker error: "+event.message);finish();};'
-      const documentHtml = '<!doctype html><html><head><meta charset="UTF-8">' + policyMeta + '</head><body style="margin:0;padding:16px;background:#081320;color:#dcece8;font:14px monospace"><pre id="output">Running in a timed worker...</pre><script>' +
-        runnerScript +
-        '<\\/script></body></html>'
-      setOutput('جاري التنفيذ داخل إطار عامل بمهلة أمان...')
-      previewStartedAt.current = performance.now()
-      setPreviewTime(null)
-      setPreviewDocument(documentHtml)
+    if (activeFile.language === 'TypeScript') {
+      setOutput('جارٍ تحميل محوّل TypeScript المحلي...')
       setActiveTab('console')
+      setPreviewDocument('')
+      void import('typescript').then(ts => {
+        const result = ts.transpileModule(activeFile.content, {
+          compilerOptions: {
+            target: ts.ScriptTarget.ES2022,
+            module: ts.ModuleKind.None,
+            strict: true,
+            removeComments: true,
+            skipLibCheck: true,
+          },
+          reportDiagnostics: true,
+        })
+        const errors = (result.diagnostics ?? []).filter(item => item.category === ts.DiagnosticCategory.Error)
+        if (errors.length) {
+          const details = errors.slice(0, 8).map(item => {
+            const message = ts.flattenDiagnosticMessageText(item.messageText, '\\n')
+            if (item.file && item.start !== undefined) {
+              const location = item.file.getLineAndCharacterOfPosition(item.start)
+              return 'سطر ' + (location.line + 1) + ': ' + message
+            }
+            return message
+          })
+          setOutput('TYPESCRIPT SYNTAX ERROR\\n' + details.join('\\n'))
+          return
+        }
+        runJavaScriptSandbox(result.outputText, 'TypeScript')
+      }).catch(error => {
+        setOutput('تعذر تحميل محوّل TypeScript: ' + (error instanceof Error ? error.message : 'خطأ غير معروف.'))
+      })
+      return
+    }
+    if (activeFile.language === 'JavaScript') {
+      runJavaScriptSandbox(activeFile.content, 'JavaScript')
       return
     }
     setNotice('محرر ' + activeFile.language + ' جاهز، لكن بيئة تشغيل هذه اللغة لم تُربط بعد. لن أعرض نتيجة وهمية.')
