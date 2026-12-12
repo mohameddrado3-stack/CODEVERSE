@@ -15,7 +15,21 @@ const templates:Template[]=[
 {id:'login-demo',title:'نموذج دخول تجريبي',description:'واجهة محلية توضح التحقق من المدخلات دون حسابات حقيقية أو تخزين كلمات مرور.',language:'JavaScript',fileName:'validation.js',code:'function validateLoginInput(username, password) {\n  const errors = [];\n  if (username.trim().length < 3) errors.push("اسم المستخدم قصير");\n  if (password.length < 8) errors.push("كلمة المرور التجريبية قصيرة");\n  return { valid: errors.length === 0, errors };\n}\n\nconsole.log(validateLoginInput("student", "demo-only"));',steps:['افهم الفرق بين التحقق والمصادقة','تحقق من وجود اسم مستخدم','تحقق من طول كلمة المرور دون تسجيلها','اعرض أخطاء واضحة','ناقش لماذا لا يكفي التحقق داخل المتصفح وحده']}
 ]
 const initialGit:GitState={commits:[{id:'c1',message:'Initial project',parent:null,branch:'main',createdAt:Date.now()-300000},{id:'c2',message:'Add README',parent:'c1',branch:'main',createdAt:Date.now()-200000}],branches:{main:'c2'},currentBranch:'main',conflict:false}
-const readGit=():GitState=>{try{const value:unknown=JSON.parse(localStorage.getItem('codeverse-git-lab-v1')||'null');if(value&&typeof value==='object'&&'commits'in value&&'branches'in value&&'currentBranch'in value)return value as GitState}catch{}return initialGit}
+const readGit=():GitState=>{
+ try{
+  const value:unknown=JSON.parse(localStorage.getItem('codeverse-git-lab-v1')||'null')
+  if(!value||typeof value!=='object'||Array.isArray(value)||!('commits'in value)||!Array.isArray(value.commits)||!('branches'in value)||!value.branches||typeof value.branches!=='object'||Array.isArray(value.branches)||!('currentBranch'in value)||typeof value.currentBranch!=='string')return initialGit
+  const commits=value.commits.filter((item):item is Commit=>!!item&&typeof item==='object'&&
+   typeof item.id==='string'&&item.id.length>0&&typeof item.message==='string'&&item.message.length<=1000&&
+   (item.parent===null||typeof item.parent==='string')&&typeof item.branch==='string'&&
+   typeof item.createdAt==='number'&&Number.isFinite(item.createdAt)).slice(-500)
+  const knownIds=new Set(commits.map(item=>item.id))
+  const branches=Object.fromEntries(Object.entries(value.branches).filter(([name,head])=>
+   /^[a-zA-Z0-9/_-]{1,32}$/.test(name)&&typeof head==='string'&&knownIds.has(head)))
+  if(!Object.keys(branches).length||!branches[value.currentBranch])return initialGit
+  return {commits,branches,currentBranch:value.currentBranch,conflict:'conflict'in value&&value.conflict===true}
+ }catch{return initialGit}
+}
 
 export default function BuildLabs({onOpenInStudio}:{onOpenInStudio:(language:string,fileName:string,code:string)=>void}){
  const [tab,setTab]=useState<Tab>('sandbox')
@@ -100,7 +114,7 @@ export default function BuildLabs({onOpenInStudio}:{onOpenInStudio:(language:str
   if(networkNodes.length>=8){setNetworkNotice('وصلت المحاكاة إلى 8 أجهزة كحد أقصى.');return}
   const index=networkNodes.length+1
   const kindLabel={computer:'Computer',router:'Router',switch:'Switch',server:'Server'}[newNodeKind]
-  const node:NetworkNode={id:'node-'+Date.now(),label:kindLabel+' '+index,kind:newNodeKind,ip:'192.168.1.'+(20+index)}
+  const node:NetworkNode={id:'node-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),label:kindLabel+' '+index,kind:newNodeKind,ip:'192.168.1.'+(20+index)}
   setNetworkNodes(current=>[...current,node]);setNetworkNotice('تمت إضافة '+node.label+' إلى الشبكة الافتراضية.')
  }
  const addNetworkLink=()=>{
@@ -118,7 +132,7 @@ export default function BuildLabs({onOpenInStudio}:{onOpenInStudio:(language:str
  const exportForensicReport=()=>{
   const selected=forensicLogs.filter(log=>forensicFilter==='all'||(forensicFilter==='alerts'?log.suspicious:log.category===forensicFilter))
   const report=['CODEVERSE DIGITAL FORENSICS TRAINING REPORT','Dataset: synthetic training events only','Generated: '+new Date().toISOString(),'Events reviewed: '+selected.length,'','TIMELINE',...selected.map(log=>log.time+' | '+log.source+' | '+log.event+' | '+log.detail+' | '+(log.suspicious?'REVIEW':'NORMAL')),'','ASSESSMENT','Flags are review indicators, not proof of compromise. Verify context and preserve original records.'].join('\n')
-  const url=URL.createObjectURL(new Blob([report],{type:'text/plain;charset=utf-8'}));const anchor=document.createElement('a');anchor.href=url;anchor.download='codeverse-forensics-training-report.txt';anchor.click();URL.revokeObjectURL(url);setForensicReport('تم إنشاء تقرير تدريبي من '+selected.length+' أحداث مصطنعة.')
+  const url=URL.createObjectURL(new Blob([report],{type:'text/plain;charset=utf-8'}));const anchor=document.createElement('a');anchor.href=url;anchor.download='codeverse-forensics-training-report.txt';document.body.append(anchor);anchor.click();anchor.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);setForensicReport('تم إنشاء تقرير تدريبي من '+selected.length+' أحداث مصطنعة.')
  }
 
  return <section className="build-labs">

@@ -434,8 +434,10 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
     const anchor = document.createElement('a')
     anchor.href = url
     anchor.download = (activeProject.name.replace(/[^a-z0-9-_]/gi, '-') || 'codeverse-project') + '.json'
+    document.body.appendChild(anchor)
     anchor.click()
-    URL.revokeObjectURL(url)
+    anchor.remove()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
     setNotice('تم تصدير المشروع وملفاته.')
   }
   const importProject = async (event: React.ChangeEvent<HTMLInputElement>) => {
