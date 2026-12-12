@@ -2291,3 +2291,18 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 }
 
 
+
+
+.book-file-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.book-offline-button {
+  margin-inline-start: auto;
+  min-height: 38px;
+}
+.book-offline-error {
+  margin-block: 10px;
+}

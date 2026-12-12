@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { BookOpen, ChevronLeft, ChevronRight, LoaderCircle, Search, Wifi, X } from 'lucide-react'
+import { BookOpen, CheckCircle2, ChevronLeft, ChevronRight, Download, LoaderCircle, Search, Wifi, X } from 'lucide-react'
 import { loadPdfEngine } from '../utils/pdf-engine'
+import { readOfflineBook, saveOfflineBook } from '../data/offline-book-store'
 
 type Props = { onClose?: () => void }
 
@@ -33,6 +34,8 @@ export default function LocalBookViewer({ onClose }: Props) {
   const [searchBusy, setSearchBusy] = useState(false)
   const [status, setStatus] = useState('يتم الاتصال بمصدر الكتاب الرسمي...')
   const [showLessonJump, setShowLessonJump] = useState(false)
+  const [offlineSaved, setOfflineSaved] = useState(false)
+  const [savingOffline, setSavingOffline] = useState(false)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const pageContainerRef = useRef<HTMLDivElement>(null)
   const renderTaskRef = useRef<any>(null)
@@ -43,13 +46,16 @@ export default function LocalBookViewer({ onClose }: Props) {
     void (async () => {
       try {
         const { getDocument } = await loadPdfEngine()
-        loadingTask = getDocument({
-          url: BOOK_URL,
-          withCredentials: false,
-          isEvalSupported: false,
-          disableAutoFetch: true,
-          rangeChunkSize: 65536,
-        })
+        const cachedBook = await readOfflineBook()
+        loadingTask = cachedBook
+          ? getDocument({ data: new Uint8Array(cachedBook), isEvalSupported: false })
+          : getDocument({
+              url: BOOK_URL,
+              withCredentials: false,
+              isEvalSupported: false,
+              disableAutoFetch: true,
+              rangeChunkSize: 65536,
+            })
         const document = await loadingTask.promise
         if (!active) {
           await document.destroy()
@@ -58,7 +64,8 @@ export default function LocalBookViewer({ onClose }: Props) {
         setPdfDocument(document)
         setPageCount(document.numPages)
         setPage(current => Math.min(Math.max(current, 1), document.numPages))
-        setStatus('الكتاب الرسمي جاهز · ' + document.numPages + ' صفحة')
+        setOfflineSaved(Boolean(cachedBook))
+        setStatus(cachedBook ? 'الكتاب محفوظ محليًا · يعمل دون اتصال بالإنترنت' : 'الكتاب الرسمي جاهز · ' + document.numPages + ' صفحة')
       } catch (cause) {
         if (!active) return
         const detail = cause instanceof Error ? cause.message : ''
@@ -112,6 +119,32 @@ export default function LocalBookViewer({ onClose }: Props) {
     }
   }, [pdfDocument, page])
 
+  const downloadBookForOffline = async () => {
+    if (savingOffline || offlineSaved) return
+    setSavingOffline(true)
+    setError('')
+    try {
+      const response = await fetch(BOOK_URL, { method: 'GET', credentials: 'omit', cache: 'no-store' })
+      if (!response.ok) throw new Error('مصدر الكتاب أعاد HTTP ' + response.status + '.')
+      const contentType = response.headers.get('content-type') ?? ''
+      if (contentType && !contentType.toLowerCase().includes('pdf')) throw new Error('مصدر الكتاب لم يُرجع ملف PDF صالحًا.')
+      const declaredSize = Number(response.headers.get('content-length') ?? '0')
+      if (Number.isFinite(declaredSize) && declaredSize > 50 * 1024 * 1024) throw new Error('حجم الكتاب يتجاوز حد التخزين المحلي البالغ 50 MB.')
+      const bytes = await response.arrayBuffer()
+      if (bytes.byteLength < 5 || bytes.byteLength > 50 * 1024 * 1024) throw new Error('حجم ملف الكتاب غير صالح أو يتجاوز 50 MB.')
+      const signature = new TextDecoder().decode(new Uint8Array(bytes, 0, 5))
+      if (signature !== '%PDF-') throw new Error('الملف المستلم ليس مستند PDF صالحًا.')
+      await saveOfflineBook(bytes)
+      setOfflineSaved(true)
+      setStatus('تم حفظ الكتاب على هذا الجهاز · ' + (bytes.byteLength / 1024 / 1024).toFixed(1) + ' MB · يمكنك فتحه دون إنترنت.')
+    } catch (cause) {
+      const detail = cause instanceof Error ? cause.message : 'خطأ غير معروف.'
+      setError('تعذر حفظ الكتاب دون إنترنت. تحقق من الاتصال ومساحة التخزين. ' + detail)
+    } finally {
+      setSavingOffline(false)
+    }
+  }
+
   const searchBook = async () => {
     const query = searchText.trim().toLocaleLowerCase('ar')
     if (!query || !pdfDocument) return
@@ -146,7 +179,8 @@ export default function LocalBookViewer({ onClose }: Props) {
     </header>
     {!pdfDocument && <div className="book-empty-state"><Wifi size={30}/><h3>الكتاب غير متاح حاليًا</h3><p>يتم جلب صفحات الكتاب مباشرة من مصدره الرسمي داخل قارئ CODEVERSE. لا تحتاج إلى اختيار ملف من جهازك أو رفع أي بيانات.</p>{error && <div className="bac-exam-error" role="alert">{error}</div>}<button type="button" className="bac-inline-button" onClick={() => window.location.reload()}>إعادة المحاولة</button></div>}
     {pdfDocument && <div className="book-viewer-content">
-      <div className="book-file-bar"><span><BookOpen size={14}/>كتاب الوزارة الرسمي</span><span>{pageCount} صفحة</span></div>
+      <div className="book-file-bar"><span><BookOpen size={14}/>كتاب الوزارة الرسمي</span><span>{pageCount} صفحة</span><button type="button" className="bac-inline-button book-offline-button" onClick={() => void downloadBookForOffline()} disabled={savingOffline || offlineSaved}>{savingOffline ? <LoaderCircle size={14} className="ai-spin"/> : offlineSaved ? <CheckCircle2 size={14}/> : <Download size={14}/>} {savingOffline ? 'جارٍ حفظ الكتاب...' : offlineSaved ? 'محفوظ دون إنترنت' : 'حفظ للعمل دون إنترنت'}</button></div>
+      {error && pdfDocument && <div className="bac-exam-error book-offline-error" role="alert">{error}</div>}
       <div className="book-lesson-shortcuts">
         <button type="button" className="bac-inline-button" onClick={() => setShowLessonJump(value => !value)}>الانتقال إلى درس <ChevronLeft size={14}/></button>
         {showLessonJump && <div className="book-lesson-menu">{LESSON_PAGES.map(item => <button type="button" key={item.id} onClick={() => { setPage(Math.min(item.page, pageCount)); setShowLessonJump(false) }}><b>{item.id}</b><span>{item.label}</span></button>)}</div>}
@@ -164,6 +198,6 @@ export default function LocalBookViewer({ onClose }: Props) {
       {pageText && <details className="book-page-text"><summary>النص القابل للبحث في الصفحة الحالية</summary><p>{pageText}</p></details>}
       <p className="book-local-status">{status}</p>
     </div>}
-    <p className="book-local-note">المصدر: بوابة البكالوريا المصرية التابعة لوزارة التربية والتعليم. يعرض CODEVERSE الكتاب داخل التطبيق دون طلب ملف من المستخدم أو تخزين نسخة مرفوعة.</p>
+    <p className="book-local-note">المصدر: بوابة البكالوريا المصرية التابعة لوزارة التربية والتعليم. يفتح الكتاب داخل CODEVERSE، ويمكن حفظ نسخة محلية منه للعمل دون اتصال؛ تحتاج هذه الخطوة إلى تنزيله مرة واحدة مع توفر الإنترنت ومساحة تخزين كافية.</p>
   </section>
 }
