@@ -89,10 +89,10 @@ let courseLibraryPromise: Promise<Record<string, CourseLibraryEntry>> | null = n
 let assessmentBankPromise: Promise<AssessmentQuestion[]> | null = null
 let glossaryPromise: Promise<GlossaryItem[]> | null = null
 
-const loadLanguageCourses = () => languageCoursesPromise ??= import('./data/full-curriculum').then(module => module.languageCourses)
-const loadCourseLibrary = () => courseLibraryPromise ??= import('./data/course-library').then(module => module.courseLibraryById)
-const loadAssessmentBank = () => assessmentBankPromise ??= import('./data/full-assessment-bank').then(module => module.assessmentQuestions)
-const loadGlossary = () => glossaryPromise ??= import('./data/technical-glossary').then(module => module.technicalGlossary)
+const loadLanguageCourses = () => languageCoursesPromise ??= import('./data/full-curriculum').then(module => module.languageCourses).catch(error => { languageCoursesPromise = null; throw error })
+const loadCourseLibrary = () => courseLibraryPromise ??= import('./data/course-library').then(module => module.courseLibraryById).catch(error => { courseLibraryPromise = null; throw error })
+const loadAssessmentBank = () => assessmentBankPromise ??= import('./data/full-assessment-bank').then(module => module.assessmentQuestions).catch(error => { assessmentBankPromise = null; throw error })
+const loadGlossary = () => glossaryPromise ??= import('./data/technical-glossary').then(module => module.technicalGlossary).catch(error => { glossaryPromise = null; throw error })
 
 const LOCAL_PROFILE_KEY = 'codeverse-local-profile-v1'
 
@@ -121,6 +121,7 @@ const readRecentQuestionIds = (): string[] => {
 
 const createExam = (questions: AssessmentQuestion[], courseId: string, recentIds: string[] = []): AssessmentQuestion[] => {
   const pool = courseId === 'all' ? questions : questions.filter((question) => question.courseId === courseId)
+  if (pool.length === 0) return []
   const required = Math.min(10, pool.length)
   const unseen = pool.filter(question => !recentIds.includes(question.id))
   const source = unseen.length >= required ? unseen : pool
@@ -797,7 +798,7 @@ function App() {
           {activePage === 'academy' && (
             <section className="content-page">
               <div className="page-heading"><span className="section-kicker">MULTI-LANGUAGE ACADEMY</span><h1>أكاديمية البرمجة<span>.</span></h1><p>مناهج منظمة للغات وتقنيات مختلفة، مع شرح وأمثلة وتمارين واختبارات قصيرة. تقدمك يُحفظ محليًا على جهازك.</p></div>
-              {!courseDataReady && <RouteLoading />}
+              {!courseDataReady && (courseDataLoading ? <RouteLoading /> : <div className="empty-state">تعذر تحميل المنهج. أعد فتح القسم.</div>)}}
               {dataLoadError && <div className="bac-exam-error" role="alert">{dataLoadError}</div>}
               {courseDataReady && <div className="academy-summary">
                 <div><strong>{languageCourses.length}</strong><span>مسارًا تقنيًا</span></div>
@@ -879,7 +880,7 @@ function App() {
                       <Suspense fallback={<RouteLoading />}><SkillTree course={selectedCourse} completedLessonIds={completedLessons} /></Suspense>
                       <h3 className="subheading">المنهج التفصيلي للمسار</h3>
                       {courseLibraryLoading && <RouteLoading />}
-              <div className="course-module-list">
+              {courseLibraryReady && <div className="course-module-list">
                         {(courseLibraryById[selectedCourse.id]?.modules ?? []).map((module, moduleIndex) => (
                           <details className="course-module" key={module.id}>
                             <summary><span className="course-module-index">{String(moduleIndex + 1).padStart(2, '0')}</span><span className="course-module-title"><strong>{module.title}</strong><small>{module.objective}</small></span><span className="course-module-count">{module.topics.length} موضوعات</span></summary>
@@ -896,8 +897,8 @@ function App() {
                             )}
                           </details>
                         ))}
-                      </div>
-                      <h3 className="subheading">المراجع المعتمدة لبناء المنهج</h3>
+                      </div>}
+                       <h3 className="subheading">المراجع المعتمدة لبناء المنهج</h3>
                       <div className="course-reference-list">
                         {(courseLibraryById[selectedCourse.id]?.references ?? []).map(reference => (
                           <a href={reference.url} target="_blank" rel="noreferrer" key={reference.url}>
@@ -973,7 +974,7 @@ function App() {
           {activePage === 'challenges' && (
             <section className="content-page">
               <div className="page-heading"><span className="section-kicker">ASSESSMENT CENTER</span><h1>الاختبارات والتحديات<span>.</span></h1><p>بنك أسئلة متعدد اللغات. اختر مسارًا أو اختبارًا شاملًا، وستُسحب الأسئلة عشوائيًا مع تفسير الإجابات.</p></div>
-              {!assessmentReady && <RouteLoading />}
+              {!assessmentReady && (assessmentLoading ? <RouteLoading /> : <div className="empty-state">تعذر تحميل بنك الأسئلة.</div>)}}
               {dataLoadError && <div className="bac-exam-error" role="alert">{dataLoadError}</div>}
               <div className="exam-controls">
                 <label>المادة / اللغة
@@ -983,9 +984,9 @@ function App() {
                   </select>
                 </label>
                 <div><strong>{assessmentReady ? assessmentQuestions.length : '…'}</strong><span>سؤالًا في بنك الأسئلة</span></div>
-                <button className="secondary-button" onClick={restartQuiz}><RotateCcw size={14} /> اختبار جديد</button>
+                <button className="secondary-button" onClick={restartQuiz} disabled={!assessmentReady}><RotateCcw size={14} /> اختبار جديد</button>
               </div>
-              {assessmentReady && <div className="quiz-panel">
+              {assessmentReady && questions.length > 0 && <div className="quiz-panel">
                 {!quizFinished ? (
                   <>
                     <div className="quiz-top"><span>السؤال {questionIndex + 1} من {questions.length}</span><span>{answers.length} إجابات مكتملة · {questions[questionIndex]?.difficulty === 'hard' ? 'متقدم' : questions[questionIndex]?.difficulty === 'medium' ? 'متوسط' : 'أساسي'}</span></div>
@@ -1013,6 +1014,7 @@ function App() {
                 )}
               </div>
               }
+              {assessmentReady && questions.length === 0 && <div className="empty-state">لا توجد أسئلة متاحة لهذا المسار حاليًا.</div>}
             </section>
           )}
 
@@ -1020,7 +1022,7 @@ function App() {
             <section className="content-page">
               <div className="page-heading"><span className="section-kicker">TECH LIBRARY</span><h1>المكتبة التقنية<span>.</span></h1><p>قاموس تأسيسي للمفاهيم المتكررة في البرمجة والشبكات والأمن.</p></div>
               <label className="search-box library-search"><Search size={18} /><input type="search" aria-label="ابحث في المكتبة التقنية" value={libraryQuery} onChange={(event) => setLibraryQuery(event.target.value)} placeholder="ابحث عن مصطلح أو شرح..." /></label>
-              {!libraryReady && <RouteLoading />}
+              {!libraryReady && (libraryLoading ? <RouteLoading /> : <div className="empty-state">تعذر تحميل المكتبة التقنية.</div>)}}
               {dataLoadError && <div className="bac-exam-error" role="alert">{dataLoadError}</div>}
               {libraryReady && <div className="library-list">{filteredLibrary.map((item) => <article className="library-item" key={item.term}><div><span className="library-category">{item.category}</span><h2>{item.term}</h2></div><p>{item.definition}</p></article>)}{filteredLibrary.length === 0 && <div className="empty-state">لم يتم العثور على مصطلح مطابق.</div>}</div>}
             </section>
