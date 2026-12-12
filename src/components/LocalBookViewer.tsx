@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { BookOpen, ChevronLeft, ChevronRight, Download, LoaderCircle, Search, Trash2, Wifi, X } from 'lucide-react'
+import { BookOpen, ChevronLeft, ChevronRight, Download, ExternalLink, LoaderCircle, Search, Trash2, Wifi, X } from 'lucide-react'
 import { loadPdfEngine } from '../utils/pdf-engine'
 import { deleteOfflineBook, readOfflineBook, saveOfflineBook } from '../data/offline-book-store'
 
 type Props = { onClose?: () => void }
 
 const BOOK_URL = 'https://egyptianbaccalaureate.blob.core.windows.net/egyptianbaccalaureate/Programming-ArtificialIntelligence-Ar-EB-part1.pdf'
+const OFFICIAL_BOOK_PORTAL_URL = 'https://ellibrary.moe.gov.eg/EgyptianBaccalaureate/'
 const LESSON_PAGES: Array<{ id: string; label: string; page: number }> = [
   { id: '1-1', label: 'تطور تكنولوجيا المعلومات والتحول الاجتماعي', page: 5 },
   { id: '1-2', label: 'كيف يعمل الذكاء الاصطناعي', page: 13 },
@@ -28,6 +29,7 @@ export default function LocalBookViewer({ onClose }: Props) {
   const [page, setPage] = useState(5)
   const [pageCount, setPageCount] = useState(95)
   const [loading, setLoading] = useState(true)
+  const [loadAttempt, setLoadAttempt] = useState(0)
   const [error, setError] = useState('')
   const [pageText, setPageText] = useState('')
   const [searchText, setSearchText] = useState('')
@@ -44,6 +46,9 @@ export default function LocalBookViewer({ onClose }: Props) {
   useEffect(() => {
     let active = true
     let loadingTask: any = null
+    setLoading(true)
+    setError('')
+    setStatus('يتم الاتصال بمصدر الكتاب الرسمي...')
     void (async () => {
       try {
         const { getDocument } = await loadPdfEngine()
@@ -81,7 +86,7 @@ export default function LocalBookViewer({ onClose }: Props) {
       try { renderTaskRef.current?.cancel() } catch { /* Render may already be complete. */ }
       try { loadingTask?.destroy() } catch { /* Loading task may already be closed. */ }
     }
-  }, [])
+  }, [loadAttempt])
 
   useEffect(() => {
     if (!pdfDocument || !pageContainerRef.current || typeof ResizeObserver === 'undefined') return
@@ -198,10 +203,10 @@ export default function LocalBookViewer({ onClose }: Props) {
       <div className="local-book-title"><BookOpen size={21}/><div><strong>كتاب البرمجة والذكاء الاصطناعي</strong><small>النسخة الرسمية · الترم الأول · الجزء الأول</small></div></div>
       {onClose && <button type="button" className="bac-inline-button" onClick={onClose}><X size={15}/> إغلاق</button>}
     </header>
-    {!pdfDocument && <div className="book-empty-state"><Wifi size={30}/><h3>الكتاب غير متاح حاليًا</h3><p>يتم جلب صفحات الكتاب مباشرة من مصدره الرسمي داخل قارئ CODEVERSE. لا تحتاج إلى اختيار ملف من جهازك أو رفع أي بيانات.</p>{error && <div className="bac-exam-error" role="alert">{error}</div>}<button type="button" className="bac-inline-button" onClick={() => window.location.reload()}>إعادة المحاولة</button></div>}
+    {!pdfDocument && <div className="book-empty-state"><Wifi size={30}/><h3>الكتاب غير متاح حاليًا</h3><p>يتم جلب صفحات الكتاب مباشرة من مصدره الرسمي داخل قارئ CODEVERSE. لا تحتاج إلى اختيار ملف من جهازك أو رفع أي بيانات.</p>{error && <div className="bac-exam-error" role="alert">{error}</div>}<div className="book-fallback-actions"><button type="button" className="bac-inline-button" onClick={() => { setPdfDocument(null); setLoading(true); setError(''); setLoadAttempt(value => value + 1) }}><LoaderCircle size={14}/> إعادة محاولة تحميل الكتاب</button><a className="bac-inline-button" href={BOOK_URL} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/> فتح ملف PDF الرسمي</a><a className="bac-inline-button" href={OFFICIAL_BOOK_PORTAL_URL} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/> مكتبة الوزارة الرسمية</a></div></div>}
     {pdfDocument && <div className="book-viewer-content">
       <div className="book-file-bar"><span><BookOpen size={14}/>كتاب الوزارة الرسمي</span><span>{pageCount} صفحة</span>{offlineSaved ? <button type="button" className="bac-inline-button book-offline-button" onClick={() => void removeOfflineCopy()}><Trash2 size={14}/> إزالة النسخة المحلية</button> : <button type="button" className="bac-inline-button book-offline-button" onClick={() => void downloadBookForOffline()} disabled={savingOffline}>{savingOffline ? <LoaderCircle size={14} className="ai-spin"/> : <Download size={14}/>} {savingOffline ? 'جارٍ حفظ الكتاب...' : 'حفظ للعمل دون إنترنت'}</button>}</div>
-      {error && pdfDocument && <div className="bac-exam-error book-offline-error" role="alert">{error}</div>}
+      {error && pdfDocument && <div className="bac-exam-error book-offline-error" role="alert">{error}<a href={OFFICIAL_BOOK_PORTAL_URL} target="_blank" rel="noopener noreferrer">مكتبة الوزارة الرسمية</a></div>}
       <div className="book-lesson-shortcuts">
         <button type="button" className="bac-inline-button" onClick={() => setShowLessonJump(value => !value)}>الانتقال إلى درس <ChevronLeft size={14}/></button>
         {showLessonJump && <div className="book-lesson-menu">{LESSON_PAGES.map(item => <button type="button" key={item.id} onClick={() => { setPage(Math.min(item.page, pageCount)); setShowLessonJump(false) }}><b>{item.id}</b><span>{item.label}</span></button>)}</div>}
@@ -219,6 +224,6 @@ export default function LocalBookViewer({ onClose }: Props) {
       {pageText && <details className="book-page-text"><summary>النص القابل للبحث في الصفحة الحالية</summary><p>{pageText}</p></details>}
       <p className="book-local-status">{status}</p>
     </div>}
-    <p className="book-local-note">المصدر: بوابة البكالوريا المصرية التابعة لوزارة التربية والتعليم. يفتح الكتاب داخل CODEVERSE، ويمكن حفظ نسخة محلية منه للعمل دون اتصال؛ تحتاج هذه الخطوة إلى تنزيله مرة واحدة مع توفر الإنترنت ومساحة تخزين كافية.</p>
+    <p className="book-local-note">المصدر: الكتاب المنشور عبر بوابة وزارة التربية والتعليم. يعرض CODEVERSE الصفحات داخل القارئ دون نسخ ملف الوزارة إلى مستودع التطبيق. عند تعذر الاتصال، استخدم رابط مكتبة الوزارة أو افتح ملف PDF الرسمي مباشرة.</p>
   </section>
 }
