@@ -8,9 +8,10 @@ import type { LocalProfile } from './components/LocalProfileDialog'
 import { CURRICULUM_STATS, loadCourseDirectory } from './data/course-directory'
 const CodeStudio = lazy(() => import('./components/CodeStudio'))
 const BaccalaureateAcademy = lazy(() => import('./components/BaccalaureateAcademy'))
-const LearningSuite = lazy(() => import('./components/LearningSuite'))
+const AIAssistant = lazy(() => import('./components/AIAssistant'))
 const CyberLab = lazy(() => import('./components/CyberLab'))
 const DeveloperTools = lazy(() => import('./components/DeveloperTools'))
+const BuildLabs = lazy(() => import('./components/BuildLabs'))
 const SkillTree = lazy(() => import('./components/SkillTree'))
 const LocalProfileDialog = lazy(() => import('./components/LocalProfileDialog'))
 import type { ExamAttempt } from './components/ProgressCenter'
@@ -974,10 +975,11 @@ function App() {
                 {jsonOutput && <div className="output-wrap"><div className="output-heading"><span>النتيجة</span><button className="copy-button" onClick={() => copyText(jsonOutput, 'تم النسخ')}><Copy size={14} /> {copyState || 'نسخ'}</button></div><pre className="code-output" dir="ltr">{jsonOutput}</pre></div>}
               </div>
               <Suspense fallback={<RouteLoading />}><DeveloperTools /></Suspense>
+              <Suspense fallback={<RouteLoading />}><BuildLabs onOpenInStudio={openLessonInEditor} /></Suspense>
             </section>
           )}
 
-          {activePage === 'ai' && <Suspense fallback={<RouteLoading />}><LearningSuite completedLessonIds={completedLessons} examHistory={examHistory} activityDays={activityDays} /></Suspense>}
+          {activePage === 'ai' && <Suspense fallback={<RouteLoading />}><AIAssistant /></Suspense>}
 
           {activePage === 'challenges' && (
             <section className="content-page">
