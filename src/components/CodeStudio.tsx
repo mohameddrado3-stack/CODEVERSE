@@ -7,8 +7,8 @@ import { languages } from '@codemirror/language-data'
 import type { Extension } from '@codemirror/state'
 import { ArrowRight, Check, Code2, Download, FilePlus2, FolderPlus, Play, Plus, Square, Trash2, Upload, X } from 'lucide-react'
 
-type StudioFile = { id: string; name: string; language: string; content: string }
-type StudioProject = { id: string; name: string; language: string; files: StudioFile[]; activeFileId: string; updatedAt: number }
+type StudioFile = { id: string; name: string; language: string; content: string; folder?: string }
+type StudioProject = { id: string; name: string; language: string; files: StudioFile[]; folders?: string[]; activeFileId: string; updatedAt: number }
 const STORAGE_KEY = 'codeverse-studio-projects-v1'
 const LAST_PROJECT_KEY = 'codeverse-studio-active-project-v1'
 const supportedLanguages = ['HTML', 'CSS', 'JavaScript', 'TypeScript', 'Python', 'Java', 'Kotlin', 'C++', 'C#', 'SQL', 'PHP', 'Go', 'Rust', 'Bash']
@@ -94,12 +94,17 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
   const previewStartedAt = useRef<number | null>(null)
   const [showFileForm, setShowFileForm] = useState(false)
   const [newFileName, setNewFileName] = useState('')
+  const [activeFolder, setActiveFolder] = useState('*')
+  const [fileSearch, setFileSearch] = useState('')
+  const [showFolderForm, setShowFolderForm] = useState(false)
+  const [newFolderName, setNewFolderName] = useState('')
   const frameRef = useRef<HTMLIFrameElement>(null)
   const pythonWorkerRef = useRef<Worker | null>(null)
   const importRef = useRef<HTMLInputElement>(null)
 
   const activeProject = projects.find(project => project.id === activeProjectId) ?? null
-  const activeFile = activeProject?.files.find(file => file.id === activeProject.activeFileId) ?? activeProject?.files[0] ?? null
+  const visibleFiles = useMemo(() => activeProject?.files.filter(file => (activeFolder === '*' || (file.folder ?? '') === activeFolder) && (!fileSearch.trim() || file.name.toLowerCase().includes(fileSearch.trim().toLowerCase()))) ?? [], [activeProject?.files, activeFolder, fileSearch])
+  const activeFile = visibleFiles.find(file => file.id === activeProject?.activeFileId) ?? visibleFiles[0] ?? null
   const diagnostics = useMemo(() => inspectSource(activeFile), [activeFile?.id, activeFile?.content, activeFile?.language])
 
   useEffect(() => {
@@ -132,11 +137,14 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
         name: (data.title || data.language + ' lesson project').slice(0, 80),
         language: data.language,
         files: [file],
+        folders: [],
         activeFileId: file.id,
         updatedAt: Date.now(),
       }
       setProjects(current => [project, ...current].slice(0, 100))
       setActiveProjectId(project.id)
+      setActiveFolder('*')
+      setFileSearch('')
       setOutput('تم فتح مثال الدرس في مشروع مستقل. تعديلاتك ستُحفظ تلقائيًا.')
       setNotice('تم نقل مثال الدرس إلى المحرر الرئيسي.')
       sessionStorage.removeItem('codeverse-studio-pending')
@@ -167,9 +175,11 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
     if (!name) return
     if (projects.length >= 100) { setNotice('وصلت إلى الحد الأقصى وهو 100 مشروع.'); return }
     const files = starterFiles(language)
-    const project: StudioProject = { id: makeId(), name: name.slice(0, 80), language, files, activeFileId: files[0].id, updatedAt: Date.now() }
+    const project: StudioProject = { id: makeId(), name: name.slice(0, 80), language, files, folders: [], activeFileId: files[0].id, updatedAt: Date.now() }
     setProjects(current => [project, ...current])
     setActiveProjectId(project.id)
+    setActiveFolder('*')
+    setFileSearch('')
     setNewProjectName('')
     setShowNewProject(false)
     setOutput('تم إنشاء المشروع. تعديلاتك تُحفظ تلقائيًا على هذا الجهاز.')
@@ -180,19 +190,44 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
     updateProject(project => ({ ...project, files: project.files.map(file => file.id === activeFile.id ? { ...file, content } : file) }))
   }
   const selectFile = (fileId: string) => {
-    if (activeProject) updateProject(project => ({ ...project, activeFileId: fileId }))
+    if (activeProject) {
+      const file = activeProject.files.find(item => item.id === fileId)
+      setActiveFolder(file?.folder ?? '')
+      updateProject(project => ({ ...project, activeFileId: fileId }))
+    }
+  }
+  const selectFolder = (folder: string) => {
+    setActiveFolder(folder)
+    setFileSearch('')
+    if (!activeProject) return
+    const first = activeProject.files.find(file => folder === '*' || (file.folder ?? '') === folder)
+    if (first) updateProject(project => ({ ...project, activeFileId: first.id }))
+  }
+  const createFolder = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!activeProject) return
+    const name = newFolderName.trim()
+    if (!name || name.length > 40 || /[\\/:*?"<>|]/.test(name)) { setNotice('اكتب اسم مجلد صالحًا بحد أقصى 40 حرفًا.'); return }
+    if ((activeProject.folders ?? []).some(folder => folder.toLowerCase() === name.toLowerCase())) { setNotice('يوجد مجلد بهذا الاسم بالفعل.'); return }
+    updateProject(project => ({ ...project, folders: [...(project.folders ?? []), name] }))
+    setActiveFolder(name)
+    setNewFolderName('')
+    setShowFolderForm(false)
+    setNotice('تم إنشاء المجلد داخل المشروع.')
   }
   const addFile = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!activeProject) return
     const name = newFileName.trim()
     if (!name || name.length > 100 || /[\\/:*?"<>|]/.test(name)) { setNotice('اكتب اسم ملف صالحًا، بحد أقصى 100 حرف.'); return }
-    if (activeProject.files.some(file => file.name.toLowerCase() === name.toLowerCase())) { setNotice('يوجد ملف بهذا الاسم بالفعل.'); return }
+    const targetFolder = activeFolder === '*' ? '' : activeFolder
+    if (activeProject.files.some(file => (file.folder ?? '') === targetFolder && file.name.toLowerCase() === name.toLowerCase())) { setNotice('يوجد ملف بهذا الاسم بالفعل.'); return }
     const ext = name.split('.').pop()?.toLowerCase() ?? ''
     const fileLanguage = ({ html: 'HTML', htm: 'HTML', css: 'CSS', js: 'JavaScript', ts: 'TypeScript', py: 'Python', java: 'Java', kt: 'Kotlin', cpp: 'C++', h: 'C++', cs: 'C#', sql: 'SQL', php: 'PHP', go: 'Go', rs: 'Rust', sh: 'Bash' } as Record<string, string>)[ext] ?? activeProject.language
-    const file: StudioFile = { id: makeId(), name, language: fileLanguage, content: '' }
+    const file: StudioFile = { id: makeId(), name, language: fileLanguage, content: '', ...(targetFolder ? { folder: targetFolder } : {}) }
     updateProject(project => ({ ...project, files: [...project.files, file], activeFileId: file.id }))
     setNewFileName('')
+    setActiveFolder(targetFolder)
     setShowFileForm(false)
     setNotice('تمت إضافة الملف.')
   }
@@ -357,9 +392,10 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
       if (!data || typeof data !== 'object' || !('format' in data) || !('project' in data) || data.format !== 'CODEVERSE_STUDIO_PROJECT') throw new Error('ملف المشروع غير صالح.')
       const project = data.project as StudioProject
       if (typeof project.id !== 'string' || typeof project.name !== 'string' || !Array.isArray(project.files) || project.files.length < 1 || project.files.length > 50) throw new Error('بنية المشروع غير صالحة.')
-      const files = project.files.filter(file => file && typeof file.id === 'string' && typeof file.name === 'string' && typeof file.language === 'string' && typeof file.content === 'string' && file.name.length <= 100 && file.content.length <= 200000)
+      const files = project.files.filter(file => file && typeof file.id === 'string' && typeof file.name === 'string' && typeof file.language === 'string' && typeof file.content === 'string' && file.name.length <= 100 && file.content.length <= 200000 && (!('folder' in file) || typeof file.folder === 'string'))
       if (files.length !== project.files.length) throw new Error('بعض ملفات المشروع غير صالحة.')
-      const imported: StudioProject = { id: makeId(), name: project.name.slice(0, 80), language: supportedLanguages.includes(project.language) ? project.language : 'JavaScript', files, activeFileId: files.some(file => file.id === project.activeFileId) ? project.activeFileId : files[0].id, updatedAt: Date.now() }
+      const folders = Array.isArray(project.folders) ? project.folders.filter((folder): folder is string => typeof folder === 'string' && folder.length > 0 && folder.length <= 40 && !/[\\/:*?"<>|]/.test(folder)).slice(0, 50) : []
+      const imported: StudioProject = { id: makeId(), name: project.name.slice(0, 80), language: supportedLanguages.includes(project.language) ? project.language : 'JavaScript', files, folders, activeFileId: files.some(file => file.id === project.activeFileId) ? project.activeFileId : files[0].id, updatedAt: Date.now() }
       setProjects(current => [imported, ...current].slice(0, 100))
       setActiveProjectId(imported.id)
       setNotice('تم استيراد المشروع بنجاح.')
@@ -378,7 +414,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
           <button type="button" className="studio-create-button" onClick={() => setShowNewProject(true)}><FolderPlus size={16} /> مشروع جديد</button>
           <div className="studio-project-list">
             {projects.map(project => <div className={'studio-project-item ' + (project.id === activeProjectId ? 'active' : '')} key={project.id}>
-              <button type="button" onClick={() => setActiveProjectId(project.id)}><Code2 size={15} /><span>{project.name}</span><small>{project.files.length}</small></button>
+              <button type="button" onClick={() => { setActiveProjectId(project.id); setActiveFolder('*'); setFileSearch('') }}><Code2 size={15} /><span>{project.name}</span><small>{project.files.length}</small></button>
               <button type="button" className="studio-delete-project" onClick={() => deleteProject(project.id)} aria-label={'حذف ' + project.name}><Trash2 size={13} /></button>
             </div>)}
             {projects.length === 0 && <p className="studio-empty-mini">لا توجد مشاريع بعد. أنشئ مشروعك الأول.</p>}
@@ -388,8 +424,8 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
         <div className="studio-workbench">
           {!activeProject ? <div className="studio-welcome"><div className="studio-welcome-icon"><Code2 size={32} /></div><span className="section-kicker">YOUR DEVELOPMENT SPACE</span><h2>ابدأ مشروعك التالي</h2><p>أنشئ مشروعًا، اختر اللغة، اكتب ملفاتك، وسيتم حفظ التعديلات تلقائيًا على جهازك.</p><button type="button" className="primary-button" onClick={() => setShowNewProject(true)}><FolderPlus size={16} /> إنشاء مشروع</button></div> : <>
             <div className="studio-toolbar"><div className="studio-project-title"><span className="studio-live-dot" /><div><strong>{activeProject.name}</strong><small>{activeProject.language} · {activeProject.files.length} ملفات</small></div></div><div className="studio-toolbar-actions"><button type="button" className="studio-tool-button" onClick={exportProject}><Download size={14} /> تصدير</button>{pythonBusy && <button type="button" className="studio-stop-button" onClick={stopPython}><Square size={13} fill="currentColor" /> إيقاف التنفيذ</button>}<button type="button" className="studio-run-button" onClick={runCode}><Play size={14} fill="currentColor" /> تشغيل / معاينة</button></div></div>
-            <div className="studio-filebar"><div className="studio-tabs">{activeProject.files.map(file => <button type="button" key={file.id} className={'studio-file-tab ' + (file.id === activeFile?.id ? 'active' : '')} onClick={() => selectFile(file.id)}><span className="studio-file-dot" />{file.name}{activeProject.files.length > 1 && <span className="studio-file-remove" role="button" aria-label={'حذف ' + file.name} onClick={event => { event.stopPropagation(); deleteFile(file.id) }}><X size={11} /></span>}</button>)}</div><button type="button" className="studio-add-file" onClick={() => setShowFileForm(true)}><FilePlus2 size={14} /> ملف</button></div>
-            {activeFile && <div className="studio-editor-wrap" dir="ltr"><CodeMirror value={activeFile.content} height="430px" theme={oneDark} extensions={editorExtensions} onChange={updateActiveFile} basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true, highlightActiveLineGutter: true, autocompletion: true, bracketMatching: true, closeBrackets: true }} /> </div>}
+            <div className="studio-folderbar"><button type="button" className={activeFolder === '*' ? 'active' : ''} onClick={() => selectFolder('*')}>كل الملفات</button><button type="button" className={activeFolder === '' ? 'active' : ''} onClick={() => selectFolder('')}>الجذر</button>{(activeProject.folders ?? []).map(folder => <button type="button" key={folder} className={activeFolder === folder ? 'active' : ''} onClick={() => selectFolder(folder)}>{folder}</button>)}<button type="button" className="studio-folder-create" onClick={() => setShowFolderForm(true)}><FolderPlus size={13}/> مجلد جديد</button><input type="search" value={fileSearch} onChange={event => setFileSearch(event.target.value)} placeholder="بحث عن ملف..." aria-label="بحث عن ملف داخل المشروع" /></div><div className="studio-filebar"><div className="studio-tabs">{visibleFiles.map(file => <button type="button" key={file.id} className={'studio-file-tab ' + (file.id === activeFile?.id ? 'active' : '')} onClick={() => selectFile(file.id)}><span className="studio-file-dot" />{file.name}{activeProject.files.length > 1 && <span className="studio-file-remove" role="button" aria-label={'حذف ' + file.name} onClick={event => { event.stopPropagation(); deleteFile(file.id) }}><X size={11} /></span>}</button>)}{visibleFiles.length === 0 && <small className="studio-no-files">لا توجد ملفات في هذا العرض.</small>}</div><button type="button" className="studio-add-file" onClick={() => setShowFileForm(true)}><FilePlus2 size={14} /> ملف</button></div>
+            {activeFile && visibleFiles.some(file => file.id === activeFile.id) ? <div className="studio-editor-wrap" dir="ltr"><CodeMirror value={activeFile.content} height="430px" theme={oneDark} extensions={editorExtensions} onChange={updateActiveFile} basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true, highlightActiveLineGutter: true, autocompletion: true, bracketMatching: true, closeBrackets: true }} /> </div> : <div className="studio-no-files-state">لا توجد ملفات تطابق المجلد أو البحث الحالي. أضف ملفًا أو غيّر التصفية.</div>}
             <div className="studio-diagnostics" role="status"><div className="studio-diagnostics-head"><strong>فحص الكود المبدئي</strong><span className={diagnostics.some(item => item.severity === 'error') ? 'has-errors' : diagnostics.some(item => item.severity === 'warning') ? 'has-warnings' : diagnostics.some(item => item.severity === 'info') ? 'has-info' : 'is-clean'}>{diagnostics.some(item => item.severity === 'error') ? 'يوجد خطأ' : diagnostics.some(item => item.severity === 'warning') ? 'يحتاج مراجعة' : diagnostics.some(item => item.severity === 'info') ? 'فحص محدود' : 'لا توجد أخطاء ظاهرة'}</span></div>{diagnostics.map((item, index) => <p className={'studio-diagnostic-item ' + item.severity} key={index}>{item.message}</p>)}<small>الفحص المبدئي لا يغني عن تشغيل البرنامج أو المترجم الحقيقي.</small></div>
             <div className="studio-output"><div className="studio-output-head"><div><Code2 size={16} /><strong>منطقة التشغيل</strong><span className="studio-output-state">Sandbox</span>{previewTime !== null && <span className="studio-render-time">العارض: {previewTime} ms</span>}</div><div className="studio-output-tabs"><button type="button" className={activeTab === 'console' ? 'active' : ''} onClick={() => setActiveTab('console')}>Console</button><button type="button" className={activeTab === 'preview' ? 'active' : ''} onClick={() => setActiveTab('preview')}>Preview</button><button type="button" onClick={() => { setOutput('تم مسح المخرجات.'); setPreviewDocument('') }}><Trash2 size={12} /></button></div></div>
               {activeTab === 'console' && <pre className="studio-console" dir="ltr">{output}</pre>}<iframe ref={frameRef} className="studio-preview" style={{ display: activeTab === 'preview' ? undefined : 'none' }} title="معاينة المشروع داخل بيئة معزولة" sandbox="allow-scripts" referrerPolicy="no-referrer" onLoad={() => { if (previewStartedAt.current !== null) { setPreviewTime(Math.max(0, Math.round(performance.now() - previewStartedAt.current))); previewStartedAt.current = null } }} srcDoc={previewDocument || '<!doctype html><html><body style="background:#0b1725;color:#dcece8;font:14px system-ui;padding:20px">اضغط تشغيل / معاينة لعرض مشروعك.</body></html>'} />
@@ -398,6 +434,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
         </div>
       </div>
       {showNewProject && <div className="studio-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setShowNewProject(false) }}><form className="studio-modal" onSubmit={createProject}><div className="studio-modal-head"><div><span className="section-kicker">NEW PROJECT</span><h2>إنشاء مشروع جديد</h2></div><button type="button" onClick={() => setShowNewProject(false)} aria-label="إغلاق"><X size={18} /></button></div><label>اسم المشروع<input autoFocus value={newProjectName} onChange={event => setNewProjectName(event.target.value)} maxLength={80} placeholder="مثال: أول تطبيق ويب" required /></label><label>لغة المشروع<select value={language} onChange={event => setLanguage(event.target.value)}>{supportedLanguages.map(item => <option key={item}>{item}</option>)}</select></label><div className="studio-modal-actions"><button type="button" className="studio-tool-button" onClick={() => setShowNewProject(false)}>إلغاء</button><button type="submit" className="studio-run-button"><FolderPlus size={15} /> إنشاء المشروع</button></div></form></div>}
+      {showFolderForm && activeProject && <div className="studio-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setShowFolderForm(false) }}><form className="studio-modal" onSubmit={createFolder}><div className="studio-modal-head"><div><span className="section-kicker">PROJECT FOLDER</span><h2>إنشاء مجلد</h2></div><button type="button" onClick={() => setShowFolderForm(false)} aria-label="إغلاق"><X size={18}/></button></div><label>اسم المجلد<input autoFocus value={newFolderName} onChange={event => setNewFolderName(event.target.value)} maxLength={40} placeholder="مثال: components" required /></label><div className="studio-modal-actions"><button type="button" className="studio-tool-button" onClick={() => setShowFolderForm(false)}>إلغاء</button><button type="submit" className="studio-run-button"><FolderPlus size={15}/> إنشاء المجلد</button></div></form></div>}
       {showFileForm && activeProject && <div className="studio-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setShowFileForm(false) }}><form className="studio-modal" onSubmit={addFile}><div className="studio-modal-head"><div><span className="section-kicker">PROJECT FILE</span><h2>إضافة ملف</h2></div><button type="button" onClick={() => setShowFileForm(false)} aria-label="إغلاق"><X size={18} /></button></div><label>اسم الملف<input autoFocus value={newFileName} onChange={event => setNewFileName(event.target.value)} maxLength={100} placeholder="مثال: utils.js" required /></label><div className="studio-modal-actions"><button type="button" className="studio-tool-button" onClick={() => setShowFileForm(false)}>إلغاء</button><button type="submit" className="studio-run-button"><FilePlus2 size={15} /> إضافة</button></div></form></div>}
       {notice && <div className="studio-toast" role="status"><span>{notice}</span><button type="button" onClick={() => setNotice('')} aria-label="إغلاق"><X size={14} /></button></div>}
       <div className="studio-save-hint"><Check size={13} /> حفظ تلقائي على هذا الجهاز · لا توجد مزامنة سحابية</div>

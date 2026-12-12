@@ -199,3 +199,5 @@
 }
 
 
+
+.studio-folderbar{display:flex;align-items:center;gap:6px;min-height:42px;padding:6px 9px;border-bottom:1px solid rgba(153,184,207,.12);background:rgba(7,17,29,.72);overflow-x:auto}.studio-folderbar>button{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;padding:6px 9px;border:1px solid transparent;border-radius:7px;color:#879eae;background:transparent;font-size:8px}.studio-folderbar>button.active{border-color:rgba(121,234,213,.22);color:#a1ebdc;background:rgba(46,107,99,.2)}.studio-folderbar>button.studio-folder-create{border-color:rgba(153,184,207,.13);color:#b9ccd5;background:#13283c}.studio-folderbar input{width:130px;min-width:100px;min-height:28px;margin-right:auto;padding:5px 8px;border:1px solid rgba(153,184,207,.13);border-radius:7px;outline:0;color:#cbdce2;background:#091827;font-size:8px}.studio-no-files{padding:10px;color:#8298a8;font-size:8px;white-space:nowrap}.studio-no-files-state{display:grid;place-items:center;min-height:220px;padding:20px;color:#8ea5b3;background:#0a1725;font-size:10px;text-align:center;line-height:1.9}
