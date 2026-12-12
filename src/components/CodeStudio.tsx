@@ -311,6 +311,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
   }
 
   const runJavaScriptSandbox = (sourceCode: string, label: string) => {
+    const policyMeta = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none';">`
     const workerSource = [
       'const format = value => { try { return typeof value === "string" ? value : JSON.stringify(value) ?? String(value) } catch { return String(value) } };',
       'const emit = (level, values) => self.postMessage({ type: "log", value: level + values.map(format).join(" ") });',
@@ -450,6 +451,10 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
             return message
           })
           setOutput('TYPESCRIPT SYNTAX ERROR\\n' + details.join('\\n'))
+          return
+        }
+        if (/^\\s*(?:import|export)\\s/m.test(result.outputText)) {
+          setOutput('تشغيل TypeScript الحالي مخصص لملف واحد، ولا يدعم وحدات import/export متعددة الملفات بعد.')
           return
         }
         runJavaScriptSandbox(result.outputText, 'TypeScript')
