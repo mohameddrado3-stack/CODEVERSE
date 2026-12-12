@@ -44,7 +44,7 @@ const readExamHistory = (): ExamAttempt[] => {
       typeof item.score === 'number' && Number.isInteger(item.score) && item.score >= 0 &&
       typeof item.total === 'number' && Number.isInteger(item.total) && item.total > 0 &&
       item.score <= item.total && typeof item.completedAt === 'number' && Number.isFinite(item.completedAt) &&
-      (!('wrongQuestionIds' in item) || (Array.isArray(item.wrongQuestionIds) && item.wrongQuestionIds.every(id => typeof id === 'string')))
+      (!('wrongQuestionIds' in item) || (Array.isArray(item.wrongQuestionIds) && item.wrongQuestionIds.every((id: unknown) => typeof id === 'string')))
     ).slice(0, 100)
   } catch { return [] }
 }
@@ -604,7 +604,7 @@ function App() {
         'score' in item && typeof item.score === 'number' && Number.isInteger(item.score) && item.score >= 0 &&
         'total' in item && typeof item.total === 'number' && Number.isInteger(item.total) && item.total > 0 && item.score <= item.total &&
         'completedAt' in item && typeof item.completedAt === 'number' && Number.isFinite(item.completedAt) &&
-        (!('wrongQuestionIds' in item) || (Array.isArray(item.wrongQuestionIds) && item.wrongQuestionIds.every(id => typeof id === 'string'))),
+        (!('wrongQuestionIds' in item) || (Array.isArray(item.wrongQuestionIds) && item.wrongQuestionIds.every((id: unknown) => typeof id === 'string'))),
       ).slice(0, 100)
       const importedActivityDays = backup.version === 5
         ? Array.from(new Set((backup.activityDays as unknown[]).filter((item): item is string => typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item)))).slice(-365)
