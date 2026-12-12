@@ -2319,6 +2319,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .book-empty-state > p { max-width: 560px; margin: 0; color: var(--muted); line-height: 1.8; font-size: 12px; }
 .book-fallback-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 9px; }
 .book-fallback-actions a { text-decoration: none; }
+.book-file-import { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+.book-file-import input { display: none; }
 .book-viewer-content { display: grid; gap: 12px; min-width: 0; }
 .book-file-bar { justify-content: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #101b2a; }
 .book-file-bar > span { display: inline-flex; align-items: center; gap: 7px; color: #c8d6e5; font-size: 12px; }
