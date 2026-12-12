@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Capacitor } from '@capacitor/core'
-import { languageCourses } from './data/full-curriculum'
-import { courseLibraryById } from './data/course-library'
-import { assessmentQuestions, type AssessmentQuestion } from './data/full-assessment-bank'
+import type { LanguageCourse } from './data/language-curriculum'
+import type { CourseLibraryEntry } from './data/course-library'
+import type { AssessmentQuestion } from './data/assessment-bank'
+import type { GlossaryItem } from './data/technical-glossary'
 import type { LocalProfile } from './components/LocalProfileDialog'
 const CodeStudio = lazy(() => import('./components/CodeStudio'))
 const BaccalaureateAcademy = lazy(() => import('./components/BaccalaureateAcademy'))
@@ -11,7 +12,6 @@ const CyberLab = lazy(() => import('./components/CyberLab'))
 const DeveloperTools = lazy(() => import('./components/DeveloperTools'))
 const SkillTree = lazy(() => import('./components/SkillTree'))
 const LocalProfileDialog = lazy(() => import('./components/LocalProfileDialog'))
-import { technicalGlossary as libraryItems } from './data/technical-glossary'
 import type { ExamAttempt } from './components/ProgressCenter'
 const ProgressCenter = lazy(() => import('./components/ProgressCenter'))
 import {
@@ -38,7 +38,7 @@ const readExamHistory = (): ExamAttempt[] => {
     const value: unknown = JSON.parse(localStorage.getItem('codeverse-exam-history-v1') ?? '[]')
     if (!Array.isArray(value)) return []
     return value.filter((item): item is ExamAttempt => !!item && typeof item === 'object' &&
-      typeof item.id === 'string' && typeof item.courseId === 'string' && (item.courseId === 'all' || languageCourses.some(course => course.id === item.courseId)) &&
+      typeof item.id === 'string' && typeof item.courseId === 'string' && item.courseId.length > 0 &&
       typeof item.score === 'number' && Number.isInteger(item.score) && item.score >= 0 &&
       typeof item.total === 'number' && Number.isInteger(item.total) && item.total > 0 &&
       item.score <= item.total && typeof item.completedAt === 'number' && Number.isFinite(item.completedAt)
@@ -109,8 +109,8 @@ const readRecentQuestionIds = (): string[] => {
   }
 }
 
-const createExam = (courseId: string, recentIds: string[] = []): AssessmentQuestion[] => {
-  const pool = courseId === 'all' ? assessmentQuestions : assessmentQuestions.filter((question) => question.courseId === courseId)
+const createExam = (questions: AssessmentQuestion[], courseId: string, recentIds: string[] = []): AssessmentQuestion[] => {
+  const pool = courseId === 'all' ? questions : questions.filter((question) => question.courseId === courseId)
   const required = Math.min(10, pool.length)
   const unseen = pool.filter(question => !recentIds.includes(question.id))
   const source = unseen.length >= required ? unseen : pool
@@ -125,6 +125,15 @@ const createExam = (courseId: string, recentIds: string[] = []): AssessmentQuest
 
 function App() {
   const [activePage, setActivePage] = useState<PageId>('home')
+  const [languageCourses, setLanguageCourses] = useState<LanguageCourse[]>([])
+  const [courseDataReady, setCourseDataReady] = useState(false)
+  const [courseLibraryById, setCourseLibraryById] = useState<Record<string, CourseLibraryEntry>>({})
+  const [courseLibraryReady, setCourseLibraryReady] = useState(false)
+  const [assessmentQuestions, setAssessmentQuestions] = useState<AssessmentQuestion[]>([])
+  const [assessmentReady, setAssessmentReady] = useState(false)
+  const [libraryItems, setLibraryItems] = useState<GlossaryItem[]>([])
+  const [libraryReady, setLibraryReady] = useState(false)
+  const [dataLoadError, setDataLoadError] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
   const [localProfile, setLocalProfile] = useState<LocalProfile | null>(() => readLocalProfile())
   const [profileDialogOpen, setProfileDialogOpen] = useState(() => Capacitor.isNativePlatform() && !readLocalProfile())
@@ -149,7 +158,7 @@ function App() {
   const [questionIndex, setQuestionIndex] = useState(0)
   const [answers, setAnswers] = useState<number[]>([])
   const [examCourse, setExamCourse] = useState('all')
-  const [questions, setQuestions] = useState<AssessmentQuestion[]>(() => createExam('all'))
+  const [questions, setQuestions] = useState<AssessmentQuestion[]>([])
   const [examHistory, setExamHistory] = useState<ExamAttempt[]>(readExamHistory)
   const [activityDays, setActivityDays] = useState<string[]>(readActivityDays)
   const [notes, setNotes] = useState<Note[]>(() => {
@@ -480,7 +489,8 @@ function App() {
         Number.isFinite(item.createdAt),
       ).slice(0, 200)
       const rawProjects = backup.version >= 3 ? backup.projects as unknown[] : []
-      const knownLessonIds = new Set(languageCourses.flatMap((course) => course.lessons.map((lesson) => lesson.id)))
+      const { languageCourses: importCourses } = await import('./data/full-curriculum')
+      const knownLessonIds = new Set(importCourses.flatMap((course) => course.lessons.map((lesson) => lesson.id)))
       const importedProgress = backup.version >= 4
         ? (backup.completedLessons as unknown[]).filter((id): id is string => typeof id === 'string' && knownLessonIds.has(id))
         : []
@@ -488,7 +498,7 @@ function App() {
       const importedAttempts = rawAttempts.filter((item): item is ExamAttempt =>
         !!item && typeof item === 'object' &&
         'id' in item && typeof item.id === 'string' &&
-        'courseId' in item && typeof item.courseId === 'string' && (item.courseId === 'all' || languageCourses.some(course => course.id === item.courseId)) &&
+        'courseId' in item && typeof item.courseId === 'string' && (item.courseId === 'all' || typeof item.courseId === 'string') &&
         'score' in item && typeof item.score === 'number' && Number.isInteger(item.score) && item.score >= 0 &&
         'total' in item && typeof item.total === 'number' && Number.isInteger(item.total) && item.total > 0 && item.score <= item.total &&
         'completedAt' in item && typeof item.completedAt === 'number' && Number.isFinite(item.completedAt),
@@ -556,7 +566,8 @@ function App() {
   const startExam = (courseId = examCourse) => {
     setExamCourse(courseId)
     const recentIds = readRecentQuestionIds()
-    const nextQuestions = createExam(courseId, recentIds)
+    if (!assessmentReady || assessmentQuestions.length === 0) { setDataLoadError('بنك الأسئلة لم يكتمل تحميله بعد. أعد فتح قسم الاختبارات.'); return }
+    const nextQuestions = createExam(assessmentQuestions, courseId, recentIds)
     setQuestions(nextQuestions)
     try {
       localStorage.setItem(RECENT_QUESTION_IDS_KEY, JSON.stringify([...recentIds, ...nextQuestions.map(question => question.id)].slice(-30)))
