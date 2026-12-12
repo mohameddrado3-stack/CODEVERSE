@@ -102,3 +102,14 @@
 @media(prefers-reduced-motion:reduce) {
   .skill-tree-progress span { transition:none; }
 }
+
+.cyber-hub-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:15px; }
+.cyber-hub-tabs button { display:grid; grid-template-columns:22px minmax(0,1fr); grid-template-rows:auto auto; align-items:center; column-gap:9px; row-gap:3px; min-height:58px; padding:10px 13px; border:1px solid var(--line); border-radius:11px; background:rgba(7,16,27,.48); color:var(--text); text-align:right; cursor:pointer; }
+.cyber-hub-tabs button > svg { grid-row:1/3; color:var(--muted); }
+.cyber-hub-tabs button > span { font-size:11px; font-weight:700; }
+.cyber-hub-tabs button > small { color:var(--muted); font-size:8px; }
+.cyber-hub-tabs button.active { border-color:rgba(117,215,194,.42); background:rgba(71,177,160,.1); }
+.cyber-hub-tabs button.active > svg,.cyber-hub-tabs button.active > span { color:#9be5d4; }
+@media(max-width:620px) {
+  .cyber-hub-tabs { grid-template-columns:1fr; }
+}

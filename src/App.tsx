@@ -18,7 +18,7 @@ const ProgressCenter = lazy(() => import('./components/ProgressCenter'))
 import {
   Activity, ArrowLeft, ArrowUpLeft, BookOpen, Bot, Braces,
   Check, ChevronLeft, Code2, Compass, Copy, Cpu, FileJson, GraduationCap,
-  Layers3, LockKeyhole, Menu, Network, RotateCcw, Save, Search,
+  Layers3, LockKeyhole, Menu, RotateCcw, Save, Search,
   ShieldCheck, Sparkles, Terminal, Trash2, Trophy, Wrench, X, Moon, Sun, UserRound,
 } from 'lucide-react'
 
@@ -954,14 +954,8 @@ function App() {
 
           {activePage === 'cyber' && (
             <section className="content-page">
-              <div className="page-heading"><span className="section-kicker">CYBER SECURITY</span><h1>الأمن السيبراني<span>.</span></h1><p>تعلم فهم الأنظمة وحمايتها عبر مسارات دفاعية وتدريبات قانونية داخل بيئات تملكها أو لديك تصريح باستخدامها.</p></div>
-              <div className="cyber-grid">
-                <article className="cyber-card"><div className="feature-icon blue"><Network size={22} /></div><h2>أساسيات الشبكات</h2><p>تعرف على IP وDNS وHTTP وTCP وكيف تنتقل البيانات بين الأجهزة.</p><span>مفاهيم تأسيسية</span></article>
-                <article className="cyber-card"><div className="feature-icon mint"><ShieldCheck size={22} /></div><h2>الدفاع وحماية الأنظمة</h2><p>إدارة التحديثات والصلاحيات والمصادقة والنسخ الاحتياطي وتقليل المخاطر.</p><span>دفاع وقائي</span></article>
-                <article className="cyber-card"><div className="feature-icon orange"><Code2 size={22} /></div><h2>أمن تطبيقات الويب</h2><p>افهم التحقق من المدخلات وإدارة الجلسات ومبادئ التطوير الآمن.</p><span>تطوير آمن</span></article>
-                <article className="cyber-card"><div className="feature-icon gold"><Activity size={22} /></div><h2>المراقبة والاستجابة</h2><p>قراءة السجلات، ملاحظة الأنشطة غير المعتادة، وتوثيق الحوادث والتعامل معها.</p><span>استجابة للحوادث</span></article>
-              </div>
-              <div className="info-callout">المختبرات العملية ستعمل على أمثلة محلية أو منصات تدريب مصرح بها. لا توجد أدوات لفحص أهداف خارجية أو تنفيذ هجمات.</div>
+              <div className="page-heading"><span className="section-kicker">CYBER SECURITY</span><h1>الأمن السيبراني<span>.</span></h1><p>منهج دفاعي متدرج يجمع المفاهيم الأساسية والتطبيق الآمن وتحليل الأدلة والاستجابة للحوادث.</p></div>
+              <div className="info-callout">التجارب تعمل على بيانات مصطنعة داخل التطبيق. لا توجد عمليات فحص لأهداف خارجية أو اتصال بأجهزة لا تملكها.</div>
               <Suspense fallback={<RouteLoading />}><CyberLab /></Suspense>
             </section>
           )}
