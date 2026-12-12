@@ -59,7 +59,7 @@ const readRevisions = (): StudioRevision[] => {
     return value.filter((item): item is StudioRevision => !!item && typeof item === 'object' &&
       typeof item.id === 'string' && typeof item.fileId === 'string' &&
       typeof item.content === 'string' && item.content.length <= 200000 &&
-      typeof item.createdAt === 'number' && Number.isFinite(item.createdAt)).slice(0, 150)
+      typeof item.createdAt === 'number' && Number.isFinite(item.createdAt)).slice(0, 20)
   } catch { return [] }
 }
 const safeStyle = (value: string) => value.replace(/<\/style/gi, '<\\/style')
@@ -129,7 +129,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
   }, [projects, activeProjectId])
 
   useEffect(() => {
-    try { localStorage.setItem(REVISION_STORAGE_KEY, JSON.stringify(revisions.slice(0, 150))) }
+    try { localStorage.setItem(REVISION_STORAGE_KEY, JSON.stringify(revisions.slice(0, 20))) }
     catch { setNotice('سجل النسخ ممتلئ. صدّر مشروعك أو احذف نسخًا قديمة.') }
   }, [revisions])
 
@@ -140,7 +140,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
     const timer = window.setTimeout(() => {
       setRevisions(current => {
         if (current.some(item => item.fileId === fileId && item.content === content)) return current
-        return [{ id: makeId(), fileId, content, createdAt: Date.now() }, ...current].slice(0, 150)
+        return [{ id: makeId(), fileId, content, createdAt: Date.now() }, ...current].slice(0, 20)
       })
     }, 20000)
     return () => window.clearTimeout(timer)
@@ -173,7 +173,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
         activeFileId: file.id,
         updatedAt: Date.now(),
       }
-      setProjects(current => [project, ...current].slice(0, 100))
+      setProjects(current => [project, ...current].slice(0, 20))
       setActiveProjectId(project.id)
       setActiveFolder('*')
       setFileSearch('')
@@ -284,7 +284,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
     if (!activeFile) return
     setRevisions(current => {
       if (current[0]?.fileId === activeFile.id && current[0]?.content === activeFile.content) return current
-      return [{ id: makeId(), fileId: activeFile.id, content: activeFile.content, createdAt: Date.now() }, ...current].slice(0, 150)
+      return [{ id: makeId(), fileId: activeFile.id, content: activeFile.content, createdAt: Date.now() }, ...current].slice(0, 20)
     })
     setNotice('تم حفظ نسخة من الملف الحالي.')
   }
@@ -447,8 +447,8 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
         const importedRevisions = data.revisions.filter((item): item is StudioRevision => !!item && typeof item === 'object' &&
           'id' in item && typeof item.id === 'string' && 'fileId' in item && typeof item.fileId === 'string' &&
           files.some(file => file.id === item.fileId) && 'content' in item && typeof item.content === 'string' &&
-          item.content.length <= 200000 && 'createdAt' in item && typeof item.createdAt === 'number' && Number.isFinite(item.createdAt)).slice(0, 100)
-        setRevisions(current => [...importedRevisions, ...current].slice(0, 150))
+          item.content.length <= 200000 && 'createdAt' in item && typeof item.createdAt === 'number' && Number.isFinite(item.createdAt)).slice(0, 20)
+        setRevisions(current => [...importedRevisions, ...current].slice(0, 20))
       }
       setProjects(current => [imported, ...current].slice(0, 100))
       setActiveProjectId(imported.id)
