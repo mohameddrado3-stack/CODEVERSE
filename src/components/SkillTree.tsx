@@ -1,3 +1,4 @@
+import '../styles/cyber-tools.css'
 import { CheckCircle2, Flag, LockKeyhole } from 'lucide-react'
 
 type SkillTreeProps = {

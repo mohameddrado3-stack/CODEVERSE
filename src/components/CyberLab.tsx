@@ -1,3 +1,4 @@
+import '../styles/cyber-tools.css'
 import { useEffect, useMemo, useState } from 'react'
 import { Activity, CheckCircle2, CircleAlert, LockKeyhole, RotateCcw, ShieldCheck, Sparkles } from 'lucide-react'
 

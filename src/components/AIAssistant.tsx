@@ -1,3 +1,4 @@
+import '../styles/ai-assistant.css'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import AssistantFileAttachments, { type AssistantAttachment } from './AssistantFileAttachments'
 import { Bot, Check, CircleAlert, LoaderCircle, MessageSquare, RefreshCw, RotateCcw, Send, ShieldCheck, Sparkles, Wifi, WifiOff } from 'lucide-react'

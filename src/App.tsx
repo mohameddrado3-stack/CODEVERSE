@@ -267,6 +267,11 @@ function App() {
   }, [activePage, courseDataReady, courseOptionsReady, courseLibraryReady, assessmentReady, libraryReady])
 
   useEffect(() => {
+    if (activePage === 'academy') void import('./styles/academy.css')
+    if (activePage === 'challenges') void import('./styles/assessment.css')
+  }, [activePage])
+
+  useEffect(() => {
     document.documentElement.dataset.theme = theme
     const themeColor = document.querySelector('meta[name="theme-color"]')
     themeColor?.setAttribute('content', theme === 'dark' ? '#0b111a' : '#f2f6f8')

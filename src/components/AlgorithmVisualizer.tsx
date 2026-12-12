@@ -1,3 +1,4 @@
+import '../styles/algorithm.css'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, Pause, Play, RotateCcw, StepBack, StepForward } from 'lucide-react'
 

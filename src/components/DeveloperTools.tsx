@@ -1,3 +1,4 @@
+import '../styles/cyber-tools.css'
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { Braces, Check, Copy, Fingerprint, Regex, ShieldCheck, Sparkles, WandSparkles } from 'lucide-react'
 

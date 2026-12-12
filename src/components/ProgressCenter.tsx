@@ -1,3 +1,4 @@
+import '../styles/progress.css'
 import { Award, Flame, Gauge, GraduationCap, Trophy } from 'lucide-react'
 
 export type ExamAttempt = {
