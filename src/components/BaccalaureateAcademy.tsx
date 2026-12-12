@@ -1,7 +1,9 @@
-import { useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { baccalaureateLessons, schoolChapters, type SchoolLesson, type SchoolQuestion } from '../data/baccalaureate-curriculum'
 import { enrichBaccalaureateLessons } from '../data/baccalaureate-curriculum-extensions'
-import { BookOpen, CheckCircle2, ChevronDown, CircleAlert, FileQuestion, GraduationCap, LoaderCircle, RefreshCw, Sparkles } from 'lucide-react'
+import { BookOpen, CheckCircle2, ChevronDown, CircleAlert, FileQuestion, FileText, GraduationCap, LoaderCircle, RefreshCw, Sparkles } from 'lucide-react'
+
+const LocalBookViewer = lazy(() => import('./LocalBookViewer'))
 
 type ExamQuestion = {
   id: string; type: 'mcq' | 'essay'; prompt: string; options?: string[]; answerIndex?: number
@@ -70,7 +72,7 @@ function PracticeQuestion({ question, index }: { question: SchoolQuestion; index
 }
 
 export default function BaccalaureateAcademy() {
-  const [tab, setTab] = useState<'lessons' | 'exam'>('lessons')
+  const [tab, setTab] = useState<'lessons' | 'exam' | 'book'>('lessons')
   const [activeId, setActiveId] = useState('1-1')
   const [search, setSearch] = useState('')
   const [questionsOpen, setQuestionsOpen] = useState(true)
@@ -146,6 +148,7 @@ export default function BaccalaureateAcademy() {
     <div className="bac-tabs" role="tablist" aria-label="أقسام المنهج">
       <button type="button" role="tab" aria-selected={tab === 'lessons'} className={tab === 'lessons' ? 'active' : ''} onClick={() => setTab('lessons')}><BookOpen size={16}/> شرح الدروس والتدريب</button>
       <button type="button" role="tab" aria-selected={tab === 'exam'} className={tab === 'exam' ? 'active' : ''} onClick={() => setTab('exam')}><FileQuestion size={16}/> امتحان تراكمي بالذكاء الاصطناعي</button>
+      <button type="button" role="tab" aria-selected={tab === 'book'} className={tab === 'book' ? 'active' : ''} onClick={() => setTab('book')}><FileText size={16}/> كتاب الوزارة PDF</button>
     </div>
 
     {tab === 'lessons' && <div className="bac-learning-layout">
@@ -172,6 +175,8 @@ export default function BaccalaureateAcademy() {
           <button type="button" className="primary-button" disabled={currentIndex >= lessons.length - 1} onClick={() => selectLesson(lessons[currentIndex + 1].id)}>الدرس التالي</button></div>
       </article>
     </div>}
+
+    {tab === 'book' && <Suspense fallback={<div className="book-empty-state"><LoaderCircle className="ai-spin" size={20}/> جارٍ تحميل قارئ الكتاب...</div>}><LocalBookViewer /></Suspense>}
 
     {tab === 'exam' && <div className="bac-exam-builder">
       <div className="bac-exam-intro"><Sparkles size={22}/><div><h2>كوّن امتحانك التراكمي</h2><p>محتوى الدروس التي تختارها يُرسل إلى النموذج لبناء امتحان جديد. يتم فحص عدد الأسئلة ونوعها وبنية الاختيارات والتصحيح قبل العرض.</p></div></div>
