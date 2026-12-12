@@ -16,14 +16,19 @@ const lessons = enrichBaccalaureateLessons(baccalaureateLessons)
 
 const proxyUrl = ((import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_AI_PROXY_URL ?? 'https://codeverse-ai-proxy.mohameddrado3.workers.dev').trim().replace(/\/+$/, '')
 
-function lessonContext(lesson: SchoolLesson): string {
+function lessonContext(lesson: SchoolLesson, compact = false): string {
+  const shorten = (value: string, limit: number) => value.length > limit ? value.slice(0, limit).trimEnd() + '…' : value
   return [
     'الدرس: ' + lesson.id + ' — ' + lesson.title,
     'الأهداف: ' + lesson.objectives.join(' | '),
-    ...lesson.sections.map((section, index) => 'المحور ' + (index + 1) + ': ' + section.title + '\n' + section.explanation + '\nمثال: ' + section.example),
+    ...lesson.sections.map((section, index) => compact
+      ? 'المحور ' + (index + 1) + ': ' + section.title + '\n' + shorten(section.explanation, 180) + '\nمثال: ' + shorten(section.example, 90)
+      : 'المحور ' + (index + 1) + ': ' + section.title + '\n' + section.explanation + '\nمثال: ' + section.example),
     'المصطلحات: ' + lesson.terms.map(term => term.term + ': ' + term.meaning).join(' | '),
-    'أمثلة محلولة: ' + lesson.workedExamples.map(example => example.title + ': ' + example.case + ' ' + example.reasoning.join('؛ ') + ' ' + example.conclusion).join('\n'),
-    'أخطاء شائعة: ' + lesson.mistakes.join(' | '),
+    'أمثلة محلولة: ' + lesson.workedExamples.map(example => compact
+      ? example.title + ': ' + shorten(example.case, 120) + ' ' + shorten(example.conclusion, 120)
+      : example.title + ': ' + example.case + ' ' + example.reasoning.join('؛ ') + ' ' + example.conclusion).join('\n'),
+    'أخطاء شائعة: ' + lesson.mistakes.map(item => compact ? shorten(item, 100) : item).join(' | '),
   ].join('\n\n')
 }
 
@@ -103,9 +108,15 @@ export default function BaccalaureateAcademy() {
     if (busy) return
     if (!selected.length) { setError('اختر درسًا واحدًا على الأقل.'); return }
     const chosenLessons = lessons.filter(item => selected.includes(item.id))
-    const lessonPayload = chosenLessons.map(item => ({ id: item.id, title: item.title, content: lessonContext(item) }))
-    if (lessonPayload.reduce((sum, item) => sum + item.content.length, 0) > 90000) {
-      setError('المحتوى المختار كبير جدًا لطلب واحد. قلل عدد الدروس إلى مجموعة أصغر.'); return
+    const maxExamContextChars = 70000
+    let lessonPayload = chosenLessons.map(item => ({ id: item.id, title: item.title, content: lessonContext(item) }))
+    let sourceLength = lessonPayload.reduce((sum, item) => sum + item.content.length, 0)
+    if (sourceLength > maxExamContextChars) {
+      lessonPayload = chosenLessons.map(item => ({ id: item.id, title: item.title, content: lessonContext(item, true) }))
+      sourceLength = lessonPayload.reduce((sum, item) => sum + item.content.length, 0)
+    }
+    if (sourceLength > maxExamContextChars) {
+      setError('المحتوى المختار ما زال أكبر من الحد الآمن للطلب. اختر عددًا أقل من الدروس وحاول مرة أخرى.'); return
     }
     setBusy(true); setError(''); setExam(null); setSubmitted(false); setAnswers({}); setEssayDrafts({})
     const controller = new AbortController()
