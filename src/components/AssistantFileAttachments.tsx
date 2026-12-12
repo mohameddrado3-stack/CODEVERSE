@@ -1,6 +1,5 @@
 import { useRef, useState, type ChangeEvent } from 'react'
-import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist/legacy/build/pdf.mjs'
-import pdfWorkerUrl from 'pdfjs-dist/legacy/build/pdf.worker.mjs?url'
+import { loadPdfEngine } from '../utils/pdf-engine'
 import { FileText, LoaderCircle, Paperclip, X } from 'lucide-react'
 
 export type AssistantAttachment = {
@@ -23,10 +22,10 @@ const MAX_FILE_BYTES = 40 * 1024 * 1024
 const MAX_EXTRACTED_CHARS = 30000
 const TEXT_EXTENSIONS = new Set(['txt', 'md', 'markdown', 'json', 'csv', 'tsv', 'html', 'htm', 'css', 'js', 'jsx', 'ts', 'tsx', 'py', 'sql', 'xml', 'yaml', 'yml', 'log', 'java', 'kt', 'c', 'cpp', 'h', 'sh', 'toml', 'ini'])
 
-GlobalWorkerOptions.workerSrc = pdfWorkerUrl
 
 async function readPdf(file: File): Promise<{ text: string; pages: number }> {
   const data = new Uint8Array(await file.arrayBuffer())
+  const { getDocument } = await loadPdfEngine()
   const loadingTask = getDocument({ data, useWorkerFetch: false })
   const pdf = await loadingTask.promise
   try {
