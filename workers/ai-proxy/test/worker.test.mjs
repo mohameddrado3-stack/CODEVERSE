@@ -24,6 +24,7 @@ function makeEnv(options = {}) {
       async run(model, input) {
         calls.ai.push({ model, input })
         if (options.aiError) throw new Error('AI unavailable')
+        if (Array.isArray(options.aiResults) && options.aiResults.length) return options.aiResults.shift()
         return options.aiResult ?? { response: 'Hello from CODEVERSE.' }
       },
     },
@@ -60,28 +61,32 @@ function makeExamBody(count = 10) {
   return { count, lessons: [{ id: '1-1', title: 'IT and society', content: 'Lesson material '.repeat(40) }] }
 }
 
-function makeExamResult(count = 10) {
-  const questions = Array.from({ length: count }, (_, index) => index < count / 2
+function makeExamBatchResult(type, count) {
+  const questions = Array.from({ length: count }, (_, index) => type === 'mcq'
     ? {
-        id: 'mcq-' + index,
-        type: 'mcq',
-        prompt: 'Which statement best explains this lesson concept ' + index + '?',
+        lessonId: '1-1',
+        prompt: 'Which statement best explains the lesson concept ' + index + '?',
         options: ['Option one', 'Option two', 'Option three', 'Option four'],
         answerIndex: 1,
         explanation: 'Option two follows from the supplied lesson content.',
-        level: 'عليا',
+        level: index < Math.ceil(count / 3) ? 'عليا' : 'متوسط',
       }
     : {
-        id: 'essay-' + index,
-        type: 'essay',
-        prompt: 'Analyze this lesson concept and justify your answer ' + index + '.',
+        lessonId: '1-1',
+        prompt: 'Analyze and justify the lesson concept ' + index + ' in a new situation.',
         marks: 6,
-        rubric: ['Define the concept (2 marks).', 'Apply it to the case (2 marks).', 'Justify the conclusion (2 marks).'],
-        explanation: 'The answer should use the lesson evidence and explain the reasoning.',
-        level: 'متوسط',
+        rubric: [
+          { criterion: 'Explain the key concept.', marks: 2 },
+          { criterion: 'Apply it to the situation.', marks: 2 },
+          { criterion: 'Justify the conclusion.', marks: 2 },
+        ],
+        explanation: 'The answer should use lesson evidence and show the reasoning.',
+        level: index < Math.ceil(count / 3) ? 'عليا' : 'متوسط',
+        modelAnswer: 'A concise answer grounded in the lesson material.',
       })
-  return { response: JSON.stringify({ title: 'Cumulative test', questions }) }
+  return { response: JSON.stringify({ questions }) }
 }
+
 
 test('rejects an origin not present in the allowlist before using bindings', async () => {
   const { env, calls } = makeEnv()
@@ -285,18 +290,49 @@ test('rejects unknown assistant modes', async () => {
   assert.equal(calls.ai.length, 0)
 })
 
-test('generates a validated cumulative exam with an exact 50/50 split', async () => {
-  const { env, calls } = makeEnv({ aiResult: makeExamResult(10) })
+test('generates a validated cumulative exam with an exact 50/50 split using two batches', async () => {
+  const { env, calls } = makeEnv({ aiResults: [makeExamBatchResult('mcq', 5), makeExamBatchResult('essay', 5)] })
   const response = await worker.fetch(makeRequest('/exam', { body: JSON.stringify(makeExamBody(10)) }), env)
   assert.equal(response.status, 200)
   const payload = await response.json()
   assert.equal(payload.exam.questions.length, 10)
   assert.equal(payload.exam.questions.filter(question => question.type === 'mcq').length, 5)
   assert.equal(payload.exam.questions.filter(question => question.type === 'essay').length, 5)
-  assert.equal(calls.ai.length, 1)
-  assert.match(calls.ai[0].input.messages[0].content, /assessment writer/)
-  assert.match(calls.ai[0].input.messages[1].content, /Lesson material/)
-  assert.equal(calls.ai[0].input.max_tokens, 3500)
+  assert.equal(calls.ai.length, 2)
+  assert.match(calls.ai[0].input.messages[1].content, /multiple-choice/)
+  assert.match(calls.ai[1].input.messages[1].content, /essay/)
+  assert.equal(payload.exam.questions.filter(question => question.type === 'essay').every(question =>
+    question.rubric.reduce((sum, point) => sum + point.marks, 0) === question.marks), true)
+})
+
+test('generates a 20-question exam using two 10-question batches', async () => {
+  const { env, calls } = makeEnv({ aiResults: [makeExamBatchResult('mcq', 10), makeExamBatchResult('essay', 10)] })
+  const response = await worker.fetch(makeRequest('/exam', { body: JSON.stringify(makeExamBody(20)) }), env)
+  assert.equal(response.status, 200)
+  const payload = await response.json()
+  assert.equal(payload.exam.questions.length, 20)
+  assert.equal(payload.exam.questions.filter(question => question.type === 'mcq').length, 10)
+  assert.equal(payload.exam.questions.filter(question => question.type === 'essay').length, 10)
+  assert.equal(calls.ai.length, 2)
+})
+
+test('retries an invalid question batch once before returning a validated exam', async () => {
+  const invalid = { response: JSON.stringify({ questions: [{ prompt: 'broken' }] }) }
+  const { env, calls } = makeEnv({ aiResults: [invalid, makeExamBatchResult('mcq', 5), makeExamBatchResult('essay', 5)] })
+  const response = await worker.fetch(makeRequest('/exam', { body: JSON.stringify(makeExamBody(10)) }), env)
+  assert.equal(response.status, 200)
+  assert.equal(calls.ai.length, 3)
+})
+
+test('rejects an essay rubric when its allocated marks do not equal the question total', async () => {
+  const invalidEssay = makeExamBatchResult('essay', 5)
+  const parsed = JSON.parse(invalidEssay.response)
+  parsed.questions[0].rubric[0].marks = 1
+  invalidEssay.response = JSON.stringify(parsed)
+  const { env, calls } = makeEnv({ aiResults: [makeExamBatchResult('mcq', 5), invalidEssay, invalidEssay] })
+  const response = await worker.fetch(makeRequest('/exam', { body: JSON.stringify(makeExamBody(10)) }), env)
+  assert.equal(response.status, 502)
+  assert.equal(calls.ai.length, 3)
 })
 
 test('rejects an exam request with an odd or unsupported question count', async () => {
@@ -306,13 +342,13 @@ test('rejects an exam request with an odd or unsupported question count', async 
   assert.equal(calls.ai.length, 0)
 })
 
-test('does not return a partial or structurally invalid AI exam', async () => {
-  const { env, calls } = makeEnv({ aiResult: { response: JSON.stringify({ title: 'Broken', questions: [] }) } })
+test('does not return an exam when a batch remains structurally invalid after retry', async () => {
+  const broken = { response: JSON.stringify({ questions: [] }) }
+  const { env, calls } = makeEnv({ aiResults: [broken, broken] })
   const response = await worker.fetch(makeRequest('/exam', { body: JSON.stringify(makeExamBody(10)) }), env)
   assert.equal(response.status, 502)
-  assert.equal(calls.ai.length, 1)
+  assert.equal(calls.ai.length, 2)
 })
-
 
 test('extracts a final answer from chat-completion response format', async () => {
   const { env } = makeEnv({ aiResult: {
