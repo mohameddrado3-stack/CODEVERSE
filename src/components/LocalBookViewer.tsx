@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { BookOpen, ChevronLeft, ChevronRight, Download, ExternalLink, LoaderCircle, Search, Trash2, Wifi, X } from 'lucide-react'
 import { loadPdfEngine } from '../utils/pdf-engine'
 import { deleteOfflineBook, readOfflineBook, saveOfflineBook } from '../data/offline-book-store'
@@ -38,6 +38,7 @@ export default function LocalBookViewer({ onClose }: Props) {
   const [showLessonJump, setShowLessonJump] = useState(false)
   const [offlineSaved, setOfflineSaved] = useState(false)
   const [savingOffline, setSavingOffline] = useState(false)
+  const [importingBook, setImportingBook] = useState(false)
   const [containerWidth, setContainerWidth] = useState(0)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const pageContainerRef = useRef<HTMLDivElement>(null)
@@ -161,6 +162,35 @@ export default function LocalBookViewer({ onClose }: Props) {
     }
   }
 
+  const importBookFromDevice = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    setImportingBook(true)
+    setError('')
+    try {
+      if (file.size < 5 || file.size > 50 * 1024 * 1024) {
+        throw new Error('حجم الملف غير صالح أو يتجاوز حد التخزين المحلي البالغ 50 MB.')
+      }
+      const bytes = await file.arrayBuffer()
+      const signature = new TextDecoder().decode(new Uint8Array(bytes, 0, 5))
+      if (signature !== '%PDF-') throw new Error('الملف المحدد ليس مستند PDF صالحًا.')
+      const { getDocument } = await loadPdfEngine()
+      const loadingTask = getDocument({ data: new Uint8Array(bytes), isEvalSupported: false })
+      const document = await loadingTask.promise
+      await saveOfflineBook(bytes)
+      setPdfDocument(document)
+      setPageCount(document.numPages)
+      setPage(current => Math.min(Math.max(current, 1), document.numPages))
+      setOfflineSaved(true)
+      setStatus('تم استيراد الكتاب وحفظه محليًا · ' + document.numPages + ' صفحة · يعمل دون اتصال.')
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'تعذر استيراد ملف الكتاب.')
+    } finally {
+      setImportingBook(false)
+    }
+  }
+
   const removeOfflineCopy = async () => {
     try {
       await deleteOfflineBook()
@@ -203,7 +233,7 @@ export default function LocalBookViewer({ onClose }: Props) {
       <div className="local-book-title"><BookOpen size={21}/><div><strong>كتاب البرمجة والذكاء الاصطناعي</strong><small>النسخة الرسمية · الترم الأول · الجزء الأول</small></div></div>
       {onClose && <button type="button" className="bac-inline-button" onClick={onClose}><X size={15}/> إغلاق</button>}
     </header>
-    {!pdfDocument && <div className="book-empty-state"><Wifi size={30}/><h3>الكتاب غير متاح حاليًا</h3><p>يتم جلب صفحات الكتاب مباشرة من مصدره الرسمي داخل قارئ CODEVERSE. لا تحتاج إلى اختيار ملف من جهازك أو رفع أي بيانات.</p>{error && <div className="bac-exam-error" role="alert">{error}</div>}<div className="book-fallback-actions"><button type="button" className="bac-inline-button" onClick={() => { setPdfDocument(null); setLoading(true); setError(''); setLoadAttempt(value => value + 1) }}><LoaderCircle size={14}/> إعادة محاولة تحميل الكتاب</button><a className="bac-inline-button" href={BOOK_URL} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/> فتح ملف PDF الرسمي</a><a className="bac-inline-button" href={OFFICIAL_BOOK_PORTAL_URL} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/> مكتبة الوزارة الرسمية</a></div></div>}
+    {!pdfDocument && <div className="book-empty-state"><Wifi size={30}/><h3>الكتاب غير متاح حاليًا</h3><p>يتم جلب صفحات الكتاب مباشرة من مصدره الرسمي داخل قارئ CODEVERSE. لا تحتاج إلى اختيار ملف من جهازك أو رفع أي بيانات.</p>{error && <div className="bac-exam-error" role="alert">{error}</div>}<div className="book-fallback-actions"><button type="button" className="bac-inline-button" onClick={() => { setPdfDocument(null); setLoading(true); setError(''); setLoadAttempt(value => value + 1) }}><LoaderCircle size={14}/> إعادة محاولة تحميل الكتاب</button><a className="bac-inline-button" href={BOOK_URL} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/> فتح ملف PDF الرسمي</a><a className="bac-inline-button" href={OFFICIAL_BOOK_PORTAL_URL} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/> مكتبة الوزارة الرسمية</a><label className="bac-inline-button book-file-import">{importingBook ? <LoaderCircle size={14} className="ai-spin"/> : <BookOpen size={14}/>} {importingBook ? 'جارٍ استيراد الكتاب...' : 'فتح نسخة PDF من الجهاز'}<input type="file" accept="application/pdf,.pdf" onChange={event => void importBookFromDevice(event)} disabled={importingBook}/></label></div></div>}
     {pdfDocument && <div className="book-viewer-content">
       <div className="book-file-bar"><span><BookOpen size={14}/>كتاب الوزارة الرسمي</span><span>{pageCount} صفحة</span>{offlineSaved ? <button type="button" className="bac-inline-button book-offline-button" onClick={() => void removeOfflineCopy()}><Trash2 size={14}/> إزالة النسخة المحلية</button> : <button type="button" className="bac-inline-button book-offline-button" onClick={() => void downloadBookForOffline()} disabled={savingOffline}>{savingOffline ? <LoaderCircle size={14} className="ai-spin"/> : <Download size={14}/>} {savingOffline ? 'جارٍ حفظ الكتاب...' : 'حفظ للعمل دون إنترنت'}</button>}</div>
       {error && pdfDocument && <div className="bac-exam-error book-offline-error" role="alert">{error}<a href={OFFICIAL_BOOK_PORTAL_URL} target="_blank" rel="noopener noreferrer">مكتبة الوزارة الرسمية</a></div>}
