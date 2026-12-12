@@ -70,10 +70,13 @@ jobs:
               android:height="108dp"
               android:viewportWidth="108"
               android:viewportHeight="108">
-              <path android:fillColor="#172b3b" android:pathData="M18,18h72v72h-72z" />
-              <path android:strokeColor="#56D7C6" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="@android:color/transparent" android:pathData="M43,35L29,54L43,73M65,35L79,54L65,73" />
-              <path android:strokeColor="#F0B86D" android:strokeWidth="4.5" android:strokeLineCap="round" android:fillColor="@android:color/transparent" android:pathData="M54,29L54,79M44,54L64,54" />
-              <path android:fillColor="#F0B86D" android:pathData="M54,19L58,28L67,32L58,36L54,45L50,36L41,32L50,28Z" />
+              <path android:fillColor="#10263A" android:pathData="M54,8L94,31L94,77L54,100L14,77L14,31Z" />
+              <path android:fillColor="#17394B" android:strokeColor="#56E0CE" android:strokeWidth="3" android:pathData="M54,17L85,35L85,73L54,91L23,73L23,35Z" />
+              <path android:fillColor="#244C5D" android:strokeColor="#C8FFF4" android:strokeWidth="2.2" android:pathData="M54,17L85,35L54,53L23,35Z" />
+              <path android:fillColor="#102D3E" android:strokeColor="#56E0CE" android:strokeWidth="2.2" android:pathData="M23,35L54,53L54,91L23,73Z" />
+              <path android:fillColor="#16384A" android:strokeColor="#56E0CE" android:strokeWidth="2.2" android:pathData="M85,35L54,53L54,91L85,73Z" />
+              <path android:fillColor="#091725" android:strokeColor="#F4C77E" android:strokeWidth="2.5" android:pathData="M54,37L68,45L68,61L54,69L40,61L40,45Z" />
+              <path android:fillColor="@android:color/transparent" android:strokeColor="#E9FFF9" android:strokeWidth="2" android:pathData="M47,48L54,44L61,48L61,57L54,61L47,57Z" />
           </vector>
           EOF
           cat > android/app/src/main/res/values/codeverse_icon_colors.xml <<'EOF'
