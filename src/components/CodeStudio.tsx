@@ -321,8 +321,8 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
       sourceCode,
       'self.postMessage({ type: "done" });',
       '} catch (error) { self.postMessage({ type: "error", value: error && error.name ? error.name + ": " + error.message : String(error) }); } })();',
-    ].join('\n')
-    const safeWorkerSource = JSON.stringify(workerSource).replace(/</g, '\\u003c')
+    ].join(String.fromCharCode(10))
+    const safeWorkerSource = JSON.stringify(workerSource).replace(/</g, String.fromCharCode(92) + 'u003c')
     const runnerScript =
       'const out=document.getElementById("output");' +
       'const send=(value)=>parent.postMessage({type:"codeverse-console",value:String(value)},"*");' +
@@ -335,8 +335,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
       'worker.onmessage=(event)=>{const data=event.data||{};if(data.type==="log"){send(data.value);}else if(data.type==="done"){out.textContent="Execution finished. Short asynchronous tasks may still complete.";settleTimer=setTimeout(finish,700);}else if(data.type==="error"){out.textContent=String(data.value||"Execution error.");send(data.value||"Execution error.");finish();}};' +
       'worker.onerror=(event)=>{out.textContent="Worker error: "+event.message;send("Worker error: "+event.message);finish();};'
     const documentHtml = '<!doctype html><html><head><meta charset="UTF-8">' + policyMeta + '</head><body style="margin:0;padding:16px;background:#081320;color:#dcece8;font:14px monospace"><pre id="output">Running in a timed worker...</pre><script>' +
-      runnerScript +
-      '<\\/script></body></html>'
+      runnerScript + '<' + '/script></body></html>'
     setOutput(label === 'TypeScript' ? 'يتم تشغيل TypeScript بعد تحويله محليًا. فحص الأنواع الكامل غير مشمول في هذا التشغيل.' : 'جاري تنفيذ JavaScript داخل Worker بمهلة أمان...')
     previewStartedAt.current = performance.now()
     setPreviewTime(null)
@@ -443,17 +442,21 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
         const errors = (result.diagnostics ?? []).filter(item => item.category === ts.DiagnosticCategory.Error)
         if (errors.length) {
           const details = errors.slice(0, 8).map(item => {
-            const message = ts.flattenDiagnosticMessageText(item.messageText, '\\n')
+            const message = ts.flattenDiagnosticMessageText(item.messageText, String.fromCharCode(10))
             if (item.file && item.start !== undefined) {
               const location = item.file.getLineAndCharacterOfPosition(item.start)
               return 'سطر ' + (location.line + 1) + ': ' + message
             }
             return message
           })
-          setOutput('TYPESCRIPT SYNTAX ERROR\\n' + details.join('\\n'))
+          setOutput('TYPESCRIPT SYNTAX ERROR' + String.fromCharCode(10) + details.join(String.fromCharCode(10)))
           return
         }
-        if (/^\\s*(?:import|export)\\s/m.test(result.outputText)) {
+        const hasModuleSyntax = result.outputText.split(String.fromCharCode(10)).some(line => {
+          const trimmed = line.trimStart()
+          return ['import ', 'import\\t', 'import{', 'import(', 'export ', 'export{'].some(prefix => trimmed.startsWith(prefix))
+        })
+        if (hasModuleSyntax) {
           setOutput('تشغيل TypeScript الحالي مخصص لملف واحد، ولا يدعم وحدات import/export متعددة الملفات بعد.')
           return
         }
