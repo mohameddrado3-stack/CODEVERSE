@@ -297,6 +297,30 @@ test('redirects clearly unrelated questions back to CODEVERSE without invoking A
   assert.equal(calls.ai.length, 0)
 })
 
+test('redirects unrelated lifestyle, entertainment, food, and sports prompts without invoking AI', async t => {
+  const prompts = [
+    'Recommend a movie for tonight.',
+    'What should I cook for dinner?',
+    'Who won the football match yesterday?',
+    'Tell me a joke.',
+    'اكتبلي قصيدة عن البحر.',
+    'رشحلي مطعم كويس في القاهرة.',
+    'احكيلي نكتة.',
+    'مين كسب ماتش الأهلي؟',
+  ]
+  for (const prompt of prompts) {
+    await t.test(prompt, async () => {
+      const { env, calls } = makeEnv()
+      const response = await worker.fetch(makeRequest('/chat', {
+        body: JSON.stringify({ messages: [{ role: 'user', content: prompt }] }),
+      }), env)
+      assert.equal(response.status, 200)
+      assert.match((await response.json()).response, /CODEVERSE/i)
+      assert.equal(calls.ai.length, 0)
+    })
+  }
+})
+
 test('answers creator questions deterministically with Mohamed Samir', async () => {
   const { env, calls } = makeEnv()
   const response = await worker.fetch(makeRequest('/chat', {
