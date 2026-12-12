@@ -5,6 +5,7 @@ import type { CourseLibraryEntry } from './data/course-library'
 import type { AssessmentQuestion } from './data/assessment-bank'
 import type { GlossaryItem } from './data/technical-glossary'
 import type { LocalProfile } from './components/LocalProfileDialog'
+import { CURRICULUM_STATS, loadCourseDirectory } from './data/course-directory'
 const CodeStudio = lazy(() => import('./components/CodeStudio'))
 const BaccalaureateAcademy = lazy(() => import('./components/BaccalaureateAcademy'))
 const AIAssistant = lazy(() => import('./components/AIAssistant'))
@@ -137,6 +138,8 @@ const createExam = (questions: AssessmentQuestion[], courseId: string, recentIds
 function App() {
   const [activePage, setActivePage] = useState<PageId>('home')
   const [languageCourses, setLanguageCourses] = useState<LanguageCourse[]>([])
+  const [courseOptions, setCourseOptions] = useState<Array<{ id: string; name: string }>>([])
+  const [courseOptionsReady, setCourseOptionsReady] = useState(false)
   const [courseDataLoading, setCourseDataLoading] = useState(false)
   const [courseLibraryLoading, setCourseLibraryLoading] = useState(false)
   const [assessmentLoading, setAssessmentLoading] = useState(false)
@@ -214,13 +217,20 @@ function App() {
     const load = async () => {
       setDataLoadError('')
       const jobs: Promise<void>[] = []
-      if ((activePage === 'home' || activePage === 'academy' || activePage === 'challenges') && !courseDataReady) {
+      if (activePage === 'academy' && !courseDataReady) {
         setCourseDataLoading(true)
         jobs.push(loadLanguageCourses().then(data => {
           if (active) { setLanguageCourses(data); setCourseDataReady(true) }
         }).catch(() => {
           if (active) setDataLoadError('تعذر تحميل مسارات التعلم. تحقق من مساحة التخزين ثم أعد فتح القسم.')
         }).finally(() => { if (active) setCourseDataLoading(false) }))
+      }
+      if (activePage === 'challenges' && !courseOptionsReady) {
+        jobs.push(loadCourseDirectory().then(data => {
+          if (active) { setCourseOptions(data); setCourseOptionsReady(true) }
+        }).catch(() => {
+          if (active) setDataLoadError('تعذر تحميل قائمة المسارات. أعد فتح قسم الاختبارات.')
+        }))
       }
       if (activePage === 'academy' && !courseLibraryReady) {
         setCourseLibraryLoading(true)
@@ -254,7 +264,7 @@ function App() {
     }
     void load()
     return () => { active = false }
-  }, [activePage, courseDataReady, courseLibraryReady, assessmentReady, libraryReady])
+  }, [activePage, courseDataReady, courseOptionsReady, courseLibraryReady, assessmentReady, libraryReady])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -747,12 +757,12 @@ function App() {
               <section className="quick-stats" aria-label="ملخص مساحة العمل">
                 <article className="stat-card">
                   <span className="stat-icon mint"><GraduationCap size={18} /></span>
-                  <div><strong>{courseDataReady ? languageCourses.length : '…'}</strong><span>مسار برمجي</span></div>
+                  <div><strong>{CURRICULUM_STATS.tracks}</strong><span>مسار برمجي</span></div>
                   <small>تعلّم منظّم</small>
                 </article>
                 <article className="stat-card">
                   <span className="stat-icon blue"><BookOpen size={18} /></span>
-                  <div><strong>{courseDataReady ? languageCourses.reduce((total, course) => total + course.lessons.length, 0) : '…'}</strong><span>درس متاح</span></div>
+                  <div><strong>{CURRICULUM_STATS.authoredLessons}</strong><span>درس متاح</span></div>
                   <small>محتوى تأسيسي</small>
                 </article>
                 <article className="stat-card">
@@ -977,9 +987,9 @@ function App() {
               {dataLoadError && <div className="bac-exam-error" role="alert">{dataLoadError}</div>}
               <div className="exam-controls">
                 <label>المادة / اللغة
-                  <select value={examCourse} onChange={(event) => startExam(event.target.value)} disabled={!assessmentReady}>
+                  <select value={examCourse} onChange={(event) => startExam(event.target.value)} disabled={!assessmentReady || !courseOptionsReady}>
                     <option value="all">اختبار شامل من كل اللغات</option>
-                    {languageCourses.map((course) => <option key={course.id} value={course.id}>{course.name}</option>)}
+                    {courseOptions.map((course) => <option key={course.id} value={course.id}>{course.name}</option>)}
                   </select>
                 </label>
                 <div><strong>{assessmentReady ? assessmentQuestions.length : '…'}</strong><span>سؤالًا في بنك الأسئلة</span></div>

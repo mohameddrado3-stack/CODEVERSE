@@ -1,7 +1,9 @@
-import { useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { Braces, Check, Copy, Fingerprint, Regex, ShieldCheck, Sparkles, WandSparkles } from 'lucide-react'
 
 type RegexMatch = { text: string; index: number; groups: string[] }
+
+const AlgorithmVisualizer = lazy(() => import('./AlgorithmVisualizer'))
 
 function encodeBase64(value: string): string {
   const bytes = new TextEncoder().encode(value)
@@ -30,6 +32,7 @@ export default function DeveloperTools() {
   const [base64Error, setBase64Error] = useState('')
   const [copyState, setCopyState] = useState('')
   const [uuid, setUuid] = useState('')
+  const [showVisualizer, setShowVisualizer] = useState(false)
   const [mode, setMode] = useState<'encode' | 'decode'>('encode')
   const canCopy = useMemo(() => Boolean(base64Result || uuid), [base64Result, uuid])
 
@@ -137,6 +140,16 @@ export default function DeveloperTools() {
           {uuid && <div className="developer-tool-result"><code dir="ltr">{uuid}</code><button type="button" className="copy-button" onClick={() => copyValue(uuid)}><Copy size={13} /> {copyState || 'Copy UUID'}</button></div>}
         </article>
       </div>
+      <div className="algorithm-visualizer-launch">
+        <button type="button" className="secondary-button" aria-expanded={showVisualizer} onClick={() => setShowVisualizer(value => !value)}>
+          {showVisualizer ? 'إخفاء مصوّر الخوارزميات' : 'فتح مصوّر الخوارزميات'}
+        </button>
+      </div>
+      {showVisualizer && (
+        <Suspense fallback={<div className="route-loading" role="status">جارٍ تحميل مصوّر الخوارزميات...</div>}>
+          <AlgorithmVisualizer />
+        </Suspense>
+      )}
       {canCopy && <p className="developer-tools-foot"><Check size={13} /> نتائج الأدوات تبقى داخل الصفحة ولا تُحفظ تلقائيًا.</p>}
     </section>
   )
