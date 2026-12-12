@@ -33,6 +33,7 @@ type ExamQuestion = {
   answerIndex?: number
   explanation: string
   level: 'أساسي' | 'متوسط' | 'عليا'
+  lessonId?: string
   marks?: number
   rubric?: Array<{ criterion: string; marks: number }>
   modelAnswer?: string
@@ -113,6 +114,7 @@ const parseRequestBody = (rawBody: string): Record<string, unknown> | Response =
 const getModelResponse = (result: unknown): string => {
   if (!result || typeof result !== 'object') return ''
   if ('response' in result && typeof result.response === 'string' && result.response.trim()) return result.response
+  if ('response' in result && result.response && typeof result.response === 'object') return JSON.stringify(result.response)
   if ('choices' in result && Array.isArray(result.choices)) {
     const first = result.choices[0]
     if (first && typeof first === 'object' && 'message' in first &&
@@ -153,7 +155,8 @@ const validateQuestionBatch = (
       !explanation || explanation.length > 1800 ||
       (level !== 'أساسي' && level !== 'متوسط' && level !== 'عليا')) return null
     prompts.add(normalizedPrompt)
-    const lessonId = typeof item.lessonId === 'string' && allowedLessonIds.has(item.lessonId) ? item.lessonId : undefined
+    if (item.lessonId !== undefined && (typeof item.lessonId !== 'string' || !allowedLessonIds.has(item.lessonId))) return null
+    const lessonId = typeof item.lessonId === 'string' ? item.lessonId : undefined
     if (expectedType === 'mcq') {
       if (!Array.isArray(item.options) || item.options.length !== 4 ||
         item.options.some(option => typeof option !== 'string' || !option.trim() || option.length > 600) ||
@@ -184,6 +187,7 @@ const validateQuestionBatch = (
       })
     }
   }
+  if (questions.filter(question => question.level === 'عليا').length < Math.ceil(expectedCount / 3)) return null
   return questions
 }
 
