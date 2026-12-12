@@ -1,6 +1,6 @@
 import '../styles/build-labs.css'
 import { useEffect, useState } from 'react'
-import { Activity, AlertTriangle, ArrowRight, Cable, Check, CheckCircle2, Code2, Download, FileSearch, GitBranch, GitCommit, GitMerge, HardDrive, Network, Play, Plus, RotateCcw, ShieldCheck, Terminal } from 'lucide-react'
+import { Activity, AlertTriangle, ArrowRight, Cable, Check, Code2, Download, FileSearch, GitBranch, GitCommit, GitMerge, HardDrive, Network, Play, Plus, RotateCcw, ShieldCheck, Terminal } from 'lucide-react'
 
 type Tab='sandbox'|'projects'|'debugger'|'git'|'network'|'forensics'
 type NetworkNode={id:string;label:string;kind:'computer'|'router'|'switch'|'server';ip:string}
