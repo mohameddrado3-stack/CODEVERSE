@@ -84,6 +84,16 @@ const sections = [
 ]
 
 
+let languageCoursesPromise: Promise<LanguageCourse[]> | null = null
+let courseLibraryPromise: Promise<Record<string, CourseLibraryEntry>> | null = null
+let assessmentBankPromise: Promise<AssessmentQuestion[]> | null = null
+let glossaryPromise: Promise<GlossaryItem[]> | null = null
+
+const loadLanguageCourses = () => languageCoursesPromise ??= import('./data/full-curriculum').then(module => module.languageCourses)
+const loadCourseLibrary = () => courseLibraryPromise ??= import('./data/course-library').then(module => module.courseLibraryById)
+const loadAssessmentBank = () => assessmentBankPromise ??= import('./data/full-assessment-bank').then(module => module.assessmentQuestions)
+const loadGlossary = () => glossaryPromise ??= import('./data/technical-glossary').then(module => module.technicalGlossary)
+
 const LOCAL_PROFILE_KEY = 'codeverse-local-profile-v1'
 
 const readLocalProfile = (): LocalProfile | null => {
@@ -126,6 +136,10 @@ const createExam = (questions: AssessmentQuestion[], courseId: string, recentIds
 function App() {
   const [activePage, setActivePage] = useState<PageId>('home')
   const [languageCourses, setLanguageCourses] = useState<LanguageCourse[]>([])
+  const [courseDataLoading, setCourseDataLoading] = useState(false)
+  const [courseLibraryLoading, setCourseLibraryLoading] = useState(false)
+  const [assessmentLoading, setAssessmentLoading] = useState(false)
+  const [libraryLoading, setLibraryLoading] = useState(false)
   const [courseDataReady, setCourseDataReady] = useState(false)
   const [courseLibraryById, setCourseLibraryById] = useState<Record<string, CourseLibraryEntry>>({})
   const [courseLibraryReady, setCourseLibraryReady] = useState(false)
@@ -193,6 +207,53 @@ function App() {
   const [projectStack, setProjectStack] = useState('')
   const [projectDescription, setProjectDescription] = useState('')
   const [backupMessage, setBackupMessage] = useState('')
+
+  useEffect(() => {
+    let active = true
+    const load = async () => {
+      setDataLoadError('')
+      const jobs: Promise<void>[] = []
+      if ((activePage === 'home' || activePage === 'academy' || activePage === 'challenges') && !courseDataReady) {
+        setCourseDataLoading(true)
+        jobs.push(loadLanguageCourses().then(data => {
+          if (active) { setLanguageCourses(data); setCourseDataReady(true) }
+        }).catch(() => {
+          if (active) setDataLoadError('تعذر تحميل مسارات التعلم. تحقق من مساحة التخزين ثم أعد فتح القسم.')
+        }).finally(() => { if (active) setCourseDataLoading(false) }))
+      }
+      if (activePage === 'academy' && !courseLibraryReady) {
+        setCourseLibraryLoading(true)
+        jobs.push(loadCourseLibrary().then(data => {
+          if (active) { setCourseLibraryById(data); setCourseLibraryReady(true) }
+        }).catch(() => {
+          if (active) setDataLoadError('تعذر تحميل المنهج التفصيلي للمسار.')
+        }).finally(() => { if (active) setCourseLibraryLoading(false) }))
+      }
+      if (activePage === 'challenges' && !assessmentReady) {
+        setAssessmentLoading(true)
+        jobs.push(loadAssessmentBank().then(data => {
+          if (active) {
+            setAssessmentQuestions(data)
+            setQuestions(createExam(data, 'all', readRecentQuestionIds()))
+            setAssessmentReady(true)
+          }
+        }).catch(() => {
+          if (active) setDataLoadError('تعذر تحميل بنك الأسئلة. أعد فتح قسم الاختبارات.')
+        }).finally(() => { if (active) setAssessmentLoading(false) }))
+      }
+      if (activePage === 'library' && !libraryReady) {
+        setLibraryLoading(true)
+        jobs.push(loadGlossary().then(data => {
+          if (active) { setLibraryItems(data); setLibraryReady(true) }
+        }).catch(() => {
+          if (active) setDataLoadError('تعذر تحميل المكتبة التقنية.')
+        }).finally(() => { if (active) setLibraryLoading(false) }))
+      }
+      await Promise.all(jobs)
+    }
+    void load()
+    return () => { active = false }
+  }, [activePage, courseDataReady, courseLibraryReady, assessmentReady, libraryReady])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -685,12 +746,12 @@ function App() {
               <section className="quick-stats" aria-label="ملخص مساحة العمل">
                 <article className="stat-card">
                   <span className="stat-icon mint"><GraduationCap size={18} /></span>
-                  <div><strong>{languageCourses.length}</strong><span>مسار برمجي</span></div>
+                  <div><strong>{courseDataReady ? languageCourses.length : '…'}</strong><span>مسار برمجي</span></div>
                   <small>تعلّم منظّم</small>
                 </article>
                 <article className="stat-card">
                   <span className="stat-icon blue"><BookOpen size={18} /></span>
-                  <div><strong>{languageCourses.reduce((total, course) => total + course.lessons.length, 0)}</strong><span>درس متاح</span></div>
+                  <div><strong>{courseDataReady ? languageCourses.reduce((total, course) => total + course.lessons.length, 0) : '…'}</strong><span>درس متاح</span></div>
                   <small>محتوى تأسيسي</small>
                 </article>
                 <article className="stat-card">
@@ -736,12 +797,14 @@ function App() {
           {activePage === 'academy' && (
             <section className="content-page">
               <div className="page-heading"><span className="section-kicker">MULTI-LANGUAGE ACADEMY</span><h1>أكاديمية البرمجة<span>.</span></h1><p>مناهج منظمة للغات وتقنيات مختلفة، مع شرح وأمثلة وتمارين واختبارات قصيرة. تقدمك يُحفظ محليًا على جهازك.</p></div>
-              <div className="academy-summary">
+              {!courseDataReady && <RouteLoading />}
+              {dataLoadError && <div className="bac-exam-error" role="alert">{dataLoadError}</div>}
+              {courseDataReady && <div className="academy-summary">
                 <div><strong>{languageCourses.length}</strong><span>مسارًا تقنيًا</span></div>
                 <div><strong>{languageCourses.reduce((total, course) => total + course.lessons.length, 0)}</strong><span>درسًا تفصيليًا متاحًا</span></div>
                 <div><strong>{completedLessons.length}</strong><span>درسًا مكتملًا</span></div>
               </div>
-              {selectedCourse ? (
+              {courseDataReady && (selectedCourse ? (
                 <div className="detail-panel">
                   {lessonOpen ? (
                     <div className="lesson-content">
@@ -815,7 +878,8 @@ function App() {
                       <div className="info-callout"><strong>المتطلبات:</strong> {selectedCourse.prerequisites}</div>
                       <Suspense fallback={<RouteLoading />}><SkillTree course={selectedCourse} completedLessonIds={completedLessons} /></Suspense>
                       <h3 className="subheading">المنهج التفصيلي للمسار</h3>
-                      <div className="course-module-list">
+                      {courseLibraryLoading && <RouteLoading />}
+              <div className="course-module-list">
                         {(courseLibraryById[selectedCourse.id]?.modules ?? []).map((module, moduleIndex) => (
                           <details className="course-module" key={module.id}>
                             <summary><span className="course-module-index">{String(moduleIndex + 1).padStart(2, '0')}</span><span className="course-module-title"><strong>{module.title}</strong><small>{module.objective}</small></span><span className="course-module-count">{module.topics.length} موضوعات</span></summary>
@@ -869,6 +933,7 @@ function App() {
                   })}{filteredCourses.length === 0 && <div className="empty-state">لا توجد لغة مطابقة لبحثك.</div>}</div>
                 </>
               )}
+              )}
             </section>
           )}
 
@@ -908,17 +973,19 @@ function App() {
           {activePage === 'challenges' && (
             <section className="content-page">
               <div className="page-heading"><span className="section-kicker">ASSESSMENT CENTER</span><h1>الاختبارات والتحديات<span>.</span></h1><p>بنك أسئلة متعدد اللغات. اختر مسارًا أو اختبارًا شاملًا، وستُسحب الأسئلة عشوائيًا مع تفسير الإجابات.</p></div>
+              {!assessmentReady && <RouteLoading />}
+              {dataLoadError && <div className="bac-exam-error" role="alert">{dataLoadError}</div>}
               <div className="exam-controls">
                 <label>المادة / اللغة
-                  <select value={examCourse} onChange={(event) => startExam(event.target.value)}>
+                  <select value={examCourse} onChange={(event) => startExam(event.target.value)} disabled={!assessmentReady}>
                     <option value="all">اختبار شامل من كل اللغات</option>
                     {languageCourses.map((course) => <option key={course.id} value={course.id}>{course.name}</option>)}
                   </select>
                 </label>
-                <div><strong>{assessmentQuestions.length}</strong><span>سؤالًا في بنك الأسئلة</span></div>
+                <div><strong>{assessmentReady ? assessmentQuestions.length : '…'}</strong><span>سؤالًا في بنك الأسئلة</span></div>
                 <button className="secondary-button" onClick={restartQuiz}><RotateCcw size={14} /> اختبار جديد</button>
               </div>
-              <div className="quiz-panel">
+              {assessmentReady && <div className="quiz-panel">
                 {!quizFinished ? (
                   <>
                     <div className="quiz-top"><span>السؤال {questionIndex + 1} من {questions.length}</span><span>{answers.length} إجابات مكتملة · {questions[questionIndex]?.difficulty === 'hard' ? 'متقدم' : questions[questionIndex]?.difficulty === 'medium' ? 'متوسط' : 'أساسي'}</span></div>
@@ -945,6 +1012,7 @@ function App() {
                   </div>
                 )}
               </div>
+              }
             </section>
           )}
 
@@ -952,7 +1020,9 @@ function App() {
             <section className="content-page">
               <div className="page-heading"><span className="section-kicker">TECH LIBRARY</span><h1>المكتبة التقنية<span>.</span></h1><p>قاموس تأسيسي للمفاهيم المتكررة في البرمجة والشبكات والأمن.</p></div>
               <label className="search-box library-search"><Search size={18} /><input type="search" aria-label="ابحث في المكتبة التقنية" value={libraryQuery} onChange={(event) => setLibraryQuery(event.target.value)} placeholder="ابحث عن مصطلح أو شرح..." /></label>
-              <div className="library-list">{filteredLibrary.map((item) => <article className="library-item" key={item.term}><div><span className="library-category">{item.category}</span><h2>{item.term}</h2></div><p>{item.definition}</p></article>)}{filteredLibrary.length === 0 && <div className="empty-state">لم يتم العثور على مصطلح مطابق.</div>}</div>
+              {!libraryReady && <RouteLoading />}
+              {dataLoadError && <div className="bac-exam-error" role="alert">{dataLoadError}</div>}
+              {libraryReady && <div className="library-list">{filteredLibrary.map((item) => <article className="library-item" key={item.term}><div><span className="library-category">{item.category}</span><h2>{item.term}</h2></div><p>{item.definition}</p></article>)}{filteredLibrary.length === 0 && <div className="empty-state">لم يتم العثور على مصطلح مطابق.</div>}</div>}
             </section>
           )}
 
