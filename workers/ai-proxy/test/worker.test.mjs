@@ -372,7 +372,7 @@ test('does not return an exam when a batch remains structurally invalid after re
   const { env, calls } = makeEnv({ aiResultsByType: { mcq: [broken, broken], essay: [makeExamBatchResult('essay', 5)] } })
   const response = await worker.fetch(makeRequest('/exam', { body: JSON.stringify(makeExamBody(10)) }), env)
   assert.equal(response.status, 502)
-  assert.equal(calls.ai.length, 2)
+  assert.equal(calls.ai.length, 3)
 })
 
 test('extracts a final answer from chat-completion response format', async () => {
