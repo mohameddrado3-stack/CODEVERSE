@@ -6,6 +6,7 @@ import type { AssessmentQuestion } from './data/assessment-bank'
 import type { GlossaryItem } from './data/technical-glossary'
 import type { LocalProfile } from './components/LocalProfileDialog'
 import { CURRICULUM_STATS, loadCourseDirectory } from './data/course-directory'
+import { readOfflineLearningPayload } from './data/offline-learning-store'
 const CodeStudio = lazy(() => import('./components/CodeStudio'))
 const BaccalaureateAcademy = lazy(() => import('./components/BaccalaureateAcademy'))
 const AIAssistant = lazy(() => import('./components/AIAssistant'))
@@ -92,9 +93,9 @@ let courseLibraryPromise: Promise<Record<string, CourseLibraryEntry>> | null = n
 let assessmentBankPromise: Promise<AssessmentQuestion[]> | null = null
 let glossaryPromise: Promise<GlossaryItem[]> | null = null
 
-const loadLanguageCourses = () => languageCoursesPromise ??= import('./data/full-curriculum').then(module => module.languageCourses).catch(error => { languageCoursesPromise = null; throw error })
-const loadCourseLibrary = () => courseLibraryPromise ??= import('./data/course-library').then(module => module.courseLibraryById).catch(error => { courseLibraryPromise = null; throw error })
-const loadAssessmentBank = () => assessmentBankPromise ??= import('./data/full-assessment-bank').then(module => module.assessmentQuestions).catch(error => { assessmentBankPromise = null; throw error })
+const loadLanguageCourses = () => languageCoursesPromise ??= (async () => { const offline = await readOfflineLearningPayload(); if (offline?.curriculum) return offline.curriculum; return (await import('./data/full-curriculum')).languageCourses })().catch(error => { languageCoursesPromise = null; throw error })
+const loadCourseLibrary = () => courseLibraryPromise ??= (async () => { const offline = await readOfflineLearningPayload(); if (offline?.library) return offline.library; return (await import('./data/course-library')).courseLibraryById })().catch(error => { courseLibraryPromise = null; throw error })
+const loadAssessmentBank = () => assessmentBankPromise ??= (async () => { const offline = await readOfflineLearningPayload(); if (offline?.assessment) return offline.assessment; return (await import('./data/full-assessment-bank')).assessmentQuestions })().catch(error => { assessmentBankPromise = null; throw error })
 const loadGlossary = () => glossaryPromise ??= import('./data/technical-glossary').then(module => module.technicalGlossary).catch(error => { glossaryPromise = null; throw error })
 
 const LOCAL_PROFILE_KEY = 'codeverse-local-profile-v1'

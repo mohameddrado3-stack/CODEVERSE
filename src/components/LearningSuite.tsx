@@ -50,13 +50,27 @@ export default function LearningSuite({completedLessonIds,examHistory,activityDa
  const [progress,setProgress]=useState(0)
  const [message,setMessage]=useState('')
  const [error,setError]=useState('')
+ const [weakQuestionContext,setWeakQuestionContext]=useState('')
  useEffect(()=>{try{localStorage.setItem('codeverse-knowledge-mastered-v1',JSON.stringify(mastered))}catch{}},[mastered])
  useEffect(()=>{try{localStorage.setItem('codeverse-spaced-repetition-v1',JSON.stringify(reviewState))}catch{}},[reviewState])
  useEffect(()=>{void loadPack().then(value=>setPack(value??null)).catch(()=>setError('تعذر قراءة الحزمة المحلية.'))},[])
+ useEffect(()=>{
+  let active=true
+  const wrong=examHistory.slice(0,5).flatMap(attempt=>attempt.wrongQuestionIds??[])
+  const counts=new Map<string,number>()
+  wrong.forEach(id=>counts.set(id,(counts.get(id)??0)+1))
+  void import('../data/full-assessment-bank').then(({assessmentQuestions})=>{
+   if(!active)return
+   const repeated=Array.from(counts.entries()).filter(([,count])=>count>=2).sort((a,b)=>b[1]-a[1]).slice(0,5)
+   const selected=repeated.length?repeated: Array.from(counts.entries()).sort((a,b)=>b[1]-a[1]).slice(0,5)
+   setWeakQuestionContext(selected.map(([id,count])=>{const question=assessmentQuestions.find(item=>item.id===id);return question?question.question+' (تكرار الخطأ: '+count+')':''}).filter(Boolean).join(' | '))
+  }).catch(()=>{if(active)setWeakQuestionContext('')})
+  return ()=>{active=false}
+ },[examHistory])
  const due=useMemo(()=>cards.filter(c=>!reviewState[c.id]||reviewState[c.id].dueAt<=Date.now()),[reviewState])
  const activeCard=due[0]
  const selected=nodes.find(n=>n.id===selectedNode)||nodes[0]
- const mentorContext='الدروس المكتملة: '+completedLessonIds.length+'. آخر نتائج الاختبارات: '+(examHistory.slice(0,5).map(a=>a.score+'/'+a.total).join('، ')||'لا توجد محاولات')+'. أيام النشاط: '+activityDays.length+'. المفاهيم التي علّمها المتعلم كمتقنة: '+(mastered.join(', ')||'لم يحدد بعد')+'. بطاقات مراجعة مستحقة: '+due.length+'. استخدمها كمؤشرات محدودة لا كحكم نهائي.'
+ const mentorContext='الدروس المكتملة: '+completedLessonIds.length+'. آخر نتائج الاختبارات: '+(examHistory.slice(0,5).map(a=>a.score+'/'+a.total).join('، ')||'لا توجد محاولات')+'. أيام النشاط: '+activityDays.length+'. المفاهيم التي علّمها المتعلم كمتقنة: '+(mastered.join(', ')||'لم يحدد بعد')+'. أسئلة ظهرت فيها أخطاء متكررة: '+(weakQuestionContext||'لا توجد بيانات كافية بعد')+'. بطاقات مراجعة مستحقة: '+due.length+'. استخدمها كمؤشرات محدودة لا كحكم نهائي.'
  const average=examHistory.length?Math.round(examHistory.reduce((n,a)=>n+a.score/Math.max(1,a.total),0)/examHistory.length*100):0
  const gradeCard=(grade:'again'|'hard'|'good'|'easy')=>{if(!activeCard)return;const days=grade==='again'?1:grade==='hard'?2:grade==='good'?5:12;setReviewState(current=>({...current,[activeCard.id]:{interval:days,dueAt:Date.now()+days*86400000,reviews:(current[activeCard.id]?.reviews||0)+1}}));setShowAnswer(false)}
  const downloadPack=async()=>{if(busy)return;setBusy(true);setProgress(5);setError('');setMessage('');try{const curriculum=await import('../data/full-curriculum');setProgress(35);const library=await import('../data/course-library');setProgress(60);const bank=await import('../data/full-assessment-bank');setProgress(82);const payload={curriculum:curriculum.languageCourses,library:library.courseLibraryById,assessment:bank.assessmentQuestions};const serialized=JSON.stringify(payload);const bytes=new Blob([serialized]).size;if(bytes>45*1024*1024)throw new Error('حجم المحتوى تجاوز الحد الآمن للحزمة المحلية (45 MB).');const lessons=curriculum.languageCourses.reduce((n,c)=>n+c.lessons.length,0);const saved:Pack={id:'core',createdAt:Date.now(),bytes,courses:curriculum.languageCourses.length,lessons,modules:Object.values(library.courseLibraryById).reduce((n,c)=>n+c.modules.length,0),questions:bank.assessmentQuestions.length,payload};await savePack(saved);setPack(saved);setProgress(100);setMessage('تم حفظ المحتوى في IndexedDB. كما تم تحميل وحدات البيانات، وسيحاول Service Worker الاحتفاظ بملفاتها محليًا عند دعم المتصفح.')}catch(e){setError(e instanceof Error?e.message:'فشل تجهيز الحزمة.')}finally{setBusy(false)}}
