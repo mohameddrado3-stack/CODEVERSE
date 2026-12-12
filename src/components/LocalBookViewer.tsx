@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { BookOpen, CheckCircle2, ChevronLeft, ChevronRight, Download, LoaderCircle, Search, Wifi, X } from 'lucide-react'
+import { BookOpen, CheckCircle2, ChevronLeft, ChevronRight, Download, LoaderCircle, Search, Trash2, Wifi, X } from 'lucide-react'
 import { loadPdfEngine } from '../utils/pdf-engine'
-import { readOfflineBook, saveOfflineBook } from '../data/offline-book-store'
+import { deleteOfflineBook, readOfflineBook, saveOfflineBook } from '../data/offline-book-store'
 
 type Props = { onClose?: () => void }
 
@@ -138,7 +138,7 @@ export default function LocalBookViewer({ onClose }: Props) {
       const response = await fetch(BOOK_URL, { method: 'GET', credentials: 'omit', cache: 'no-store' })
       if (!response.ok) throw new Error('مصدر الكتاب أعاد HTTP ' + response.status + '.')
       const contentType = response.headers.get('content-type') ?? ''
-      if (contentType && !contentType.toLowerCase().includes('pdf')) throw new Error('مصدر الكتاب لم يُرجع ملف PDF صالحًا.')
+      if (contentType && !contentType.toLowerCase().includes('pdf') && !contentType.toLowerCase().includes('octet-stream')) throw new Error('مصدر الكتاب لم يُرجع ملف PDF صالحًا.')
       const declaredSize = Number(response.headers.get('content-length') ?? '0')
       if (Number.isFinite(declaredSize) && declaredSize > 50 * 1024 * 1024) throw new Error('حجم الكتاب يتجاوز حد التخزين المحلي البالغ 50 MB.')
       const bytes = await response.arrayBuffer()
@@ -153,6 +153,16 @@ export default function LocalBookViewer({ onClose }: Props) {
       setError('تعذر حفظ الكتاب دون إنترنت. تحقق من الاتصال ومساحة التخزين. ' + detail)
     } finally {
       setSavingOffline(false)
+    }
+  }
+
+  const removeOfflineCopy = async () => {
+    try {
+      await deleteOfflineBook()
+      setOfflineSaved(false)
+      setStatus('تم حذف النسخة المحلية. ستحتاج إلى الإنترنت لفتح الكتاب في المرة القادمة.')
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'تعذر حذف النسخة المحلية.')
     }
   }
 
@@ -190,7 +200,7 @@ export default function LocalBookViewer({ onClose }: Props) {
     </header>
     {!pdfDocument && <div className="book-empty-state"><Wifi size={30}/><h3>الكتاب غير متاح حاليًا</h3><p>يتم جلب صفحات الكتاب مباشرة من مصدره الرسمي داخل قارئ CODEVERSE. لا تحتاج إلى اختيار ملف من جهازك أو رفع أي بيانات.</p>{error && <div className="bac-exam-error" role="alert">{error}</div>}<button type="button" className="bac-inline-button" onClick={() => window.location.reload()}>إعادة المحاولة</button></div>}
     {pdfDocument && <div className="book-viewer-content">
-      <div className="book-file-bar"><span><BookOpen size={14}/>كتاب الوزارة الرسمي</span><span>{pageCount} صفحة</span><button type="button" className="bac-inline-button book-offline-button" onClick={() => void downloadBookForOffline()} disabled={savingOffline || offlineSaved}>{savingOffline ? <LoaderCircle size={14} className="ai-spin"/> : offlineSaved ? <CheckCircle2 size={14}/> : <Download size={14}/>} {savingOffline ? 'جارٍ حفظ الكتاب...' : offlineSaved ? 'محفوظ دون إنترنت' : 'حفظ للعمل دون إنترنت'}</button></div>
+      <div className="book-file-bar"><span><BookOpen size={14}/>كتاب الوزارة الرسمي</span><span>{pageCount} صفحة</span>{offlineSaved ? <button type="button" className="bac-inline-button book-offline-button" onClick={() => void removeOfflineCopy()}><Trash2 size={14}/> إزالة النسخة المحلية</button> : <button type="button" className="bac-inline-button book-offline-button" onClick={() => void downloadBookForOffline()} disabled={savingOffline}>{savingOffline ? <LoaderCircle size={14} className="ai-spin"/> : <Download size={14}/>} {savingOffline ? 'جارٍ حفظ الكتاب...' : 'حفظ للعمل دون إنترنت'}</button>}</div>
       {error && pdfDocument && <div className="bac-exam-error book-offline-error" role="alert">{error}</div>}
       <div className="book-lesson-shortcuts">
         <button type="button" className="bac-inline-button" onClick={() => setShowLessonJump(value => !value)}>الانتقال إلى درس <ChevronLeft size={14}/></button>

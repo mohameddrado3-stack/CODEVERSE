@@ -71,3 +71,18 @@ export async function saveOfflineBook(data: ArrayBuffer): Promise<void> {
     database.close()
   }
 }
+
+export async function deleteOfflineBook(): Promise<void> {
+  const database = await openDatabase()
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const transaction = database.transaction(STORE_NAME, 'readwrite')
+      transaction.objectStore(STORE_NAME).delete(BOOK_ID)
+      transaction.oncomplete = () => resolve()
+      transaction.onerror = () => reject(transaction.error ?? new Error('تعذر حذف النسخة المحلية.'))
+      transaction.onabort = () => reject(transaction.error ?? new Error('تم إلغاء حذف النسخة المحلية.'))
+    })
+  } finally {
+    database.close()
+  }
+}
