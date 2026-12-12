@@ -375,6 +375,22 @@ test('does not return an exam when a batch remains structurally invalid after re
   assert.equal(calls.ai.length, 3)
 })
 
+test('accepts dedicated mentor and code-review modes with server-owned prompts', async t => {
+  for (const mode of ['mentor', 'code-review-beginner', 'code-review-professional']) {
+    await t.test(mode, async () => {
+      const { env, calls } = makeEnv()
+      const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify({ ...validBody, mode }) }), env)
+      assert.equal(response.status, 200)
+      assert.equal(calls.ai.length, 1)
+      const systemPrompt = calls.ai[0].input.messages[0].content
+      assert.match(systemPrompt, /CODEVERSE assistant/)
+      if (mode === 'mentor') assert.match(systemPrompt, /Personal mentor mode/)
+      if (mode === 'code-review-beginner') assert.match(systemPrompt, /Beginner code review/)
+      if (mode === 'code-review-professional') assert.match(systemPrompt, /Professional code review/)
+    })
+  }
+})
+
 test('extracts a final answer from chat-completion response format', async () => {
   const { env } = makeEnv({ aiResult: {
     choices: [{ message: { role: 'assistant', content: 'Final Arabic answer.' }, finish_reason: 'stop' }],

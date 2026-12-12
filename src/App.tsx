@@ -8,7 +8,7 @@ import type { LocalProfile } from './components/LocalProfileDialog'
 import { CURRICULUM_STATS, loadCourseDirectory } from './data/course-directory'
 const CodeStudio = lazy(() => import('./components/CodeStudio'))
 const BaccalaureateAcademy = lazy(() => import('./components/BaccalaureateAcademy'))
-const AIAssistant = lazy(() => import('./components/AIAssistant'))
+const LearningSuite = lazy(() => import('./components/LearningSuite'))
 const CyberLab = lazy(() => import('./components/CyberLab'))
 const DeveloperTools = lazy(() => import('./components/DeveloperTools'))
 const SkillTree = lazy(() => import('./components/SkillTree'))
@@ -977,7 +977,7 @@ function App() {
             </section>
           )}
 
-          {activePage === 'ai' && <Suspense fallback={<RouteLoading />}><AIAssistant /></Suspense>}
+          {activePage === 'ai' && <Suspense fallback={<RouteLoading />}><LearningSuite completedLessonIds={completedLessons} examHistory={examHistory} activityDays={activityDays} /></Suspense>}
 
           {activePage === 'challenges' && (
             <section className="content-page">

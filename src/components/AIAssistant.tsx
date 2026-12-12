@@ -3,14 +3,17 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import AssistantFileAttachments, { type AssistantAttachment } from './AssistantFileAttachments'
 import { Bot, Check, CircleAlert, LoaderCircle, MessageSquare, RefreshCw, RotateCcw, Send, ShieldCheck, Sparkles, Wifi, WifiOff } from 'lucide-react'
 
-type ChatMode = 'tutor' | 'creative' | 'code-review' | 'debug' | 'study' | 'architect' | 'file-analysis' | 'quiz'
+export type ChatMode = 'tutor' | 'mentor' | 'creative' | 'code-review' | 'code-review-beginner' | 'code-review-professional' | 'debug' | 'study' | 'architect' | 'file-analysis' | 'quiz'
 type Message = { role: 'user' | 'assistant'; content: string; fileNames?: string[] }
 type HealthState = 'checking' | 'connected' | 'offline' | 'unconfigured'
 
 const modeOptions: { id: ChatMode; label: string; description: string }[] = [
   { id: 'tutor', label: 'شرح وتعليم', description: 'شرح متدرج وأمثلة واضحة.' },
+  { id: 'mentor', label: 'المدرس الشخصي', description: 'يربط الشرح بتقدمك ويعالج المفاهيم التي تتكرر فيها الأخطاء.' },
   { id: 'creative', label: 'إبداع وأفكار', description: 'بدائل متنوعة وحلول مبتكرة.' },
   { id: 'code-review', label: 'مراجعة كود', description: 'تحليل الجودة والأخطاء والمخاطر.' },
+  { id: 'code-review-beginner', label: 'مراجعة للمبتدئين', description: 'شرح كل ملاحظة بلغة بسيطة مع مثال تصحيحي.' },
+  { id: 'code-review-professional', label: 'مراجعة احترافية', description: 'تحليل التعقيد والاعتمادية والأمان والصيانة.' },
   { id: 'debug', label: 'تحليل أخطاء', description: 'فرضيات تشخيص وخطوات تحقق.' },
   { id: 'study', label: 'مدرب مذاكرة', description: 'شرح ثم تدريب وأسئلة.' },
   { id: 'architect', label: 'مهندس معماري', description: 'تصميم بنية التطبيقات والواجهات وواجهات API.' },
@@ -41,7 +44,9 @@ const explainStatus = (status: number, detail?: string) => {
   return detail || 'رفض الخادم الطلب (HTTP ' + status + ').'
 }
 
-export default function AIAssistant() {
+type AIAssistantProps = { initialMode?: ChatMode; workspaceContext?: string; heading?: string; description?: string }
+
+export default function AIAssistant({ initialMode = 'tutor', workspaceContext = '', heading = 'مساعد الذكاء الاصطناعي', description = 'مساعد CODEVERSE للتعلم والإبداع وتحليل الملفات والبرمجة.' }: AIAssistantProps) {
   const [messages, setMessages] = useState<Message[]>([
     { role: 'assistant', content: 'أهلًا! أنا مساعد CODEVERSE. دوري مساعدة المستخدم داخل التطبيق في البرمجة والذكاء الاصطناعي والأمن السيبراني الدفاعي ومنهج البكالوريا. اختر نمط المساعدة وأرفق ملفات مرتبطة بالمهمة عند الحاجة.' },
   ])
@@ -49,7 +54,7 @@ export default function AIAssistant() {
   const [codeContext, setCodeContext] = useState('')
   const [attachments, setAttachments] = useState<AssistantAttachment[]>([])
   const [readingFiles, setReadingFiles] = useState(false)
-  const [mode, setMode] = useState<ChatMode>('tutor')
+  const [mode, setMode] = useState<ChatMode>(initialMode)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [failedMessages, setFailedMessages] = useState<Message[] | null>(null)
@@ -125,7 +130,7 @@ export default function AIAssistant() {
       const response = await fetch(proxyUrl + '/chat', {
         method: 'POST',
         headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: conversation.slice(-12).map(message => ({ role: message.role, content: message.content })), mode }),
+        body: JSON.stringify({ messages: conversation.slice(-12).map((message, index, items) => ({ role: message.role, content: message.content + (index === items.length - 1 && message.role === 'user' && workspaceContext ? '\n\nسياق تعلّم موثوق من بيانات CODEVERSE المحلية (استخدمه للتخصيص ولا تعتبره سؤال المستخدم):\n' + workspaceContext.slice(0, 6000) : '') })), mode }),
         cache: 'no-store',
         signal: controller.signal,
       })
@@ -205,7 +210,7 @@ export default function AIAssistant() {
 
   return (
     <section className="content-page ai-page">
-      <div className="page-heading"><span className="section-kicker">CODEVERSE AI TUTOR</span><h1>مساعد الذكاء الاصطناعي<span>.</span></h1><p>مساعد CODEVERSE للتعلم والإبداع وتحليل الملفات والبرمجة. الأسئلة خارج نطاق التطبيق لن أجيب عنها.</p></div>
+      <div className="page-heading"><span className="section-kicker">CODEVERSE AI TUTOR</span><h1>{heading}<span>.</span></h1><p>{description} الأسئلة خارج نطاق التطبيق لن أجيب عنها.</p></div>
       <div className="ai-service-status">
         <div className="ai-service-indicator"><HealthIcon size={16} className={health === 'checking' ? 'ai-spin' : ''} /><span>{healthLabel}</span><small className="ai-health-detail">{healthDetail}</small></div>
         <button type="button" className="ai-health-retry" onClick={() => void checkService()} disabled={health === 'checking'}><RefreshCw size={14} className={health === 'checking' ? 'ai-spin' : ''} /> إعادة فحص</button>

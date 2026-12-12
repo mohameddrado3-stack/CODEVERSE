@@ -24,7 +24,7 @@ interface Env {
   }
 }
 
-type ChatMode = 'tutor' | 'creative' | 'code-review' | 'debug' | 'study' | 'architect' | 'file-analysis' | 'quiz'
+type ChatMode = 'tutor' | 'mentor' | 'creative' | 'code-review' | 'code-review-beginner' | 'code-review-professional' | 'debug' | 'study' | 'architect' | 'file-analysis' | 'quiz'
 type ExamQuestion = {
   id: string
   type: 'mcq' | 'essay'
@@ -59,8 +59,11 @@ const BASE_SYSTEM_PROMPT = [
 
 const MODE_PROMPTS: Record<ChatMode, string> = {
   tutor: 'Teaching mode: explain the underlying idea step by step, define key terms, use relevant examples from CODEVERSE, and point out common misconceptions.',
+  mentor: 'Personal mentor mode: use the learner progress context if present. Diagnose repeated misconceptions by tracing the prerequisite concept, explain using a different analogy or representation, then give one short diagnostic question. Never infer ability from a single mistake; state uncertainty when evidence is limited.',
   creative: 'Creative mode: generate original ideas and several genuinely different approaches only for CODEVERSE features, lessons, UX, and software projects. Compare trade-offs and avoid generic filler.',
   'code-review': 'Code review mode: prioritize concrete findings by severity, point to the exact code fragment when available, explain impact, and propose focused fixes. Never invent line numbers.',
+  'code-review-beginner': 'Beginner code review: explain each important issue in simple learner-friendly language, identify the relevant snippet, explain why it matters, show a small corrected example, and separate bugs from optional style improvements. Do not overwhelm the learner.',
+  'code-review-professional': 'Professional code review: assess correctness, complexity, maintainability, performance, reliability, and security boundaries. Rank actionable findings by severity and confidence, describe trade-offs, and provide focused patch suggestions. Never invent benchmark results or claim execution.',
   debug: 'Debug mode: distinguish observed facts from hypotheses, rank likely causes, and give a diagnostic sequence with the evidence to check. Never claim to have run code.',
   study: 'Study-coach mode: teach the selected CODEVERSE lesson thoroughly, then ask gradually harder practice questions. Do not reveal answers before reasoning unless the learner asks.',
   architect: 'Architecture mode: design or review CODEVERSE components, data flows, APIs, storage, security boundaries, offline behavior, and mobile performance. State assumptions and failure modes.',
@@ -371,7 +374,7 @@ export default {
             { role: 'system', content: BASE_SYSTEM_PROMPT + ' ' + MODE_PROMPTS[mode as ChatMode] },
             ...messages,
           ],
-          max_tokens: mode === 'creative' ? 2400 : mode === 'tutor' || mode === 'study' || mode === 'architect' || mode === 'file-analysis' ? 2200 : mode === 'quiz' ? 1800 : 1800,
+          max_tokens: mode === 'creative' ? 2400 : mode === 'tutor' || mode === 'mentor' || mode === 'study' || mode === 'architect' || mode === 'file-analysis' ? 2200 : mode === 'quiz' ? 1800 : 1800,
           temperature: mode === 'creative' ? 0.78 : mode === 'tutor' ? 0.35 : mode === 'study' ? 0.3 : mode === 'quiz' ? 0.16 : 0.2,
         })
         const answer = getModelResponse(result)
