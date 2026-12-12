@@ -798,7 +798,7 @@ function App() {
           {activePage === 'academy' && (
             <section className="content-page">
               <div className="page-heading"><span className="section-kicker">MULTI-LANGUAGE ACADEMY</span><h1>أكاديمية البرمجة<span>.</span></h1><p>مناهج منظمة للغات وتقنيات مختلفة، مع شرح وأمثلة وتمارين واختبارات قصيرة. تقدمك يُحفظ محليًا على جهازك.</p></div>
-              {!courseDataReady && (courseDataLoading ? <RouteLoading /> : <div className="empty-state">تعذر تحميل المنهج. أعد فتح القسم.</div>)}}
+              {!courseDataReady && (courseDataLoading ? <RouteLoading /> : <div className="empty-state">تعذر تحميل المنهج. أعد فتح القسم.</div>)}
               {dataLoadError && <div className="bac-exam-error" role="alert">{dataLoadError}</div>}
               {courseDataReady && <div className="academy-summary">
                 <div><strong>{languageCourses.length}</strong><span>مسارًا تقنيًا</span></div>
@@ -934,7 +934,6 @@ function App() {
                   })}{filteredCourses.length === 0 && <div className="empty-state">لا توجد لغة مطابقة لبحثك.</div>}</div>
                 </>
               )}
-              )}
             </section>
           )}
 
@@ -974,7 +973,7 @@ function App() {
           {activePage === 'challenges' && (
             <section className="content-page">
               <div className="page-heading"><span className="section-kicker">ASSESSMENT CENTER</span><h1>الاختبارات والتحديات<span>.</span></h1><p>بنك أسئلة متعدد اللغات. اختر مسارًا أو اختبارًا شاملًا، وستُسحب الأسئلة عشوائيًا مع تفسير الإجابات.</p></div>
-              {!assessmentReady && (assessmentLoading ? <RouteLoading /> : <div className="empty-state">تعذر تحميل بنك الأسئلة.</div>)}}
+              {!assessmentReady && (assessmentLoading ? <RouteLoading /> : <div className="empty-state">تعذر تحميل بنك الأسئلة.</div>)}
               {dataLoadError && <div className="bac-exam-error" role="alert">{dataLoadError}</div>}
               <div className="exam-controls">
                 <label>المادة / اللغة
@@ -1022,7 +1021,7 @@ function App() {
             <section className="content-page">
               <div className="page-heading"><span className="section-kicker">TECH LIBRARY</span><h1>المكتبة التقنية<span>.</span></h1><p>قاموس تأسيسي للمفاهيم المتكررة في البرمجة والشبكات والأمن.</p></div>
               <label className="search-box library-search"><Search size={18} /><input type="search" aria-label="ابحث في المكتبة التقنية" value={libraryQuery} onChange={(event) => setLibraryQuery(event.target.value)} placeholder="ابحث عن مصطلح أو شرح..." /></label>
-              {!libraryReady && (libraryLoading ? <RouteLoading /> : <div className="empty-state">تعذر تحميل المكتبة التقنية.</div>)}}
+              {!libraryReady && (libraryLoading ? <RouteLoading /> : <div className="empty-state">تعذر تحميل المكتبة التقنية.</div>)}
               {dataLoadError && <div className="bac-exam-error" role="alert">{dataLoadError}</div>}
               {libraryReady && <div className="library-list">{filteredLibrary.map((item) => <article className="library-item" key={item.term}><div><span className="library-category">{item.category}</span><h2>{item.term}</h2></div><p>{item.definition}</p></article>)}{filteredLibrary.length === 0 && <div className="empty-state">لم يتم العثور على مصطلح مطابق.</div>}</div>}
             </section>
