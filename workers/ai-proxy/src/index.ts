@@ -276,7 +276,7 @@ const createExamBatch = async (
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const origin = request.headers.get('Origin') ?? ''
-    const allowedOrigins = (env.APP_ORIGINS ?? 'https://floot.com,https://localhost,capacitor://localhost,http://localhost:5173,http://127.0.0.1:5173')
+    const allowedOrigins = (env.APP_ORIGINS ?? 'https://localhost,capacitor://localhost,http://localhost:5173,http://127.0.0.1:5173')
       .split(',').map(value => value.trim()).filter(Boolean)
     if (!origin || !allowedOrigins.includes(origin)) return json({ error: 'Origin not allowed.' }, 403)
 
