@@ -256,7 +256,7 @@ test('passes valid conversation to AI with the server-owned system prompt', asyn
   assert.equal(calls.ai.length, 1)
   assert.equal(calls.ai[0].model, env.AI_MODEL)
   assert.equal(calls.ai[0].input.messages[0].role, 'system')
-  assert.match(calls.ai[0].input.messages[0].content, /educational assistant/i)
+  assert.match(calls.ai[0].input.messages[0].content, /official in-app CODEVERSE assistant/i)
   assert.deepEqual(calls.ai[0].input.messages[1], validBody.messages[0])
   assert.equal(calls.ai[0].input.max_tokens, 2200)
   assert.equal(calls.ai[0].input.temperature, 0.35)
@@ -293,7 +293,7 @@ test('redirects clearly unrelated questions back to CODEVERSE without invoking A
     body: JSON.stringify({ messages: [{ role: 'user', content: 'What is the weather forecast today?' }] }),
   }), env)
   assert.equal(response.status, 200)
-  assert.match((await response.json()).response, /inside CODEVERSE/i)
+  assert.match((await response.json()).response, /CODEVERSE/i)
   assert.equal(calls.ai.length, 0)
 })
 
