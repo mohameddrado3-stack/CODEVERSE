@@ -258,7 +258,7 @@ test('passes valid conversation to AI with the server-owned system prompt', asyn
   assert.equal(calls.ai[0].input.messages[0].role, 'system')
   assert.match(calls.ai[0].input.messages[0].content, /official in-app CODEVERSE assistant/i)
   assert.deepEqual(calls.ai[0].input.messages[1], validBody.messages[0])
-  assert.equal(calls.ai[0].input.max_tokens, 2200)
+  assert.equal(calls.ai[0].input.max_tokens, 3000)
   assert.equal(calls.ai[0].input.temperature, 0.35)
 })
 
