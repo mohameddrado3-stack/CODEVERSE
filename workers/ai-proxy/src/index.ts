@@ -13,8 +13,10 @@ interface Env {
   AI: {
     run(model: string, input: {
       messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }>
-      max_tokens: number
+      max_tokens?: number
+      max_completion_tokens?: number
       temperature: number
+      chat_template_kwargs?: { enable_thinking?: boolean; clear_thinking?: boolean }
     }): Promise<unknown>
   }
   APP_ORIGINS?: string
@@ -388,8 +390,9 @@ export default {
             { role: 'system', content: BASE_SYSTEM_PROMPT + ' ' + MODE_PROMPTS[mode as ChatMode] },
             ...messages,
           ],
-          max_tokens: mode === 'creative' ? 2800 : mode === 'tutor' || mode === 'mentor' || mode === 'study' || mode === 'architect' || mode === 'file-analysis' ? 3000 : mode === 'quiz' ? 2200 : 2600,
+          max_completion_tokens: mode === 'creative' ? 2800 : mode === 'tutor' || mode === 'mentor' || mode === 'study' || mode === 'architect' || mode === 'file-analysis' ? 3000 : mode === 'quiz' ? 2200 : 2600,
           temperature: mode === 'creative' ? 0.78 : mode === 'tutor' ? 0.35 : mode === 'study' ? 0.3 : mode === 'quiz' ? 0.16 : 0.2,
+          chat_template_kwargs: { enable_thinking: false },
         })
         const answer = getModelResponse(result)
         if (!answer.trim() || answer.length > 36000) return json({ error: 'The model returned an invalid or oversized response.' }, 502, origin)
