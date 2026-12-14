@@ -12,7 +12,7 @@ function makeEnv(options = {}) {
   }
   const env = {
     APP_ORIGINS: ORIGIN,
-    AI_MODEL: '@cf/qwen/qwen2.5-coder-32b-instruct',
+    AI_MODEL: '@cf/google/gemma-4-26b-a4b-it',
     CHAT_RATE_LIMITER: {
       async limit(input) {
         calls.limits.push(input)

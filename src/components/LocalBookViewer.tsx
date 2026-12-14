@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { BookOpen, ChevronLeft, ChevronRight, Download, ExternalLink, LoaderCircle, Search, Trash2, Wifi, X } from 'lucide-react'
 import { loadPdfEngine } from '../utils/pdf-engine'
 import { deleteOfflineBook, readOfflineBook, saveOfflineBook } from '../data/offline-book-store'
+import { clearLocalBookContextIndex } from '../data/local-book-context'
 
 type Props = { onClose?: () => void }
 
@@ -167,6 +168,7 @@ export default function LocalBookViewer({ onClose }: Props) {
       const signature = new TextDecoder().decode(new Uint8Array(bytes, 0, 5))
       if (signature !== '%PDF-') throw new Error('الملف المستلم ليس مستند PDF صالحًا.')
       await saveOfflineBook(bytes)
+      clearLocalBookContextIndex()
       setOfflineSaved(true)
       setStatus('تم حفظ الكتاب على هذا الجهاز · ' + (bytes.byteLength / 1024 / 1024).toFixed(1) + ' MB · يمكنك فتحه دون إنترنت.')
     } catch (cause) {
@@ -197,6 +199,7 @@ export default function LocalBookViewer({ onClose }: Props) {
       const loadingTask = getDocument({ data: new Uint8Array(bytes), isEvalSupported: false })
       const document = await loadingTask.promise
       await saveOfflineBook(bytes)
+      clearLocalBookContextIndex()
       setPdfDocument(document)
       setPageCount(document.numPages)
       setPage(current => Math.min(Math.max(current, 1), document.numPages))
@@ -212,6 +215,7 @@ export default function LocalBookViewer({ onClose }: Props) {
   const removeOfflineCopy = async () => {
     try {
       await deleteOfflineBook()
+      clearLocalBookContextIndex()
       setOfflineSaved(false)
       setStatus('تم حذف النسخة المحلية. ستحتاج إلى الإنترنت لفتح الكتاب في المرة القادمة.')
     } catch (cause) {
@@ -272,6 +276,6 @@ export default function LocalBookViewer({ onClose }: Props) {
       {pageText && <details className="book-page-text"><summary>النص القابل للبحث في الصفحة الحالية</summary><p>{pageText}</p></details>}
       <p className="book-local-status">{status}</p>
     </div>}
-    <p className="book-local-note">المصدر: الكتاب المنشور عبر بوابة وزارة التربية والتعليم. يعرض CODEVERSE الصفحات داخل القارئ دون نسخ ملف الوزارة إلى مستودع التطبيق. عند تعذر الاتصال، استخدم رابط مكتبة الوزارة أو افتح ملف PDF الرسمي مباشرة.</p>
+    <p className="book-local-note">اختر نسخة الكتاب التي تملكها من جهازك مرة واحدة؛ يحفظها CODEVERSE محليًا داخل التطبيق ويتيح للمساعد استرجاع المقاطع الأقرب لسؤالك. لا تُضمَّن نسخة معاد توزيعها من الكتاب داخل ملف APK.</p>
   </section>
 }

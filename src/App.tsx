@@ -10,7 +10,7 @@ import { readOfflineLearningPayload } from './data/offline-learning-store'
 const CodeStudio = lazy(() => import('./components/CodeStudio'))
 const BaccalaureateAcademy = lazy(() => import('./components/BaccalaureateAcademy'))
 const LearningSuite = lazy(() => import('./components/LearningSuite'))
-const AIAssistant = lazy(() => import('./components/AIAssistant'))
+const AIAssistantDock = lazy(() => import('./components/AIAssistantDock'))
 const CyberLab = lazy(() => import('./components/CyberLab'))
 const DeveloperTools = lazy(() => import('./components/DeveloperTools'))
 const BuildLabs = lazy(() => import('./components/BuildLabs'))
@@ -166,6 +166,7 @@ const createExam = (questions: AssessmentQuestion[], courseId: string, recentIds
 
 function App() {
   const [activePage, setActivePage] = useState<PageId>('home')
+  const [assistantOpen, setAssistantOpen] = useState(false)
   const [languageCourses, setLanguageCourses] = useState<LanguageCourse[]>([])
   const [courseOptions, setCourseOptions] = useState<Array<{ id: string; name: string }>>([])
   const [courseOptionsReady, setCourseOptionsReady] = useState(false)
@@ -375,6 +376,14 @@ function App() {
   const activeTitle = navigation.find((item) => item.id === activePage)?.title ?? 'الرئيسية'
   const selectedCourse = languageCourses.find((course) => course.id === selectedTrack)
   const lesson = selectedCourse?.lessons.find((item) => item.id === activeLessonId) ?? selectedCourse?.lessons[0]
+  const assistantWorkspaceContext = [
+    'القسم المفتوح الآن في CODEVERSE: ' + activeTitle + ' (' + activePage + ').',
+    selectedCourse ? 'المسار الدراسي الحالي: ' + selectedCourse.name + '.' : '',
+    lessonOpen && lesson?.title ? 'الدرس المفتوح حاليًا: ' + lesson.title + '.' : '',
+    activePage === 'studio' ? 'مساحة العمل الحالية هي محرر الأكواد. افحص الكود أو الخطأ الذي يرسله المستخدم، ولا تفترض أن الكود الحالي هو كامل المشروع.' : '',
+    activePage === 'baccalaureate' ? 'القسم الحالي هو أكاديمية البكالوريا. أعطِ الأولوية للمنهج والدرس والاختبار المعروض.' : '',
+    activePage === 'cyber' ? 'القسم الحالي هو الأمن السيبراني. ركّز على الدفاع والتعلّم داخل مختبرات مصرح بها.' : '',
+  ].filter(Boolean).join('\n').slice(0, 5000)
   const filteredCourses = languageCourses.filter((course) =>
     (course.name + course.category + course.description + course.level).toLowerCase().includes(academyQuery.trim().toLowerCase()),
   )
@@ -386,6 +395,11 @@ function App() {
   )
 
   const navigate = (page: PageId) => {
+    if (page === 'ai') {
+      setAssistantOpen(true)
+      setMenuOpen(false)
+      return
+    }
     setActivePage(page)
     setMenuOpen(false)
     setSelectedTrack(null)
@@ -731,7 +745,7 @@ function App() {
         <p className="nav-caption">القائمة الرئيسية</p>
         <nav className="side-nav" aria-label="التنقل الرئيسي">
           {navigation.map(({ id, title, icon: Icon }) => (
-            <button type="button" key={id} className={activePage === id ? 'nav-item active' : 'nav-item'} onClick={() => navigate(id)} aria-current={activePage === id ? 'page' : undefined}>
+            <button type="button" key={id} className={activePage === id || (id === 'ai' && assistantOpen) ? 'nav-item active' : 'nav-item'} onClick={() => navigate(id)} aria-current={activePage === id || (id === 'ai' && assistantOpen) ? 'page' : undefined}>
               <Icon size={18} /><span>{title}</span>{activePage === id && <span className="active-mark" />}
             </button>
           ))}
@@ -1012,7 +1026,6 @@ function App() {
             </section>
           )}
 
-          {activePage === 'ai' && <Suspense fallback={<RouteLoading />}><AIAssistant /></Suspense>}
 
           {activePage === 'challenges' && (
             <section className="content-page">
@@ -1135,6 +1148,9 @@ function App() {
           onSave={saveLocalProfile}
         />
       </Suspense>}
+      <Suspense fallback={null}>
+        <AIAssistantDock open={assistantOpen} onOpenChange={setAssistantOpen} workspaceContext={assistantWorkspaceContext} />
+      </Suspense>
     </div>
   )
 }
