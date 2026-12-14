@@ -3,7 +3,7 @@ name: CODEVERSE Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, agent/codeverse-reliability-fixes]
     paths:
       - 'src/**'
       - 'public/**'
