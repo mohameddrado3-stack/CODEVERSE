@@ -1099,8 +1099,9 @@ button,
   min-height: 70px;
   padding: var(--sp-3) clamp(var(--sp-4), 4vw, var(--sp-9));
   border-bottom: 1px solid var(--border-subtle);
-  background: var(--grad-topbar);
-  backdrop-filter: blur(20px) saturate(140%);
+  /* Opaque on purpose: nothing may stay legible once it scrolls under the header */
+  background: var(--bg);
+  backdrop-filter: none;
   box-shadow: none;
 }
 
@@ -1114,6 +1115,18 @@ button,
 .tab-bar { display: none; }
 
 @media (max-width: 760px) {
+  .tab-bar::before {
+    content: "";
+    position: absolute;
+    left: calc(-1 * var(--sp-3));
+    right: calc(-1 * var(--sp-3));
+    bottom: calc(-1 * var(--sp-3) - env(safe-area-inset-bottom));
+    height: 150px;
+    z-index: -1;
+    background: linear-gradient(180deg, transparent, var(--bg) 46%, var(--bg));
+    pointer-events: none;
+  }
+
   .tab-bar {
     position: fixed;
     inset: auto var(--sp-3) calc(var(--sp-3) + env(safe-area-inset-bottom));
@@ -1265,9 +1278,24 @@ button,
 
   .topbar { min-height: calc(62px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) var(--sp-4) 0; }
 
-  .hero { border-radius: var(--r-hero); }
+  .hero { border-radius: var(--r-hero); min-height: 0; }
+  .hero::before {
+    content: "";
+    position: absolute;
+    top: -110px;
+    left: -70px;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, transparent 57%, color-mix(in srgb, var(--accent) 30%, transparent) 58.2%, transparent 60.4%),
+                radial-gradient(circle, transparent 40%, color-mix(in srgb, var(--accent) 14%, transparent) 41%, transparent 43%);
+    pointer-events: none;
+  }
+  .hero-content { position: relative; z-index: 1; }
   .hero-content { padding: var(--sp-6) var(--sp-5) var(--sp-7); }
-  .hero h1 { font-size: var(--fs-xl); }
+  .hero h1 { font-size: clamp(23px, 6.6vw, 28px); line-height: 1.35; }
+  .bac-hero h1, .page-heading h1, .lesson-content > h2 { font-size: clamp(21px, 6vw, 26px); line-height: 1.45; }
+  .bac-hero h1 { overflow-wrap: anywhere; }
   .hero-content > p { font-size: var(--fs-sm); }
   .hero-art { display: none; }
   .hero-foot { position: static; padding: var(--sp-4) var(--sp-5) 0; }
@@ -1284,8 +1312,7 @@ button,
   .path-card:first-child { padding: var(--sp-5); }
   .path-card:first-child h2 { font-size: var(--fs-lg); }
 
-  .page-heading h1 { font-size: var(--fs-lg); }
-  .lesson-content > h2 { font-size: var(--fs-xl); }
+  .lesson-content > h2 { font-size: clamp(20px, 5.6vw, 24px); }
   .quiz-panel > h2 { font-size: var(--fs-lg); }
   .progress-level strong { font-size: var(--fs-xl); }
 
@@ -1335,8 +1362,11 @@ body:has(.assistant-dock-panel.is-open) .tab-bar { display: none; }
 /* Assistant: the composer stays put while the transcript scrolls */
 .assistant-dock-panel .ai-composer { position: sticky; bottom: 0; z-index: 2; border-top: 0; background: var(--surface-sunken); }
 
-/* Assistant dock: shell fills the panel, transcript scrolls, composer stays put */
-.assistant-dock-panel { display: flex; flex-direction: column; gap: 0; }
-.assistant-dock-panel .ai-chat-shell { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-.assistant-dock-panel .ai-messages { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; }
-.assistant-dock-panel .ai-composer { flex: 0 0 auto; position: static; }
+/* Assistant dock: the panel scrolls, the composer is pinned to its bottom edge */
+.assistant-dock-panel { display: flex; flex-direction: column; gap: 0; overflow: hidden; }
+.assistant-dock-panel > .assistant-dock-content { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.assistant-dock-content > .ai-drawer-page { display: block; overflow: visible; padding: 0; }
+.assistant-dock-content .ai-drawer-page > .page-heading { display: none; }
+.assistant-dock-content .ai-chat-shell { display: block; overflow: visible; }
+.assistant-dock-content .ai-messages { max-height: none; overflow: visible; }
+.assistant-dock-content .ai-composer { position: sticky; bottom: 0; z-index: 2; background: var(--surface-sunken); border-top: 0; box-shadow: 0 -14px 24px -14px rgba(0, 0, 0, .55); }
