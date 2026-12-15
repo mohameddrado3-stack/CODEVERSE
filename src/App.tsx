@@ -64,6 +64,36 @@ const getCairoDateKey = () => {
   return values.year + '-' + values.month + '-' + values.day
 }
 
+const STUDIO_PROJECTS_KEY = 'codeverse-studio-projects-v1'
+type StudioBackupFile = { id: string; name: string; language: string; content: string; folder?: string }
+type StudioBackupProject = { id: string; name: string; language: string; files: StudioBackupFile[]; folders?: string[]; activeFileId: string; updatedAt: number; lessonId?: string }
+
+const isStudioBackupFile = (item: unknown): item is StudioBackupFile =>
+  !!item && typeof item === 'object' &&
+  'id' in item && typeof item.id === 'string' &&
+  'name' in item && typeof item.name === 'string' && item.name.trim().length > 0 && item.name.length <= 100 &&
+  'language' in item && typeof item.language === 'string' &&
+  'content' in item && typeof item.content === 'string' && item.content.length <= 200000 &&
+  (!('folder' in item) || typeof item.folder === 'string')
+
+const isStudioBackupProject = (item: unknown): item is StudioBackupProject =>
+  !!item && typeof item === 'object' &&
+  'id' in item && typeof item.id === 'string' &&
+  'name' in item && typeof item.name === 'string' && item.name.trim().length > 0 && item.name.length <= 80 &&
+  'language' in item && typeof item.language === 'string' &&
+  'files' in item && Array.isArray(item.files) && item.files.every(isStudioBackupFile) &&
+  'activeFileId' in item && typeof item.activeFileId === 'string' &&
+  'updatedAt' in item && typeof item.updatedAt === 'number' && Number.isFinite(item.updatedAt) &&
+  (!('lessonId' in item) || typeof item.lessonId === 'string')
+
+const readStudioProjects = (): StudioBackupProject[] => {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(STUDIO_PROJECTS_KEY) ?? '[]')
+    if (!Array.isArray(value)) return []
+    return value.filter(isStudioBackupProject).slice(0, 100)
+  } catch { return [] }
+}
+
 const navigation: { id: PageId; title: string; icon: typeof Compass }[] = [
   { id: 'home', title: 'الرئيسية', icon: Compass },
   { id: 'academy', title: 'أكاديمية البرمجة', icon: GraduationCap },
@@ -419,10 +449,10 @@ function App() {
     setMenuOpen(false)
   }
 
-  const openLessonInEditor = (language: string, fileName: string, code: string) => {
+  const openLessonInEditor = (language: string, fileName: string, code: string, lessonId?: string) => {
     if (selectedTrack && activeLessonId) setLessonReturn({ track: selectedTrack, lessonId: activeLessonId })
     try {
-      sessionStorage.setItem('codeverse-studio-pending', JSON.stringify({ language, fileName, code, title: language + ' lesson project' }))
+      sessionStorage.setItem('codeverse-studio-pending', JSON.stringify({ language, fileName, code, title: language + ' lesson project', ...(lessonId ? { lessonId } : {}) }))
     } catch {
       setBackupMessage('تعذر تمرير الدرس إلى المحرر.')
       return
@@ -533,7 +563,7 @@ function App() {
     try {
       const payload = {
         format: 'CODEVERSE_BACKUP',
-        version: 5,
+        version: 6,
         exportedAt: new Date().toISOString(),
         notes,
         snippets,
@@ -541,6 +571,7 @@ function App() {
         completedLessons,
         examHistory,
         activityDays,
+        studioProjects: readStudioProjects(),
       }
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
       const url = URL.createObjectURL(blob)
@@ -551,7 +582,7 @@ function App() {
       anchor.click()
       anchor.remove()
       window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-      setBackupMessage('تم إنشاء نسخة احتياطية للملاحظات والمقاطع والمشاريع والتقدم وسجل الاختبارات.')
+      setBackupMessage('تم إنشاء نسخة احتياطية للملاحظات والمقاطع ومشاريع مساحة العمل ومشاريع المحرر والتقدم وسجل الاختبارات.')
     } catch {
       setBackupMessage('تعذر إنشاء النسخة الاحتياطية.')
     }
@@ -566,8 +597,8 @@ function App() {
       if (!parsed || typeof parsed !== 'object' || !('format' in parsed) || !('version' in parsed) || !('notes' in parsed)) {
         throw new Error('صيغة الملف غير صحيحة.')
       }
-      const backup = parsed as { format: unknown; version: unknown; notes: unknown; snippets?: unknown; projects?: unknown; completedLessons?: unknown; examHistory?: unknown; activityDays?: unknown }
-      if (backup.format !== 'CODEVERSE_BACKUP' || (backup.version !== 1 && backup.version !== 2 && backup.version !== 3 && backup.version !== 4 && backup.version !== 5) || !Array.isArray(backup.notes)) {
+      const backup = parsed as { format: unknown; version: unknown; notes: unknown; snippets?: unknown; projects?: unknown; completedLessons?: unknown; examHistory?: unknown; activityDays?: unknown; studioProjects?: unknown }
+      if (backup.format !== 'CODEVERSE_BACKUP' || (backup.version !== 1 && backup.version !== 2 && backup.version !== 3 && backup.version !== 4 && backup.version !== 5 && backup.version !== 6) || !Array.isArray(backup.notes)) {
         throw new Error('ملف النسخة الاحتياطية غير مدعوم.')
       }
       if (backup.version >= 2 && !Array.isArray(backup.snippets)) {
@@ -579,7 +610,7 @@ function App() {
       if (backup.version >= 4 && !Array.isArray(backup.completedLessons)) {
         throw new Error('ملف النسخة لا يحتوي على تقدم تعلّم صالح.')
       }
-      if (backup.version === 5 && (!Array.isArray(backup.examHistory) || !Array.isArray(backup.activityDays))) {
+      if (backup.version >= 5 && (!Array.isArray(backup.examHistory) || !Array.isArray(backup.activityDays))) {
         throw new Error('ملف النسخة لا يحتوي على سجل التقدم والإنجازات صالح.')
       }
       const importedNotes = backup.notes.filter((item): item is Note =>
@@ -614,7 +645,7 @@ function App() {
       const importedProgress = backup.version >= 4
         ? (backup.completedLessons as unknown[]).filter((id): id is string => typeof id === 'string' && knownLessonIds.has(id))
         : []
-      const rawAttempts = backup.version === 5 ? backup.examHistory as unknown[] : []
+      const rawAttempts = backup.version >= 5 ? backup.examHistory as unknown[] : []
       const importedAttempts = rawAttempts.filter((item): item is ExamAttempt =>
         !!item && typeof item === 'object' &&
         'id' in item && typeof item.id === 'string' &&
@@ -624,9 +655,11 @@ function App() {
         'completedAt' in item && typeof item.completedAt === 'number' && Number.isFinite(item.completedAt) &&
         (!('wrongQuestionIds' in item) || (Array.isArray(item.wrongQuestionIds) && item.wrongQuestionIds.every((id: unknown) => typeof id === 'string'))),
       ).slice(0, 100)
-      const importedActivityDays = backup.version === 5
+      const importedActivityDays = backup.version >= 5
         ? Array.from(new Set((backup.activityDays as unknown[]).filter((item): item is string => typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item)))).slice(-365)
         : []
+      const rawStudioProjects = backup.version >= 6 && Array.isArray(backup.studioProjects) ? backup.studioProjects as unknown[] : []
+      const importedStudioProjects = rawStudioProjects.filter(isStudioBackupProject).slice(0, 100)
       const importedProjects = rawProjects.filter((item): item is WorkspaceProject =>
         !!item &&
         typeof item === 'object' &&
@@ -651,6 +684,9 @@ function App() {
       if (rawProjects.length > 0 && importedProjects.length === 0) {
         throw new Error('لم يتم العثور على مشاريع صالحة داخل الملف.')
       }
+      if (rawStudioProjects.length > 0 && importedStudioProjects.length === 0) {
+        throw new Error('لم يتم العثور على مشاريع محرر صالحة داخل الملف.')
+      }
       setNotes((current) => {
         const byId = new Map(current.map((note) => [note.id, note]))
         importedNotes.forEach((note) => byId.set(note.id, note))
@@ -672,7 +708,17 @@ function App() {
         return items
       }, [] as ExamAttempt[]).sort((a, b) => b.completedAt - a.completedAt).slice(0, 100))
       setActivityDays(current => Array.from(new Set([...current, ...importedActivityDays])).sort().slice(-365))
-      setBackupMessage(`تم استيراد ${importedNotes.length} ملاحظة و${importedSnippets.length} مقطع كود و${importedProjects.length} مشروع و${importedProgress.length} درس مكتمل و${importedAttempts.length} اختبار.`)
+      let restoredStudioProjects = 0
+      if (importedStudioProjects.length > 0) {
+        try {
+          const byId = new Map(readStudioProjects().map(project => [project.id, project]))
+          importedStudioProjects.forEach(project => byId.set(project.id, project))
+          const merged = Array.from(byId.values()).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 100)
+          localStorage.setItem(STUDIO_PROJECTS_KEY, JSON.stringify(merged))
+          restoredStudioProjects = importedStudioProjects.length
+        } catch { restoredStudioProjects = 0 }
+      }
+      setBackupMessage(`تم استيراد ${importedNotes.length} ملاحظة و${importedSnippets.length} مقطع كود و${importedProjects.length} مشروع و${importedProgress.length} درس مكتمل و${importedAttempts.length} اختبار.` + (importedStudioProjects.length === 0 ? '' : restoredStudioProjects === importedStudioProjects.length ? ' تمت استعادة مشاريع المحرر.' : ' تعذر حفظ مشاريع المحرر لأن مساحة التخزين ممتلئة.'))
     } catch (error) {
       setBackupMessage(error instanceof Error ? error.message : 'تعذر قراءة ملف النسخة الاحتياطية.')
     } finally {
@@ -882,7 +928,7 @@ function App() {
                           <h3 className="subheading">الشرح خطوة بخطوة</h3>
                           <div className="lesson-explanations">{lesson.explanation.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
                           <h3 className="subheading">مثال عملي</h3>
-                          <div className="lesson-code-heading"><span>{lesson.codeLabel}</span><div className="lesson-code-actions"><button className="secondary-button lesson-open-editor" onClick={() => openLessonInEditor(selectedCourse.name, lesson.codeLabel, lesson.code)}><Code2 size={13} /> افتح في المحرر</button><button className="copy-button" onClick={() => copyText(lesson.code, 'تم نسخ المثال')}><Copy size={14} /> {copyState === 'تم نسخ المثال' ? 'تم النسخ' : 'نسخ الكود'}</button></div></div>
+                          <div className="lesson-code-heading"><span>{lesson.codeLabel}</span><div className="lesson-code-actions"><button className="secondary-button lesson-open-editor" onClick={() => openLessonInEditor(selectedCourse.name, lesson.codeLabel, lesson.code, lesson.id)}><Code2 size={13} /> افتح في المحرر</button><button className="copy-button" onClick={() => copyText(lesson.code, 'تم نسخ المثال')}><Copy size={14} /> {copyState === 'تم نسخ المثال' ? 'تم النسخ' : 'نسخ الكود'}</button></div></div>
                           <pre className="lesson-code" dir="ltr">{lesson.code}</pre>
                           <h3 className="subheading">نقاط يجب تثبيتها</h3>
                           <ul className="lesson-key-points">{lesson.keyPoints.map((point, index) => <li key={index}><Check size={15} />{point}</li>)}</ul>
