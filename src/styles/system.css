@@ -1453,3 +1453,18 @@ body:has(.assistant-dock-panel.is-open) .tab-bar { display: none; }
   .assistant-dock-content .ai-code-context { display: none; }
   .assistant-dock-content .ai-composer { padding: var(--sp-2); gap: var(--sp-1); }
 }
+
+/* Assistant: one flat surface for the shell, and a head that reads as one row */
+.assistant-dock-content .ai-chat-shell { background: var(--surface); }
+.assistant-dock-content .ai-chat-head { background: transparent; }
+
+/* Dev tools: a real header row — icon, title, badge with room between them */
+.tool-title {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--sp-3);
+  row-gap: var(--sp-1);
+}
+.tool-title > div:nth-child(2) { min-width: 0; }
+.tool-title .local-badge { justify-self: end; align-self: center; margin: 0; white-space: nowrap; }

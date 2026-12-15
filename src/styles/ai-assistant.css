@@ -231,7 +231,7 @@
   background: var(--surface);
 }
 .assistant-dock-content { padding: 0 12px 12px; }
-.ai-drawer-page { min-height: 0; padding: 8px 0 0 !important; }
+.ai-drawer-page { min-height: 0; padding: var(--sp-3) !important; }
 .ai-drawer-page > .page-heading { display: none; }
 .ai-drawer-page .ai-service-status { margin-top: 0; padding: 8px 10px; }
 .ai-drawer-page .ai-health-detail { font-size: var(--fs-xs); }
