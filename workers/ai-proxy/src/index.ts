@@ -21,6 +21,7 @@ interface Env {
   }
   APP_ORIGINS?: string
   AI_MODEL?: string
+  AI_FALLBACK_MODEL?: string
   BOOK_SOURCE_URL?: string
   CHAT_RATE_LIMITER: {
     limit(input: { key: string; delta?: number }): Promise<{ success: boolean }>
@@ -144,6 +145,36 @@ const getModelResponse = (result: unknown): string => {
   return ''
 }
 
+type ModelInput = Parameters<Env['AI']['run']>[1]
+
+const RETRY_DELAY_MS = 250
+
+// The model intermittently returns an empty completion: on production, two of
+// three identical /chat requests came back empty. Retry a bounded number of
+// times with a short backoff, using the configured fallback model for the second
+// attempt when there is one, and report honestly when every attempt is empty.
+const runModelWithRetry = async (
+  env: Env,
+  input: ModelInput,
+  attempts = 3,
+): Promise<{ text: string; attempts: number; lastReason: string }> => {
+  const primary = env.AI_MODEL || MODEL
+  const fallback = (env.AI_FALLBACK_MODEL ?? '').trim()
+  let lastReason = 'empty response'
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    if (attempt > 1) await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS * (attempt - 1)))
+    const model = attempt === 2 && fallback ? fallback : primary
+    try {
+      const text = getModelResponse(await env.AI.run(model, input))
+      if (text.trim()) return { text, attempts: attempt, lastReason: '' }
+      lastReason = 'empty response'
+    } catch {
+      lastReason = 'model error'
+    }
+  }
+  return { text: '', attempts, lastReason }
+}
+
 const parseExamJson = (raw: string): unknown => {
   const cleaned = raw.trim().replace(/^\x60{3}(?:json)?\s*/i, '').replace(/\s*\x60{3}$/, '')
   const first = cleaned.indexOf('{')
@@ -252,7 +283,7 @@ const createExamBatch = async (
   let previousError = 'No valid response was produced.'
   for (let attempt = 1; attempt <= attemptLimit; attempt += 1) {
     try {
-      const result = await env.AI.run(env.AI_MODEL || MODEL, {
+      const outcome = await runModelWithRetry(env, {
         messages: [
           { role: 'system', content: BASE_SYSTEM_PROMPT + ' You are a rigorous Egyptian Baccalaureate assessment writer. Follow the requested JSON schema exactly and do not reveal internal reasoning.' },
           { role: 'user', content: prompt + (attempt > 1 ? '\n\nThe previous draft failed validation: ' + previousError + '. Regenerate the entire batch and correct every issue.' : '') },
@@ -265,10 +296,10 @@ const createExamBatch = async (
           : (count <= 2 ? 1400 : count <= 5 ? 3000 : 4800),
         temperature: 0.12,
         chat_template_kwargs: { enable_thinking: false },
-      })
-      const raw = getModelResponse(result)
+      }, 2)
+      const raw = outcome.text
       if (!raw.trim() || raw.length > 40000) {
-        previousError = 'empty or oversized response'
+        previousError = outcome.lastReason === 'model error' ? 'model inference failed' : 'empty or oversized response'
         continue
       }
       let parsed: unknown
@@ -456,7 +487,7 @@ export default {
       }
 
       try {
-        const result = await env.AI.run(env.AI_MODEL || MODEL, {
+        const outcome = await runModelWithRetry(env, {
           messages: [
             { role: 'system', content: BASE_SYSTEM_PROMPT + ' ' + MODE_PROMPTS[mode as ChatMode] },
             ...messages,
@@ -465,9 +496,14 @@ export default {
           temperature: mode === 'creative' ? 0.78 : mode === 'tutor' ? 0.35 : mode === 'study' ? 0.3 : mode === 'quiz' ? 0.16 : 0.2,
           chat_template_kwargs: { enable_thinking: false },
         })
-        const answer = getModelResponse(result)
-        if (!answer.trim() || answer.length > 36000) return json({ error: 'The model returned an invalid or oversized response.' }, 502, origin)
-        return json({ response: answer }, 200, origin)
+        if (!outcome.text || outcome.text.length > 36000) {
+          return json({
+            error: outcome.lastReason === 'model error'
+              ? 'The AI service could not complete this request after ' + outcome.attempts + ' attempts. Please try again.'
+              : 'The model returned an empty response after ' + outcome.attempts + ' attempts. Please try again.',
+          }, 502, origin)
+        }
+        return json({ response: outcome.text }, 200, origin)
       } catch {
         return json({ error: 'The AI service could not complete this request. Check the Worker model binding and service limits.' }, 502, origin)
       }

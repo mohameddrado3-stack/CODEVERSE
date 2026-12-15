@@ -267,14 +267,41 @@ test('returns a gateway error when AI returns an empty answer', async () => {
   const { env, calls } = makeEnv({ aiResult: { response: '   ' } })
   const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
   assert.equal(response.status, 502)
-  assert.equal(calls.ai.length, 1)
+  assert.equal(calls.ai.length, 3)
+  assert.match((await response.json()).error, /empty response after 3 attempts/)
+})
+
+test('retries an empty completion and answers the request', async () => {
+  const { env, calls } = makeEnv({ aiResults: [{ response: '' }, { response: 'المتغير هو اسم يخزن قيمة.' }] })
+  const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
+  assert.equal(response.status, 200)
+  assert.equal(calls.ai.length, 2)
+  assert.equal((await response.json()).response, 'المتغير هو اسم يخزن قيمة.')
+})
+
+test('uses the configured fallback model for the second attempt', async () => {
+  const { env, calls } = makeEnv({ aiResults: [{ response: '  ' }, { response: 'إجابة من النموذج البديل.' }] })
+  env.AI_FALLBACK_MODEL = '@cf/meta/llama-3.1-8b-instruct'
+  const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
+  assert.equal(response.status, 200)
+  assert.equal(calls.ai.length, 2)
+  assert.equal(calls.ai[0].model, env.AI_MODEL)
+  assert.equal(calls.ai[1].model, env.AI_FALLBACK_MODEL)
+})
+
+test('retries the exam model call when a batch comes back empty', async () => {
+  const empty = { response: '' }
+  const { env, calls } = makeEnv({ aiResultsByType: { mcq: [empty, makeExamBatchResult('mcq', 5)], essay: [makeExamBatchResult('essay', 5)] } })
+  const response = await worker.fetch(makeRequest('/exam', { body: JSON.stringify(makeExamBody(10)) }), env)
+  assert.equal(response.status, 200)
+  assert.equal(calls.ai.length, 3)
 })
 
 test('returns a gateway error when the AI binding fails', async () => {
   const { env, calls } = makeEnv({ aiError: true })
   const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
   assert.equal(response.status, 502)
-  assert.equal(calls.ai.length, 1)
+  assert.equal(calls.ai.length, 3)
 })
 
 
@@ -529,7 +556,7 @@ test('does not expose reasoning-only output when the final answer is empty', asy
   assert.equal(response.status, 502)
   const payload = await response.json()
   assert.equal(payload.response, undefined)
-  assert.match(payload.error, /invalid or oversized response/)
+  assert.match(payload.error, /empty response after 3 attempts/)
 })
 
 const BOOK_SOURCE = 'https://egyptianbaccalaureate.blob.core.windows.net/egyptianbaccalaureate/Programming-ArtificialIntelligence-Ar-EB-part1.pdf'

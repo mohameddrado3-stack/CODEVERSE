@@ -8,6 +8,10 @@ binding = "AI"
 
 [vars]
 AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"
+# Optional second model for the retry when the primary returns an empty
+# completion. Uncomment once a second model is confirmed available in this
+# account's AI binding; until then the retry uses the primary model.
+# AI_FALLBACK_MODEL = "@cf/meta/llama-3.1-8b-instruct"
 APP_ORIGINS = "https://localhost,capacitor://localhost,http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173"
 # Phones and tablets on the same network use the machine's private address, which changes
 # with DHCP, so the Worker also accepts http://<10.x|192.168.x|172.16-31.x>:5173 and :4173.
