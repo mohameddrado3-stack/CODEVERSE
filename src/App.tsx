@@ -21,7 +21,7 @@ const ProgressCenter = lazy(() => import('./components/ProgressCenter'))
 import {
   Activity, ArrowLeft, ArrowUpLeft, BookOpen, Bot, Braces, BrainCircuit,
   Check, ChevronLeft, Code2, Compass, Copy, Cpu, FileJson, GraduationCap,
-  Layers3, LockKeyhole, Menu, RotateCcw, Save, Search,
+  Home, Layers3, LockKeyhole, Menu, RotateCcw, Save, Search,
   ShieldCheck, Sparkles, Terminal, Trash2, Trophy, Wrench, X, Moon, Sun, UserRound,
 } from 'lucide-react'
 
@@ -106,6 +106,15 @@ const navigation: { id: PageId; title: string; icon: typeof Compass }[] = [
   { id: 'challenges', title: 'التحديات والمسابقات', icon: Trophy },
   { id: 'library', title: 'المكتبة التقنية', icon: BookOpen },
   { id: 'workspace', title: 'مساحة العمل', icon: Layers3 },
+]
+
+// Phone navigation: the four screens a learner opens all day, plus the rest of
+// the list behind "المزيد". The sidebar keeps every page reachable on wide screens.
+const tabBarItems: Array<{ id: PageId; title: string; icon: typeof Home }> = [
+  { id: 'home', title: 'الرئيسية', icon: Home },
+  { id: 'baccalaureate', title: 'البكالوريا', icon: GraduationCap },
+  { id: 'studio', title: 'المحرر', icon: Code2 },
+  { id: 'ai', title: 'المساعد', icon: Bot },
 ]
 
 const sections = [
@@ -428,6 +437,7 @@ function App() {
     if (page === 'ai') {
       setAssistantOpen(true)
       setMenuOpen(false)
+      window.scrollTo({ top: 0, behavior: 'auto' })
       return
     }
     setActivePage(page)
@@ -436,6 +446,7 @@ function App() {
     setActiveLessonId(null)
     setLessonOpen(false)
     if (page !== 'studio') setLessonReturn(null)
+    window.scrollTo({ top: 0, behavior: 'auto' })
   }
 
   const returnToLesson = () => {
@@ -1186,6 +1197,23 @@ function App() {
           <footer className="footer"><span>© 2026 CODEVERSE</span><span>MADE BY DEV MOHAMED SAMIR <span className="footer-star">✦</span></span></footer>
         </div>
       </main>
+
+      <nav className="tab-bar" aria-label="التنقل السريع">
+        {tabBarItems.map(({ id, title, icon: Icon }) => (
+          <button
+            type="button"
+            key={id}
+            className={'tab-item' + (activePage === id || (id === 'ai' && assistantOpen) ? ' active' : '')}
+            onClick={() => navigate(id)}
+            aria-current={activePage === id || (id === 'ai' && assistantOpen) ? 'page' : undefined}
+          >
+            <Icon size={20} /><span>{title}</span>
+          </button>
+        ))}
+        <button type="button" className={'tab-item' + (menuOpen ? ' active' : '')} onClick={() => setMenuOpen(true)} aria-label="بقية الأقسام" aria-expanded={menuOpen} aria-controls="primary-sidebar">
+          <Menu size={20} /><span>المزيد</span>
+        </button>
+      </nav>
       {profileDialogOpen && Capacitor.isNativePlatform() && <Suspense fallback={<RouteLoading />}>
         <LocalProfileDialog
           open={profileDialogOpen}

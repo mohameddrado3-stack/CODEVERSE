@@ -82,6 +82,7 @@ export default function BaccalaureateAcademy() {
   const [activeId, setActiveId] = useState('1-1')
   const [search, setSearch] = useState('')
   const [questionsOpen, setQuestionsOpen] = useState(true)
+  const [lessonListOpen, setLessonListOpen] = useState(true)
   const [selected, setSelected] = useState<string[]>(['1-1'])
   const [count, setCount] = useState(10)
   const [exam, setExam] = useState<GeneratedExam | null>(null)
@@ -98,7 +99,10 @@ export default function BaccalaureateAcademy() {
   const mcqScore = exam?.questions.filter(question => question.type === 'mcq' && answers[question.id] === question.answerIndex).length ?? 0
   const answered = exam?.questions.filter(question => question.type === 'mcq' && answers[question.id] !== undefined).length ?? 0
 
-  const selectLesson = (id: string) => { setActiveId(id); setQuestionsOpen(true) }
+  const selectLesson = (id: string) => {
+    setActiveId(id); setQuestionsOpen(true); setLessonListOpen(false)
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }
   const resetExam = () => { setExam(null); setSubmitted(false); setAnswers({}); setEssayDrafts({}); setError('') }
   const toggleSelected = (id: string) => {
     setSelected(current => current.includes(id) ? current.filter(value => value !== id) : [...current, id])
@@ -153,7 +157,7 @@ export default function BaccalaureateAcademy() {
 
   const currentIndex = lessons.findIndex(item => item.id === lesson.id)
 
-  return <section className="content-page bac-page">
+  return <section className={'content-page bac-page' + (tab === 'lessons' && !lessonListOpen ? ' lesson-open' : '')}>
     <header className="bac-hero"><div><span className="section-kicker">EGYPTIAN BACCALAUREATE · TERM ONE</span><h1>البرمجة والذكاء الاصطناعي<span>.</span></h1>
       <p>شرح منهجي للجزء الأول: الفصول الأربعة، أمثلة محلولة، تدريب متدرج، واختبارات تراكمية تختار دروسها بنفسك.</p></div>
       <div className="bac-hero-icon"><GraduationCap size={35}/><strong>14</strong><small>درسًا</small></div></header>
@@ -164,7 +168,7 @@ export default function BaccalaureateAcademy() {
       <button type="button" role="tab" aria-selected={tab === 'book'} className={tab === 'book' ? 'active' : ''} onClick={() => setTab('book')}><FileText size={16}/> كتاب الوزارة داخل التطبيق</button>
     </div>
 
-    {tab === 'lessons' && <div className="bac-learning-layout">
+    {tab === 'lessons' && <div className={'bac-learning-layout' + (lessonListOpen ? ' lesson-list-open' : '')}>
       <aside className="bac-lesson-nav"><label className="bac-search"><span>ابحث في الدروس</span><input value={search} onChange={event => setSearch(event.target.value)} placeholder="اسم الدرس أو موضوعه..."/></label>
         {schoolChapters.map(chapter => {
           const list = filtered.filter(item => item.chapter === chapter.id)
@@ -175,6 +179,7 @@ export default function BaccalaureateAcademy() {
         })}
       </aside>
       <article className="bac-lesson-content">
+        <button type="button" className="bac-lesson-back" onClick={() => setLessonListOpen(true)}><ChevronDown size={17} className="bac-back-icon"/> كل الدروس</button>
         <div className="bac-lesson-heading"><span className="section-kicker">LESSON {lesson.id}</span><h2>{lesson.title}</h2><p>ادرس المحاور بالترتيب، وحاول شرح كل فكرة بلغتك قبل حل الأسئلة.</p></div>
         <section className="bac-panel"><h3>أهداف التعلم</h3><ul className="bac-objectives">{lesson.objectives.map((item, i) => <li key={i}><CheckCircle2 size={16}/>{item}</li>)}</ul></section>
         <div className="bac-sections">{lesson.sections.map((section, i) => <section className="bac-explain-card" key={i}><div className="bac-explain-index">{String(i + 1).padStart(2, '0')}</div><div><h3>{section.title}</h3><p>{section.explanation}</p><div className="bac-example"><strong>مثال توضيحي</strong><p>{section.example}</p></div></div></section>)}</div>

@@ -2366,3 +2366,63 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   .book-fallback-actions > * { width: 100%; justify-content: center; }
 }
 
+
+/* Phase one redesign — phone tab bar, the lesson as its own screen, scroll to top on navigation */
+.tab-bar { display: none; }
+.bac-lesson-back { display: none; }
+
+@media (max-width: 760px) {
+  .main-content { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .tab-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
+    background: rgba(16,21,31,.96);
+    border-top: 1px solid var(--line);
+    backdrop-filter: blur(14px);
+  }
+  .tab-item {
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    padding: 6px 2px;
+    border: 0;
+    border-radius: 10px;
+    color: var(--muted);
+    background: transparent;
+    font: 10px/1.4 'Cairo', sans-serif;
+    cursor: pointer;
+  }
+  .tab-item span { font-size: 9px; }
+  .tab-item.active { color: #ffc17e; background: rgba(242,166,90,.13); }
+  .tab-item:focus-visible { outline: 2px solid #ffc17e; outline-offset: 1px; }
+
+  .bac-lesson-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    justify-self: start;
+    padding: 7px 12px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    color: var(--muted);
+    background: rgba(16,31,48,.6);
+    font: 10px/1 'Cairo', sans-serif;
+    cursor: pointer;
+  }
+  .bac-back-icon { transform: rotate(90deg); }
+  .bac-learning-layout.lesson-list-open .bac-lesson-content { display: none; }
+  .bac-learning-layout:not(.lesson-list-open) .bac-lesson-nav { display: none; }
+  .bac-lesson-nav { max-height: none; }
+}
+
+/* A lesson on a phone is its own screen: the section hero steps aside so the lesson starts at the top. */
+@media (max-width: 760px) {
+  .bac-page.lesson-open .bac-hero,
+  .bac-page.lesson-open .bac-source-note { display: none; }
+  .bac-page.lesson-open .bac-tabs { margin-top: 2px; }
+}
