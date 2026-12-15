@@ -234,3 +234,4 @@
 @media (prefers-reduced-motion: reduce) {
   .bac-section-toggle > svg, .bac-spin { transition: none; animation: none; }
 }
+.bac-exam-restored { margin: 0; color: var(--accent); font-size: 9px; line-height: 1.8; }

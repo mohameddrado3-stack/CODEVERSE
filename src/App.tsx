@@ -559,6 +559,12 @@ function App() {
     setBackupMessage('تم حفظ المشروع على هذا الجهاز.')
   }
 
+  // A finished cumulative exam belongs in the same history as every other quiz.
+  const recordBaccalaureateExam = (attempt: ExamAttempt) => {
+    setExamHistory(current => [attempt, ...current].slice(0, 100))
+    recordLearningActivity()
+  }
+
   const recordLearningActivity = () => {
     const today = getCairoDateKey()
     setActivityDays(current => current.includes(today) ? current : [...current, today].sort().slice(-365))
@@ -913,7 +919,7 @@ function App() {
 
           {activePage === 'learning' && <Suspense fallback={<RouteLoading />}><LearningSuite completedLessonIds={completedLessons} examHistory={examHistory} activityDays={activityDays} /></Suspense>}
 
-          {activePage === 'baccalaureate' && <Suspense fallback={<RouteLoading />}><BaccalaureateAcademy /></Suspense>}
+          {activePage === 'baccalaureate' && <Suspense fallback={<RouteLoading />}><BaccalaureateAcademy onExamFinished={recordBaccalaureateExam} /></Suspense>}
 
           {activePage === 'academy' && (
             <section className="content-page">

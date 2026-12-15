@@ -469,6 +469,10 @@ export default {
 
     const count = body.count
     if (count !== 10 && count !== 20) return json({ error: 'Exam count must be 10 or 20.' }, 400, origin)
+    const requestedType = body.type
+    if (requestedType !== undefined && requestedType !== 'mcq' && requestedType !== 'essay') {
+      return json({ error: 'Exam batch type must be mcq or essay.' }, 400, origin)
+    }
     if (!Array.isArray(body.lessons) || body.lessons.length < 1 || body.lessons.length > 14) {
       return json({ error: 'Select between 1 and 14 lessons.' }, 400, origin)
     }
@@ -495,6 +499,28 @@ export default {
 
     const lessonMaterial = lessons.map(lesson => 'LESSON ' + lesson.id + ': ' + lesson.title + '\n' + lesson.content).join('\n\n---\n\n')
     const half = count / 2
+
+    // One half per request: a single batch finishes well inside the app's two
+    // minute abort, where generating both halves in one request did not.
+    if (requestedType === 'mcq' || requestedType === 'essay') {
+      try {
+        const batch = await createExamBatch(env, requestedType, half, lessons, lessonMaterial)
+        if (!batch) {
+          const failedPart = requestedType === 'mcq' ? 'الاختيار من متعدد' : 'الأسئلة المقالية'
+          return json({ error: 'تعذر إكمال ' + failedPart + ' بعد محاولات التحقق. لم يتم اعتماد امتحان ناقص؛ أعد المحاولة أو قلّل عدد الدروس.' }, 502, origin)
+        }
+        return json({
+          exam: {
+            title: 'امتحان تراكمي — ' + lessons.length + ' درس',
+            questions: batch,
+            lessonIds: lessons.map(lesson => lesson.id),
+          },
+        }, 200, origin)
+      } catch {
+        return json({ error: 'تعذر إنشاء جزء الامتحان بسبب عطل مؤقت في نموذج الذكاء الاصطناعي.' }, 502, origin)
+      }
+    }
+
     try {
       const [mcqQuestions, essayQuestions] = await Promise.all([
         createExamBatch(env, 'mcq', half, lessons, lessonMaterial),
