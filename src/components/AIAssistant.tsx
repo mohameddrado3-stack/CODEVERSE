@@ -79,20 +79,19 @@ const parseResponse = async (response: Response): Promise<{ response?: string; e
   try {
     return raw ? JSON.parse(raw) as { response?: string; error?: string; ok?: boolean; model?: string; quiz?: { questions?: unknown } } : {}
   } catch {
-    throw new Error('الخادم أرسل استجابة غير مفهومة. تحقق من عنوان الخدمة أو إعدادات Cloudflare.')
+    console.warn('[assistant] unreadable response body', raw.slice(0, 200))
+    throw new Error(ASSISTANT_UNAVAILABLE)
   }
 }
 
+// Every failure reads the same to the learner. The status, the reason and anything
+// technical go to the console for us, never to the screen.
+const ASSISTANT_UNAVAILABLE = 'المساعد مش قادر يرد دلوقتي. جرّب تاني بعد شويّة.'
+
 const explainStatus = (status: number, detail?: string) => {
-  if (status === 403) return 'الخادم رفض عنوان التطبيق (Origin). يجب إضافة عنوان التطبيق الفعلي إلى قائمة Origins المسموح بها.'
+  console.warn('[assistant] request failed', status, detail ?? '')
   if (status === 413) return 'الرسالة أو الملفات أكبر من الحد المسموح. قلل عدد الملفات أو اختصر محتواها.'
-  if (status === 415) return 'نوع الطلب غير مدعوم من خدمة المساعد.'
-  if (status === 404) return 'مسار خدمة المساعد غير موجود. راجع عنوان AI Proxy ومسارات /health و/chat.'
-  if (status === 429) return 'وصل المساعد إلى الحد المؤقت للطلبات. انتظر دقيقة ثم أعد إرسال السؤال.'
-  if (status === 502) return 'وصل السؤال إلى الخادم، لكن تشغيل نموذج الذكاء الاصطناعي فشل. راجع ربط AI والنموذج وحصة الاستخدام.'
-  if (status === 503) return 'خدمة المساعد غير مكتملة الإعداد أو طبقة تحديد الطلبات غير متاحة. راجع إعدادات Worker.'
-  if (status >= 500) return 'حدث خطأ في الخادم (HTTP ' + status + '). حاول مرة أخرى لاحقًا.'
-  return detail || 'رفض الخادم الطلب (HTTP ' + status + ').'
+  return ASSISTANT_UNAVAILABLE
 }
 
 // workspaceContext is still passed by the screens but is not sent: the turn the Worker sees is
