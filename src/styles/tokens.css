@@ -1,0 +1,240 @@
+/*
+ * CODEVERSE design tokens.
+ * One place for every colour role, type step, space step, radius, elevation and
+ * motion duration. Screens read roles, never raw hex. Light theme re-points the
+ * same roles, so a component only has to be right once.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* ---- palette (navy + mint identity) ---- */
+  --navy-950: #070c15;
+  --navy-900: #0a1220;
+  --navy-850: #0e1826;
+  --navy-800: #121f2f;
+  --navy-750: #16273a;
+  --navy-700: #1c3045;
+  --navy-600: #27405a;
+  --mint-200: #b6f6ea;
+  --mint-300: #9df0e2;
+  --mint-400: #79ead5;
+  --mint-500: #56d7c6;
+  --mint-600: #33b8a9;
+  --mint-700: #1d8f85;
+  --slate-50: #f4f8fb;
+  --slate-100: #e9f1f8;
+  --slate-200: #cbd8e3;
+  --slate-300: #b1c1cf;
+  --slate-400: #9aabbd;
+  --slate-500: #7f92a6;
+  --slate-600: #66798d;
+  --amber-400: #f0b86d;
+  --red-400: #ff9b8f;
+  --green-400: #6ee7b7;
+
+  /* ---- colour roles ---- */
+  --bg: var(--navy-950);
+  --bg-tint: radial-gradient(ellipse at 12% -6%, rgba(48, 125, 130, .13), transparent 34%),
+             radial-gradient(ellipse at 88% 38%, rgba(66, 105, 139, .09), transparent 30%);
+  --surface: var(--navy-850);
+  --surface-raised: var(--navy-800);
+  --surface-sunken: #060d17;
+  --surface-hover: var(--navy-750);
+  --surface-inset: rgba(6, 13, 23, .55);
+  --border: rgba(153, 184, 207, .14);
+  --border-subtle: rgba(153, 184, 207, .08);
+  --border-strong: rgba(121, 234, 213, .34);
+  --text: var(--slate-100);
+  --text-muted: var(--slate-400);
+  --text-dim: var(--slate-500);
+  --text-inverse: #04211f;
+
+  --accent: var(--mint-400);
+  --accent-strong: var(--mint-500);
+  --accent-deep: var(--mint-700);
+  --accent-soft: rgba(121, 234, 213, .12);
+  --accent-softer: rgba(121, 234, 213, .06);
+  --accent-line: rgba(121, 234, 213, .28);
+  --on-accent: #04211f;
+
+  --success: var(--green-400);
+  --success-soft: rgba(110, 231, 183, .12);
+  --warning: var(--amber-400);
+  --warning-soft: rgba(240, 184, 109, .12);
+  --danger: var(--red-400);
+  --danger-soft: rgba(255, 155, 143, .12);
+
+  --info: #8fbdf0;
+  --info-soft: rgba(90, 145, 200, .15);
+
+  --overlay-1: rgba(255, 255, 255, .035);
+  --overlay-2: rgba(255, 255, 255, .06);
+  --scrim: rgba(2, 8, 16, .72);
+
+  --code-bg: var(--surface-sunken);
+  --code-text: #cfeae4;
+
+  /* ---- gradients (role-level, so light theme swaps the whole mood) ---- */
+  --grad-surface: linear-gradient(145deg, var(--navy-800), #0d1826);
+  --grad-surface-hover: linear-gradient(145deg, #17293b, #101e2e);
+  --grad-panel: linear-gradient(145deg, var(--navy-800), var(--navy-900));
+  --grad-sidebar: linear-gradient(180deg, var(--navy-850), var(--navy-900));
+  --grad-topbar: rgba(9, 15, 25, .84);
+  --grad-hero: radial-gradient(ellipse at 74% 42%, rgba(28, 103, 105, .58), transparent 40%),
+               linear-gradient(120deg, #142a38 0%, #122333 47%, #162536 100%);
+  --grad-accent: linear-gradient(135deg, var(--mint-300), var(--mint-500));
+  --grad-banner: linear-gradient(100deg, rgba(31, 87, 86, .38), rgba(20, 36, 51, .85));
+
+  /* ---- elevation: one language for every card ---- */
+  --e-1: 0 1px 2px rgba(0, 0, 0, .18), 0 6px 16px rgba(0, 0, 0, .14);
+  --e-2: 0 2px 4px rgba(0, 0, 0, .2), 0 14px 34px rgba(0, 0, 0, .22);
+  --e-3: 0 8px 18px rgba(0, 0, 0, .26), 0 28px 64px rgba(0, 0, 0, .34);
+  --e-accent: 0 10px 28px rgba(61, 195, 183, .18);
+  --shadow-soft: var(--e-2);
+  --shadow-card: var(--e-1);
+
+  /* ---- type scale: 12 / 14 / 17 / 22 / 28 (+34 display) ---- */
+  --font-sans: 'Cairo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Space Grotesk', 'Cairo', system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, 'Courier New', monospace;
+
+  --fs-xs: 12px;
+  --fs-sm: 14px;
+  --fs-md: 17px;
+  --fs-lg: 22px;
+  --fs-xl: 28px;
+  --fs-2xl: 34px;
+
+  --lh-tight: 1.25;
+  --lh-snug: 1.45;
+  --lh-body: 1.75;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-bold: 700;
+  --fw-black: 800;
+
+  --tracking-caps: .08em;
+  --tracking-tight: -.01em;
+
+  /* ---- space: 4px grid ---- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 32px;
+  --sp-8: 40px;
+  --sp-9: 48px;
+  --sp-10: 64px;
+
+  /* ---- radii ---- */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+  --r-pill: 999px;
+  --radius-card: var(--r-lg);
+  --radius-control: var(--r-sm);
+
+  /* ---- motion: short, purposeful ---- */
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --dur-slow: 260ms;
+  --dur-page: 320ms;
+  --ease-out: cubic-bezier(.22, .8, .2, 1);
+  --ease-in-out: cubic-bezier(.4, 0, .2, 1);
+  --ease-press: cubic-bezier(.3, .7, .4, 1);
+  --stagger: 36ms;
+
+  /* ---- layering ---- */
+  --z-sticky: 15;
+  --z-sidebar: 20;
+  --z-tabbar: 30;
+  --z-dock: 1200;
+  --z-modal: 1300;
+
+  /* ---- legacy aliases: older rules keep working through the new roles ---- */
+  --panel: var(--surface);
+  --panel-raised: var(--surface-raised);
+  --panel-soft: var(--surface-sunken);
+  --line: var(--border);
+  --line-strong: var(--border-strong);
+  --muted: var(--text-muted);
+  --muted-dim: var(--text-dim);
+  --mint: var(--accent);
+  --mint-strong: var(--accent-strong);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #eef4f6;
+  --bg-tint: radial-gradient(ellipse at 10% -8%, rgba(77, 179, 166, .14), transparent 36%),
+             radial-gradient(ellipse at 92% 30%, rgba(90, 140, 190, .09), transparent 32%);
+  --surface: #ffffff;
+  --surface-raised: #f7fafb;
+  --surface-sunken: #f1f6f8;
+  --surface-hover: #eef5f6;
+  --surface-inset: rgba(23, 58, 74, .04);
+  --border: rgba(23, 58, 74, .13);
+  --border-subtle: rgba(23, 58, 74, .08);
+  --border-strong: rgba(15, 143, 133, .38);
+  --text: #10222e;
+  --text-muted: #55697a;
+  --text-dim: #6d8291;
+  --text-inverse: #ffffff;
+
+  --accent: #0f8f85;
+  --accent-strong: #0b7a71;
+  --accent-deep: #0a6a62;
+  --accent-soft: rgba(15, 143, 133, .12);
+  --accent-softer: rgba(15, 143, 133, .06);
+  --accent-line: rgba(15, 143, 133, .3);
+  --on-accent: #ffffff;
+
+  --success: #12855f;
+  --success-soft: rgba(18, 133, 95, .1);
+  --warning: #9a6512;
+  --warning-soft: rgba(154, 101, 18, .1);
+  --danger: #b4352b;
+  --danger-soft: rgba(180, 53, 43, .09);
+
+  --info: #1f6fb2;
+  --info-soft: rgba(31, 111, 178, .1);
+
+  --overlay-1: rgba(23, 58, 74, .04);
+  --overlay-2: rgba(23, 58, 74, .07);
+  --scrim: rgba(9, 20, 30, .48);
+
+  --code-bg: #f4f8f9;
+  --code-text: #16323d;
+
+  --grad-surface: linear-gradient(145deg, #ffffff, #f6fafb);
+  --grad-surface-hover: linear-gradient(145deg, #f4fbfa, #ffffff);
+  --grad-panel: linear-gradient(145deg, #ffffff, #f6fafb);
+  --grad-sidebar: linear-gradient(180deg, #ffffff, #f3f8f9);
+  --grad-topbar: rgba(250, 253, 254, .9);
+  --grad-hero: radial-gradient(ellipse at 74% 42%, rgba(111, 202, 187, .38), transparent 42%),
+               linear-gradient(120deg, #e6f4f1 0%, #ecf3f7 52%, #e8eff5 100%);
+  --grad-accent: linear-gradient(135deg, #1aa79b, #0d8379);
+  --grad-banner: linear-gradient(100deg, #e4f3f0, #edf4f7);
+
+  --e-1: 0 1px 2px rgba(31, 57, 73, .06), 0 6px 18px rgba(31, 57, 73, .06);
+  --e-2: 0 2px 4px rgba(31, 57, 73, .07), 0 14px 30px rgba(31, 57, 73, .08);
+  --e-3: 0 10px 24px rgba(31, 57, 73, .1), 0 30px 60px rgba(31, 57, 73, .12);
+  --e-accent: 0 10px 26px rgba(15, 143, 133, .16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 1ms;
+    --dur-base: 1ms;
+    --dur-slow: 1ms;
+    --dur-page: 1ms;
+    --stagger: 0ms;
+  }
+}
