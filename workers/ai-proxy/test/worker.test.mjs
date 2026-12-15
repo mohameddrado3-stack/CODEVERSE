@@ -486,3 +486,176 @@ test('does not expose reasoning-only output when the final answer is empty', asy
   assert.equal(payload.response, undefined)
   assert.match(payload.error, /invalid or oversized response/)
 })
+
+const BOOK_SOURCE = 'https://egyptianbaccalaureate.blob.core.windows.net/egyptianbaccalaureate/Programming-ArtificialIntelligence-Ar-EB-part1.pdf'
+const PDF_BYTES = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x37, 0x0a, 0x25, 0xe2, 0xe3, 0xcf, 0xd3])
+
+function stubBookSource(handler) {
+  const originalFetch = globalThis.fetch
+  const requests = []
+  globalThis.fetch = async (input, init = {}) => {
+    const headers = new Headers(init.headers ?? {})
+    requests.push({ url: String(input), method: init.method ?? 'GET', range: headers.get('range') })
+    if (handler) return handler(String(input), init, headers)
+    return new Response(PDF_BYTES, {
+      status: 200,
+      headers: { 'content-type': 'application/octet-stream', 'content-length': String(PDF_BYTES.byteLength) },
+    })
+  }
+  return { requests, restore: () => { globalThis.fetch = originalFetch } }
+}
+
+test('streams the ministry book from the Worker origin for an allowed origin', async () => {
+  const { env, calls } = makeEnv()
+  const source = stubBookSource()
+  try {
+    const response = await worker.fetch(makeRequest('/book', { method: 'GET' }), env)
+    assert.equal(response.status, 200)
+    assert.equal(response.headers.get('content-type'), 'application/pdf')
+    assert.equal(response.headers.get('access-control-allow-origin'), ORIGIN)
+    assert.equal(response.headers.get('cache-control'), 'public, max-age=86400')
+    assert.equal(response.headers.get('content-length'), String(PDF_BYTES.byteLength))
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff')
+    assert.deepEqual(new Uint8Array(await response.arrayBuffer()), PDF_BYTES)
+    assert.equal(source.requests.length, 1)
+    assert.equal(source.requests[0].url, BOOK_SOURCE)
+    assert.equal(source.requests[0].method, 'GET')
+    assert.equal(calls.limits.length, 0)
+    assert.equal(calls.ai.length, 0)
+  } finally {
+    source.restore()
+  }
+})
+
+test('passes a range request through to the book source', async () => {
+  const { env } = makeEnv()
+  const source = stubBookSource(() => new Response(PDF_BYTES.subarray(0, 4), {
+    status: 206,
+    headers: { 'content-type': 'application/pdf', 'content-range': 'bytes 0-3/14', 'content-length': '4' },
+  }))
+  try {
+    const response = await worker.fetch(makeRequest('/book', { method: 'GET', headers: { Range: 'bytes=0-3' } }), env)
+    assert.equal(response.status, 206)
+    assert.equal(source.requests[0].range, 'bytes=0-3')
+    assert.equal(response.headers.get('content-range'), 'bytes 0-3/14')
+    assert.equal(response.headers.get('access-control-allow-origin'), ORIGIN)
+  } finally {
+    source.restore()
+  }
+})
+
+test('rejects the book route from an origin outside the allowlist without touching the source', async () => {
+  const { env } = makeEnv()
+  const source = stubBookSource()
+  try {
+    const response = await worker.fetch(makeRequest('/book', { method: 'GET', origin: 'https://untrusted.example' }), env)
+    assert.equal(response.status, 403)
+    assert.deepEqual(await response.json(), { error: 'Origin not allowed.' })
+    assert.equal(source.requests.length, 0)
+  } finally {
+    source.restore()
+  }
+})
+
+test('rejects the book route when the request carries no origin', async () => {
+  const { env } = makeEnv()
+  const source = stubBookSource()
+  try {
+    const response = await worker.fetch(new Request('https://codeverse-worker.test/book', { method: 'GET' }), env)
+    assert.equal(response.status, 403)
+    assert.equal(source.requests.length, 0)
+  } finally {
+    source.restore()
+  }
+})
+
+test('serves the book route to the vite preview and private LAN dev origins', async () => {
+  const { env } = makeEnv()
+  delete env.APP_ORIGINS
+  for (const origin of ['http://localhost:4173', 'http://127.0.0.1:4173', 'http://192.168.1.24:5173', 'http://10.0.0.7:4173', 'http://172.20.5.9:5173']) {
+    const source = stubBookSource()
+    try {
+      const response = await worker.fetch(makeRequest('/book', { method: 'GET', origin }), env)
+      assert.equal(response.status, 200, origin)
+      assert.equal(response.headers.get('access-control-allow-origin'), origin)
+    } finally {
+      source.restore()
+    }
+  }
+})
+
+test('answers the book route preflight without touching the source', async () => {
+  const { env, calls } = makeEnv()
+  const source = stubBookSource()
+  try {
+    const response = await worker.fetch(makeRequest('/book', { method: 'OPTIONS' }), env)
+    assert.equal(response.status, 204)
+    assert.equal(response.headers.get('access-control-allow-origin'), ORIGIN)
+    assert.equal(source.requests.length, 0)
+    assert.equal(calls.limits.length, 0)
+  } finally {
+    source.restore()
+  }
+})
+
+test('refuses non-read methods on the book route', async () => {
+  const { env } = makeEnv()
+  const source = stubBookSource()
+  try {
+    const response = await worker.fetch(makeRequest('/book', { method: 'POST', body: JSON.stringify(validBody) }), env)
+    assert.equal(response.status, 405)
+    assert.equal(response.headers.get('allow'), 'GET, HEAD, OPTIONS')
+    assert.equal(source.requests.length, 0)
+  } finally {
+    source.restore()
+  }
+})
+
+test('returns 502 when the book source fails so the app can fall back to import', async () => {
+  const { env } = makeEnv()
+  const unreachable = stubBookSource(() => { throw new Error('network down') })
+  try {
+    const response = await worker.fetch(makeRequest('/book', { method: 'GET' }), env)
+    assert.equal(response.status, 502)
+    assert.equal(response.headers.get('access-control-allow-origin'), ORIGIN)
+    assert.match((await response.json()).error, /could not be reached/)
+  } finally {
+    unreachable.restore()
+  }
+  const missing = stubBookSource(() => new Response('not found', { status: 404 }))
+  try {
+    const response = await worker.fetch(makeRequest('/book', { method: 'GET' }), env)
+    assert.equal(response.status, 502)
+    assert.match((await response.json()).error, /HTTP 404/)
+  } finally {
+    missing.restore()
+  }
+})
+
+test('accepts the preview and private LAN dev origins that the Worker ships with', async () => {
+  const { env } = makeEnv()
+  delete env.APP_ORIGINS
+  for (const origin of ['https://localhost', 'capacitor://localhost', 'http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:4173', 'http://127.0.0.1:4173', 'http://192.168.1.24:5173', 'http://10.4.2.9:4173', 'http://172.16.0.5:5173']) {
+    const response = await worker.fetch(makeRequest('/health', { method: 'GET', origin }), env)
+    assert.equal(response.status, 200, origin)
+    assert.equal(response.headers.get('access-control-allow-origin'), origin)
+  }
+})
+
+test('keeps rejecting origins outside the allowlist and private ranges', async () => {
+  const { env } = makeEnv()
+  delete env.APP_ORIGINS
+  for (const origin of [
+    'http://192.168.1.24:8080',
+    'https://192.168.1.24:5173',
+    'http://192.168.1.24.example.com:5173',
+    'http://localhost:3000',
+    'http://8.8.8.8:5173',
+    'http://172.32.0.1:5173',
+    'http://192.168.1.24',
+    'null',
+  ]) {
+    const response = await worker.fetch(makeRequest('/health', { method: 'GET', origin }), env)
+    assert.equal(response.status, 403, origin)
+  }
+})

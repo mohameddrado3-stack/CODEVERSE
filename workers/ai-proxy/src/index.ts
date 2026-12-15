@@ -21,6 +21,7 @@ interface Env {
   }
   APP_ORIGINS?: string
   AI_MODEL?: string
+  BOOK_SOURCE_URL?: string
   CHAT_RATE_LIMITER: {
     limit(input: { key: string; delta?: number }): Promise<{ success: boolean }>
   }
@@ -279,12 +280,68 @@ const createExamBatch = async (
   return null
 }
 
+const DEFAULT_APP_ORIGINS = [
+  'https://localhost',
+  'capacitor://localhost',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'http://localhost:4173',
+  'http://127.0.0.1:4173',
+].join(',')
+
+// A phone on the same network opens the dev server or the preview through the
+// machine's private address, which changes with DHCP. Accept private ranges only,
+// and only on the two Vite ports, so this stays a development convenience instead
+// of an open allowlist.
+const PRIVATE_LAN_DEV_ORIGIN = /^http:\/\/(?:10(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2}):(?:5173|4173)$/
+
+const isAllowedOrigin = (origin: string, allowedOrigins: string[]): boolean =>
+  allowedOrigins.includes(origin) || PRIVATE_LAN_DEV_ORIGIN.test(origin)
+
+const DEFAULT_BOOK_SOURCE_URL = 'https://egyptianbaccalaureate.blob.core.windows.net/egyptianbaccalaureate/Programming-ArtificialIntelligence-Ar-EB-part1.pdf'
+
+// The ministry blob host sends no CORS headers, so the app cannot read the PDF from
+// it directly. This route streams the same file from the Worker origin instead.
+const serveBook = async (request: Request, env: Env, origin: string): Promise<Response> => {
+  const sourceUrl = (env.BOOK_SOURCE_URL ?? DEFAULT_BOOK_SOURCE_URL).trim()
+  const upstreamHeaders = new Headers()
+  const range = request.headers.get('Range')
+  if (range) upstreamHeaders.set('Range', range)
+  let upstream: Response
+  try {
+    upstream = await fetch(sourceUrl, { method: 'GET', headers: upstreamHeaders, redirect: 'follow' })
+  } catch {
+    return json({ error: 'The ministry book source could not be reached.' }, 502, origin)
+  }
+  if (!upstream.ok) {
+    return json({ error: 'The ministry book source returned HTTP ' + upstream.status + '.' }, 502, origin)
+  }
+  const headers = new Headers({
+    'content-type': 'application/pdf',
+    'cache-control': 'public, max-age=86400',
+    'x-content-type-options': 'nosniff',
+    'referrer-policy': 'no-referrer',
+    'vary': 'Origin',
+    'access-control-allow-origin': origin,
+    'access-control-expose-headers': 'content-length, content-range, accept-ranges',
+    'accept-ranges': 'bytes',
+  })
+  for (const name of ['content-length', 'content-range']) {
+    const value = upstream.headers.get(name)
+    if (value) headers.set(name, value)
+  }
+  return new Response(request.method === 'HEAD' ? null : upstream.body, {
+    status: upstream.status === 206 ? 206 : 200,
+    headers,
+  })
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const origin = request.headers.get('Origin') ?? ''
-    const allowedOrigins = (env.APP_ORIGINS ?? 'https://localhost,capacitor://localhost,http://localhost:5173,http://127.0.0.1:5173')
+    const allowedOrigins = (env.APP_ORIGINS ?? DEFAULT_APP_ORIGINS)
       .split(',').map(value => value.trim()).filter(Boolean)
-    if (!origin || !allowedOrigins.includes(origin)) return json({ error: 'Origin not allowed.' }, 403)
+    if (!origin || !isAllowedOrigin(origin, allowedOrigins)) return json({ error: 'Origin not allowed.' }, 403)
 
     if (request.method === 'OPTIONS') {
       return new Response(null, {
@@ -302,6 +359,14 @@ export default {
     const url = new URL(request.url)
     if (request.method === 'GET' && url.pathname === '/health') {
       return json({ ok: true, model: env.AI_MODEL || MODEL }, 200, origin)
+    }
+    if (url.pathname === '/book') {
+      if (request.method !== 'GET' && request.method !== 'HEAD') {
+        const notAllowed = json({ error: 'Method not allowed.' }, 405, origin)
+        notAllowed.headers.set('allow', 'GET, HEAD, OPTIONS')
+        return notAllowed
+      }
+      return serveBook(request, env, origin)
     }
     if (request.method !== 'POST' || (url.pathname !== '/chat' && url.pathname !== '/exam')) {
       return json({ error: 'Not found.' }, 404, origin)
