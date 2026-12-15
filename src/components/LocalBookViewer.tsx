@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Bookmark, BookmarkCheck, BookOpen, ChevronLeft, ChevronRight, LoaderCircle, Search, X } from 'lucide-react'
 
 type Props = { onClose?: () => void }
@@ -54,6 +54,20 @@ export default function LocalBookViewer({ onClose }: Props) {
   const [searchText, setSearchText] = useState('')
   const [showLessonJump, setShowLessonJump] = useState(false)
   const [bookmark, setBookmark] = useState<number | null>(() => readNumber(BOOKMARK_KEY))
+  const canvasRef = useRef<HTMLDivElement>(null)
+  const lastZoom = useRef(zoom)
+
+  // Zoom keeps the reader on the same line, anchored to the page's start edge.
+  // The book is Arabic, so that edge is the right one: growing the page without
+  // this leaves the view on the left edge, where every line begins mid-word.
+  useLayoutEffect(() => {
+    const element = canvasRef.current
+    const previous = lastZoom.current
+    lastZoom.current = zoom
+    if (!element || previous === zoom) return
+    element.scrollTop = Math.round(element.scrollTop * (zoom / previous))
+    element.scrollLeft = element.scrollWidth
+  }, [zoom])
 
   const pageCount = pages.length || 95
 
@@ -173,7 +187,7 @@ export default function LocalBookViewer({ onClose }: Props) {
           <button type="button" className="bac-inline-button" disabled={zoom >= 2.5} onClick={() => setZoom(value => Math.min(2.5, Math.round((value + 0.25) * 100) / 100))} aria-label="تكبير">+</button>
         </div>
       </div>
-      <div className={'book-page-canvas' + (zoom > 1 ? ' zoomed' : '')}>
+      <div className={'book-page-canvas' + (zoom > 1 ? ' zoomed' : '')} ref={canvasRef}>
         <img src={PAGE_IMAGE(page)} width={1653} height={2339} alt={'صفحة ' + page + ' من كتاب الوزارة'} style={{ width: (100 * zoom) + '%' }} loading="eager" decoding="async" />
       </div>
       {pageText && <details className="book-page-text"><summary>النص القابل للبحث في الصفحة الحالية</summary><p>{pageText}</p></details>}

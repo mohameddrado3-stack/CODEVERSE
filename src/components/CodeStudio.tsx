@@ -524,7 +524,9 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
     const url = URL.createObjectURL(blob)
     const anchor = document.createElement('a')
     anchor.href = url
-    anchor.download = (activeProject.name.replace(/[^a-z0-9-_]/gi, '-') || 'codeverse-project') + '.json'
+    // Keep Arabic letters: stripping them left a file named '----------.json'.
+    const safeName = activeProject.name.replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '')
+    anchor.download = (safeName || 'codeverse-project') + '.json'
     document.body.appendChild(anchor)
     anchor.click()
     anchor.remove()
