@@ -1,9 +1,10 @@
 import '../styles/ai-assistant.css'
 import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react'
 import { BookOpen, Bot, Check, CircleAlert, Copy, GraduationCap, ListChecks, LoaderCircle, Minus, Plus, Repeat2, RotateCcw, Send, X } from 'lucide-react'
+import { citedBookPages, openBookAt } from '../data/book-link'
 
 export type ChatMode = 'tutor' | 'mentor' | 'creative' | 'code-review' | 'code-review-beginner' | 'code-review-professional' | 'debug' | 'study' | 'architect' | 'file-analysis' | 'quiz'
-type Message = { role: 'user' | 'assistant'; content: string; at: number }
+type Message = { role: 'user' | 'assistant'; content: string; at: number; bookPages?: number[] }
 type HealthState = 'checking' | 'connected' | 'offline' | 'unconfigured'
 
 // Times and day labels follow the Arabic thread convention: Egyptian Arabic wording, Latin digits.
@@ -271,7 +272,9 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
         throw new Error('وصل رد من الخادم لكنه لا يحتوي على إجابة. جرّب مرة أخرى.')
       }
       if (requestId !== requestIdRef.current) return
-      setMessages(current => [...current, { role: 'assistant', content: data.response!.slice(0, 24000), at: Date.now() }])
+      const answer = data.response!.slice(0, 24000)
+      const bookPages = citedBookPages(answer)
+      setMessages(current => [...current, { role: 'assistant', content: answer, at: Date.now(), ...(bookPages.length ? { bookPages } : {}) }])
       setFailedMessages(null)
       setHealth('connected')
     } catch (cause) {
@@ -496,6 +499,7 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
                   <div className="ai-msg-bubble">
                     {message.role === 'assistant' && <span className="ai-msg-name">CODEVERSE BOT</span>}
                     <p>{message.content}</p>
+                    {message.role === 'assistant' && message.bookPages?.length ? <div className="ai-cites"><span>من الكتاب:</span>{message.bookPages.map(page => <button type="button" className="ai-cite-chip" key={page} onClick={() => openBookAt(page)}><BookOpen size={12} /> صفحة {page}</button>)}</div> : null}
                     <div className="ai-msg-foot">
                       {message.role === 'assistant' && index > 0 && <span className="ai-msg-actions">
                         <button type="button" className="ai-msg-action" onClick={() => void copyReply(index, message.content)} aria-label="نسخ الرد">

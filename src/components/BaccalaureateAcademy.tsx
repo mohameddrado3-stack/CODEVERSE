@@ -7,6 +7,7 @@ import type { ExamAttempt } from './ProgressCenter'
 import ExamRecords from './ExamRecords'
 import { addExamRecord, createExamRecordId } from '../lib/examRecords'
 import { gradeExam } from '../lib/examGrading'
+import { readResumeState, saveResumeEntry } from '../data/resume-state'
 
 const LocalBookViewer = lazy(() => import('./LocalBookViewer'))
 
@@ -126,7 +127,12 @@ function PracticeQuestion({ question, index }: { question: SchoolQuestion; index
 
 export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinished?: (attempt: ExamAttempt) => void }) {
   const [tab, setTab] = useState<'lessons' | 'exam' | 'book'>('lessons')
-  const [activeId, setActiveId] = useState('1-1')
+  // Resume: the lesson he stopped on is the one the page opens with, so
+  // "أكمل من حيث توقفت" lands inside the lesson rather than at lesson 1-1.
+  const [activeId, setActiveId] = useState(() => {
+    const saved = readResumeState().baccalaureate?.lessonId
+    return saved && lessons.some(item => item.id === saved) ? saved : '1-1'
+  })
   const [search, setSearch] = useState('')
   const [questionsOpen, setQuestionsOpen] = useState(true)
   const [lessonListOpen, setLessonListOpen] = useState(true)
@@ -160,6 +166,7 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
 
   const selectLesson = (id: string) => {
     setActiveId(id); setQuestionsOpen(true); setLessonListOpen(false)
+    saveResumeEntry({ subject: 'baccalaureate', label: 'درس ' + id + ' · ' + (lessons.find(item => item.id === id)?.title ?? ''), lessonId: id, updatedAt: Date.now() })
     window.scrollTo({ top: 0, behavior: 'auto' })
   }
   const resetExam = () => { setExam(null); setSubmitted(false); setAnswers({}); setEssayDrafts({}); setError('') }

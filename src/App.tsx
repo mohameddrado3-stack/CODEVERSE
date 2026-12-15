@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import type { LanguageCourse } from './data/language-curriculum'
 import type { CourseLibraryEntry } from './data/course-library'
@@ -15,6 +15,15 @@ const SkillTree = lazy(() => import('./components/SkillTree'))
 const LocalProfileDialog = lazy(() => import('./components/LocalProfileDialog'))
 import type { ExamAttempt } from './components/ProgressCenter'
 const ProgressCenter = lazy(() => import('./components/ProgressCenter'))
+const Flashcards = lazy(() => import('./components/Flashcards'))
+const LocalBookViewer = lazy(() => import('./components/LocalBookViewer'))
+import ResumeCard from './components/ResumeCard'
+import SmartSearch from './components/SmartSearch'
+import MistakesList from './components/MistakesList'
+import { clearResumeEntry, readResumeState, saveResumeEntry, type ResumeEntry, type ResumeSubject } from './data/resume-state'
+import { clearExamSession, readExamSession, saveExamSession } from './data/exam-session'
+import { clearMistakes, readMistakes, recordMistakes, resolveMistakes, type MistakeEntry } from './data/mistakes-store'
+import { BOOK_OPEN_EVENT, BOOK_PAGE_EVENT } from './data/book-link'
 import {
   Activity, ArrowLeft, ArrowUpLeft, BookOpen, Bot, Braces, BrainCircuit,
   Check, ChevronLeft, Code2, Compass, Copy, Cpu, GraduationCap,
@@ -35,7 +44,7 @@ function RouteLoading() {
   </div>
 }
 
-type PageId = 'home' | 'academy' | 'learning' | 'baccalaureate' | 'cyber' | 'studio' | 'ai' | 'challenges'
+type PageId = 'home' | 'academy' | 'learning' | 'cards' | 'baccalaureate' | 'cyber' | 'studio' | 'ai' | 'challenges'
 const readExamHistory = (): ExamAttempt[] => {
   try {
     const value: unknown = JSON.parse(localStorage.getItem('codeverse-exam-history-v1') ?? '[]')
@@ -67,6 +76,7 @@ const navigation: { id: PageId; title: string; icon: typeof Compass }[] = [
   { id: 'home', title: 'الرئيسية', icon: Compass },
   { id: 'academy', title: 'أكاديمية البرمجة', icon: GraduationCap },
   { id: 'learning', title: 'مركز التعلم الذكي', icon: BrainCircuit },
+  { id: 'cards', title: 'بطاقات المصطلحات', icon: GraduationCap },
   { id: 'baccalaureate', title: 'منهج البكالوريا', icon: BookOpen },
   { id: 'studio', title: 'المحرر الرئيسي', icon: Code2 }, 
   { id: 'cyber', title: 'الأمن السيبراني', icon: LockKeyhole },
@@ -86,6 +96,7 @@ const tabBarItems: Array<{ id: PageId; title: string; icon: typeof Home }> = [
 const sections = [
   { page: 'academy' as const, icon: GraduationCap, title: 'أكاديمية البرمجة', description: 'اتعلم من الصفر لحد بناء مشاريع حقيقية', tag: 'تعلّم', color: 'mint' },
   { page: 'learning' as const, icon: BrainCircuit, title: 'مركز التعلم الذكي', description: 'مدرس شخصي ومراجع كود وخريطة معرفة ومراجعة دون إنترنت', tag: 'طوّر', color: 'blue' },
+  { page: 'cards' as const, icon: GraduationCap, title: 'بطاقات المصطلحات', description: 'مصطلحات كل درس كبطاقات تقلبها وتعلّم ما تعرفه منها', tag: 'راجع', color: 'mint' },
   { page: 'baccalaureate' as const, icon: BookOpen, title: 'منهج البرمجة والذكاء الاصطناعي', description: 'شرح الجزء الأول من منهج الصف الثاني بكالوريا مع امتحانات تراكمية', tag: 'ذاكر', color: 'gold' },
   { page: 'studio' as const, icon: Code2, title: 'المحرر الرئيسي', description: 'اكتب ملفات متعددة وشغّل معاينة مشاريع الويب واحفظ عملك', tag: 'ابنِ', color: 'blue' }, 
   { page: 'cyber' as const, icon: ShieldCheck, title: 'الأمن السيبراني', description: 'مسارات دفاعية ومختبرات تدريب آمنة', tag: 'احمِ', color: 'blue' },
@@ -190,6 +201,10 @@ function App() {
   const [questions, setQuestions] = useState<AssessmentQuestion[]>([])
   const [examHistory, setExamHistory] = useState<ExamAttempt[]>(readExamHistory)
   const [activityDays, setActivityDays] = useState<string[]>(readActivityDays)
+  const [resume, setResume] = useState(() => readResumeState())
+  const [bookPage, setBookPage] = useState<number | null>(null)
+  const [mistakes, setMistakes] = useState<MistakeEntry[]>(readMistakes)
+  const [retryQuestions, setRetryQuestions] = useState<AssessmentQuestion[] | null>(null)
   useEffect(() => {
     let active = true
     const load = async () => {
@@ -223,7 +238,22 @@ function App() {
         jobs.push(loadAssessmentBank().then(data => {
           if (active) {
             setAssessmentQuestions(data)
-            setQuestions(createExam(data, 'all', readRecentQuestionIds()))
+            // A retry of his mistakes, then an unfinished exam, then a fresh paper.
+            const retry = retryQuestions
+            const session = retry ? null : readExamSession()
+            if (retry) {
+              setQuestions(retry)
+              setAnswers([])
+              setQuestionIndex(0)
+              setRetryQuestions(null)
+            } else if (session) {
+              setQuestions(session.questions)
+              setAnswers(session.answers)
+              setQuestionIndex(session.questionIndex)
+              setExamCourse(session.courseId)
+            } else {
+              setQuestions(createExam(data, 'all', readRecentQuestionIds()))
+            }
             setAssessmentReady(true)
           }
         }).catch(() => {
@@ -338,6 +368,124 @@ function App() {
     setMenuOpen(false)
   }
 
+  const rememberResume = (entry: ResumeEntry) => {
+    saveResumeEntry(entry)
+    setResume(readResumeState())
+  }
+
+  const openBookPage = useCallback((page: number) => {
+    setBookPage(page)
+    saveResumeEntry({ subject: 'book', label: 'كتاب الوزارة · صفحة ' + page, page, updatedAt: Date.now() })
+    setResume(readResumeState())
+  }, [])
+
+  // The reader announces every page it settles on, so the book's own position is
+  // what resumes next time rather than the page it happened to open at.
+  useEffect(() => {
+    const onOpen = (event: Event) => {
+      const page = (event as CustomEvent<{ page?: number }>).detail?.page
+      if (typeof page === 'number') setBookPage(page)
+    }
+    const onPage = (event: Event) => {
+      const pageNumber = (event as CustomEvent<{ pageNumber?: number }>).detail?.pageNumber
+      if (typeof pageNumber !== 'number') return
+      saveResumeEntry({ subject: 'book', label: 'كتاب الوزارة · صفحة ' + pageNumber, page: pageNumber, updatedAt: Date.now() })
+      setResume(readResumeState())
+    }
+    window.addEventListener(BOOK_OPEN_EVENT, onOpen)
+    window.addEventListener(BOOK_PAGE_EVENT, onPage)
+    return () => {
+      window.removeEventListener(BOOK_OPEN_EVENT, onOpen)
+      window.removeEventListener(BOOK_PAGE_EVENT, onPage)
+    }
+  }, [])
+
+  // Screens that keep their own position (the baccalaureate lesson, the book page)
+  // write the store directly, so the card re-reads it whenever the page changes.
+  useEffect(() => {
+    setResume(readResumeState())
+  }, [activePage])
+
+  useEffect(() => {
+    if (activePage !== 'academy' || !selectedCourse) return
+    const opened = lessonOpen && lesson ? lesson : null
+    rememberResume({
+      subject: 'academy',
+      label: opened ? selectedCourse.name + ' · ' + opened.title : 'مسار ' + selectedCourse.name,
+      trackId: selectedCourse.id,
+      ...(opened ? { lessonId: opened.id } : {}),
+      updatedAt: Date.now(),
+    })
+  }, [activePage, selectedCourse, lessonOpen, lesson])
+
+  useEffect(() => {
+    if (activePage !== 'challenges' || questions.length === 0) return
+    if (questionIndex >= questions.length) {
+      clearExamSession()
+      return
+    }
+    saveExamSession({ courseId: examCourse, questions, answers, questionIndex, savedAt: Date.now() })
+    rememberResume({
+      subject: 'challenges',
+      label: 'اختبار · سؤال ' + (questionIndex + 1) + ' من ' + questions.length,
+      courseId: examCourse,
+      questionIndex,
+      updatedAt: Date.now(),
+    })
+  }, [activePage, examCourse, questions, answers, questionIndex])
+
+  const handleResume = (entry: ResumeEntry) => {
+    if (entry.subject === 'book') {
+      if (entry.page) openBookPage(entry.page)
+      return
+    }
+    if (entry.subject === 'challenges') { navigate('challenges'); return }
+    if (entry.subject === 'baccalaureate') { navigate('baccalaureate'); return }
+    navigate('academy')
+    if (entry.trackId) setSelectedTrack(entry.trackId)
+    if (entry.lessonId) {
+      setActiveLessonId(entry.lessonId)
+      setLessonOpen(true)
+      setLessonAnswer(null)
+    }
+  }
+
+  const forgetResume = (subject: ResumeSubject) => {
+    clearResumeEntry(subject)
+    setResume(readResumeState())
+  }
+
+  const openAcademyLesson = (trackId: string, lessonId: string) => {
+    navigate('academy')
+    setSelectedTrack(trackId)
+    setActiveLessonId(lessonId)
+    setLessonOpen(true)
+    setLessonAnswer(null)
+    setHomeQuery('')
+  }
+
+  // Re-attempting the mistakes reuses the exam screen with only those questions,
+  // and answering one right takes it off the list.
+  const retryMistakes = (entries: MistakeEntry[]) => {
+    const rebuilt: AssessmentQuestion[] = entries.slice(0, 20).map(entry => ({
+      id: entry.questionId,
+      courseId: entry.courseId,
+      difficulty: 'medium',
+      question: entry.question,
+      options: entry.options,
+      answer: entry.correct,
+      explanation: entry.explanation,
+    }))
+    if (!rebuilt.length) return
+    setRetryQuestions(rebuilt)
+    setQuestions(rebuilt)
+    setAnswers([])
+    setQuestionIndex(0)
+    setExamCourse('all')
+    setDataLoadError('')
+    navigate('challenges')
+  }
+
   const openLessonInEditor = (language: string, fileName: string, code: string, lessonId?: string) => {
     if (selectedTrack && activeLessonId) setLessonReturn({ track: selectedTrack, lessonId: activeLessonId })
     try {
@@ -403,6 +551,27 @@ function App() {
       }
       setExamHistory(current => [attempt, ...current].slice(0, 100))
       recordLearningActivity()
+      const wrong: MistakeEntry[] = []
+      const right: string[] = []
+      questions.forEach((question, index) => {
+        if (answers[index] === question.answer) { right.push(question.id); return }
+        wrong.push({
+          questionId: question.id,
+          courseId: examCourse,
+          question: question.question,
+          options: question.options,
+          chosen: answers[index] ?? -1,
+          correct: question.answer,
+          explanation: question.explanation,
+          at: Date.now(),
+        })
+      })
+      recordMistakes(wrong)
+      resolveMistakes(right)
+      setMistakes(readMistakes())
+      clearExamSession()
+      clearResumeEntry('challenges')
+      setResume(readResumeState())
     }
     setQuestionIndex(current => current + 1)
   }
@@ -493,6 +662,8 @@ function App() {
                 <div className="hero-foot"><span>01 / 06</span><div className="hero-progress"><i /></div><span>EXPLORE YOUR POTENTIAL</span></div>
               </section>
 
+              <ResumeCard entries={resume} onResume={handleResume} onForget={forgetResume} />
+
               <section className="quick-stats" aria-label="ملخص تقدمك">
                 <article className="stat-card">
                   <span className="stat-icon mint"><GraduationCap size={18} /></span>
@@ -522,7 +693,8 @@ function App() {
                 <label className="search-box"><Search size={18} /><input type="search" aria-label="ابحث في أقسام CODEVERSE" value={homeQuery} onChange={(event) => setHomeQuery(event.target.value)} placeholder="ابحث في أقسام CODEVERSE..." /><kbd>⌕</kbd></label>
               </section>
 
-              <section className="section-grid">
+              {homeQuery.trim().length >= 2 && <SmartSearch query={homeQuery} onOpenBookPage={openBookPage} onOpenAcademyLesson={openAcademyLesson} />}
+              {homeQuery.trim().length < 2 && <section className="section-grid">
                 {filteredSections.map(({ page, icon: Icon, title, description, tag, color }, index) => (
                   <button className="feature-card" key={page} onClick={() => navigate(page)}>
                     <div className={`feature-icon ${color}`}><Icon size={22} strokeWidth={1.8} /></div>
@@ -532,7 +704,7 @@ function App() {
                   </button>
                 ))}
                 {filteredSections.length === 0 && <div className="empty-state">مفيش نتائج مطابقة للبحث ده.</div>}
-              </section>
+              </section>}
 
               <section className="bottom-banner">
                 <div className="banner-icon"><Terminal size={22} /></div>
@@ -698,6 +870,8 @@ function App() {
 
           {activePage === 'studio' && <Suspense fallback={<RouteLoading />}><CodeStudio onBackToLesson={lessonReturn ? returnToLesson : undefined} /></Suspense>}
 
+          {activePage === 'cards' && <Suspense fallback={<RouteLoading />}><Flashcards /></Suspense>}
+
           {activePage === 'challenges' && (
             <section className="content-page">
               <div className="page-heading"><span className="section-kicker">ASSESSMENT CENTER</span><h1>الاختبارات والتحديات<span>.</span></h1><p>بنك أسئلة متعدد اللغات. اختر مسارًا أو اختبارًا شاملًا، وستُسحب الأسئلة عشوائيًا مع تفسير الإجابات.</p></div>
@@ -742,6 +916,7 @@ function App() {
               </div>
               }
               {assessmentReady && questions.length === 0 && <div className="empty-state">لا توجد أسئلة متاحة لهذا المسار حاليًا.</div>}
+              <MistakesList entries={mistakes} onRetry={retryMistakes} onClear={() => { clearMistakes(); setMistakes([]) }} />
             </section>
           )}
 
@@ -771,6 +946,11 @@ function App() {
           <Menu size={20} /><span>المزيد</span>
         </button>
       </nav>
+      {bookPage !== null && <div className="book-overlay" role="dialog" aria-modal="true" aria-label="قارئ كتاب الوزارة">
+        <Suspense fallback={<RouteLoading />}>
+          <LocalBookViewer key={bookPage} onClose={() => setBookPage(null)} />
+        </Suspense>
+      </div>}
       {profileDialogOpen && Capacitor.isNativePlatform() && <Suspense fallback={<RouteLoading />}>
         <LocalProfileDialog
           open={profileDialogOpen}
