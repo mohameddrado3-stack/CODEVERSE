@@ -26,9 +26,15 @@ import {
 } from 'lucide-react'
 
 function RouteLoading() {
-  return <div className="route-loading" role="status" aria-live="polite">
-    <span className="route-loading-mark" />
-    <span>جارٍ تجهيز القسم...</span>
+  return <div className="route-skeleton" role="status" aria-live="polite" aria-busy="true">
+    <span className="skeleton skeleton-line is-title" />
+    <span className="skeleton skeleton-line is-lead" />
+    <div className="route-skeleton-grid">
+      <span className="skeleton skeleton-card" />
+      <span className="skeleton skeleton-card" />
+      <span className="skeleton skeleton-card" />
+    </div>
+    <span className="visually-hidden">جارٍ تجهيز القسم...</span>
   </div>
 }
 
@@ -205,6 +211,7 @@ const createExam = (questions: AssessmentQuestion[], courseId: string, recentIds
 
 function App() {
   const [activePage, setActivePage] = useState<PageId>('home')
+  const [navDirection, setNavDirection] = useState<'fwd' | 'back'>('fwd')
   const [assistantOpen, setAssistantOpen] = useState(false)
   const [languageCourses, setLanguageCourses] = useState<LanguageCourse[]>([])
   const [courseOptions, setCourseOptions] = useState<Array<{ id: string; name: string }>>([])
@@ -336,11 +343,6 @@ function App() {
   }, [activePage, courseDataReady, courseOptionsReady, courseLibraryReady, assessmentReady, libraryReady])
 
   useEffect(() => {
-    if (activePage === 'academy') void import('./styles/academy.css')
-    if (activePage === 'challenges') void import('./styles/assessment.css')
-  }, [activePage])
-
-  useEffect(() => {
     document.documentElement.dataset.theme = theme
     const themeColor = document.querySelector('meta[name="theme-color"]')
     themeColor?.setAttribute('content', theme === 'dark' ? '#0b111a' : '#f2f6f8')
@@ -434,6 +436,8 @@ function App() {
   )
 
   const navigate = (page: PageId) => {
+    const order = navigation.map((item) => item.id)
+    setNavDirection(order.indexOf(page) >= order.indexOf(activePage) ? 'fwd' : 'back')
     if (page === 'ai') {
       setAssistantOpen(true)
       setMenuOpen(false)
@@ -846,7 +850,7 @@ function App() {
           </div>
         </header>
 
-        <div className="page-wrap">
+        <div className="page-wrap" key={activePage} data-nav={navDirection}>
           {activePage === 'home' && (
             <>
               <section className="hero">
@@ -1075,10 +1079,10 @@ function App() {
 
           {activePage === 'tools' && (
             <section className="content-page">
-              <div className="page-heading"><span className="section-kicker">DEVELOPER TOOLKIT</span><h1>أدوات المطور<span>.</span></h1><p>أدوات صغيرة تنفذ مهامًا حقيقية مباشرة داخل المتصفح، دون إرسال البيانات إلى خادم.</p></div>
+              <div className="page-heading"><span className="section-kicker">DEVELOPER TOOLKIT</span><h1>أدوات المطور<span>.</span></h1><p>أدوات صغيرة تنفذ مهامًا حقيقية مباشرة داخل المتصفح، دون إرسال بياناتك إلى أي مكان.</p></div>
               <div className="tool-panel">
                 <div className="tool-title"><div className="feature-icon orange"><FileJson size={22} /></div><div><h2>منسّق JSON</h2><p>تحقق من صحة JSON، ثم رتّبه أو اضغطه.</p></div><span className="local-badge">محلي</span></div>
-                <label className="field-label" htmlFor="json-input">JSON input</label>
+                <label className="field-label" htmlFor="json-input">الإدخال</label>
                 <textarea id="json-input" className="code-area" dir="ltr" spellCheck={false} value={jsonInput} onChange={(event) => setJsonInput(event.target.value)} />
                 <div className="tool-actions"><button className="primary-button" onClick={() => formatJson(false)}>تنسيق JSON</button><button className="secondary-button" onClick={() => formatJson(true)}>ضغط JSON</button><button className="secondary-button" onClick={() => { setJsonInput(''); setJsonOutput(''); setJsonError(''); }}>مسح</button></div>
                 {jsonError && <div className="error-message">JSON غير صالح: {jsonError}</div>}
@@ -1150,9 +1154,9 @@ function App() {
           {activePage === 'workspace' && (
             <section className="content-page">
               <div className="page-heading"><span className="section-kicker">PERSONAL WORKSPACE</span><h1>مساحة العمل<span>.</span></h1><p>احتفظ بأفكارك وملاحظاتك البرمجية على هذا الجهاز.</p></div>
-              <div className="storage-notice"><ShieldCheck size={18} /><p>الحفظ محلي داخل المتصفح على هذا الجهاز فقط. لا يوجد حساب أو مزامنة سحابية. صدّر نسخة احتياطية يدويًا للاحتفاظ بملاحظاتك ومقاطع الكود ومشاريعك.</p></div>
+              <div className="storage-notice"><ShieldCheck size={18} /><p>الحفظ محلي داخل المتصفح على هذا الجهاز فقط. لا يوجد حساب أو مزامنة سحابية.</p></div>
               <div className="backup-card">
-                <div><strong>النسخ الاحتياطي لمساحة العمل</strong><p>صدّر ملف JSON أو استورد نسخة سابقة. النسخة تضم الملاحظات ومقاطع الكود والمشاريع، ولا تُرسل أي بيانات إلى خادم.</p></div>
+                <div><strong>النسخ الاحتياطي لمساحة العمل</strong><p>صدّر نسخة احتياطية أو استورد نسخة سابقة. النسخة تضم الملاحظات ومقاطع الكود والمشاريع، ولا تُرسل إلى أي مكان.</p></div>
                 <div className="backup-actions">
                   <button className="secondary-button" type="button" onClick={exportWorkspace}><Save size={14} /> تصدير نسخة</button>
                   <label className="secondary-button import-button"><RotateCcw size={14} /> استيراد نسخة<input type="file" accept="application/json,.json" onChange={importWorkspace} /></label>
@@ -1204,7 +1208,13 @@ function App() {
         </div>
       </main>
 
-      <nav className="tab-bar" aria-label="التنقل السريع">
+      <nav
+        className="tab-bar"
+        aria-label="التنقل السريع"
+        data-tab-index={tabBarItems.findIndex((item) => item.id === activePage)}
+        style={{ ['--tab-index' as string]: tabBarItems.findIndex((item) => item.id === activePage) }}
+      >
+        <span className="tab-indicator" aria-hidden="true" />
         {tabBarItems.map(({ id, title, icon: Icon }) => (
           <button
             type="button"

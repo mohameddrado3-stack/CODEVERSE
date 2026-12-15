@@ -1,0 +1,271 @@
+/*
+ * CODEVERSE v2 — one design system, warm and deep.
+ *
+ * A near-black blue base with a warm cast, one clear surface step, amber as the
+ * lead accent, mint kept as the positive/success tone so it still reads as
+ * CODEVERSE. Light theme is warm paper, not grey.
+ *
+ * Depth comes from light: layered surfaces, a top inner highlight, one shadow
+ * language. Borders are the exception, not the rule.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* ---- base: near-black blue, warm cast ---- */
+  --ink-1000: #08070c;
+  --ink-950: #0b0a11;
+  --ink-900: #100f17;
+  --ink-850: #16151f;
+  --ink-800: #1d1b27;
+  --ink-750: #26232f;
+  --ink-700: #302c3a;
+  --ink-600: #413c4c;
+
+  --amber-200: #ffe3bd;
+  --amber-300: #ffd29a;
+  --amber-400: #ffb35c;
+  --amber-500: #f79b3c;
+  --amber-600: #d97b1f;
+
+  --mint-300: #a8f7e9;
+  --mint-400: #5eead4;
+  --mint-500: #2dd4bf;
+  --mint-600: #14b8a6;
+
+  --red-400: #ff8377;
+  --red-500: #ef5f52;
+  --blue-400: #9db8ff;
+
+  --paper-50: #fffdf8;
+  --paper-100: #faf5ec;
+  --paper-200: #f2eadd;
+  --paper-300: #e4d9c8;
+  --paper-400: #cbbcA6;
+  --paper-ink: #1c1720;
+
+  /* ---- colour roles ---- */
+  --bg: var(--ink-950);
+  --bg-wash:
+    radial-gradient(120% 80% at 82% -12%, rgba(255, 179, 92, .10), transparent 58%),
+    radial-gradient(90% 60% at 4% 4%, rgba(94, 234, 212, .05), transparent 52%);
+  --surface: var(--ink-900);
+  --surface-raised: var(--ink-850);
+  --surface-sunken: var(--ink-1000);
+  --surface-hover: var(--ink-800);
+  --surface-inset: rgba(255, 255, 255, .035);
+
+  --border: rgba(255, 255, 255, .07);
+  --border-strong: rgba(255, 179, 92, .34);
+  --border-subtle: rgba(255, 255, 255, .04);
+  --highlight: rgba(255, 255, 255, .055);
+
+  --text: #f6f2ee;
+  --text-muted: #a9a2ae;
+  --text-dim: #7b7482;
+  --text-inverse: #1a1206;
+
+  --accent: var(--amber-400);
+  --accent-strong: var(--amber-500);
+  --accent-deep: var(--amber-600);
+  --accent-soft: rgba(255, 179, 92, .13);
+  --accent-softer: rgba(255, 179, 92, .06);
+  --accent-line: rgba(255, 179, 92, .3);
+  --on-accent: #1a1206;
+
+  --success: var(--mint-400);
+  --success-strong: var(--mint-500);
+  --success-soft: rgba(94, 234, 212, .12);
+  --warning: var(--amber-400);
+  --warning-soft: rgba(255, 179, 92, .12);
+  --danger: var(--red-400);
+  --danger-soft: rgba(255, 131, 119, .12);
+  --info: var(--blue-400);
+  --info-soft: rgba(157, 184, 255, .12);
+
+  --overlay-1: rgba(255, 255, 255, .04);
+  --overlay-2: rgba(255, 255, 255, .07);
+  --scrim: rgba(6, 5, 10, .66);
+
+  --code-bg: #0a0910;
+  --code-text: #ece6f0;
+
+  /* ---- gradients: light does the work ---- */
+  --grad-surface: linear-gradient(180deg, #1a1824 0%, #14131c 100%);
+  --grad-surface-hover: linear-gradient(180deg, #211f2c 0%, #181621 100%);
+  --grad-panel: linear-gradient(180deg, #191722 0%, #121019 100%);
+  --grad-sunken: linear-gradient(180deg, #0a0910 0%, #0d0c13 100%);
+  --grad-sidebar: linear-gradient(180deg, #100f17 0%, #0b0a11 100%);
+  --grad-topbar: rgba(11, 10, 17, .72);
+  --grad-hero:
+    radial-gradient(90% 120% at 88% 8%, rgba(255, 179, 92, .22), transparent 56%),
+    radial-gradient(70% 100% at 8% 92%, rgba(94, 234, 212, .10), transparent 58%),
+    linear-gradient(165deg, #1c1a26 0%, #141320 52%, #100f18 100%);
+  --grad-accent: linear-gradient(160deg, var(--amber-300), var(--amber-500));
+  --grad-banner: linear-gradient(100deg, rgba(255, 179, 92, .12), rgba(20, 19, 28, .2));
+
+  /* ---- one shadow language ---- */
+  --e-1: 0 1px 1px rgba(0, 0, 0, .3), 0 6px 16px -8px rgba(0, 0, 0, .55);
+  --e-2: 0 2px 3px rgba(0, 0, 0, .32), 0 16px 36px -18px rgba(0, 0, 0, .7);
+  --e-3: 0 4px 8px rgba(0, 0, 0, .34), 0 32px 72px -28px rgba(0, 0, 0, .8);
+  --e-accent: 0 12px 30px -12px rgba(255, 179, 92, .45);
+  --e-inset: inset 0 1px 0 var(--highlight);
+  --shadow-soft: var(--e-2);
+  --shadow-card: var(--e-1);
+
+  /* ---- type ---- */
+  --font-sans: 'Cairo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Space Grotesk', 'Cairo', system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, 'Courier New', monospace;
+
+  --fs-label: 11px;
+  --fs-xs: 12px;
+  --fs-sm: 14px;
+  --fs-md: 17px;
+  --fs-lg: 22px;
+  --fs-xl: 28px;
+  --fs-display: 34px;
+  --fs-display-lg: 40px;
+
+  /* Arabic wants air between lines; Latin display wants it tight. */
+  --lh-display: 1.32;
+  --lh-tight: 1.28;
+  --lh-snug: 1.45;
+  --lh-body: 1.72;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-bold: 700;
+  --fw-black: 800;
+
+  --tracking-label: .12em;
+  --tracking-ar: 0;
+  --tracking-latin: -.01em;
+
+  /* ---- space: 4px grid, generous at the top of the scale ---- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 32px;
+  --sp-8: 40px;
+  --sp-9: 56px;
+  --sp-10: 72px;
+
+  /* ---- shapes ---- */
+  --r-hero: 24px;
+  --r-card: 16px;
+  --r-control: 10px;
+  --r-xs: 8px;
+  --r-pill: 999px;
+  --radius-card: var(--r-card);
+  --radius-control: var(--r-control);
+
+  /* ---- motion: physical, short ---- */
+  --dur-fast: 120ms;
+  --dur-base: 190ms;
+  --dur-slow: 280ms;
+  --dur-page: 340ms;
+  --ease-out: cubic-bezier(.22, .8, .2, 1);
+  --ease-spring: cubic-bezier(.34, 1.32, .44, 1);
+  --ease-press: cubic-bezier(.3, .7, .4, 1);
+  --stagger: 34ms;
+
+  /* ---- layering ---- */
+  --z-sticky: 15;
+  --z-sidebar: 20;
+  --z-tabbar: 30;
+  --z-dock: 1200;
+  --z-modal: 1300;
+
+  /* legacy aliases so the tokenised sheets read the same roles */
+  --panel: var(--surface);
+  --panel-raised: var(--surface-raised);
+  --panel-soft: var(--surface-sunken);
+  --line: var(--border);
+  --line-strong: var(--border-strong);
+  --muted: var(--text-muted);
+  --muted-dim: var(--text-dim);
+  --mint: var(--success);
+  --mint-strong: var(--success-strong);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: var(--paper-100);
+  --bg-wash:
+    radial-gradient(120% 80% at 88% -10%, rgba(217, 123, 31, .10), transparent 56%),
+    radial-gradient(80% 60% at 0% 6%, rgba(20, 184, 166, .07), transparent 50%);
+  --surface: var(--paper-50);
+  --surface-raised: #ffffff;
+  --surface-sunken: var(--paper-200);
+  --surface-hover: var(--paper-100);
+  --surface-inset: rgba(28, 23, 32, .04);
+
+  --border: rgba(28, 23, 32, .1);
+  --border-strong: rgba(180, 83, 9, .32);
+  --border-subtle: rgba(28, 23, 32, .06);
+  --highlight: rgba(255, 255, 255, .9);
+
+  --text: var(--paper-ink);
+  --text-muted: #5d5560;
+  --text-dim: #857b85;
+  --text-inverse: #fffdf8;
+
+  --accent: #b4530a;
+  --accent-strong: #9a4507;
+  --accent-deep: #7c3605;
+  --accent-soft: rgba(180, 83, 10, .1);
+  --accent-softer: rgba(180, 83, 10, .05);
+  --accent-line: rgba(180, 83, 10, .28);
+  --on-accent: #fffdf8;
+
+  --success: #0f8a7a;
+  --success-strong: #0b6f62;
+  --success-soft: rgba(15, 138, 122, .1);
+  --warning: #b4530a;
+  --warning-soft: rgba(180, 83, 10, .1);
+  --danger: #b4302a;
+  --danger-soft: rgba(180, 48, 42, .09);
+  --info: #2b53a8;
+  --info-soft: rgba(43, 83, 168, .09);
+
+  --overlay-1: rgba(28, 23, 32, .03);
+  --overlay-2: rgba(28, 23, 32, .06);
+  --scrim: rgba(28, 23, 32, .4);
+
+  --code-bg: #fbf7f0;
+  --code-text: #2a2230;
+
+  --grad-surface: linear-gradient(180deg, #ffffff 0%, #fdf9f2 100%);
+  --grad-surface-hover: linear-gradient(180deg, #ffffff 0%, #faf3e8 100%);
+  --grad-panel: linear-gradient(180deg, #ffffff 0%, #fbf6ee 100%);
+  --grad-sunken: linear-gradient(180deg, #f6efe4 0%, #f1e8db 100%);
+  --grad-sidebar: linear-gradient(180deg, #fffdf8 0%, #f7f0e5 100%);
+  --grad-topbar: rgba(250, 245, 236, .8);
+  --grad-hero:
+    radial-gradient(90% 120% at 88% 6%, rgba(217, 123, 31, .16), transparent 58%),
+    radial-gradient(70% 100% at 6% 94%, rgba(20, 184, 166, .10), transparent 58%),
+    linear-gradient(165deg, #fffdf8 0%, #faf3e8 56%, #f6ecdd 100%);
+  --grad-accent: linear-gradient(160deg, #c96a12, #9a4507);
+  --grad-banner: linear-gradient(100deg, rgba(180, 83, 10, .08), rgba(255, 253, 248, .4));
+
+  --e-1: 0 1px 1px rgba(76, 55, 33, .06), 0 6px 16px -10px rgba(76, 55, 33, .18);
+  --e-2: 0 2px 3px rgba(76, 55, 33, .07), 0 18px 34px -20px rgba(76, 55, 33, .28);
+  --e-3: 0 6px 12px rgba(76, 55, 33, .08), 0 34px 64px -30px rgba(76, 55, 33, .3);
+  --e-accent: 0 12px 26px -12px rgba(180, 83, 10, .4);
+  --e-inset: inset 0 1px 0 var(--highlight);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 1ms;
+    --dur-base: 1ms;
+    --dur-slow: 1ms;
+    --dur-page: 1ms;
+    --stagger: 0ms;
+  }
+}
