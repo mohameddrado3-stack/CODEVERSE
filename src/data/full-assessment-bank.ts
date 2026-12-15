@@ -91,7 +91,26 @@ const phaseSevenQuestions: AssessmentQuestion[] = Object.entries(phaseSevenLesso
   })),
 )
 
-export const assessmentQuestions: AssessmentQuestion[] = [
+const normalizeQuestionText = (text: string) => text
+  .normalize('NFC')
+  .toLowerCase()
+  .replace(/[\u0640\u064B-\u065F\u0670]/g, '')
+  .replace(/\s+/g, ' ')
+  .replace(/[\u061F?!.,;:\u060C\u061B]+$/g, '')
+  .trim()
+
+const dedupeQuestions = (questions: AssessmentQuestion[]) => {
+  const seen = new Set<string>()
+  return questions.filter(question => {
+    const key = normalizeQuestionText(question.question)
+    if (!key) return true
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
+export const assessmentQuestions: AssessmentQuestion[] = dedupeQuestions([
   ...baseQuestions,
   ...curriculumQuestions,
   ...phaseTwoQuestions,
@@ -100,6 +119,6 @@ export const assessmentQuestions: AssessmentQuestion[] = [
   ...phaseFiveQuestions,
   ...phaseSixQuestions,
   ...phaseSevenQuestions,
-]
+])
 
 export type { AssessmentQuestion } from './assessment-bank'

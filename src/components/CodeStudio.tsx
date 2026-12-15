@@ -8,7 +8,7 @@ import type { Extension } from '@codemirror/state'
 import { ArrowRight, Check, Code2, Download, FilePlus2, FolderPlus, History, Play, Plus, Square, Trash2, Upload, X } from 'lucide-react'
 
 type StudioFile = { id: string; name: string; language: string; content: string; folder?: string }
-type StudioProject = { id: string; name: string; language: string; files: StudioFile[]; folders?: string[]; activeFileId: string; updatedAt: number }
+type StudioProject = { id: string; name: string; language: string; files: StudioFile[]; folders?: string[]; activeFileId: string; updatedAt: number; lessonId?: string }
 type StudioRevision = { id: string; fileId: string; content: string; createdAt: number }
 const STORAGE_KEY = 'codeverse-studio-projects-v1'
 const LAST_PROJECT_KEY = 'codeverse-studio-active-project-v1'
@@ -167,9 +167,31 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
     const pending = sessionStorage.getItem('codeverse-studio-pending')
     if (!pending) return
     try {
-      const data = JSON.parse(pending) as { language?: string; fileName?: string; code?: string; title?: string }
+      const data = JSON.parse(pending) as { language?: string; fileName?: string; code?: string; title?: string; lessonId?: string }
       if (typeof data.language !== 'string' || typeof data.fileName !== 'string' || typeof data.code !== 'string' || data.code.length > 200000) {
         throw new Error('بيانات الدرس غير صالحة.')
+      }
+      const lessonId = typeof data.lessonId === 'string' && data.lessonId ? data.lessonId : ''
+      const existing = lessonId ? projects.find(project => project.lessonId === lessonId) : undefined
+      if (existing) {
+        const file: StudioFile = { id: makeId(), name: data.fileName.slice(0, 100), language: data.language, content: data.code }
+        if (existing.files.length === 0) {
+          setProjects(current => current.map(project => project.id === existing.id
+            ? { ...project, files: [file], activeFileId: file.id, updatedAt: Date.now() }
+            : project))
+        }
+        setActiveProjectId(existing.id)
+        setActiveFolder('*')
+        setFileSearch('')
+        setOutput('تم فتح مشروع هذا الدرس المحفوظ. تعديلاتك السابقة كما هي.')
+        setNotice('تم فتح مشروع الدرس المحفوظ في المحرر.')
+        sessionStorage.removeItem('codeverse-studio-pending')
+        return
+      }
+      if (projects.length >= 100) {
+        setNotice('وصلت إلى الحد الأقصى وهو 100 مشروع. احذف مشروعًا غير مستخدم ثم أعد فتح الدرس.')
+        sessionStorage.removeItem('codeverse-studio-pending')
+        return
       }
       const file: StudioFile = { id: makeId(), name: data.fileName.slice(0, 100), language: data.language, content: data.code }
       const project: StudioProject = {
@@ -180,8 +202,9 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
         folders: [],
         activeFileId: file.id,
         updatedAt: Date.now(),
+        ...(lessonId ? { lessonId } : {}),
       }
-      setProjects(current => [project, ...current].slice(0, 20))
+      setProjects(current => [project, ...current].slice(0, 100))
       setActiveProjectId(project.id)
       setActiveFolder('*')
       setFileSearch('')

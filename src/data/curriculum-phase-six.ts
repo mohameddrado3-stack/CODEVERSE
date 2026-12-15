@@ -325,7 +325,7 @@ const lessonDrafts: Record<string, LessonDraft[]> = {
   ],
   "python": [
     {
-      "id": "py-13",
+      "id": "py-15",
       "title": "pathlib وLogging لإدارة الملفات والتشخيص",
       "duration": "45–60 دقيقة",
       "objective": "استخدام pathlib للمسارات وlogging لتسجيل أحداث التطبيق بدل الاعتماد على طباعة عشوائية.",
@@ -361,7 +361,7 @@ const lessonDrafts: Record<string, LessonDraft[]> = {
       ]
     },
     {
-      "id": "py-14",
+      "id": "py-16",
       "title": "Asyncio والمهام غير المتزامنة",
       "duration": "45–60 دقيقة",
       "objective": "فهم event loop واستخدام async وawait لتنسيق عمليات I/O غير المتزامنة.",
@@ -399,7 +399,7 @@ const lessonDrafts: Record<string, LessonDraft[]> = {
   ],
   "java": [
     {
-      "id": "java-13",
+      "id": "java-15",
       "title": "JDBC وPrepared Statements",
       "duration": "45–60 دقيقة",
       "objective": "الاتصال بقاعدة بيانات من Java باستخدام JDBC وفصل القيم عن نص SQL عبر PreparedStatement.",
@@ -435,7 +435,7 @@ const lessonDrafts: Record<string, LessonDraft[]> = {
       ]
     },
     {
-      "id": "java-14",
+      "id": "java-16",
       "title": "java.time والتعامل الصحيح مع التاريخ والوقت",
       "duration": "40–55 دقيقة",
       "objective": "استخدام java.time لتمثيل التواريخ والأوقات والمناطق الزمنية دون الاعتماد على API القديمة.",
@@ -473,7 +473,7 @@ const lessonDrafts: Record<string, LessonDraft[]> = {
   ],
   "kotlin": [
     {
-      "id": "kt-13",
+      "id": "kt-15",
       "title": "Room Database وFlow في Android",
       "duration": "45–60 دقيقة",
       "objective": "فهم مكونات Room وربط استعلامات قاعدة بيانات محلية بتدفق بيانات يمكن مراقبته.",
@@ -509,7 +509,7 @@ const lessonDrafts: Record<string, LessonDraft[]> = {
       ]
     },
     {
-      "id": "kt-14",
+      "id": "kt-16",
       "title": "WorkManager للمهام الخلفية المؤجلة",
       "duration": "45–60 دقيقة",
       "objective": "اختيار WorkManager لمهام خلفية يمكن تأجيلها وإعادة محاولتها وفق قيود النظام.",
@@ -547,7 +547,7 @@ const lessonDrafts: Record<string, LessonDraft[]> = {
   ],
   "cpp": [
     {
-      "id": "cpp-13",
+      "id": "cpp-15",
       "title": "Move Semantics وstd::move",
       "duration": "45–60 دقيقة",
       "objective": "فهم نقل الموارد في C++ واستخدام move semantics لتقليل النسخ غير الضروري.",
@@ -583,7 +583,7 @@ const lessonDrafts: Record<string, LessonDraft[]> = {
       ]
     },
     {
-      "id": "cpp-14",
+      "id": "cpp-16",
       "title": "Smart Pointers وإدارة الملكية",
       "duration": "45–60 دقيقة",
       "objective": "اختيار unique_ptr وshared_ptr وweak_ptr بما يعكس ملكية الموارد ويمنع دورات المراجع.",
@@ -621,7 +621,7 @@ const lessonDrafts: Record<string, LessonDraft[]> = {
   ],
   "csharp": [
     {
-      "id": "cs-13",
+      "id": "cs-17",
       "title": "LINQ وDeferred Execution",
       "duration": "45–60 دقيقة",
       "objective": "فهم تنفيذ LINQ المؤجل والفرق بين استعلامات IEnumerable وعمليات التنفيذ الفوري.",
@@ -657,7 +657,7 @@ const lessonDrafts: Record<string, LessonDraft[]> = {
       ]
     },
     {
-      "id": "cs-14",
+      "id": "cs-18",
       "title": "ASP.NET Core Middleware Pipeline",
       "duration": "45–60 دقيقة",
       "objective": "فهم ترتيب middleware في ASP.NET Core وبناء مكون يضيف سلوكًا قبل وبعد تمرير الطلب.",
@@ -695,7 +695,7 @@ const lessonDrafts: Record<string, LessonDraft[]> = {
   ],
   "sql": [
     {
-      "id": "sql-13",
+      "id": "sql-17",
       "title": "CTE وRecursive Queries",
       "duration": "45–60 دقيقة",
       "objective": "استخدام Common Table Expressions لتقسيم الاستعلامات وبناء استعلامات هرمية عند دعم المحرك.",
@@ -731,7 +731,7 @@ const lessonDrafts: Record<string, LessonDraft[]> = {
       ]
     },
     {
-      "id": "sql-14",
+      "id": "sql-18",
       "title": "Views وMaterialized Views",
       "duration": "40–55 دقيقة",
       "objective": "اختيار View أو Materialized View لتبسيط الاستعلامات وفهم أثر تخزين النتائج.",
@@ -769,7 +769,7 @@ const lessonDrafts: Record<string, LessonDraft[]> = {
   ],
   "php": [
     {
-      "id": "php-13",
+      "id": "php-17",
       "title": "Routing وفصل طبقات تطبيق PHP",
       "duration": "45–60 دقيقة",
       "objective": "تنظيم مسارات التطبيق وفصل استقبال HTTP عن منطق المجال والوصول إلى البيانات.",
@@ -805,7 +805,7 @@ const lessonDrafts: Record<string, LessonDraft[]> = {
       ]
     },
     {
-      "id": "php-14",
+      "id": "php-18",
       "title": "File Uploads والتحقق من الملفات",
       "duration": "45–60 دقيقة",
       "objective": "فهم بنية رفع الملفات والتحقق من الحجم والنوع وتخزينها خارج المسارات العامة عندما يلزم.",
@@ -843,7 +843,7 @@ const lessonDrafts: Record<string, LessonDraft[]> = {
   ],
   "go": [
     {
-      "id": "go-13",
+      "id": "go-17",
       "title": "HTTP Middleware وJSON Validation",
       "duration": "45–60 دقيقة",
       "objective": "تنظيم middleware لخادم Go والتحقق من أجسام JSON وحدود حجم الطلب.",
@@ -879,7 +879,7 @@ const lessonDrafts: Record<string, LessonDraft[]> = {
       ]
     },
     {
-      "id": "go-14",
+      "id": "go-18",
       "title": "Benchmarking وProfiling في Go",
       "duration": "45–60 دقيقة",
       "objective": "قياس أداء وظائف Go باستخدام benchmarks وتحديد استهلاك CPU والذاكرة قبل التحسين.",
@@ -917,7 +917,7 @@ const lessonDrafts: Record<string, LessonDraft[]> = {
   ],
   "rust": [
     {
-      "id": "rust-13",
+      "id": "rust-17",
       "title": "Option وResult ومعالجة الأخطاء",
       "duration": "45–60 دقيقة",
       "objective": "استخدام Option وResult لتمثيل غياب القيمة والفشل المتوقع دون الاعتماد على panic.",
@@ -953,7 +953,7 @@ const lessonDrafts: Record<string, LessonDraft[]> = {
       ]
     },
     {
-      "id": "rust-14",
+      "id": "rust-18",
       "title": "Iterators وClosures في Rust",
       "duration": "45–60 دقيقة",
       "objective": "استخدام iter وinto_iter وiter_mut مع closures لمعالجة المجموعات دون حلقات يدوية غير ضرورية.",
@@ -991,7 +991,7 @@ const lessonDrafts: Record<string, LessonDraft[]> = {
   ],
   "bash": [
     {
-      "id": "bash-13",
+      "id": "bash-17",
       "title": "Functions وSourcing في Bash",
       "duration": "40–55 دقيقة",
       "objective": "تنظيم سكربتات Bash إلى دوال وملفات قابلة لإعادة الاستخدام وفهم الفرق بين تشغيل الملف وsourcing.",
@@ -1027,7 +1027,7 @@ const lessonDrafts: Record<string, LessonDraft[]> = {
       ]
     },
     {
-      "id": "bash-14",
+      "id": "bash-18",
       "title": "Portability وShellCheck",
       "duration": "40–55 دقيقة",
       "objective": "تحسين قابلية نقل سكربتات shell واستخدام ShellCheck لاكتشاف أخطاء شائعة مبكرًا.",
