@@ -1334,3 +1334,9 @@ body:has(.assistant-dock-panel.is-open) .tab-bar { display: none; }
 
 /* Assistant: the composer stays put while the transcript scrolls */
 .assistant-dock-panel .ai-composer { position: sticky; bottom: 0; z-index: 2; border-top: 0; background: var(--surface-sunken); }
+
+/* Assistant dock: shell fills the panel, transcript scrolls, composer stays put */
+.assistant-dock-panel { display: flex; flex-direction: column; gap: 0; }
+.assistant-dock-panel .ai-chat-shell { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.assistant-dock-panel .ai-messages { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; }
+.assistant-dock-panel .ai-composer { flex: 0 0 auto; position: static; }
