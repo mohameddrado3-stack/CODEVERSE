@@ -26,9 +26,15 @@ import {
 } from 'lucide-react'
 
 function RouteLoading() {
-  return <div className="route-loading" role="status" aria-live="polite">
-    <span className="route-loading-mark" />
-    <span>جارٍ تجهيز القسم...</span>
+  return <div className="route-skeleton" role="status" aria-live="polite" aria-busy="true">
+    <span className="skeleton skeleton-line is-title" />
+    <span className="skeleton skeleton-line is-lead" />
+    <div className="route-skeleton-grid">
+      <span className="skeleton skeleton-card" />
+      <span className="skeleton skeleton-card" />
+      <span className="skeleton skeleton-card" />
+    </div>
+    <span className="visually-hidden">جارٍ تجهيز القسم...</span>
   </div>
 }
 
@@ -334,11 +340,6 @@ function App() {
     void load()
     return () => { active = false }
   }, [activePage, courseDataReady, courseOptionsReady, courseLibraryReady, assessmentReady, libraryReady])
-
-  useEffect(() => {
-    if (activePage === 'academy') void import('./styles/academy.css')
-    if (activePage === 'challenges') void import('./styles/assessment.css')
-  }, [activePage])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -846,7 +847,7 @@ function App() {
           </div>
         </header>
 
-        <div className="page-wrap">
+        <div className="page-wrap" key={activePage}>
           {activePage === 'home' && (
             <>
               <section className="hero">
@@ -1204,7 +1205,13 @@ function App() {
         </div>
       </main>
 
-      <nav className="tab-bar" aria-label="التنقل السريع">
+      <nav
+        className="tab-bar"
+        aria-label="التنقل السريع"
+        data-tab-index={tabBarItems.findIndex((item) => item.id === activePage)}
+        style={{ ['--tab-index' as string]: tabBarItems.findIndex((item) => item.id === activePage) }}
+      >
+        <span className="tab-indicator" aria-hidden="true" />
         {tabBarItems.map(({ id, title, icon: Icon }) => (
           <button
             type="button"
