@@ -6,14 +6,14 @@
 .algorithm-visualizer-heading .local-badge { white-space: nowrap; }
 .algorithm-controls { display: grid; grid-template-columns: minmax(130px,.65fr) minmax(180px,1.5fr) auto; align-items: end; gap: 9px; margin-top: 15px; }
 .algorithm-controls label { display: grid; gap: 5px; color: var(--text-muted); font-size: var(--fs-xs); }
-.algorithm-controls select,.algorithm-controls input { width: 100%; min-width: 0; min-height: 38px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-sunken); color: var(--text); font: var(--fs-sm) 'Space Grotesk',sans-serif; }
+.algorithm-controls select,.algorithm-controls input { width: 100%; min-width: 0; min-height: 38px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-sunken); color: var(--text); font-size: var(--fs-sm); font-family: 'Space Grotesk',sans-serif; }
 .algorithm-controls .secondary-button { min-height: 38px; font-size: var(--fs-xs); }
 .algorithm-chart { display: flex; align-items: flex-end; justify-content: center; gap: clamp(7px,2vw,17px); min-height: 225px; margin-top: 18px; padding: 12px 12px 8px; border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(180deg,var(--info-soft),var(--surface-sunken)); }
 .algorithm-bar-column { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; height: 215px; }
-.algorithm-bar { display: flex; align-items: flex-start; justify-content: center; width: clamp(22px,5vw,44px); max-height: 198px; border: 1px solid var(--border-strong); border-radius: 7px 7px 3px 3px; background: linear-gradient(180deg,var(--surface-hover),var(--surface-hover)); color: var(--text); transition: height .2s ease,background .2s ease; }
-.algorithm-bar span { padding-top: 5px; font: 700 var(--fs-xs) 'Space Grotesk',sans-serif; }
-.algorithm-bar.active { border-color: color-mix(in srgb, var(--warning) 38%, transparent); background: linear-gradient(180deg,var(--surface-raised),var(--surface-hover)); }
-.algorithm-bar.sorted { border-color: var(--accent-line); background: linear-gradient(180deg,var(--surface-raised),var(--surface-hover)); }
+.algorithm-bar { display: flex; align-items: flex-start; justify-content: center; width: clamp(22px,5vw,44px); max-height: 198px; border: 1px solid var(--accent-line); border-radius: 7px 7px 3px 3px; background: var(--accent-soft); color: var(--text); transition: height .2s ease,background .2s ease; }
+.algorithm-bar span { padding-top: 5px; font-weight: 700; font-size: var(--fs-xs); font-family: 'Space Grotesk',sans-serif; }
+.algorithm-bar.active { border-color: var(--warning); background: var(--warning-soft); }
+.algorithm-bar.sorted { border-color: var(--accent); background: var(--grad-accent); color: var(--on-accent); }
 .algorithm-bar-column small { color: var(--muted); font-size: var(--fs-xs); }
 .algorithm-step-caption { min-height: 54px; margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-sunken); }
 .algorithm-step-caption strong { color: var(--accent); font-size: var(--fs-xs); }
@@ -23,7 +23,7 @@
 .algorithm-player button:disabled { opacity: .4; cursor: not-allowed; }
 .algorithm-complexity { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin-top: 12px; }
 .algorithm-complexity div { display: grid; justify-items: center; gap: 2px; padding: 9px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-sunken); }
-.algorithm-complexity strong { color: var(--accent); font: 700 var(--fs-sm) 'Space Grotesk',sans-serif; }
+.algorithm-complexity strong { color: var(--accent); font-weight: 700; font-size: var(--fs-sm); font-family: 'Space Grotesk',sans-serif; }
 .algorithm-complexity span { color: var(--muted); font-size: var(--fs-xs); }
 @media(max-width:650px) { .algorithm-controls { grid-template-columns: 1fr; } .algorithm-controls .secondary-button { justify-self: start; } .algorithm-visualizer { padding: 13px; } .algorithm-chart { gap: 7px; padding-inline: 5px; } }
 @media(prefers-reduced-motion:reduce) { .algorithm-bar { transition: none; } }

@@ -9,11 +9,11 @@
 .exam-controls select {
   min-width: 220px; min-height: 39px; padding: 7px 10px;
   border: 1px solid var(--border-strong); border-radius: 9px;
-  outline: none; color: var(--text); background: var(--surface-sunken); font: var(--fs-xs) 'Cairo',sans-serif;
+  outline: none; color: var(--text); background: var(--surface-sunken); font-size: var(--fs-xs); font-family: 'Cairo',sans-serif;
 }
 .exam-controls select:focus { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-line); }
 .exam-controls > div { display: grid; gap: 1px; margin-left: auto; }
-.exam-controls > div strong { color: var(--accent); font: 700 var(--fs-lg) 'Space Grotesk',sans-serif; }
+.exam-controls > div strong { color: var(--accent); font-weight: 700; font-size: var(--fs-lg); font-family: 'Space Grotesk',sans-serif; }
 .exam-controls > div span { color: var(--text-muted); font-size: var(--fs-xs); }
 .quiz-review-list { display: grid; gap: 9px; margin-top: 22px; text-align: right; }
 .quiz-review-item { padding: 13px; border: 1px solid var(--border-strong); border-right: 3px solid color-mix(in srgb, var(--warning) 38%, transparent); border-radius: 10px; background: var(--surface-sunken); }

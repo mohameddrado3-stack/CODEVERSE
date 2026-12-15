@@ -2,13 +2,13 @@
 .cyber-academy,.cyber-practice { margin-top: 20px; color: var(--text); }
 .cyber-academy-overview,.cyber-practice-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: radial-gradient(circle at 8% 0%,var(--accent-soft),transparent 38%),linear-gradient(145deg,var(--surface-raised),var(--surface-sunken)); box-shadow: var(--shadow-card); }
 .cyber-academy-overview-copy { min-width: 0; }
-.cyber-academy-kicker,.cyber-academy-lesson-tag,.cyber-practice-label { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font: 700 var(--fs-xs) 'Space Grotesk',sans-serif; letter-spacing: 1.2px; }
+.cyber-academy-kicker,.cyber-academy-lesson-tag,.cyber-practice-label { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-weight: 700; font-size: var(--fs-xs); font-family: 'Space Grotesk',sans-serif; letter-spacing: 1.2px; }
 .cyber-academy-overview h2,.cyber-practice-heading h2 { margin: 7px 0 5px; color: var(--text); font-size: var(--fs-lg); }
 .cyber-academy-overview p,.cyber-practice-heading p { max-width: 700px; margin: 0; color: var(--muted); font-size: var(--fs-sm); line-height: 1.9; }
 .cyber-academy-safe { display: flex; align-items: center; gap: 7px; margin-top: 13px; color: var(--accent); font-size: var(--fs-xs); }
 .cyber-academy-safe svg { flex: 0 0 auto; }
 .cyber-academy-total { display: grid; gap: 3px; flex: 0 0 126px; padding: 13px; border: 1px solid var(--accent-line); border-radius: 14px; background: var(--info-soft); text-align: center; }
-.cyber-academy-total strong { color: var(--accent); font: 700 var(--fs-xl) 'Space Grotesk',sans-serif; }
+.cyber-academy-total strong { color: var(--accent); font-weight: 700; font-size: var(--fs-xl); font-family: 'Space Grotesk',sans-serif; }
 .cyber-academy-total strong small { color: var(--muted); font-size: var(--fs-sm); }
 .cyber-academy-total > span { color: var(--muted); font-size: var(--fs-xs); }
 .cyber-academy-total > div { height: 5px; overflow: hidden; margin-top: 6px; border-radius: 9px; background: var(--overlay-1); }
@@ -24,14 +24,14 @@
 .cyber-academy-track-list { display: grid; gap: 7px; max-height: 640px; overflow-y: auto; overscroll-behavior: contain; padding-inline-end: 2px; }
 .cyber-academy-track-button { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 54px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); text-align: right; cursor: pointer; transition: border-color .18s,background .18s; }
 .cyber-academy-track-button.active { border-color: var(--accent-line); background: var(--accent-soft); }
-.cyber-academy-track-number { display: grid; place-items: center; width: 30px; height: 30px; flex: 0 0 30px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font: 700 var(--fs-xs) 'Space Grotesk',sans-serif; }
+.cyber-academy-track-number { display: grid; place-items: center; width: 30px; height: 30px; flex: 0 0 30px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: var(--fs-xs); font-family: 'Space Grotesk',sans-serif; }
 .cyber-academy-track-copy { display: grid; flex: 1; gap: 3px; min-width: 0; }
 .cyber-academy-track-copy strong { overflow: hidden; color: var(--text); font-size: var(--fs-xs); text-overflow: ellipsis; white-space: nowrap; }
 .cyber-academy-track-copy small { color: var(--muted); font-size: var(--fs-xs); }
 .cyber-academy-track-button > svg { color: var(--muted); }
 .cyber-academy-lesson-list { display: grid; gap: 4px; margin: 5px 7px 4px 0; padding-inline-start: 10px; border-inline-start: 1px solid var(--accent-line); }
 .cyber-academy-lesson-link { display: flex; align-items: center; gap: 8px; min-height: 35px; padding: 6px 8px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--muted); text-align: right; font: inherit; font-size: var(--fs-xs); cursor: pointer; }
-.cyber-academy-lesson-link > span:first-child { color: var(--text-dim); font: 700 var(--fs-xs) 'Space Grotesk',sans-serif; }
+.cyber-academy-lesson-link > span:first-child { color: var(--text-dim); font-weight: 700; font-size: var(--fs-xs); font-family: 'Space Grotesk',sans-serif; }
 .cyber-academy-lesson-link > span:nth-child(2) { flex: 1; }
 .cyber-academy-lesson-link.active { border-color: var(--accent-line); background: var(--accent-softer); color: var(--text); }
 .cyber-academy-lesson-link svg { color: var(--accent); flex: 0 0 auto; }
@@ -47,14 +47,14 @@
 .cyber-academy-duration { display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; margin-top: 5px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); font-size: var(--fs-xs); }
 .cyber-diagram { margin: 17px 0; padding: 13px 12px 9px; border: 1px solid var(--accent-line); border-radius: 13px; background: radial-gradient(circle at 50% 0%,var(--accent-soft),transparent 65%),var(--bg); }
 .cyber-diagram figcaption { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 2px 9px; }
-.cyber-diagram figcaption span { color: var(--accent); font: 700 var(--fs-xs) 'Space Grotesk',sans-serif; letter-spacing: 1px; }
+.cyber-diagram figcaption span { color: var(--accent); font-weight: 700; font-size: var(--fs-xs); font-family: 'Space Grotesk',sans-serif; letter-spacing: 1px; }
 .cyber-diagram figcaption strong { color: var(--text); font-size: var(--fs-xs); }
 .cyber-diagram svg { display: block; width: 100%; height: auto; overflow: visible; }
 .cyber-diagram-node rect { fill: var(--text-dim); stroke: var(--accent-line); stroke-width: 1.2; }
 .cyber-diagram-dot { fill: var(--accent); stroke: var(--accent-line); stroke-width: 1; }
-.cyber-diagram-label { fill: var(--text); font: 700 var(--fs-xs) 'Space Grotesk',sans-serif; }
-.cyber-diagram-detail { fill: var(--text-muted); font: var(--fs-xs) Arial,sans-serif; }
-.cyber-diagram-index { fill: var(--accent); font: 700 var(--fs-xs) 'Space Grotesk',sans-serif; }
+.cyber-diagram-label { fill: var(--text); font-weight: 700; font-size: var(--fs-xs); font-family: 'Space Grotesk',sans-serif; }
+.cyber-diagram-detail { fill: var(--text-muted); font-size: var(--fs-xs); font-family: Arial,sans-serif; }
+.cyber-diagram-index { fill: var(--accent); font-weight: 700; font-size: var(--fs-xs); font-family: 'Space Grotesk',sans-serif; }
 .cyber-diagram-link path { fill: none; stroke: var(--accent-line); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .cyber-diagram-orbit { fill: none; stroke: var(--accent-line); stroke-width: 1.5; stroke-dasharray: 4 5; }
 .cyber-diagram-boundary { fill: none; stroke: color-mix(in srgb, var(--warning) 38%, transparent); stroke-width: 1.2; stroke-dasharray: 4 5; }
@@ -64,7 +64,7 @@
 .cyber-diagram > p { margin: 5px 0 0; color: var(--muted); font-size: var(--fs-xs); line-height: 1.7; }
 .cyber-academy-explanation { display: grid; gap: 0; }
 .cyber-academy-concept { display: grid; grid-template-columns: 32px minmax(0,1fr); gap: 10px; padding: 14px 3px; border-bottom: 1px solid var(--border-strong); }
-.cyber-academy-concept-index { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font: 700 var(--fs-xs) 'Space Grotesk',sans-serif; }
+.cyber-academy-concept-index { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: var(--fs-xs); font-family: 'Space Grotesk',sans-serif; }
 .cyber-academy-concept h4 { margin: 1px 0 5px; color: var(--text); font-size: var(--fs-sm); }
 .cyber-academy-concept p { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); line-height: 2.05; }
 .cyber-academy-example { margin-top: 15px; padding: 13px; border: 1px solid var(--line); border-radius: 11px; background: var(--bg); }
@@ -72,7 +72,7 @@
 .cyber-academy-example-title > div { display: grid; gap: 2px; }
 .cyber-academy-example-title strong { color: var(--text); font-size: var(--fs-xs); }
 .cyber-academy-example-title small { color: var(--muted); font-size: var(--fs-xs); }
-.cyber-academy-example pre { max-width: 100%; overflow: auto; margin: 11px 0 8px; padding: 12px; border: 1px solid var(--accent-line); border-radius: 8px; background: var(--surface-sunken); color: var(--accent); text-align: left; font: var(--fs-xs)/1.9 'Space Grotesk',monospace; white-space: pre; }
+.cyber-academy-example pre { max-width: 100%; overflow: auto; margin: 11px 0 8px; padding: 12px; border: 1px solid var(--accent-line); border-radius: 8px; background: var(--surface-sunken); color: var(--accent); text-align: left; font-size: var(--fs-xs); line-height: 1.9; font-family: 'Space Grotesk',monospace; white-space: pre; }
 .cyber-academy-example p { margin: 0; color: var(--muted); font-size: var(--fs-xs); line-height: 1.9; }
 .cyber-academy-keypoints { margin-top: 14px; padding: 13px; border: 1px solid var(--accent-line); border-radius: 11px; background: var(--accent-softer); }
 .cyber-academy-keypoints h4 { display: flex; align-items: center; gap: 7px; margin: 0 0 9px; color: var(--accent); font-size: var(--fs-sm); }
@@ -81,12 +81,12 @@
 .cyber-academy-quiz { margin-top: 16px; padding: 15px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
 .cyber-academy-quiz-title { display: flex; align-items: center; gap: 9px; color: var(--accent); }
 .cyber-academy-quiz-title > div { display: grid; gap: 2px; }
-.cyber-academy-quiz-title span { color: var(--accent); font: 700 var(--fs-xs) 'Space Grotesk',sans-serif; letter-spacing: 1px; }
+.cyber-academy-quiz-title span { color: var(--accent); font-weight: 700; font-size: var(--fs-xs); font-family: 'Space Grotesk',sans-serif; letter-spacing: 1px; }
 .cyber-academy-quiz-title h4 { margin: 0; color: var(--text); font-size: var(--fs-sm); }
 .cyber-academy-question { margin: 12px 0; color: var(--text); font-size: var(--fs-sm); line-height: 1.9; }
 .cyber-academy-answers { display: grid; gap: 7px; }
 .cyber-academy-answer { display: flex; align-items: flex-start; gap: 9px; width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--text); text-align: right; font: inherit; font-size: var(--fs-xs); line-height: 1.8; cursor: pointer; }
-.cyber-academy-answer > span { display: grid; place-items: center; width: 22px; height: 22px; flex: 0 0 22px; border-radius: 6px; background: var(--overlay-1); color: var(--muted); font: 700 var(--fs-xs) 'Space Grotesk',sans-serif; }
+.cyber-academy-answer > span { display: grid; place-items: center; width: 22px; height: 22px; flex: 0 0 22px; border-radius: 6px; background: var(--overlay-1); color: var(--muted); font-weight: 700; font-size: var(--fs-xs); font-family: 'Space Grotesk',sans-serif; }
 .cyber-academy-answer.selected { border-color: var(--accent-line); background: var(--accent-soft); }
 .cyber-academy-answer.correct { border-color: var(--accent-line); background: var(--accent-soft); }
 .cyber-academy-answer.wrong { border-color: color-mix(in srgb, var(--danger) 42%, transparent); background: var(--danger-soft); }
@@ -130,14 +130,14 @@
 .cyber-log-row { position: relative; display: grid; grid-template-columns: 90px minmax(130px,1fr) 65px minmax(100px,.8fr) 20px; align-items: center; gap: 8px; min-height: 57px; padding: 8px 12px; border-bottom: 1px solid var(--border-strong); color: var(--text); font-size: var(--fs-xs); }
 .cyber-log-row:last-child { border-bottom: 0; }
 .cyber-log-row > span:nth-child(2) { display: grid; gap: 3px; }
-.cyber-log-row strong { color: var(--accent); font: 700 var(--fs-xs) 'Space Grotesk',sans-serif; }
+.cyber-log-row strong { color: var(--accent); font-weight: 700; font-size: var(--fs-xs); font-family: 'Space Grotesk',sans-serif; }
 .cyber-log-row small { color: var(--muted); font-size: var(--fs-xs); }
 .cyber-log-header { min-height: 34px; background: var(--accent-softer); color: var(--accent); font-weight: 700; }
 .cyber-log-header span { font-size: var(--fs-xs); }
-.cyber-log-time { color: var(--accent); font: var(--fs-xs) 'Space Grotesk',monospace; }
+.cyber-log-time { color: var(--accent); font-size: var(--fs-xs); font-family: 'Space Grotesk',monospace; }
 .cyber-log-row.flagged { background: var(--warning-soft); }
 .cyber-log-row.flagged > svg { color: var(--warning); }
-.cyber-log-index { color: var(--text-dim); font: var(--fs-xs) 'Space Grotesk',sans-serif; }
+.cyber-log-index { color: var(--text-dim); font-size: var(--fs-xs); font-family: 'Space Grotesk',sans-serif; }
 .cyber-practice-action { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; }
 .cyber-practice-result { display: grid; gap: 9px; margin-top: 13px; padding: 13px; border: 1px solid var(--line); border-radius: 10px; }
 .cyber-practice-result.warning { border-color: color-mix(in srgb, var(--warning) 38%, transparent); background: var(--warning-soft); }
@@ -157,13 +157,13 @@
 .cyber-risk-controls { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-top: 12px; }
 .cyber-risk-controls label { display: grid; gap: 7px; padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--info-soft); }
 .cyber-risk-controls label > span { color: var(--text); font-size: var(--fs-xs); }
-.cyber-risk-controls label > strong { color: var(--accent); font: 700 var(--fs-md) 'Space Grotesk',sans-serif; }
+.cyber-risk-controls label > strong { color: var(--accent); font-weight: 700; font-size: var(--fs-md); font-family: 'Space Grotesk',sans-serif; }
 .cyber-risk-controls input { width: 100%; accent-color: var(--accent); }
 .cyber-risk-controls small { color: var(--muted); font-size: var(--fs-xs); }
 .cyber-risk-result { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 12px; padding: 13px; border: 1px solid var(--line); border-radius: 10px; }
 .cyber-risk-result > div { display: grid; gap: 3px; }
 .cyber-risk-result > div span { color: var(--muted); font-size: var(--fs-xs); }
-.cyber-risk-result > div strong { color: var(--text); font: 700 var(--fs-lg) 'Space Grotesk',sans-serif; }
+.cyber-risk-result > div strong { color: var(--text); font-weight: 700; font-size: var(--fs-lg); font-family: 'Space Grotesk',sans-serif; }
 .cyber-risk-result > div strong small { color: var(--muted); font-size: var(--fs-xs); }
 .cyber-risk-result p { margin: 0; font-size: var(--fs-xs); font-weight: 700; }
 .cyber-risk-result > small { flex: 1 1 100%; color: var(--muted); font-size: var(--fs-xs); line-height: 1.7; }
@@ -174,7 +174,7 @@
 .cyber-risk-result.high { border-color: color-mix(in srgb, var(--danger) 42%, transparent); background: var(--danger-soft); }
 .cyber-risk-result.high p { color: var(--danger); }
 .cyber-incident-progress { display: flex; align-items: center; gap: 8px; margin: 16px 0; }
-.cyber-incident-progress span { display: grid; place-items: center; width: 29px; height: 29px; border: 1px solid var(--line); border-radius: 50%; background: var(--info-soft); color: var(--muted); font: 700 var(--fs-xs) 'Space Grotesk',sans-serif; }
+.cyber-incident-progress span { display: grid; place-items: center; width: 29px; height: 29px; border: 1px solid var(--line); border-radius: 50%; background: var(--info-soft); color: var(--muted); font-weight: 700; font-size: var(--fs-xs); font-family: 'Space Grotesk',sans-serif; }
 .cyber-incident-progress span.done { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent); }
 .cyber-incident-options { display: grid; gap: 8px; }
 .cyber-incident-options button { display: flex; align-items: flex-start; gap: 9px; width: 100%; padding: 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); color: var(--text); text-align: right; font: inherit; font-size: var(--fs-xs); line-height: 1.8; cursor: pointer; }

@@ -4,13 +4,13 @@
 .progress-center-heading h2 { margin: 5px 0 3px; color: var(--text); font-size: var(--fs-md); }
 .progress-center-heading p { margin: 0; color: var(--muted); font-size: var(--fs-xs); line-height: 1.8; }
 .progress-level { display: grid; justify-items: center; min-width: 68px; padding: 8px 10px; border: 1px solid color-mix(in srgb, var(--warning) 38%, transparent); border-radius: 12px; background: var(--warning-soft); }
-.progress-level span,.progress-level small { color: var(--muted); font: var(--fs-xs) 'Space Grotesk',sans-serif; }
-.progress-level strong { color: var(--accent); font: 700 var(--fs-lg) 'Space Grotesk',sans-serif; line-height: 1.1; }
+.progress-level span,.progress-level small { color: var(--muted); font-size: var(--fs-xs); font-family: 'Space Grotesk',sans-serif; }
+.progress-level strong { color: var(--accent); font-weight: 700; font-size: var(--fs-lg); font-family: 'Space Grotesk',sans-serif; line-height: 1.1; }
 .progress-level-bar { height: 6px; margin-top: 15px; overflow: hidden; border-radius: 99px; background: var(--overlay-1); }
 .progress-level-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,var(--surface-raised),var(--surface-raised)); transition: width .25s ease; }
 .progress-center-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; margin-top: 14px; }
 .progress-center-stats > div { display: grid; justify-items: center; gap: 3px; padding: 10px 6px; border: 1px solid var(--line); border-radius: 11px; background: var(--info-soft); color: var(--accent); }
-.progress-center-stats strong { color: var(--text); font: 700 var(--fs-md) 'Space Grotesk',sans-serif; }
+.progress-center-stats strong { color: var(--text); font-weight: 700; font-size: var(--fs-md); font-family: 'Space Grotesk',sans-serif; }
 .progress-center-stats span { color: var(--muted); font-size: var(--fs-xs); }
 .progress-badges { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 8px; margin-top: 12px; }
 .progress-badge { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 7px; min-width: 0; padding: 9px; border: 1px solid var(--line); border-radius: 10px; background: var(--info-soft); opacity: .62; }

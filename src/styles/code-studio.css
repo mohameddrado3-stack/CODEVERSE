@@ -119,14 +119,14 @@
 .studio-output-head { min-height: 43px; padding: 7px 12px; border-bottom: 1px solid var(--border-strong); }
 .studio-output-head > div:first-child { display: flex; align-items: center; gap: 8px; color: var(--text-muted); }
 .studio-output-head strong { color: var(--text); font-size: var(--fs-xs); }
-.studio-output-state { padding: 3px 7px; border: 1px solid var(--accent-line); border-radius: 999px; color: var(--accent); background: var(--accent-soft); font: var(--fs-xs) 'Space Grotesk',sans-serif; }
+.studio-output-state { padding: 3px 7px; border: 1px solid var(--accent-line); border-radius: 999px; color: var(--accent); background: var(--accent-soft); font-size: var(--fs-xs); font-family: 'Space Grotesk',sans-serif; }
 .studio-output-tabs { display: flex; align-items: center; gap: 4px; }
 .studio-output-tabs button {
   min-height: 28px; display: inline-flex; align-items: center; gap: 5px;
-  padding: 4px 9px; border: 0; border-radius: 7px; color: var(--text-muted); background: transparent; font: var(--fs-xs) 'Space Grotesk',sans-serif;
+  padding: 4px 9px; border: 0; border-radius: 7px; color: var(--text-muted); background: transparent; font-size: var(--fs-xs); font-family: 'Space Grotesk',sans-serif;
 }
 .studio-output-tabs button.active { color: var(--accent); background: var(--accent-soft); }
-.studio-console { min-height: 112px; max-height: 220px; overflow: auto; margin: 0; padding: 14px; color: var(--text-muted); background: var(--surface-sunken); font: var(--fs-sm)/1.8 'JetBrains Mono',monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.studio-console { min-height: 112px; max-height: 220px; overflow: auto; margin: 0; padding: 14px; color: var(--text-muted); background: var(--surface-sunken); font-size: var(--fs-sm); line-height: 1.8; font-family: 'JetBrains Mono',monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 .studio-preview { display: block; width: 100%; height: 270px; border: 0; background: var(--surface-raised); }
 .studio-welcome { min-height: 580px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px; text-align: center; }
 .studio-welcome-icon { width: 74px; height: 74px; display: grid; place-items: center; margin-bottom: 22px; border: 1px solid var(--accent-line); border-radius: 23px; color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 9px var(--accent-line),0 0 45px var(--accent-line); }
@@ -181,7 +181,7 @@
   border-radius: 10px;
   background: var(--danger-soft);
   color: var(--danger);
-  font: 700 var(--fs-xs) 'Cairo', sans-serif;
+  font-weight: 700; font-size: var(--fs-xs); font-family: 'Cairo', sans-serif;
 }
 .studio-console { white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 620px) {

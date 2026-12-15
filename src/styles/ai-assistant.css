@@ -48,7 +48,7 @@
 .ai-message.assistant .ai-message-icon { color: var(--accent); background: var(--accent-soft); }
 .ai-message-body { min-width: 0; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 4px 13px 13px 13px; background: var(--surface); }
 .ai-message.user .ai-message-body { border-radius: 13px 4px 13px 13px; border-color: color-mix(in srgb, var(--info) 40%, transparent); background: var(--surface-raised); }
-.ai-message-body > span { display: block; margin-bottom: 5px; color: var(--accent); font: var(--fs-xs) 'Space Grotesk',sans-serif; letter-spacing: .5px; }
+.ai-message-body > span { display: block; margin-bottom: 5px; color: var(--accent); font-size: var(--fs-xs); font-family: 'Space Grotesk',sans-serif; letter-spacing: .5px; }
 .ai-message.user .ai-message-body > span { color: var(--info); text-align: left; }
 .ai-message-body p { margin: 0; color: var(--text); font-size: var(--fs-sm); line-height: 2; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ai-thinking { display: flex; align-items: center; gap: 8px; color: var(--accent); font-size: var(--fs-xs); }
@@ -57,14 +57,14 @@
 .ai-code-context textarea {
   width: 100%; min-height: 62px; resize: vertical; padding: 10px;
   border: 1px solid var(--border-strong); border-radius: 10px; outline: none;
-  color: var(--accent); background: var(--surface-sunken); font: var(--fs-xs)/1.7 'JetBrains Mono',monospace;
+  color: var(--accent); background: var(--surface-sunken); font-size: var(--fs-xs); line-height: 1.7; font-family: 'JetBrains Mono',monospace;
 }
 .ai-code-context textarea:focus { border-color: var(--accent-line); }
 .ai-input-row { display: flex; align-items: flex-end; gap: 9px; }
 .ai-input-row textarea {
   width: 100%; min-height: 48px; max-height: 160px; resize: vertical; padding: 11px 13px;
   border: 1px solid var(--border-strong); border-radius: 12px; outline: none;
-  color: var(--text); background: var(--surface-sunken); font: var(--fs-sm)/1.8 'Cairo',sans-serif;
+  color: var(--text); background: var(--surface-sunken); font-size: var(--fs-sm); line-height: 1.8; font-family: 'Cairo',sans-serif;
 }
 .ai-input-row textarea:focus { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-line); }
 .ai-input-row textarea::placeholder { color: var(--text-dim); }
@@ -114,7 +114,7 @@
 .ai-mode-picker select {
   width: 100%; min-height: 38px; padding: 7px 10px;
   border: 1px solid var(--border-strong); border-radius: 9px;
-  color: var(--text); background: var(--surface-sunken); font: var(--fs-xs) 'Cairo', sans-serif;
+  color: var(--text); background: var(--surface-sunken); font-size: var(--fs-xs); font-family: 'Cairo', sans-serif;
 }
 .ai-mode-picker > small { color: var(--muted); font-size: var(--fs-xs); }
 .ai-file-tools { display: grid; gap: 8px; }
@@ -126,7 +126,7 @@
   min-height: 34px; padding: 6px 10px;
   border: 1px solid var(--accent-line); border-radius: 9px;
   color: var(--accent); background: var(--accent-soft);
-  font: 700 var(--fs-xs) 'Cairo', sans-serif; cursor: pointer;
+  font-weight: 700; font-size: var(--fs-xs); font-family: 'Cairo', sans-serif; cursor: pointer;
 }
 .ai-attach-button:hover:not(:disabled) { border-color: var(--accent-line); background: var(--accent-soft); }
 .ai-attach-button:disabled { cursor: not-allowed; opacity: .45; }
@@ -201,7 +201,7 @@
 .assistant-dock-toggle.is-open {
   right: calc(min(460px, calc(100vw - 58px)) + 12px);
 }
-.assistant-dock-toggle span { font: 800 var(--fs-xs) 'Space Grotesk',sans-serif; letter-spacing: .5px; }
+.assistant-dock-toggle span { font-weight: 800; font-size: var(--fs-xs); font-family: 'Space Grotesk',sans-serif; letter-spacing: .5px; }
 .assistant-dock-topbar {
   min-height: 60px;
   display: flex;
