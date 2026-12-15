@@ -9,6 +9,8 @@ type BookPage = { page: number; text: string }
 // and the searchable text comes from the same pass.
 const PAGE_IMAGE = (page: number) => '/book-pages/p-' + String(page).padStart(2, '0') + '.webp'
 const BOOK_TEXT_URL = '/book-text.json'
+const BOOK_PAGE_EVENT = 'codeverse:book-page'
+const BOOK_PAGE_REQUEST_EVENT = 'codeverse:book-page-request'
 const BOOKMARK_KEY = 'codeverse-book-bookmark-v1'
 const LAST_PAGE_KEY = 'codeverse-book-last-page-v1'
 const OFFICIAL_BOOK_PORTAL_URL = 'https://ellibrary.moe.gov.eg/EgyptianBaccalaureate/'
@@ -83,6 +85,28 @@ export default function LocalBookViewer({ onClose }: Props) {
   }, [page])
 
   const pageText = useMemo(() => pages.find(item => item.page === page)?.text ?? '', [pages, page])
+
+  // The rest of the app needs to know which page is on screen. Nothing is
+  // imported or shared: the reader announces the page on window, and answers
+  // when asked for the current one.
+  const currentPage = useRef({ page, text: pageText })
+  currentPage.current = { page, text: pageText }
+  const announced = useRef<{ pageNumber: number; text: string } | null>(null)
+
+  useEffect(() => {
+    // Wait for the text index so the first announcement carries the real text.
+    if (loading) return
+    if (announced.current && announced.current.pageNumber === page && announced.current.text === pageText) return
+    const detail = { pageNumber: page, text: pageText }
+    announced.current = detail
+    window.dispatchEvent(new CustomEvent(BOOK_PAGE_EVENT, { detail }))
+  }, [loading, page, pageText])
+
+  useEffect(() => {
+    const answer = () => window.dispatchEvent(new CustomEvent(BOOK_PAGE_EVENT, { detail: { pageNumber: currentPage.current.page, text: currentPage.current.text } }))
+    window.addEventListener(BOOK_PAGE_REQUEST_EVENT, answer)
+    return () => window.removeEventListener(BOOK_PAGE_REQUEST_EVENT, answer)
+  }, [])
 
   const goToPage = (target: number) => {
     const next = Math.min(pageCount, Math.max(1, target))
