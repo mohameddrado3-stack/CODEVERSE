@@ -257,7 +257,7 @@ const createExamBatch = async (
           { role: 'system', content: BASE_SYSTEM_PROMPT + ' You are a rigorous Egyptian Baccalaureate assessment writer. Follow the requested JSON schema exactly and do not reveal internal reasoning.' },
           { role: 'user', content: prompt + (attempt > 1 ? '\n\nThe previous draft failed validation: ' + previousError + '. Regenerate the entire batch and correct every issue.' : '') },
         ],
-        max_tokens: type === 'mcq' ? (count === 10 ? 2500 : 4200) : (count === 5 ? 3000 : 4800),
+        max_tokens: type === 'mcq' ? (count === 10 ? 4200 : 2500) : (count === 5 ? 3000 : 4800),
         temperature: 0.12,
       })
       const raw = getModelResponse(result)

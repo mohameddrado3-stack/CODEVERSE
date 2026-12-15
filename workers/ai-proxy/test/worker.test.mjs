@@ -400,6 +400,8 @@ test('generates a validated cumulative exam with an exact 50/50 split using two 
   assert.equal(payload.exam.questions.filter(question => question.type === 'mcq').length, 5)
   assert.equal(payload.exam.questions.filter(question => question.type === 'essay').length, 5)
   assert.equal(calls.ai.length, 2)
+  assert.equal(calls.ai[0].input.max_tokens, 2500)
+  assert.equal(calls.ai[1].input.max_tokens, 3000)
   assert.match(calls.ai[0].input.messages[1].content, /multiple-choice/)
   assert.match(calls.ai[1].input.messages[1].content, /essay/)
   assert.equal(payload.exam.questions.filter(question => question.type === 'essay').every(question =>
@@ -415,6 +417,8 @@ test('generates a 20-question exam using two 10-question batches', async () => {
   assert.equal(payload.exam.questions.filter(question => question.type === 'mcq').length, 10)
   assert.equal(payload.exam.questions.filter(question => question.type === 'essay').length, 10)
   assert.equal(calls.ai.length, 2)
+  assert.equal(calls.ai[0].input.max_tokens, 4200)
+  assert.equal(calls.ai[1].input.max_tokens, 4800)
 })
 
 test('retries an invalid question batch once before returning a validated exam', async () => {
