@@ -421,6 +421,26 @@ test('generates a 20-question exam using two 10-question batches', async () => {
   assert.equal(calls.ai[1].input.max_tokens, 4800)
 })
 
+test('generates one half per request when the app asks for a single batch type', async () => {
+  const { env, calls } = makeEnv({ aiResultsByType: { mcq: [makeExamBatchResult('mcq', 5)] } })
+  const body = { ...makeExamBody(10), type: 'mcq' }
+  const response = await worker.fetch(makeRequest('/exam', { body: JSON.stringify(body) }), env)
+  assert.equal(response.status, 200)
+  const payload = await response.json()
+  assert.equal(payload.exam.questions.length, 5)
+  assert.equal(payload.exam.questions.every(question => question.type === 'mcq'), true)
+  assert.equal(calls.ai.length, 1)
+  assert.match(calls.ai[0].input.messages[1].content, /multiple-choice/)
+})
+
+test('rejects an unknown exam batch type', async () => {
+  const { env, calls } = makeEnv()
+  const body = { ...makeExamBody(10), type: 'mixed' }
+  const response = await worker.fetch(makeRequest('/exam', { body: JSON.stringify(body) }), env)
+  assert.equal(response.status, 400)
+  assert.equal(calls.ai.length, 0)
+})
+
 test('retries an invalid question batch once before returning a validated exam', async () => {
   const invalid = { response: JSON.stringify({ questions: [{ prompt: 'broken' }] }) }
   const { env, calls } = makeEnv({ aiResultsByType: { mcq: [invalid, makeExamBatchResult('mcq', 5)], essay: [makeExamBatchResult('essay', 5)] } })

@@ -1,8 +1,9 @@
 import '../styles/academy.css'
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { baccalaureateLessons, schoolChapters, type SchoolLesson, type SchoolQuestion } from '../data/baccalaureate-curriculum'
 import { enrichBaccalaureateLessons } from '../data/baccalaureate-curriculum-extensions'
 import { BookOpen, CheckCircle2, ChevronDown, CircleAlert, FileQuestion, FileText, GraduationCap, LoaderCircle, RefreshCw, Sparkles } from 'lucide-react'
+import type { ExamAttempt } from './ProgressCenter'
 
 const LocalBookViewer = lazy(() => import('./LocalBookViewer'))
 
@@ -11,6 +12,29 @@ type ExamQuestion = {
   explanation: string; level: 'أساسي' | 'متوسط' | 'عليا'; marks?: number; rubric?: Array<{criterion:string;marks:number}>; modelAnswer?: string; lessonId?: string
 }
 type GeneratedExam = { title: string; questions: ExamQuestion[] }
+type ExamDraft = { exam: GeneratedExam; answers: Record<string, number>; essayDrafts: Record<string, string>; submitted: boolean; count: number; selected: string[] }
+
+const EXAM_DRAFT_KEY = 'codeverse-bac-exam-draft-v1'
+
+// A cumulative exam costs two minutes of generation and the learner's answers.
+// Keeping it in sessionStorage means a reload, a dropped connection, or the
+// phone reclaiming the WebView resumes the same exam instead of losing it.
+function readExamDraft(): ExamDraft | null {
+  try {
+    const value = JSON.parse(sessionStorage.getItem(EXAM_DRAFT_KEY) ?? 'null') as Partial<ExamDraft> | null
+    if (!value || typeof value !== 'object' || !value.exam || !Array.isArray(value.exam.questions) || !value.exam.questions.length) return null
+    const isNumberMap = (item: unknown) => !!item && typeof item === 'object' && !Array.isArray(item) && Object.values(item as Record<string, unknown>).every(entry => typeof entry === 'number')
+    const isTextMap = (item: unknown) => !!item && typeof item === 'object' && !Array.isArray(item) && Object.values(item as Record<string, unknown>).every(entry => typeof entry === 'string')
+    return {
+      exam: value.exam as GeneratedExam,
+      answers: isNumberMap(value.answers) ? value.answers as Record<string, number> : {},
+      essayDrafts: isTextMap(value.essayDrafts) ? value.essayDrafts as Record<string, string> : {},
+      submitted: value.submitted === true,
+      count: value.count === 20 ? 20 : 10,
+      selected: Array.isArray(value.selected) ? value.selected.filter((id): id is string => typeof id === 'string') : ['1-1'],
+    }
+  } catch { return null }
+}
 
 const lessons = enrichBaccalaureateLessons(baccalaureateLessons)
 
@@ -77,20 +101,30 @@ function PracticeQuestion({ question, index }: { question: SchoolQuestion; index
   </article>
 }
 
-export default function BaccalaureateAcademy() {
+export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinished?: (attempt: ExamAttempt) => void }) {
   const [tab, setTab] = useState<'lessons' | 'exam' | 'book'>('lessons')
   const [activeId, setActiveId] = useState('1-1')
   const [search, setSearch] = useState('')
   const [questionsOpen, setQuestionsOpen] = useState(true)
   const [lessonListOpen, setLessonListOpen] = useState(true)
-  const [selected, setSelected] = useState<string[]>(['1-1'])
-  const [count, setCount] = useState(10)
-  const [exam, setExam] = useState<GeneratedExam | null>(null)
-  const [answers, setAnswers] = useState<Record<string, number>>({})
-  const [essayDrafts, setEssayDrafts] = useState<Record<string, string>>({})
-  const [submitted, setSubmitted] = useState(false)
+  const [draft] = useState(readExamDraft)
+  const [selected, setSelected] = useState<string[]>(() => draft?.selected.length ? draft.selected : ['1-1'])
+  const [count, setCount] = useState(() => draft?.count ?? 10)
+  const [exam, setExam] = useState<GeneratedExam | null>(() => draft?.exam ?? null)
+  const [answers, setAnswers] = useState<Record<string, number>>(() => draft?.answers ?? {})
+  const [essayDrafts, setEssayDrafts] = useState<Record<string, string>>(() => draft?.essayDrafts ?? {})
+  const [submitted, setSubmitted] = useState(() => draft?.submitted ?? false)
+  const [restored] = useState(() => !!draft?.exam)
   const [busy, setBusy] = useState(false)
+  const [stage, setStage] = useState<'mcq' | 'essay' | null>(null)
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    try {
+      if (!exam) { sessionStorage.removeItem(EXAM_DRAFT_KEY); return }
+      sessionStorage.setItem(EXAM_DRAFT_KEY, JSON.stringify({ exam, answers, essayDrafts, submitted, count, selected }))
+    } catch { /* storage can be full or blocked; the exam still works without it */ }
+  }, [exam, answers, essayDrafts, submitted, count, selected])
 
   const lesson = lessons.find(item => item.id === activeId) ?? lessons[0]
   const filtered = useMemo(() => lessons.filter(item => (item.id + item.title + item.sections.map(s => s.title).join(' ')).toLowerCase().includes(search.trim().toLowerCase())), [search])
@@ -109,6 +143,37 @@ export default function BaccalaureateAcademy() {
     resetExam()
   }
 
+  const requestBatch = async (type: 'mcq' | 'essay', lessonPayload: Array<{ id: string; title: string; content: string }>): Promise<ExamQuestion[]> => {
+    const controller = new AbortController()
+    const timeout = window.setTimeout(() => controller.abort(), 120000)
+    try {
+      const response = await fetch(proxyUrl + '/exam', {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lessons: lessonPayload, count, type }),
+        cache: 'no-store',
+        signal: controller.signal,
+      })
+      const raw = await response.text()
+      let data: { exam?: GeneratedExam; error?: string } = {}
+      try { data = raw ? JSON.parse(raw) as { exam?: GeneratedExam; error?: string } : {} }
+      catch { throw new Error('خدمة الامتحانات أرسلت استجابة غير مفهومة. لم يتم إنشاء امتحان ناقص.') }
+      if (!response.ok) {
+        if (response.status === 404) throw new Error('مسار الامتحان غير منشور على خادم CODEVERSE بعد. يلزم تحديث Worker.')
+        if (response.status === 429) throw new Error('وصلت إلى حد الطلبات المؤقت. انتظر دقيقة ثم أعد المحاولة.')
+        if (response.status === 503) throw new Error('خدمة الامتحانات غير مكتملة الإعداد. تحقق من ربط خدمة تحديد الطلبات على Worker.')
+        throw new Error(data.error || 'تعذر إنشاء الامتحان (HTTP ' + response.status + ').')
+      }
+      if (!data.exam || !Array.isArray(data.exam.questions)) throw new Error('الخادم لم يرسل امتحانًا.')
+      return data.exam.questions.filter(question => question.type === type)
+    } catch (cause) {
+      if (controller.signal.aborted) throw new Error('استغرق إنشاء هذا الجزء من الامتحان أكثر من دقيقتين. لم يتم اعتماد نتيجة ناقصة؛ أعد المحاولة.')
+      throw cause
+    } finally {
+      window.clearTimeout(timeout)
+    }
+  }
+
   const createExam = async () => {
     if (busy) return
     if (!selected.length) { setError('اختر درسًا واحدًا على الأقل.'); return }
@@ -124,35 +189,39 @@ export default function BaccalaureateAcademy() {
       setError('المحتوى المختار ما زال أكبر من الحد الآمن للطلب. اختر عددًا أقل من الدروس وحاول مرة أخرى.'); return
     }
     setBusy(true); setError(''); setExam(null); setSubmitted(false); setAnswers({}); setEssayDrafts({})
-    const controller = new AbortController()
-    const timeout = window.setTimeout(() => controller.abort(), 120000)
     try {
-      const response = await fetch(proxyUrl + '/exam', {
-        method: 'POST',
-        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lessons: lessonPayload, count }),
-        cache: 'no-store',
-        signal: controller.signal,
-      })
-      const raw = await response.text()
-      let data: { exam?: GeneratedExam; error?: string } = {}
-      try { data = raw ? JSON.parse(raw) as { exam?: GeneratedExam; error?: string } : {} }
-      catch { throw new Error('خدمة الامتحانات أرسلت استجابة غير مفهومة. لم يتم إنشاء امتحان ناقص.') }
-      if (!response.ok) {
-        if (response.status === 404) throw new Error('مسار الامتحان غير منشور على خادم CODEVERSE بعد. يلزم تحديث Worker.')
-        if (response.status === 429) throw new Error('وصلت إلى حد الطلبات المؤقت. انتظر دقيقة ثم أعد المحاولة.')
-        if (response.status === 503) throw new Error('خدمة الامتحانات غير مكتملة الإعداد. تحقق من ربط خدمة تحديد الطلبات على Worker.')
-        throw new Error(data.error || 'تعذر إنشاء الامتحان (HTTP ' + response.status + ').')
+      // One half per request. The Worker finishes a single batch well inside the
+      // two minute abort window, where both halves in one request did not.
+      setStage('mcq')
+      const mcq = await requestBatch('mcq', lessonPayload)
+      setStage('essay')
+      const essay = await requestBatch('essay', lessonPayload)
+      const questions: ExamQuestion[] = []
+      for (let index = 0; index < Math.max(mcq.length, essay.length); index += 1) {
+        if (mcq[index]) questions.push(mcq[index])
+        if (essay[index]) questions.push(essay[index])
       }
-      if (!data.exam) throw new Error('الخادم لم يرسل امتحانًا.')
-      setExam(validateGeneratedExam(JSON.stringify(data.exam), count))
+      setExam(validateGeneratedExam(JSON.stringify({ title: 'امتحان تراكمي — ' + chosenLessons.length + ' درس', questions }), count))
     } catch (cause) {
-      if (controller.signal.aborted) setError('استغرق إنشاء الامتحان وقتًا أطول من دقيقتين. لم يتم اعتماد نتيجة ناقصة؛ قلّل الدروس أو حاول مرة أخرى.')
-      else setError(cause instanceof Error ? cause.message : 'حدث خطأ أثناء إنشاء الامتحان.')
+      setError(cause instanceof Error ? cause.message : 'حدث خطأ أثناء إنشاء الامتحان.')
     } finally {
-      window.clearTimeout(timeout)
+      setStage(null)
       setBusy(false)
     }
+  }
+
+  const submitExam = () => {
+    if (!exam || submitted) return
+    setSubmitted(true)
+    const wrongQuestionIds = exam.questions.filter(question => question.type === 'mcq' && answers[question.id] !== question.answerIndex).map(question => question.id)
+    onExamFinished?.({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      courseId: 'baccalaureate',
+      score: mcqScore,
+      total: mcqTotal,
+      completedAt: Date.now(),
+      wrongQuestionIds,
+    })
   }
 
   const currentIndex = lessons.findIndex(item => item.id === lesson.id)
@@ -201,8 +270,9 @@ export default function BaccalaureateAcademy() {
       <div className="bac-exam-controls"><label>عدد الأسئلة <select value={count} onChange={event => { setCount(Number(event.target.value)); resetExam() }}><option value={10}>10 أسئلة (5 اختيار + 5 مقالي)</option><option value={20}>20 سؤالًا (10 اختيار + 10 مقالي)</option></select></label><span>العدد زوجي حتى يكون التقسيم نصفًا بنصف بدقة.</span></div>
       <div className="bac-select-all"><strong>اختر الدروس الداخلة في الامتحان</strong><div><button type="button" className="bac-inline-button" onClick={() => { setSelected(lessons.map(item => item.id)); resetExam() }}>اختيار الكل</button><button type="button" className="bac-inline-button" onClick={() => { setSelected([]); resetExam() }}>إلغاء الكل</button></div></div>
       {schoolChapters.map(chapter => <div className="bac-exam-chapter" key={chapter.id}><h3>الفصل {chapter.id}: {chapter.title}</h3><div className="bac-exam-lessons">{lessons.filter(item => item.chapter === chapter.id).map(item => <label key={item.id} className={selected.includes(item.id) ? 'selected' : ''}><input type="checkbox" checked={selected.includes(item.id)} onChange={() => toggleSelected(item.id)}/><span><b>{item.id}</b>{item.title}</span></label>)}</div></div>)}
-      <div className="bac-generate-row"><span>{selected.length} درس محدد · {count / 2} اختيار + {count / 2} مقالي</span><button type="button" className="primary-button" onClick={() => void createExam()} disabled={busy || !selected.length}>{busy ? <><LoaderCircle size={17} className="bac-spin"/> جارٍ إعداد الامتحان...</> : <><Sparkles size={17}/> إنشاء الامتحان</>}</button></div>
+      <div className="bac-generate-row"><span>{selected.length} درس محدد · {count / 2} اختيار + {count / 2} مقالي</span><button type="button" className="primary-button" onClick={() => void createExam()} disabled={busy || !selected.length}>{busy ? <><LoaderCircle size={17} className="bac-spin"/> {stage === 'essay' ? 'جارٍ إعداد الأسئلة المقالية...' : 'جارٍ إعداد الاختيار من متعدد...'}</> : <><Sparkles size={17}/> إنشاء الامتحان</>}</button></div>
       {error && <div className="bac-exam-error" role="alert"><CircleAlert size={17}/>{error}</div>}
+      {restored && exam && !submitted && <p className="bac-exam-restored">تم استعادة الامتحان وإجاباتك من الجلسة السابقة.</p>}
       {exam && <section className="bac-generated-exam"><div className="bac-generated-heading"><div><span className="section-kicker">GENERATED EXAM</span><h2>{exam.title}</h2><p>{mcqTotal} اختيار من متعدد · {essayTotal} مقالي · {selected.length} درس</p></div><button type="button" className="bac-inline-button" onClick={resetExam}><RefreshCw size={15}/> امتحان جديد</button></div>
         {!submitted && <p className="bac-exam-reminder">لن تظهر صحة الإجابات أو عناصر التصحيح قبل تسليم الامتحان.</p>}
         {exam.questions.map((question, index) => <article className="bac-generated-question" key={question.id}><div className="bac-question-meta"><span>{question.type === 'mcq' ? 'اختيار من متعدد' : 'مقالي'}</span>{question.lessonId ? <span>الدرس {question.lessonId}</span> : null}<span className={'bac-level ' + (question.level === 'عليا' ? 'advanced' : '')}>{question.level}</span><span>{index + 1}</span></div><h3>{question.prompt}</h3>
@@ -210,7 +280,7 @@ export default function BaccalaureateAcademy() {
           {question.type === 'essay' && <div className="bac-generated-essay"><p>الدرجة المقترحة: {question.marks}</p><textarea rows={5} disabled={submitted} value={essayDrafts[question.id] ?? ''} onChange={event => setEssayDrafts(current => ({ ...current, [question.id]: event.target.value }))} placeholder="اكتب إجابتك المقالية هنا..."/></div>}
           {submitted && <div className="bac-feedback"><strong>{question.type === 'mcq' ? (answers[question.id] === question.answerIndex ? 'إجابة صحيحة' : 'راجع الإجابة الصحيحة') : 'عناصر تقييم الإجابة المقالية'}</strong><p>{question.explanation}</p>{question.type === 'mcq' && <p>الإجابة الصحيحة: {question.options?.[question.answerIndex ?? -1] ?? 'غير محددة'}</p>}{question.type === 'essay' && <ul>{(question.rubric ?? []).map((item, i) => <li key={i}>{item.criterion} — {item.marks} درجات</li>)}</ul>}{question.type === 'essay' && question.modelAnswer && <p><strong>إجابة استرشادية:</strong> {question.modelAnswer}</p>}</div>}
         </article>)}
-        {submitted ? <div className="bac-exam-result"><strong>نتيجة الاختيار من متعدد: {mcqScore} / {mcqTotal}</strong><span>أجبت عن {answered} من {mcqTotal}. المقالات لا تحصل على درجة آلية غير موثوقة؛ راجعها وفق عناصر التصحيح.</span></div> : <button type="button" className="primary-button bac-submit-exam" onClick={() => setSubmitted(true)}>تسليم الامتحان وإظهار التصحيح</button>}
+        {submitted ? <div className="bac-exam-result"><strong>نتيجة الاختيار من متعدد: {mcqScore} / {mcqTotal}</strong><span>أجبت عن {answered} من {mcqTotal}. المقالات لا تحصل على درجة آلية غير موثوقة؛ راجعها وفق عناصر التصحيح.</span></div> : <button type="button" className="primary-button bac-submit-exam" onClick={submitExam}>تسليم الامتحان وإظهار التصحيح</button>}
       </section>}
     </div>}
     <footer className="bac-footer">الكتاب هو مرجع الإطار الدراسي. راجع نص الوزارة عند التعارض، وأبلغ عن أي نقطة علمية تحتاج مراجعة.</footer>
