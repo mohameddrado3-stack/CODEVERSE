@@ -111,6 +111,11 @@ jobs:
           EOF
           cp android/app/src/main/res/mipmap-anydpi/ic_launcher.xml android/app/src/main/res/mipmap-anydpi/ic_launcher_round.xml
 
+      - name: Pin the signing key and the build number
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+        run: python3 android-ci/pin-android-build.py
+
       - name: Sync web assets to Android
         run: npx cap sync android
 
