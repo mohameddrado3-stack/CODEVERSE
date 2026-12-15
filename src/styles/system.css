@@ -910,6 +910,15 @@ textarea:focus {
   line-height: var(--lh-body);
 }
 
+.studio-diagnostic-detail {
+  display: block;
+  margin-top: 4px;
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: isolate;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 .lesson-feedback.correct,
 .backup-message,
 .offline-message,

@@ -1,5 +1,4 @@
-import { loadPdfEngine } from '../utils/pdf-engine'
-import { readOfflineBook } from './offline-book-store'
+
 
 type IndexedPage = { page: number; text: string }
 
@@ -21,28 +20,17 @@ const normalize = (value: string) => value
   .trim()
 
 async function buildIndex(): Promise<IndexedPage[]> {
-  const bytes = await readOfflineBook()
-  if (!bytes) return []
-  const { getDocument } = await loadPdfEngine()
-  const task = getDocument({ data: new Uint8Array(bytes), isEvalSupported: false })
-  const document = await task.promise
-  const pages: IndexedPage[] = []
+  // The book's text ships with the app as a per-page index, produced from the same
+  // pass that renders the page images, so no PDF is parsed at runtime.
   try {
-    for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
-      const pdfPage = await document.getPage(pageNumber)
-      const content = await pdfPage.getTextContent()
-      const text = content.items
-        .map((item: { str?: unknown }) => typeof item.str === 'string' ? item.str : '')
-        .filter(Boolean)
-        .join(' ')
-        .replace(/\s+/g, ' ')
-        .trim()
-      if (text) pages.push({ page: pageNumber, text })
-    }
-    return pages
-  } finally {
-    try { await document.destroy() } catch { /* PDF may already be closed. */ }
-  }
+    const response = await fetch('/book-text.json', { cache: 'force-cache' })
+    if (!response.ok) return []
+    const data = await response.json() as Array<{ page?: unknown; text?: unknown }>
+    if (!Array.isArray(data)) return []
+    return data
+      .filter(item => typeof item?.page === 'number' && typeof item?.text === 'string')
+      .map(item => ({ page: item.page as number, text: item.text as string }))
+  } catch { return [] }
 }
 
 export function clearLocalBookContextIndex(): void {

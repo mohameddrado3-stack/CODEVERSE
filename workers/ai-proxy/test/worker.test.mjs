@@ -481,6 +481,48 @@ test('rejects a batch size larger than half the exam', async () => {
   assert.equal(calls.ai.length, 0)
 })
 
+test('sends the questions already written with the request', async () => {
+  const { env, calls } = makeEnv({ aiResultsByType: { mcq: [makeExamBatchResult('mcq', 2)] } })
+  const avoid = ['ما الذي يخزنه المتغير في البرنامج؟']
+  const body = { ...makeExamBody(10), type: 'mcq', batch: 2, avoid }
+  const response = await worker.fetch(makeRequest('/exam', { body: JSON.stringify(body) }), env)
+  assert.equal(response.status, 200)
+  const prompt = calls.ai[0].input.messages[1].content
+  assert.match(prompt, /Already written/)
+  assert.match(prompt, /ما الذي يخزنه المتغير في البرنامج/)
+})
+
+test('rejects a batch that repeats a question already served in the exam', async () => {
+  const repeated = { response: JSON.stringify({ questions: [
+    { lessonId: '1-1', prompt: 'Which statement best explains the lesson concept 0?', options: ['Option one', 'Option two', 'Option three', 'Option four'], answerIndex: 1, explanation: 'Option two follows from the supplied lesson content.', level: 'عليا' },
+    { lessonId: '1-1', prompt: 'Which statement best explains the lesson concept 9?', options: ['Option one', 'Option two', 'Option three', 'Option four'], answerIndex: 1, explanation: 'Option two follows from the supplied lesson content.', level: 'عليا' },
+  ] }) }
+  const { env, calls } = makeEnv({ aiResultsByType: { mcq: [repeated, repeated] } })
+  const body = { ...makeExamBody(10), type: 'mcq', batch: 2, avoid: ['Which statement best explains the lesson concept 0?'] }
+  const response = await worker.fetch(makeRequest('/exam', { body: JSON.stringify(body) }), env)
+  assert.equal(response.status, 502)
+  assert.equal(calls.ai.length, 2)
+})
+
+test('accepts a reworded question so a whole batch is not lost to it', async () => {
+  const repeated = { response: JSON.stringify({ questions: [
+    { lessonId: '1-1', prompt: 'Which statement best explains the lesson concept in this material?', options: ['Option one', 'Option two', 'Option three', 'Option four'], answerIndex: 1, explanation: 'Option two follows from the supplied lesson content.', level: 'عليا' },
+    { lessonId: '1-1', prompt: 'Which statement best explains the lesson concept 9?', options: ['Option one', 'Option two', 'Option three', 'Option four'], answerIndex: 1, explanation: 'Option two follows from the supplied lesson content.', level: 'عليا' },
+  ] }) }
+  const { env } = makeEnv({ aiResultsByType: { mcq: [repeated, repeated] } })
+  const body = { ...makeExamBody(10), type: 'mcq', batch: 2, avoid: ['Which statement best explains the lesson concept?'] }
+  const response = await worker.fetch(makeRequest('/exam', { body: JSON.stringify(body) }), env)
+  assert.equal(response.status, 200)
+})
+
+test('rejects an avoid list that is not a list of question texts', async () => {
+  const { env, calls } = makeEnv()
+  const body = { ...makeExamBody(10), type: 'mcq', avoid: ['ok', 42] }
+  const response = await worker.fetch(makeRequest('/exam', { body: JSON.stringify(body) }), env)
+  assert.equal(response.status, 400)
+  assert.equal(calls.ai.length, 0)
+})
+
 test('rejects an unknown exam batch type', async () => {
   const { env, calls } = makeEnv()
   const body = { ...makeExamBody(10), type: 'mixed' }

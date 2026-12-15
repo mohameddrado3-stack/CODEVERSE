@@ -16,6 +16,26 @@ type ExamDraft = { exam: GeneratedExam; answers: Record<string, number>; essayDr
 
 const EXAM_DRAFT_KEY = 'codeverse-bac-exam-draft-v1'
 
+// Two questions count as the same when their word sets overlap this much, which
+// catches the model asking the same thing twice in different words.
+const examQuestionWords = (prompt: string): Set<string> => {
+  const stop = new Set(['من', 'في', 'على', 'إلى', 'عن', 'ما', 'هو', 'هي', 'التي', 'الذي', 'أي', 'مع', 'أن', 'لا', 'هذا', 'هذه', 'كل', 'بين', 'ثم', 'قد'])
+  const normalized = prompt.toLocaleLowerCase('ar').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+    .replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim()
+  return new Set(normalized.split(' ').filter(word => word.length > 2 && !stop.has(word)))
+}
+
+const isSameExamQuestion = (left: string, right: string): boolean => {
+  const leftWords = examQuestionWords(left)
+  const rightWords = examQuestionWords(right)
+  if (!leftWords.size || !rightWords.size) return false
+  if (leftWords.size < 3 || rightWords.size < 3) return leftWords.size === rightWords.size && [...leftWords].every(word => rightWords.has(word))
+  let shared = 0
+  for (const word of leftWords) if (rightWords.has(word)) shared += 1
+  const union = leftWords.size + rightWords.size - shared
+  return union > 0 && shared / union >= 0.75
+}
+
 // A cumulative exam costs two minutes of generation and the learner's answers.
 // Keeping it in sessionStorage means a reload, a dropped connection, or the
 // phone reclaiming the WebView resumes the same exam instead of losing it.
@@ -142,14 +162,14 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
     resetExam()
   }
 
-  const requestQuestions = async (type: 'mcq' | 'essay', lessonPayload: Array<{ id: string; title: string; content: string }>, batch: number): Promise<ExamQuestion[]> => {
+  const requestQuestions = async (type: 'mcq' | 'essay', lessonPayload: Array<{ id: string; title: string; content: string }>, batch: number, avoid: string[]): Promise<ExamQuestion[]> => {
     const controller = new AbortController()
     const timeout = window.setTimeout(() => controller.abort(), 120000)
     try {
       const response = await fetch(proxyUrl + '/exam', {
         method: 'POST',
         headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lessons: lessonPayload, count, type, batch }),
+        body: JSON.stringify({ lessons: lessonPayload, count, type, batch, avoid: avoid.slice(0, 40) }),
         cache: 'no-store',
         signal: controller.signal,
       })
@@ -176,32 +196,42 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
   // Two questions per model call, several calls in flight: every call is short
   // enough to come back well inside the abort window, and a call that returns
   // nothing usable no longer wastes the whole exam.
-  const collectQuestions = async (type: 'mcq' | 'essay', lessonPayload: Array<{ id: string; title: string; content: string }>): Promise<ExamQuestion[]> => {
+  // One shared pool for the whole exam: a question already served in this exam
+  // never comes back, whether it repeats exactly, in different words, or across
+  // the two halves. The prompts already written are sent with every call so the
+  // model avoids them instead of relying on us to drop them.
+  const collectExamQuestions = async (lessonPayload: Array<{ id: string; title: string; content: string }>) => {
     const need = count / 2
     const size = Math.min(2, need)
-    const collected: ExamQuestion[] = []
-    const seen = new Set<string>()
-    let firstError: unknown = null
-    for (let round = 0; round < 3 && collected.length < need; round += 1) {
-      const missing = need - collected.length
-      const plan: number[] = []
-      for (let left = missing; left > 0; left -= size) plan.push(Math.min(size, left))
-      const settled = await Promise.allSettled(plan.map(batch => requestQuestions(type, lessonPayload, batch)))
-      for (const result of settled) {
-        if (result.status === 'rejected') { firstError ??= result.reason; continue }
-        for (const question of result.value) {
-          const key = question.prompt.trim().toLocaleLowerCase('ar')
-          if (seen.has(key)) continue
-          seen.add(key)
-          collected.push(question)
+    const accepted: ExamQuestion[] = []
+    const fill = async (type: 'mcq' | 'essay') => {
+      let firstError: unknown = null
+      for (let round = 0; round < 3; round += 1) {
+        const mine = accepted.filter(question => question.type === type).length
+        if (mine >= need) return
+        const missing = need - mine
+        const plan: number[] = []
+        for (let left = missing; left > 0; left -= size) plan.push(Math.min(size, left))
+        const avoid = accepted.map(question => question.prompt)
+        const settled = await Promise.allSettled(plan.map(batch => requestQuestions(type, lessonPayload, batch, avoid)))
+        for (const result of settled) {
+          if (result.status === 'rejected') { firstError ??= result.reason; continue }
+          for (const question of result.value) {
+            if (accepted.some(existing => isSameExamQuestion(existing.prompt, question.prompt))) continue
+            accepted.push(question)
+          }
         }
       }
+      if (accepted.filter(question => question.type === type).length < need) {
+        if (firstError instanceof Error) throw firstError
+        throw new Error('تعذر إكمال ' + (type === 'mcq' ? 'الاختيار من متعدد' : 'الأسئلة المقالية') + ' بعد عدة محاولات. أعد المحاولة.')
+      }
     }
-    if (collected.length < need) {
-      if (firstError instanceof Error) throw firstError
-      throw new Error('تعذر إكمال ' + (type === 'mcq' ? 'الاختيار من متعدد' : 'الأسئلة المقالية') + ' بعد عدة محاولات. أعد المحاولة.')
+    await Promise.all([fill('mcq'), fill('essay')])
+    return {
+      mcq: accepted.filter(question => question.type === 'mcq').slice(0, need),
+      essay: accepted.filter(question => question.type === 'essay').slice(0, need),
     }
-    return collected.slice(0, need)
   }
 
   const createExam = async () => {
@@ -222,10 +252,7 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
     try {
       // One half per request. The Worker finishes a single batch well inside the
       // two minute abort window, where both halves in one request did not.
-      const [mcq, essay] = await Promise.all([
-        collectQuestions('mcq', lessonPayload),
-        collectQuestions('essay', lessonPayload),
-      ])
+      const { mcq, essay } = await collectExamQuestions(lessonPayload)
       const questions: ExamQuestion[] = []
       for (let index = 0; index < Math.max(mcq.length, essay.length); index += 1) {
         if (mcq[index]) questions.push(mcq[index])
