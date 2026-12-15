@@ -18,6 +18,13 @@ run = os.environ.get("RUN_NUMBER", "").strip()
 if not run.isdigit():
     sys.exit("RUN_NUMBER must be a whole number (github.run_number), got %r" % run)
 
+store_pass = os.environ.get("ANDROID_STORE_PASS", "").strip()
+key_alias = os.environ.get("ANDROID_KEY_ALIAS", "").strip()
+key_pass = os.environ.get("ANDROID_KEY_PASS", "").strip()
+missing = [name for name, value in (("ANDROID_STORE_PASS", store_pass), ("ANDROID_KEY_ALIAS", key_alias), ("ANDROID_KEY_PASS", key_pass)) if not value]
+if missing:
+    sys.exit("missing repository secret(s): " + ", ".join(missing))
+
 root = pathlib.Path(__file__).resolve().parent.parent
 gradle = root / "android" / "app" / "build.gradle"
 keystore = root / "android-ci" / "debug.keystore"
@@ -40,12 +47,12 @@ signing = """
         debug {
             storeFile file("debug.keystore")
             storeType "PKCS12"
-            storePassword "android"
-            keyAlias "androiddebugkey"
-            keyPassword "android"
+            storePassword "%s"
+            keyAlias "%s"
+            keyPassword "%s"
         }
     }
-"""
+""" % (store_pass, key_alias, key_pass)
 if "signingConfigs" not in source:
     source = source.replace("android {", "android {" + signing, 1)
 

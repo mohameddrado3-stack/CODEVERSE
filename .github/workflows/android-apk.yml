@@ -111,9 +111,20 @@ jobs:
           EOF
           cp android/app/src/main/res/mipmap-anydpi/ic_launcher.xml android/app/src/main/res/mipmap-anydpi/ic_launcher_round.xml
 
+      - name: Decode the signing key
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          mkdir -p android-ci
+          printf '%s' "$ANDROID_KEYSTORE_B64" | base64 -d > android-ci/debug.keystore
+          test -s android-ci/debug.keystore
+
       - name: Pin the signing key and the build number
         env:
           RUN_NUMBER: ${{ github.run_number }}
+          ANDROID_STORE_PASS: ${{ secrets.ANDROID_STORE_PASS }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
         run: python3 android-ci/pin-android-build.py
 
       - name: Sync web assets to Android
