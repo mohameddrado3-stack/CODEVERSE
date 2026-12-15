@@ -127,6 +127,13 @@ const probe = () => {
     return hits.slice(0, 5)
   }
   if (bar) out.topbar = Math.round(bar.getBoundingClientRect().height)
+  window.scrollTo(0, 0)
+  document.documentElement.scrollTop = 0
+  document.body.scrollTop = 0
+  for (const el of document.querySelectorAll('body *')) {
+    const cs = getComputedStyle(el)
+    if (/(auto|scroll)/.test(cs.overflowY) && el.scrollTop) el.scrollTop = 0
+  }
   scroller.scrollTop = 0
   out.hitsTop = scan()
   scroller.scrollTop = scroller.scrollHeight

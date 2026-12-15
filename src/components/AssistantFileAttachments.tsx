@@ -95,12 +95,11 @@ export default function AssistantFileAttachments({ attachments, onChange, disabl
         <Paperclip size={16}/> إرفاق ملف
       </button>
       <input ref={inputRef} type="file" hidden multiple accept=".pdf,.txt,.md,.markdown,.json,.csv,.tsv,.html,.htm,.css,.js,.jsx,.ts,.tsx,.py,.sql,.xml,.yaml,.yml,.log,.java,.kt,.c,.cpp,.h,.sh,.toml,.ini" onChange={handleFiles}/>
-      <small>PDF أو نصوص أو كود · 3 ملفات · 40 MB للملف</small>
+      <small>PDF أو نصوص أو كود · 3 ملفات · 40 MB · حتى 95 صفحة و30,000 حرف · PDF المصورة بلا طبقة نصية غير مدعومة</small>
     </div>
     {attachments.length > 0 && <div className="ai-attachment-list">{attachments.map(file => <span key={file.id}><FileText size={13}/><b>{file.name}</b><small>{file.pages ? file.pages + ' صفحة' : file.text.length.toLocaleString('en-US') + ' حرف'}</small>
       <button type="button" onClick={() => onChange(attachments.filter(item => item.id !== file.id))} disabled={disabled} aria-label={'إزالة ' + file.name}><X size={13}/></button></span>)}</div>}
     {reading && <div className="ai-file-reading"><LoaderCircle size={14} className="ai-spin"/> جارٍ استخراج النص محليًا...</div>}
     {error && <p className="ai-file-error" role="alert">{error}</p>}
-    <div className="ai-file-notice">يُستخرج النص محليًا (حتى 95 صفحة و30,000 حرف إجمالًا)، ثم يُرسل النص المستخرج فقط عند الإرسال. حد الملف 40 MB. ملفات PDF المصورة دون طبقة نصية غير مدعومة حاليًا.</div>
   </div>
 }

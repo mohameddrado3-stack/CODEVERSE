@@ -152,14 +152,14 @@ export default function BuildLabs({onOpenInStudio}:{onOpenInStudio:(language:str
  }
 
  return <section className="build-labs">
-  <header className="build-labs-head"><div><span className="section-kicker">CODEVERSE BUILD WORKBENCH</span><h2>مختبر البناء والتجربة</h2><p>بيئات تدريب محلية ومحاكاة تعليمية منفصلة عن ملفات التطبيق.</p></div><span className="build-safe-badge"><ShieldCheck size={15}/> Local training</span></header>
+  <header className="build-labs-head"><div><h2>مختبر البناء والتجربة</h2><p>بيئات تدريب محلية ومحاكاة تعليمية منفصلة عن ملفات التطبيق.</p></div></header>
   <nav className="build-labs-tabs" aria-label="مختبرات البرمجة">{[{id:'sandbox',label:'Sandbox',icon:Terminal},{id:'projects',label:'Project Builder',icon:Code2},{id:'debugger',label:'Visual Debugger',icon:Activity},{id:'git',label:'Git Lab',icon:GitBranch},{id:'network',label:'Network Simulator',icon:Network},{id:'forensics',label:'Digital Forensics',icon:FileSearch}].map(item=><button type="button" key={item.id} className={tab===item.id?'active':''} onClick={()=>setTab(item.id as Tab)}><item.icon size={16}/>{item.label}</button>)}</nav>
   {tab==='sandbox'&&<section className="build-lab-panel">
-   <div className="build-panel-heading"><div><span className="section-kicker">ISOLATED JAVASCRIPT</span><h3>بيئة تشغيل معزولة</h3><p>JavaScript فقط في هذه النسخة. التشغيل داخل iframe مع sandbox ومنع اتصالات الشبكة وسياسة CSP ومهلة زمنية.</p></div><span className="build-local-tag">بدون خادم</span></div>
-   <label className="build-code-label">JavaScript editor<textarea dir="ltr" spellCheck={false} maxLength={12000} value={code} onChange={e=>setCode(e.target.value)}/></label>
+   <div className="build-panel-heading"><div><h3>بيئة تشغيل معزولة</h3><p>JavaScript فقط. التشغيل معزول عن التطبيق، مع مهلة زمنية للأمان.</p></div></div>
+   <label className="build-code-label">الكود<textarea dir="ltr" spellCheck={false} maxLength={12000} value={code} onChange={e=>setCode(e.target.value)}/></label>
    <div className="build-actions"><button type="button" className="build-primary" onClick={runSandbox} disabled={running||!code.trim()}><Play size={15}/>{running?'جارٍ التشغيل...':'تشغيل الكود'}</button><button type="button" className="build-secondary" onClick={()=>{setCode('');setOutput([]);setSandboxError('')}}><RotateCcw size={14}/> مسح</button></div>
-   <div className="build-console"><div><Terminal size={14}/> Console <small>{output.length} output</small></div>{output.map((line,index)=><pre key={index}>{line}</pre>)}{sandboxError&&<p className="build-error" role="alert">{sandboxError}</p>}{!output.length&&!sandboxError&&<p>نتائج console.log ستظهر هنا.</p>}</div>
-   <p className="build-safety-note"><ShieldCheck size={14}/> لا تستخدم التجربة مع أكواد غير موثوقة. العزل يقلل الصلاحيات لكنه ليس بديلًا عن بيئة تشغيل احترافية أو ضمانًا مطلقًا.</p>
+   <div className="build-console"><div><Terminal size={14}/> Console <small>{output.length} output</small></div>{output.map((line,index)=><pre key={index}>{line}</pre>)}{sandboxError&&<p className="build-error" role="alert">{sandboxError}</p>}{!output.length&&!sandboxError&&<p>نتائج التشغيل ستظهر هنا.</p>}</div>
+   <p className="build-safety-note"><ShieldCheck size={14}/> لا تجرّب أكوادًا غير موثوقة. العزل يقلل المخاطر ولا يضمن الأمان الكامل.</p>
   </section>}
   {tab==='projects'&&<section className="build-lab-panel">
    <div className="build-panel-heading"><div><span className="section-kicker">GUIDED PROJECTS</span><h3>من الفكرة إلى مشروع قابل للبناء</h3><p>اختر قالبًا، نفّذ المراحل، ثم افتح نقطة البداية في المحرر الرئيسي.</p></div><span className="build-local-tag">{completedSteps.length}/{template.steps.length} مراحل</span></div>

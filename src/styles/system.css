@@ -1365,7 +1365,7 @@ body:has(.assistant-dock-panel.is-open) .tab-bar { display: none; }
 /* Assistant dock: the panel scrolls, the composer is pinned to its bottom edge */
 .assistant-dock-panel { display: flex; flex-direction: column; gap: 0; overflow: hidden; }
 .assistant-dock-panel > .assistant-dock-content { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-.assistant-dock-content > .ai-drawer-page { display: block; overflow: visible; padding: 0; }
+.assistant-dock-content > .ai-drawer-page { display: block; overflow: visible; padding: var(--sp-3); }
 .assistant-dock-content .ai-drawer-page > .page-heading { display: none; }
 .assistant-dock-content .ai-chat-shell { display: block; overflow: visible; }
 .assistant-dock-content .ai-messages { max-height: none; overflow: visible; }
@@ -1415,3 +1415,41 @@ body:has(.assistant-dock-panel.is-open) .tab-bar { display: none; }
 .assistant-dock-content .ai-chat-head strong { display: block; font-size: var(--fs-sm); line-height: 1.5; }
 .assistant-dock-content .ai-reset-button { flex: 0 0 auto; min-height: 32px; padding: var(--sp-1) var(--sp-2); font-size: var(--fs-label); }
 .assistant-dock-content .ai-messages { padding: var(--sp-3); }
+/* Short viewport (keyboard open): the composer scrolls inside itself, the transcript keeps a floor */
+.assistant-dock-content .ai-composer { max-height: min(46vh, 420px); overflow-y: auto; overscroll-behavior: contain; }
+.assistant-dock-content .ai-messages { min-height: 96px; }
+/* Assistant: status is a quiet inline chip, the mode row is one aligned line */
+.assistant-dock-content .ai-service-status {
+  justify-content: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-pill, 999px);
+}
+.assistant-dock-content .ai-service-indicator { flex: 0 1 auto; gap: var(--sp-1); }
+.assistant-dock-content .ai-service-indicator svg { flex: 0 0 auto; }
+.assistant-dock-content .ai-mode-picker { column-gap: var(--sp-3); row-gap: 0; }
+.assistant-dock-content .ai-mode-picker label { color: var(--text-dim); font-size: var(--fs-label); letter-spacing: var(--tracking-label); }
+.assistant-dock-content .ai-mode-picker select { min-width: 0; width: 100%; height: 40px; padding-inline: var(--sp-2); }
+.assistant-dock-content .ai-chat-head { border-bottom: 1px solid var(--border-subtle); }
+
+/* Empty transcript: three quiet starters instead of a void */
+.ai-starters { display: flex; flex-wrap: wrap; gap: var(--sp-2); padding-top: var(--sp-2); }
+.ai-starters button {
+  min-height: 34px;
+  padding: var(--sp-1) var(--sp-3);
+  border: 0;
+  border-radius: var(--r-pill, 999px);
+  background: var(--surface-inset);
+  box-shadow: var(--e-inset);
+  color: var(--text-muted);
+  font-size: var(--fs-label);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+.ai-starters button:hover { color: var(--text); background: var(--surface-raised); }
+/* Keyboard open: the optional code-attach block steps aside so the input and send stay visible */
+@media (max-height: 560px) {
+  .assistant-dock-content .ai-code-context { display: none; }
+  .assistant-dock-content .ai-composer { padding: var(--sp-2); gap: var(--sp-1); }
+}

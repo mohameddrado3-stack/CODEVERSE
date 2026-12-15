@@ -1,6 +1,6 @@
 import '../styles/cyber-tools.css'
 import { lazy, Suspense, useMemo, useState } from 'react'
-import { Braces, Check, Copy, Fingerprint, Regex, ShieldCheck, Sparkles, WandSparkles } from 'lucide-react'
+import { Braces, Check, Copy, Fingerprint, Regex, Sparkles, WandSparkles } from 'lucide-react'
 
 type RegexMatch = { text: string; index: number; groups: string[] }
 
@@ -115,7 +115,7 @@ export default function DeveloperTools() {
 
   return (
     <section className="developer-tools-extra" aria-labelledby="developer-tools-extra-title">
-      <div className="developer-tools-heading"><div><span className="section-kicker">MORE DEVELOPER TOOLS</span><h2 id="developer-tools-extra-title">أدوات إضافية للمطوّر</h2><p>كل المعالجة محلية داخل المتصفح؛ لا يتم إرسال النصوص إلى خادم.</p></div><span className="local-badge"><ShieldCheck size={13} /> Local</span></div>
+      <div className="developer-tools-heading"><div><h2 id="developer-tools-extra-title">أدوات إضافية للمطوّر</h2><p>كل المعالجة محلية داخل المتصفح؛ لا تُرسل النصوص إلى أي مكان.</p></div></div>
       <div className="developer-tools-grid">
         <article className="developer-tool-card">
           <div className="developer-tool-title"><Regex size={19} /><div><strong>Regex Tester</strong><small>اختبار التعبيرات النمطية على نص تجريبي</small></div></div>

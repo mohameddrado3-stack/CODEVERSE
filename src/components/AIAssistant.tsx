@@ -49,7 +49,7 @@ type AIAssistantProps = { initialMode?: ChatMode; workspaceContext?: string; hea
 
 export default function AIAssistant({ initialMode = 'tutor', workspaceContext = '', heading = 'مساعد الذكاء الاصطناعي', description = 'مساعد CODEVERSE للتعلم والإبداع وتحليل الملفات والبرمجة.', variant = 'page' }: AIAssistantProps) {
   const [messages, setMessages] = useState<Message[]>([
-    { role: 'assistant', content: 'أهلًا! أنا مساعد CODEVERSE. دوري مساعدة المستخدم داخل التطبيق في البرمجة والذكاء الاصطناعي والأمن السيبراني الدفاعي ومنهج البكالوريا. اختر نمط المساعدة وأرفق ملفات مرتبطة بالمهمة عند الحاجة.' },
+    { role: 'assistant', content: 'أهلًا! اسألني في البرمجة والذكاء الاصطناعي أو منهج البكالوريا.' },
   ])
   const [draft, setDraft] = useState('')
   const [codeContext, setCodeContext] = useState('')
@@ -211,7 +211,7 @@ export default function AIAssistant({ initialMode = 'tutor', workspaceContext = 
     setAttachments([])
   }
 
-  const healthLabel = health === 'connected' ? 'الخادم متاح' : health === 'checking' ? 'جارٍ فحص الاتصال' : health === 'offline' ? 'تعذر الوصول للخادم' : 'لم يتم إعداد الاتصال'
+  const healthLabel = health === 'connected' ? 'المساعد متاح' : health === 'checking' ? 'جارٍ فحص الاتصال' : health === 'offline' ? 'تعذر الوصول للمساعد' : 'لم يتم إعداد الاتصال'
   const HealthIcon = health === 'connected' ? Wifi : health === 'checking' ? LoaderCircle : WifiOff
 
   return (
@@ -219,7 +219,7 @@ export default function AIAssistant({ initialMode = 'tutor', workspaceContext = 
       <div className="page-heading"><span className="section-kicker">CODEVERSE AI TUTOR</span><h1>{heading}<span>.</span></h1><p>{description} الأسئلة خارج نطاق التطبيق لن أجيب عنها.</p></div>
       <div className="ai-service-status">
         <div className="ai-service-indicator"><HealthIcon size={16} className={health === 'checking' ? 'ai-spin' : ''} /><span>{healthLabel}</span></div>
-        <button type="button" className="ai-health-retry" onClick={() => void checkService()} disabled={health === 'checking'}><RefreshCw size={14} className={health === 'checking' ? 'ai-spin' : ''} /> إعادة فحص</button>
+        {health !== 'connected' && <button type="button" className="ai-health-retry" onClick={() => void checkService()} disabled={health === 'checking'}><RefreshCw size={14} className={health === 'checking' ? 'ai-spin' : ''} /> إعادة المحاولة</button>}
       </div>
       <div className="ai-mode-picker"><label htmlFor="ai-mode-select">نمط المساعدة</label><select id="ai-mode-select" value={mode} onChange={event => setMode(event.target.value as ChatMode)} disabled={busy}>{modeOptions.map(option => <option value={option.id} key={option.id}>{option.label}</option>)}</select></div>
       <div className="ai-chat-shell">
@@ -233,6 +233,9 @@ export default function AIAssistant({ initialMode = 'tutor', workspaceContext = 
             <div className="ai-message-icon">{message.role === 'assistant' ? <Sparkles size={15} /> : <MessageSquare size={15} />}</div>
             <div className="ai-message-body"><span>{message.role === 'assistant' ? 'CODEVERSE' : 'أنت'}</span>{message.fileNames?.length ? <div className="ai-message-files">{message.fileNames.map(name => <small key={name}>📎 {name}</small>)}</div> : null}<p>{message.content}</p></div>
           </article>)}
+          {messages.length === 1 && !busy && <div className="ai-starters">
+            {['اشرح لي مفهومًا بلغة بسيطة', 'راجع كودي وقول لي الأخطاء', 'اعمل لي خطة مذاكرة'].map((prompt) => <button type="button" key={prompt} onClick={() => setDraft(prompt)}>{prompt}</button>)}
+          </div>}
           {busy && <div className="ai-thinking"><LoaderCircle size={16} className="ai-spin" /> المساعد بيجهز الرد...</div>}
           <div ref={bottomRef} />
         </div>
@@ -245,7 +248,7 @@ export default function AIAssistant({ initialMode = 'tutor', workspaceContext = 
       </div>
       {error && <div className="ai-error" role="alert"><CircleAlert size={17} /><span>{error}</span>{failedMessages && <button type="button" className="ai-retry-button" onClick={() => void retryLastMessage()} disabled={busy}><RotateCcw size={14} /> إعادة إرسال آخر رسالة</button>}</div>}
       {health === 'unconfigured' && <div className="ai-setup-note"><CircleAlert size={18} /><div><strong>الاتصال لم يُعدّ بعد</strong><p>يجب ضبط عنوان خدمة AI Proxy قبل إرسال الرسائل. لا تضع أي مفتاح سري داخل التطبيق.</p></div></div>}
-      <div className="ai-safety-note"><Check size={15} /> يُستخرج المحتوى محليًا. عند استيراد كتابك على الجهاز، تُرسل فقط المقاطع الأقرب لسؤالك إلى مزود النموذج مع الرسالة. لا ترسل كلمات مرور أو مفاتيح سرية أو بيانات شخصية.</div>
+      <div className="ai-safety-note"><Check size={15} /> يُستخرج المحتوى محليًا، ويُرسل النص فقط مع رسالتك. لا ترسل كلمات مرور أو بيانات شخصية.</div>
     </section>
   )
 }
