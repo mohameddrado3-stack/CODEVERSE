@@ -36,6 +36,12 @@ export default defineConfig({
           src: join(pyodideDirectory, '*').replace(/\\/g, '/'),
           dest: 'assets/pyodide',
         },
+        {
+          // pdf.js needs these when a PDF's fonts are not embedded, which is the
+          // case for the ministry book's Arabic body text.
+          src: join(dirname(fileURLToPath(import.meta.resolve('pdfjs-dist/package.json'))), 'standard_fonts/*').replace(/\\/g, '/'),
+          dest: 'assets/standard_fonts',
+        },
       ],
     }),
   ],

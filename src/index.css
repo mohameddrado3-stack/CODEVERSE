@@ -2232,3 +2232,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   .bac-page.lesson-open .bac-source-note { display: none; }
   .bac-page.lesson-open .bac-tabs { margin-top: 2px; }
 }
+
+/* A zoomed book page keeps its size instead of being squeezed back to fit. */
+.book-page-canvas.zoomed { justify-content: flex-start; }
+.book-page-canvas.zoomed canvas { max-width: none; }
+.book-zoom { display: inline-flex; align-items: center; gap: 6px; }
+.book-zoom span { color: var(--muted); font-size: 10px; min-width: 38px; text-align: center; }
