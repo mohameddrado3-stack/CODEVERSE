@@ -1458,13 +1458,46 @@ body:has(.assistant-dock-panel.is-open) .tab-bar { display: none; }
 .assistant-dock-content .ai-chat-shell { background: var(--surface); }
 .assistant-dock-content .ai-chat-head { background: transparent; }
 
-/* Dev tools: a real header row — icon, title, badge with room between them */
+/* Mode row: the label is a caption line above the select, both starting at the panel's content edge */
+.assistant-dock-content .ai-mode-picker {
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 0;
+  row-gap: var(--sp-1);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+/* Panel rhythm: every block separated by one step of the scale, nothing else */
+.assistant-dock-content .ai-drawer-page > .ai-service-status { margin: 0 0 var(--sp-3); }
+.assistant-dock-content .ai-mode-picker { margin: 0 0 var(--sp-3); }
+.assistant-dock-content .ai-chat-shell { margin-top: 0; }
+.assistant-dock-content .ai-mode-picker label { white-space: normal; }
+.assistant-dock-content .ai-mode-picker select { width: 100%; min-width: 0; }
+
+/* Dev tools: one header shape for all four cards — icon at the start, title, badge at the end, description under the title */
 .tool-title {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "icon title badge" "icon desc desc";
   align-items: center;
   column-gap: var(--sp-3);
-  row-gap: var(--sp-1);
+  row-gap: 2px;
 }
-.tool-title > div:nth-child(2) { min-width: 0; }
-.tool-title .local-badge { justify-self: end; align-self: center; margin: 0; white-space: nowrap; }
+.tool-title > .feature-icon { grid-area: icon; }
+.tool-title > div:nth-child(2) { display: contents; }
+.tool-title h2 { grid-area: title; align-self: end; text-align: start; }
+.tool-title p { grid-area: desc; align-self: start; text-align: start; text-align-last: start; }
+.tool-title .local-badge { grid-area: badge; justify-self: end; align-self: center; margin: 0; white-space: nowrap; }
+.developer-tool-title {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--sp-3);
+  row-gap: 2px;
+}
+.developer-tool-title > svg { margin-top: 2px; color: var(--text-dim); }
+.developer-tool-title > div { min-width: 0; text-align: start; }
+.developer-tool-title strong,
+.developer-tool-title small { display: block; text-align: start; text-align-last: start; }
