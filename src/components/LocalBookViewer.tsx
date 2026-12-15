@@ -6,8 +6,13 @@ import { clearLocalBookContextIndex } from '../data/local-book-context'
 
 type Props = { onClose?: () => void }
 
-const BOOK_URL = 'https://egyptianbaccalaureate.blob.core.windows.net/egyptianbaccalaureate/Programming-ArtificialIntelligence-Ar-EB-part1.pdf'
+const proxyUrl = ((import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_AI_PROXY_URL ?? 'https://codeverse-ai-proxy.mohameddrado3.workers.dev').trim().replace(/\/+$/, '')
+// The ministry blob host sends no CORS headers, so a direct fetch from the app is always
+// blocked. The AI proxy Worker streams the same PDF from its own origin at /book.
+const BOOK_URL = proxyUrl + '/book'
+const OFFICIAL_BOOK_PDF_URL = 'https://egyptianbaccalaureate.blob.core.windows.net/egyptianbaccalaureate/Programming-ArtificialIntelligence-Ar-EB-part1.pdf'
 const OFFICIAL_BOOK_PORTAL_URL = 'https://ellibrary.moe.gov.eg/EgyptianBaccalaureate/'
+const MAX_BOOK_BYTES = 50 * 1024 * 1024
 const LESSON_PAGES: Array<{ id: string; label: string; page: number }> = [
   { id: '1-1', label: 'تطور تكنولوجيا المعلومات والتحول الاجتماعي', page: 5 },
   { id: '1-2', label: 'كيف يعمل الذكاء الاصطناعي', page: 13 },
@@ -25,6 +30,30 @@ const LESSON_PAGES: Array<{ id: string; label: string; page: number }> = [
   { id: '4-4', label: 'عملية التحسين التكراري للمواقع', page: 88 },
 ]
 
+const readBookResponse = async (response: Response): Promise<ArrayBuffer> => {
+  if (!response.ok) throw new Error('خدمة الكتاب أعادت HTTP ' + response.status + '.')
+  const contentType = response.headers.get('content-type') ?? ''
+  if (contentType && !contentType.toLowerCase().includes('pdf') && !contentType.toLowerCase().includes('octet-stream')) {
+    throw new Error('خدمة الكتاب لم تُرجع ملف PDF صالحًا.')
+  }
+  const bytes = await response.arrayBuffer()
+  if (bytes.byteLength < 5 || bytes.byteLength > MAX_BOOK_BYTES) throw new Error('حجم ملف الكتاب غير صالح أو يتجاوز 50 MB.')
+  const signature = new TextDecoder().decode(new Uint8Array(bytes, 0, 5))
+  if (signature !== '%PDF-') throw new Error('الملف المستلم ليس مستند PDF صالحًا.')
+  return bytes
+}
+
+const fetchBookBytes = async (): Promise<ArrayBuffer> => {
+  const controller = new AbortController()
+  const timeoutId = window.setTimeout(() => controller.abort(), 45000)
+  try {
+    const response = await fetch(BOOK_URL, { method: 'GET', credentials: 'omit', cache: 'no-store', signal: controller.signal })
+    return await readBookResponse(response)
+  } finally {
+    window.clearTimeout(timeoutId)
+  }
+}
+
 export default function LocalBookViewer({ onClose }: Props) {
   const [pdfDocument, setPdfDocument] = useState<any>(null)
   const [page, setPage] = useState(5)
@@ -35,7 +64,7 @@ export default function LocalBookViewer({ onClose }: Props) {
   const [pageText, setPageText] = useState('')
   const [searchText, setSearchText] = useState('')
   const [searchBusy, setSearchBusy] = useState(false)
-  const [status, setStatus] = useState('يتم الاتصال بمصدر الكتاب الرسمي...')
+  const [status, setStatus] = useState('يتم تحميل كتاب الوزارة...')
   const [showLessonJump, setShowLessonJump] = useState(false)
   const [offlineSaved, setOfflineSaved] = useState(false)
   const [savingOffline, setSavingOffline] = useState(false)
@@ -53,13 +82,13 @@ export default function LocalBookViewer({ onClose }: Props) {
       if (!active) return
       timedOut = true
       try { void loadingTask?.destroy().catch(() => undefined) } catch { /* Loading may not have started. */ }
-      setError('استغرق الاتصال بمصدر الكتاب وقتًا أطول من المتوقع. يمكنك إعادة المحاولة أو استيراد نسخة PDF من جهازك.')
+      setError('استغرق تحميل الكتاب وقتًا أطول من المتوقع.')
       setStatus('')
       setLoading(false)
     }, 25000)
     setLoading(true)
     setError('')
-    setStatus('يتم الاتصال بمصدر الكتاب الرسمي...')
+    setStatus('يتم تحميل كتاب الوزارة...')
     void (async () => {
       try {
         const { getDocument } = await loadPdfEngine()
@@ -84,11 +113,12 @@ export default function LocalBookViewer({ onClose }: Props) {
         setPageCount(document.numPages)
         setPage(current => Math.min(Math.max(current, 1), document.numPages))
         setOfflineSaved(Boolean(cachedBook))
-        setStatus(cachedBook ? 'الكتاب محفوظ محليًا · يعمل دون اتصال بالإنترنت' : 'الكتاب الرسمي جاهز · ' + document.numPages + ' صفحة')
+        setStatus(cachedBook ? 'الكتاب محفوظ محليًا · يعمل دون اتصال بالإنترنت' : 'الكتاب جاهز · ' + document.numPages + ' صفحة')
+        if (!cachedBook && active) cacheBookInBackground()
       } catch (cause) {
         if (!active || timedOut) return
         const detail = cause instanceof Error ? cause.message : ''
-        setError('تعذر تحميل الكتاب الرسمي داخل التطبيق. تحقق من الإنترنت أو من إتاحة الاتصال بمصدر وزارة التربية والتعليم. ' + detail)
+        setError('تعذر جلب الكتاب من خدمة CODEVERSE. ' + detail)
         setStatus('')
       } finally {
         window.clearTimeout(timeoutId)
@@ -150,34 +180,36 @@ export default function LocalBookViewer({ onClose }: Props) {
     }
   }, [pdfDocument, page, containerWidth])
 
-  const downloadBookForOffline = async () => {
+  const cacheBookInBackground = () => {
     if (savingOffline || offlineSaved) return
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+    if (connection?.saveData) return
+    setSavingOffline(true)
+    void fetchBookBytes()
+      .then(bytes => saveOfflineBook(bytes))
+      .then(() => {
+        clearLocalBookContextIndex()
+        setOfflineSaved(true)
+      })
+      .catch(() => undefined)
+      .finally(() => setSavingOffline(false))
+  }
+
+  const downloadBookForOffline = async () => {    if (savingOffline || offlineSaved) return
     setSavingOffline(true)
     setError('')
-    const controller = new AbortController()
-    const timeoutId = window.setTimeout(() => controller.abort(), 30000)
     try {
-      const response = await fetch(BOOK_URL, { method: 'GET', credentials: 'omit', cache: 'no-store', signal: controller.signal })
-      if (!response.ok) throw new Error('مصدر الكتاب أعاد HTTP ' + response.status + '.')
-      const contentType = response.headers.get('content-type') ?? ''
-      if (contentType && !contentType.toLowerCase().includes('pdf') && !contentType.toLowerCase().includes('octet-stream')) throw new Error('مصدر الكتاب لم يُرجع ملف PDF صالحًا.')
-      const declaredSize = Number(response.headers.get('content-length') ?? '0')
-      if (Number.isFinite(declaredSize) && declaredSize > 50 * 1024 * 1024) throw new Error('حجم الكتاب يتجاوز حد التخزين المحلي البالغ 50 MB.')
-      const bytes = await response.arrayBuffer()
-      if (bytes.byteLength < 5 || bytes.byteLength > 50 * 1024 * 1024) throw new Error('حجم ملف الكتاب غير صالح أو يتجاوز 50 MB.')
-      const signature = new TextDecoder().decode(new Uint8Array(bytes, 0, 5))
-      if (signature !== '%PDF-') throw new Error('الملف المستلم ليس مستند PDF صالحًا.')
+      const bytes = await fetchBookBytes()
       await saveOfflineBook(bytes)
       clearLocalBookContextIndex()
       setOfflineSaved(true)
       setStatus('تم حفظ الكتاب على هذا الجهاز · ' + (bytes.byteLength / 1024 / 1024).toFixed(1) + ' MB · يمكنك فتحه دون إنترنت.')
     } catch (cause) {
       const detail = cause instanceof DOMException && cause.name === 'AbortError'
-        ? 'انتهت مهلة تنزيل الملف. يمكنك استيراد نسخة PDF من جهازك.'
+        ? 'انتهت مهلة تنزيل الملف.'
         : cause instanceof Error ? cause.message : 'خطأ غير معروف.'
       setError('تعذر حفظ الكتاب دون إنترنت. تحقق من الاتصال ومساحة التخزين. ' + detail)
     } finally {
-      window.clearTimeout(timeoutId)
       setSavingOffline(false)
     }
   }
@@ -255,7 +287,7 @@ export default function LocalBookViewer({ onClose }: Props) {
       <div className="local-book-title"><BookOpen size={21}/><div><strong>كتاب البرمجة والذكاء الاصطناعي</strong><small>النسخة الرسمية · الترم الأول · الجزء الأول</small></div></div>
       {onClose && <button type="button" className="bac-inline-button" onClick={onClose}><X size={15}/> إغلاق</button>}
     </header>
-    {!pdfDocument && <div className="book-empty-state"><Wifi size={30}/><h3>الكتاب غير متاح حاليًا</h3><p>يحاول CODEVERSE فتح الكتاب الرسمي داخل القارئ. إذا تعذر الاتصال بالمصدر، يمكنك استيراد نسخة PDF محفوظة على جهازك ليتم فتحها وحفظها محليًا داخل التطبيق.</p>{error && <div className="bac-exam-error" role="alert">{error}</div>}<div className="book-fallback-actions"><button type="button" className="bac-inline-button" onClick={() => { setPdfDocument(null); setLoading(true); setError(''); setLoadAttempt(value => value + 1) }}><LoaderCircle size={14}/> إعادة محاولة تحميل الكتاب</button><a className="bac-inline-button" href={BOOK_URL} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/> فتح ملف PDF الرسمي</a><a className="bac-inline-button" href={OFFICIAL_BOOK_PORTAL_URL} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/> مكتبة الوزارة الرسمية</a><label className="bac-inline-button book-file-import">{importingBook ? <LoaderCircle size={14} className="ai-spin"/> : <BookOpen size={14}/>} {importingBook ? 'جارٍ استيراد الكتاب...' : 'فتح نسخة PDF من الجهاز'}<input type="file" accept="application/pdf,.pdf" onChange={event => void importBookFromDevice(event)} disabled={importingBook}/></label></div></div>}
+    {!pdfDocument && <div className="book-empty-state"><Wifi size={30}/><h3>لفتح الكتاب، استورده من جهازك</h3><p>لا يستطيع CODEVERSE تحميل نسخة الكتاب من الإنترنت الآن، ولا يوجد تحميل بديل داخل التطبيق. افتح نسخة PDF محفوظة على جهازك؛ يحفظها CODEVERSE داخل التطبيق وتعمل دون إنترنت بعد ذلك.</p>{error && <div className="bac-exam-error" role="alert">{error}</div>}<div className="book-fallback-actions"><label className="bac-inline-button book-file-import">{importingBook ? <LoaderCircle size={14} className="ai-spin"/> : <BookOpen size={14}/>} {importingBook ? 'جارٍ استيراد الكتاب...' : 'فتح نسخة PDF من الجهاز'}<input type="file" accept="application/pdf,.pdf" onChange={event => void importBookFromDevice(event)} disabled={importingBook}/></label><button type="button" className="bac-inline-button" onClick={() => { setPdfDocument(null); setLoading(true); setError(''); setLoadAttempt(value => value + 1) }}><LoaderCircle size={14}/> إعادة محاولة التحميل</button><a className="bac-inline-button" href={OFFICIAL_BOOK_PDF_URL} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/> فتح ملف PDF الرسمي</a><a className="bac-inline-button" href={OFFICIAL_BOOK_PORTAL_URL} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/> مكتبة الوزارة الرسمية</a></div></div>}
     {pdfDocument && <div className="book-viewer-content">
       <div className="book-file-bar"><span><BookOpen size={14}/>كتاب الوزارة الرسمي</span><span>{pageCount} صفحة</span>{offlineSaved ? <button type="button" className="bac-inline-button book-offline-button" onClick={() => void removeOfflineCopy()}><Trash2 size={14}/> إزالة النسخة المحلية</button> : <button type="button" className="bac-inline-button book-offline-button" onClick={() => void downloadBookForOffline()} disabled={savingOffline}>{savingOffline ? <LoaderCircle size={14} className="ai-spin"/> : <Download size={14}/>} {savingOffline ? 'جارٍ حفظ الكتاب...' : 'حفظ للعمل دون إنترنت'}</button>}</div>
       {error && pdfDocument && <div className="bac-exam-error book-offline-error" role="alert">{error}<a href={OFFICIAL_BOOK_PORTAL_URL} target="_blank" rel="noopener noreferrer">مكتبة الوزارة الرسمية</a></div>}
