@@ -16,7 +16,8 @@
   background: linear-gradient(145deg, var(--surface), var(--surface-sunken));
   box-shadow: 0 12px 30px rgba(0,0,0,.16);
 }
-.studio-project-rail { display: flex; flex-direction: column; padding: 14px; }
+/* The rail is only as tall as its projects: the import row sits under the list
+   instead of leaving a dead band between them. */.studio-project-rail { display: flex; flex-direction: column; align-self: start; padding: 14px; }
 .studio-rail-head,
 .studio-toolbar,
 .studio-filebar,
@@ -51,7 +52,7 @@
 }
 .studio-create-button:hover,
 .studio-square-button:hover { background: var(--surface-hover); }
-.studio-project-list { display: grid; align-content: start; gap: 6px; min-height: 150px; }
+.studio-project-list { display: grid; align-content: start; gap: 6px; }
 .studio-project-item {
   display: flex; align-items: center; gap: 4px; min-width: 0;
   border: 1px solid transparent; border-radius: 10px; background: transparent;
@@ -76,7 +77,7 @@
 .studio-empty-mini { padding: 18px 7px; color: var(--text-dim); font-size: var(--fs-xs); line-height: 1.9; }
 .studio-rail-foot {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-  margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border-strong);
+  margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--border-strong);
 }
 .studio-rail-foot span { color: var(--text-dim); font-size: var(--fs-xs); }
 .studio-rail-foot button {
@@ -151,7 +152,6 @@
 }
 @media (max-width: 760px) {
   .studio-layout { grid-template-columns: 1fr; min-height: 0; }
-  .studio-project-rail { min-height: 150px; }
   .studio-project-list { grid-template-columns: repeat(2,minmax(0,1fr)); display: grid; }
   .studio-rail-foot { margin-top: 12px; }
   .studio-toolbar { align-items: flex-start; flex-direction: column; }

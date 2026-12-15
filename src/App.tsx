@@ -1,10 +1,9 @@
-import { lazy, Suspense, useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import type { LanguageCourse } from './data/language-curriculum'
 import type { CourseLibraryEntry } from './data/course-library'
 import type { AssessmentQuestion } from './data/assessment-bank'
-import type { GlossaryItem } from './data/technical-glossary'
-import type { LocalProfile } from './components/LocalProfileDialog'
+import { readLocalProfile, writeLocalProfile, type LocalProfile } from './data/local-profile'
 import { CURRICULUM_STATS, loadCourseDirectory } from './data/course-directory'
 import { readOfflineLearningPayload } from './data/offline-learning-store'
 const CodeStudio = lazy(() => import('./components/CodeStudio'))
@@ -12,17 +11,15 @@ const BaccalaureateAcademy = lazy(() => import('./components/BaccalaureateAcadem
 const LearningSuite = lazy(() => import('./components/LearningSuite'))
 const AIAssistantDock = lazy(() => import('./components/AIAssistantDock'))
 const CyberLab = lazy(() => import('./components/CyberLab'))
-const DeveloperTools = lazy(() => import('./components/DeveloperTools'))
-const BuildLabs = lazy(() => import('./components/BuildLabs'))
 const SkillTree = lazy(() => import('./components/SkillTree'))
 const LocalProfileDialog = lazy(() => import('./components/LocalProfileDialog'))
 import type { ExamAttempt } from './components/ProgressCenter'
 const ProgressCenter = lazy(() => import('./components/ProgressCenter'))
 import {
   Activity, ArrowLeft, ArrowUpLeft, BookOpen, Bot, Braces, BrainCircuit,
-  Check, ChevronLeft, Code2, Compass, Copy, Cpu, FileJson, GraduationCap,
-  Home, Layers3, LockKeyhole, Menu, RotateCcw, Save, Search,
-  ShieldCheck, Sparkles, Terminal, Trash2, Trophy, Wrench, X, Moon, Sun, UserRound,
+  Check, ChevronLeft, Code2, Compass, Copy, Cpu, GraduationCap,
+  Home, LockKeyhole, Menu, RotateCcw, Search,
+  ShieldCheck, Sparkles, Terminal, Trophy, X, Moon, Sun, UserRound,
 } from 'lucide-react'
 
 function RouteLoading() {
@@ -38,11 +35,7 @@ function RouteLoading() {
   </div>
 }
 
-type PageId = 'home' | 'academy' | 'learning' | 'baccalaureate' | 'cyber' | 'studio' | 'tools' | 'ai' | 'challenges' | 'library' | 'workspace'
-type Note = { id: string; text: string; createdAt: number }
-type Snippet = { id: string; title: string; language: string; code: string; createdAt: number }
-type WorkspaceProject = { id: string; name: string; stack: string; description: string; status: 'active' | 'completed'; createdAt: number }
-
+type PageId = 'home' | 'academy' | 'learning' | 'baccalaureate' | 'cyber' | 'studio' | 'ai' | 'challenges'
 const readExamHistory = (): ExamAttempt[] => {
   try {
     const value: unknown = JSON.parse(localStorage.getItem('codeverse-exam-history-v1') ?? '[]')
@@ -70,36 +63,6 @@ const getCairoDateKey = () => {
   return values.year + '-' + values.month + '-' + values.day
 }
 
-const STUDIO_PROJECTS_KEY = 'codeverse-studio-projects-v1'
-type StudioBackupFile = { id: string; name: string; language: string; content: string; folder?: string }
-type StudioBackupProject = { id: string; name: string; language: string; files: StudioBackupFile[]; folders?: string[]; activeFileId: string; updatedAt: number; lessonId?: string }
-
-const isStudioBackupFile = (item: unknown): item is StudioBackupFile =>
-  !!item && typeof item === 'object' &&
-  'id' in item && typeof item.id === 'string' &&
-  'name' in item && typeof item.name === 'string' && item.name.trim().length > 0 && item.name.length <= 100 &&
-  'language' in item && typeof item.language === 'string' &&
-  'content' in item && typeof item.content === 'string' && item.content.length <= 200000 &&
-  (!('folder' in item) || typeof item.folder === 'string')
-
-const isStudioBackupProject = (item: unknown): item is StudioBackupProject =>
-  !!item && typeof item === 'object' &&
-  'id' in item && typeof item.id === 'string' &&
-  'name' in item && typeof item.name === 'string' && item.name.trim().length > 0 && item.name.length <= 80 &&
-  'language' in item && typeof item.language === 'string' &&
-  'files' in item && Array.isArray(item.files) && item.files.every(isStudioBackupFile) &&
-  'activeFileId' in item && typeof item.activeFileId === 'string' &&
-  'updatedAt' in item && typeof item.updatedAt === 'number' && Number.isFinite(item.updatedAt) &&
-  (!('lessonId' in item) || typeof item.lessonId === 'string')
-
-const readStudioProjects = (): StudioBackupProject[] => {
-  try {
-    const value: unknown = JSON.parse(localStorage.getItem(STUDIO_PROJECTS_KEY) ?? '[]')
-    if (!Array.isArray(value)) return []
-    return value.filter(isStudioBackupProject).slice(0, 100)
-  } catch { return [] }
-}
-
 const navigation: { id: PageId; title: string; icon: typeof Compass }[] = [
   { id: 'home', title: 'الرئيسية', icon: Compass },
   { id: 'academy', title: 'أكاديمية البرمجة', icon: GraduationCap },
@@ -107,11 +70,8 @@ const navigation: { id: PageId; title: string; icon: typeof Compass }[] = [
   { id: 'baccalaureate', title: 'منهج البكالوريا', icon: BookOpen },
   { id: 'studio', title: 'المحرر الرئيسي', icon: Code2 }, 
   { id: 'cyber', title: 'الأمن السيبراني', icon: LockKeyhole },
-  { id: 'tools', title: 'أدوات المطور', icon: Wrench },
   { id: 'ai', title: 'مساعد الذكاء الاصطناعي', icon: Bot },
   { id: 'challenges', title: 'التحديات والمسابقات', icon: Trophy },
-  { id: 'library', title: 'المكتبة التقنية', icon: BookOpen },
-  { id: 'workspace', title: 'مساحة العمل', icon: Layers3 },
 ]
 
 // Phone navigation: the four screens a learner opens all day, plus the rest of
@@ -129,36 +89,18 @@ const sections = [
   { page: 'baccalaureate' as const, icon: BookOpen, title: 'منهج البرمجة والذكاء الاصطناعي', description: 'شرح الجزء الأول من منهج الصف الثاني بكالوريا مع امتحانات تراكمية', tag: 'ذاكر', color: 'gold' },
   { page: 'studio' as const, icon: Code2, title: 'المحرر الرئيسي', description: 'اكتب ملفات متعددة وشغّل معاينة مشاريع الويب واحفظ عملك', tag: 'ابنِ', color: 'blue' }, 
   { page: 'cyber' as const, icon: ShieldCheck, title: 'الأمن السيبراني', description: 'مسارات دفاعية ومختبرات تدريب آمنة', tag: 'احمِ', color: 'blue' },
-  { page: 'tools' as const, icon: Wrench, title: 'أدوات المطور', description: 'أدوات يومية تساعدك تكتب وتفهم الكود', tag: 'أنجز', color: 'orange' },
   { page: 'ai' as const, icon: Bot, title: 'مساعد الذكاء الاصطناعي', description: 'مساحة مخصصة لمساعد برمجي ذكي', tag: 'اسأل', color: 'violet' },
   { page: 'challenges' as const, icon: Trophy, title: 'التحديات والمسابقات', description: 'اختبر مهاراتك وتدرّج في مستوياتك', tag: 'تحدَّ', color: 'gold' },
-  { page: 'library' as const, icon: BookOpen, title: 'المكتبة التقنية', description: 'مراجع وتوثيق ومفاهيم في مكان واحد', tag: 'اكتشف', color: 'pink' },
 ]
 
 
 let languageCoursesPromise: Promise<LanguageCourse[]> | null = null
 let courseLibraryPromise: Promise<Record<string, CourseLibraryEntry>> | null = null
 let assessmentBankPromise: Promise<AssessmentQuestion[]> | null = null
-let glossaryPromise: Promise<GlossaryItem[]> | null = null
 
 const loadLanguageCourses = () => languageCoursesPromise ??= (async () => { const offline = await readOfflineLearningPayload(); if (offline?.curriculum) return offline.curriculum; return (await import('./data/full-curriculum')).languageCourses })().catch(error => { languageCoursesPromise = null; throw error })
 const loadCourseLibrary = () => courseLibraryPromise ??= (async () => { const offline = await readOfflineLearningPayload(); if (offline?.library) return offline.library; return (await import('./data/course-library')).courseLibraryById })().catch(error => { courseLibraryPromise = null; throw error })
 const loadAssessmentBank = () => assessmentBankPromise ??= (async () => { const offline = await readOfflineLearningPayload(); if (offline?.assessment) return offline.assessment; return (await import('./data/full-assessment-bank')).assessmentQuestions })().catch(error => { assessmentBankPromise = null; throw error })
-const loadGlossary = () => glossaryPromise ??= import('./data/technical-glossary').then(module => module.technicalGlossary).catch(error => { glossaryPromise = null; throw error })
-
-const LOCAL_PROFILE_KEY = 'codeverse-local-profile-v1'
-
-const readLocalProfile = (): LocalProfile | null => {
-  try {
-    const value: unknown = JSON.parse(localStorage.getItem(LOCAL_PROFILE_KEY) ?? 'null')
-    if (!value || typeof value !== 'object' || !('name' in value) || !('email' in value)) return null
-    const name = typeof value.name === 'string' ? value.name.trim().slice(0, 50) : ''
-    const email = typeof value.email === 'string' ? value.email.trim().toLowerCase().slice(0, 254) : ''
-    return name.length >= 2 && /^[a-z0-9._%+-]+@gmail\.com$/i.test(email)
-      ? { name, email, updatedAt: Date.now() }
-      : null
-  } catch { return null }
-}
 
 const RECENT_QUESTION_IDS_KEY = 'codeverse-recent-question-ids-v1'
 
@@ -219,14 +161,11 @@ function App() {
   const [courseDataLoading, setCourseDataLoading] = useState(false)
   const [courseLibraryLoading, setCourseLibraryLoading] = useState(false)
   const [assessmentLoading, setAssessmentLoading] = useState(false)
-  const [libraryLoading, setLibraryLoading] = useState(false)
   const [courseDataReady, setCourseDataReady] = useState(false)
   const [courseLibraryById, setCourseLibraryById] = useState<Record<string, CourseLibraryEntry>>({})
   const [courseLibraryReady, setCourseLibraryReady] = useState(false)
   const [assessmentQuestions, setAssessmentQuestions] = useState<AssessmentQuestion[]>([])
   const [assessmentReady, setAssessmentReady] = useState(false)
-  const [libraryItems, setLibraryItems] = useState<GlossaryItem[]>([])
-  const [libraryReady, setLibraryReady] = useState(false)
   const [dataLoadError, setDataLoadError] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
   const [localProfile, setLocalProfile] = useState<LocalProfile | null>(() => readLocalProfile())
@@ -235,7 +174,6 @@ function App() {
     try { return localStorage.getItem('codeverse-theme-v1') === 'light' ? 'light' : 'dark' } catch { return 'dark' }
   })
   const [homeQuery, setHomeQuery] = useState('')
-  const [libraryQuery, setLibraryQuery] = useState('')
   const [academyQuery, setAcademyQuery] = useState('')
   const [completedLessons, setCompletedLessons] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem('codeverse-learning-progress-v1') ?? '[]') as string[] } catch { return [] }
@@ -245,9 +183,6 @@ function App() {
   const [activeLessonId, setActiveLessonId] = useState<string | null>(null)
   const [lessonAnswer, setLessonAnswer] = useState<number | null>(null)
   const [lessonReturn, setLessonReturn] = useState<{ track: string; lessonId: string } | null>(null)
-  const [jsonInput, setJsonInput] = useState('{\n  "name": "CODEVERSE",\n  "version": 1,\n  "active": true\n}')
-  const [jsonOutput, setJsonOutput] = useState('')
-  const [jsonError, setJsonError] = useState('')
   const [copyState, setCopyState] = useState('')
   const [questionIndex, setQuestionIndex] = useState(0)
   const [answers, setAnswers] = useState<number[]>([])
@@ -255,39 +190,6 @@ function App() {
   const [questions, setQuestions] = useState<AssessmentQuestion[]>([])
   const [examHistory, setExamHistory] = useState<ExamAttempt[]>(readExamHistory)
   const [activityDays, setActivityDays] = useState<string[]>(readActivityDays)
-  const [notes, setNotes] = useState<Note[]>(() => {
-    try {
-      const saved = localStorage.getItem('codeverse-notes-v1')
-      return saved ? JSON.parse(saved) as Note[] : []
-    } catch {
-      return []
-    }
-  })
-  const [snippets, setSnippets] = useState<Snippet[]>(() => {
-    try {
-      const saved = localStorage.getItem('codeverse-snippets-v1')
-      return saved ? JSON.parse(saved) as Snippet[] : []
-    } catch {
-      return []
-    }
-  })
-  const [projects, setProjects] = useState<WorkspaceProject[]>(() => {
-    try {
-      const saved = localStorage.getItem('codeverse-projects-v1')
-      return saved ? JSON.parse(saved) as WorkspaceProject[] : []
-    } catch {
-      return []
-    }
-  })
-  const [noteDraft, setNoteDraft] = useState('')
-  const [snippetTitle, setSnippetTitle] = useState('')
-  const [snippetLanguage, setSnippetLanguage] = useState('JavaScript')
-  const [snippetCode, setSnippetCode] = useState('')
-  const [projectName, setProjectName] = useState('')
-  const [projectStack, setProjectStack] = useState('')
-  const [projectDescription, setProjectDescription] = useState('')
-  const [backupMessage, setBackupMessage] = useState('')
-
   useEffect(() => {
     let active = true
     const load = async () => {
@@ -328,19 +230,11 @@ function App() {
           if (active) setDataLoadError('تعذر تحميل بنك الأسئلة. أعد فتح قسم الاختبارات.')
         }).finally(() => { if (active) setAssessmentLoading(false) }))
       }
-      if (activePage === 'library' && !libraryReady) {
-        setLibraryLoading(true)
-        jobs.push(loadGlossary().then(data => {
-          if (active) { setLibraryItems(data); setLibraryReady(true) }
-        }).catch(() => {
-          if (active) setDataLoadError('تعذر تحميل المكتبة التقنية.')
-        }).finally(() => { if (active) setLibraryLoading(false) }))
-      }
       await Promise.all(jobs)
     }
     void load()
     return () => { active = false }
-  }, [activePage, courseDataReady, courseOptionsReady, courseLibraryReady, assessmentReady, libraryReady])
+  }, [activePage, courseDataReady, courseOptionsReady, courseLibraryReady, assessmentReady])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -349,16 +243,24 @@ function App() {
     try { localStorage.setItem('codeverse-theme-v1', theme) } catch { /* Theme remains available for this session. */ }
   }, [theme])
 
-  const saveLocalProfile = (nextProfile: LocalProfile) => {
-    try {
-      localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(nextProfile))
-      setLocalProfile(nextProfile)
-      setProfileDialogOpen(false)
-      setBackupMessage('تم حفظ ملفك الشخصي محليًا على هذا الجهاز.')
-    } catch {
-      setBackupMessage('تعذر حفظ الملف الشخصي. تحقق من مساحة التخزين المتاحة.')
-    }
+  const saveLocalProfile = (nextProfile: LocalProfile): string | null => {
+    const { profile, error } = writeLocalProfile(nextProfile)
+    if (!profile) return error
+    setLocalProfile(profile)
+    setProfileDialogOpen(false)
+    return null
   }
+
+  // The dialog is gated on "no stored profile". If the first read ran before the
+  // WebView's storage answered, a stored profile would look missing and the
+  // learner would be asked again; this second read closes that gap.
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return
+    const stored = readLocalProfile()
+    if (!stored) return
+    setLocalProfile(stored)
+    setProfileDialogOpen(false)
+  }, [])
 
   useEffect(() => {
     if (!menuOpen) return
@@ -384,35 +286,11 @@ function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem('codeverse-notes-v1', JSON.stringify(notes))
-    } catch {
-      return
-    }
-  }, [notes])
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('codeverse-snippets-v1', JSON.stringify(snippets))
-    } catch {
-      return
-    }
-  }, [snippets])
-
-  useEffect(() => {
-    try {
       localStorage.setItem('codeverse-learning-progress-v1', JSON.stringify(completedLessons))
     } catch {
       return
     }
   }, [completedLessons])
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('codeverse-projects-v1', JSON.stringify(projects))
-    } catch {
-      return
-    }
-  }, [projects])
 
   const activeTitle = navigation.find((item) => item.id === activePage)?.title ?? 'الرئيسية'
   const selectedCourse = languageCourses.find((course) => course.id === selectedTrack)
@@ -431,10 +309,6 @@ function App() {
   const filteredSections = sections.filter((section) =>
     (section.title + section.description).toLowerCase().includes(homeQuery.trim().toLowerCase()),
   )
-  const filteredLibrary = libraryItems.filter((item) =>
-    (item.term + item.category + item.definition).toLowerCase().includes(libraryQuery.trim().toLowerCase()),
-  )
-
   const navigate = (page: PageId) => {
     const order = navigation.map((item) => item.id)
     setNavDirection(order.indexOf(page) >= order.indexOf(activePage) ? 'fwd' : 'back')
@@ -469,22 +343,9 @@ function App() {
     try {
       sessionStorage.setItem('codeverse-studio-pending', JSON.stringify({ language, fileName, code, title: language + ' lesson project', ...(lessonId ? { lessonId } : {}) }))
     } catch {
-      setBackupMessage('تعذر تمرير الدرس إلى المحرر.')
       return
     }
     navigate('studio')
-  }
-
-  const formatJson = (compact = false) => {
-    try {
-      const parsed: unknown = JSON.parse(jsonInput)
-      setJsonOutput(JSON.stringify(parsed, null, compact ? 0 : 2))
-      setJsonError('')
-      setCopyState('')
-    } catch (error) {
-      setJsonOutput('')
-      setJsonError(error instanceof Error ? error.message : 'JSON غير صالح.')
-    }
   }
 
   const copyText = async (value: string, label: string) => {
@@ -498,72 +359,6 @@ function App() {
     }
   }
 
-  const addNote = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const text = noteDraft.trim()
-    if (!text) return
-    if (text.length > 20000) {
-      setBackupMessage('الملاحظة أطول من الحد المسموح.')
-      return
-    }
-    setNotes((current) => [{ id: Date.now().toString(), text, createdAt: Date.now() }, ...current].slice(0, 500))
-    setNoteDraft('')
-  }
-
-  const addSnippet = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const title = snippetTitle.trim()
-    const code = snippetCode.trim()
-    if (!title || !code) return
-    if (title.length > 100 || code.length > 10000) {
-      setBackupMessage('راجع طول اسم المقطع أو الكود.')
-      return
-    }
-    if (snippets.length >= 200) {
-      setBackupMessage('وصلت للحد الأقصى لمقاطع الكود المحفوظة.')
-      return
-    }
-    setSnippets((current) => [{
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      title,
-      language: snippetLanguage,
-      code,
-      createdAt: Date.now(),
-    }, ...current])
-    setSnippetTitle('')
-    setSnippetCode('')
-    setBackupMessage('تم حفظ مقطع الكود على هذا الجهاز.')
-  }
-
-  const addProject = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const name = projectName.trim()
-    const stack = projectStack.trim()
-    const description = projectDescription.trim()
-    if (!name) return
-    if (name.length > 100 || stack.length > 100 || description.length > 1000) {
-      setBackupMessage('راجع طول اسم المشروع أو التقنيات أو الوصف.')
-      return
-    }
-    if (projects.length >= 100) {
-      setBackupMessage('وصلت للحد الأقصى للمشاريع المحفوظة.')
-      return
-    }
-    setProjects((current) => [{
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      name,
-      stack,
-      description,
-      status: 'active',
-      createdAt: Date.now(),
-    }, ...current])
-    setProjectName('')
-    setProjectStack('')
-    setProjectDescription('')
-    setBackupMessage('تم حفظ المشروع على هذا الجهاز.')
-  }
-
-  // A finished cumulative exam belongs in the same history as every other quiz.
   const recordBaccalaureateExam = (attempt: ExamAttempt) => {
     setExamHistory(current => [attempt, ...current].slice(0, 100))
     recordLearningActivity()
@@ -572,179 +367,6 @@ function App() {
   const recordLearningActivity = () => {
     const today = getCairoDateKey()
     setActivityDays(current => current.includes(today) ? current : [...current, today].sort().slice(-365))
-  }
-
-  const toggleProjectStatus = (id: string) => {
-    setProjects((current) => current.map((project) => project.id === id
-      ? { ...project, status: project.status === 'active' ? 'completed' : 'active' }
-      : project))
-  }
-
-  const exportWorkspace = () => {
-    try {
-      const payload = {
-        format: 'CODEVERSE_BACKUP',
-        version: 6,
-        exportedAt: new Date().toISOString(),
-        notes,
-        snippets,
-        projects,
-        completedLessons,
-        examHistory,
-        activityDays,
-        studioProjects: readStudioProjects(),
-      }
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
-      const url = URL.createObjectURL(blob)
-      const anchor = document.createElement('a')
-      anchor.href = url
-      anchor.download = `codeverse-backup-${new Date().toISOString().slice(0, 10)}.json`
-      document.body.appendChild(anchor)
-      anchor.click()
-      anchor.remove()
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-      setBackupMessage('تم إنشاء نسخة احتياطية للملاحظات والمقاطع ومشاريع مساحة العمل ومشاريع المحرر والتقدم وسجل الاختبارات.')
-    } catch {
-      setBackupMessage('تعذر إنشاء النسخة الاحتياطية.')
-    }
-  }
-
-  const importWorkspace = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (!file) return
-    try {
-      if (file.size > 25 * 1024 * 1024) throw new Error('حجم الملف أكبر من الحد المسموح.')
-      const parsed: unknown = JSON.parse(await file.text())
-      if (!parsed || typeof parsed !== 'object' || !('format' in parsed) || !('version' in parsed) || !('notes' in parsed)) {
-        throw new Error('صيغة الملف غير صحيحة.')
-      }
-      const backup = parsed as { format: unknown; version: unknown; notes: unknown; snippets?: unknown; projects?: unknown; completedLessons?: unknown; examHistory?: unknown; activityDays?: unknown; studioProjects?: unknown }
-      if (backup.format !== 'CODEVERSE_BACKUP' || (backup.version !== 1 && backup.version !== 2 && backup.version !== 3 && backup.version !== 4 && backup.version !== 5 && backup.version !== 6) || !Array.isArray(backup.notes)) {
-        throw new Error('ملف النسخة الاحتياطية غير مدعوم.')
-      }
-      if (backup.version >= 2 && !Array.isArray(backup.snippets)) {
-        throw new Error('ملف النسخة لا يحتوي على قائمة مقاطع كود صالحة.')
-      }
-      if (backup.version >= 3 && !Array.isArray(backup.projects)) {
-        throw new Error('ملف النسخة لا يحتوي على قائمة مشاريع صالحة.')
-      }
-      if (backup.version >= 4 && !Array.isArray(backup.completedLessons)) {
-        throw new Error('ملف النسخة لا يحتوي على تقدم تعلّم صالح.')
-      }
-      if (backup.version >= 5 && (!Array.isArray(backup.examHistory) || !Array.isArray(backup.activityDays))) {
-        throw new Error('ملف النسخة لا يحتوي على سجل التقدم والإنجازات صالح.')
-      }
-      const importedNotes = backup.notes.filter((item): item is Note =>
-        !!item &&
-        typeof item === 'object' &&
-        'id' in item && typeof item.id === 'string' &&
-        'text' in item && typeof item.text === 'string' &&
-        'createdAt' in item && typeof item.createdAt === 'number' &&
-        item.text.trim().length > 0 &&
-        item.text.length <= 20000 &&
-        Number.isFinite(item.createdAt),
-      ).slice(0, 500)
-      const rawSnippets = backup.version >= 2 ? backup.snippets as unknown[] : []
-      const importedSnippets = rawSnippets.filter((item): item is Snippet =>
-        !!item &&
-        typeof item === 'object' &&
-        'id' in item && typeof item.id === 'string' &&
-        'title' in item && typeof item.title === 'string' &&
-        'language' in item && typeof item.language === 'string' &&
-        'code' in item && typeof item.code === 'string' &&
-        'createdAt' in item && typeof item.createdAt === 'number' &&
-        item.title.trim().length > 0 &&
-        item.title.length <= 100 &&
-        item.language.length <= 40 &&
-        item.code.trim().length > 0 &&
-        item.code.length <= 10000 &&
-        Number.isFinite(item.createdAt),
-      ).slice(0, 200)
-      const rawProjects = backup.version >= 3 ? backup.projects as unknown[] : []
-      const { languageCourses: importCourses } = await import('./data/full-curriculum')
-      const knownLessonIds = new Set(importCourses.flatMap((course) => course.lessons.map((lesson) => lesson.id)))
-      const importedProgress = backup.version >= 4
-        ? (backup.completedLessons as unknown[]).filter((id): id is string => typeof id === 'string' && knownLessonIds.has(id))
-        : []
-      const rawAttempts = backup.version >= 5 ? backup.examHistory as unknown[] : []
-      const importedAttempts = rawAttempts.filter((item): item is ExamAttempt =>
-        !!item && typeof item === 'object' &&
-        'id' in item && typeof item.id === 'string' &&
-        'courseId' in item && typeof item.courseId === 'string' && (item.courseId === 'all' || typeof item.courseId === 'string') &&
-        'score' in item && typeof item.score === 'number' && Number.isInteger(item.score) && item.score >= 0 &&
-        'total' in item && typeof item.total === 'number' && Number.isInteger(item.total) && item.total > 0 && item.score <= item.total &&
-        'completedAt' in item && typeof item.completedAt === 'number' && Number.isFinite(item.completedAt) &&
-        (!('wrongQuestionIds' in item) || (Array.isArray(item.wrongQuestionIds) && item.wrongQuestionIds.every((id: unknown) => typeof id === 'string'))),
-      ).slice(0, 100)
-      const importedActivityDays = backup.version >= 5
-        ? Array.from(new Set((backup.activityDays as unknown[]).filter((item): item is string => typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item)))).slice(-365)
-        : []
-      const rawStudioProjects = backup.version >= 6 && Array.isArray(backup.studioProjects) ? backup.studioProjects as unknown[] : []
-      const importedStudioProjects = rawStudioProjects.filter(isStudioBackupProject).slice(0, 100)
-      const importedProjects = rawProjects.filter((item): item is WorkspaceProject =>
-        !!item &&
-        typeof item === 'object' &&
-        'id' in item && typeof item.id === 'string' &&
-        'name' in item && typeof item.name === 'string' &&
-        'stack' in item && typeof item.stack === 'string' &&
-        'description' in item && typeof item.description === 'string' &&
-        'status' in item && (item.status === 'active' || item.status === 'completed') &&
-        'createdAt' in item && typeof item.createdAt === 'number' &&
-        item.name.trim().length > 0 &&
-        item.name.length <= 100 &&
-        item.stack.length <= 100 &&
-        item.description.length <= 1000 &&
-        Number.isFinite(item.createdAt),
-      ).slice(0, 100)
-      if (importedNotes.length === 0 && backup.notes.length > 0) {
-        throw new Error('لم يتم العثور على ملاحظات صالحة داخل الملف.')
-      }
-      if (rawSnippets.length > 0 && importedSnippets.length === 0) {
-        throw new Error('لم يتم العثور على مقاطع كود صالحة داخل الملف.')
-      }
-      if (rawProjects.length > 0 && importedProjects.length === 0) {
-        throw new Error('لم يتم العثور على مشاريع صالحة داخل الملف.')
-      }
-      if (rawStudioProjects.length > 0 && importedStudioProjects.length === 0) {
-        throw new Error('لم يتم العثور على مشاريع محرر صالحة داخل الملف.')
-      }
-      setNotes((current) => {
-        const byId = new Map(current.map((note) => [note.id, note]))
-        importedNotes.forEach((note) => byId.set(note.id, note))
-        return Array.from(byId.values()).sort((a, b) => b.createdAt - a.createdAt).slice(0, 500)
-      })
-      setSnippets((current) => {
-        const byId = new Map(current.map((snippet) => [snippet.id, snippet]))
-        importedSnippets.forEach((snippet) => byId.set(snippet.id, snippet))
-        return Array.from(byId.values()).sort((a, b) => b.createdAt - a.createdAt).slice(0, 200)
-      })
-      setProjects((current) => {
-        const byId = new Map(current.map((project) => [project.id, project]))
-        importedProjects.forEach((project) => byId.set(project.id, project))
-        return Array.from(byId.values()).sort((a, b) => b.createdAt - a.createdAt).slice(0, 100)
-      })
-      setCompletedLessons((current) => Array.from(new Set([...current, ...importedProgress])))
-      setExamHistory(current => [...importedAttempts, ...current].reduce((items, attempt) => {
-        if (!items.some(item => item.id === attempt.id)) items.push(attempt)
-        return items
-      }, [] as ExamAttempt[]).sort((a, b) => b.completedAt - a.completedAt).slice(0, 100))
-      setActivityDays(current => Array.from(new Set([...current, ...importedActivityDays])).sort().slice(-365))
-      let restoredStudioProjects = 0
-      if (importedStudioProjects.length > 0) {
-        try {
-          const byId = new Map(readStudioProjects().map(project => [project.id, project]))
-          importedStudioProjects.forEach(project => byId.set(project.id, project))
-          const merged = Array.from(byId.values()).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 100)
-          localStorage.setItem(STUDIO_PROJECTS_KEY, JSON.stringify(merged))
-          restoredStudioProjects = importedStudioProjects.length
-        } catch { restoredStudioProjects = 0 }
-      }
-      setBackupMessage(`تم استيراد ${importedNotes.length} ملاحظة و${importedSnippets.length} مقطع كود و${importedProjects.length} مشروع و${importedProgress.length} درس مكتمل و${importedAttempts.length} اختبار.` + (importedStudioProjects.length === 0 ? '' : restoredStudioProjects === importedStudioProjects.length ? ' تمت استعادة مشاريع المحرر.' : ' تعذر حفظ مشاريع المحرر لأن مساحة التخزين ممتلئة.'))
-    } catch (error) {
-      setBackupMessage(error instanceof Error ? error.message : 'تعذر قراءة ملف النسخة الاحتياطية.')
-    } finally {
-      event.target.value = ''
-    }
   }
 
   const chooseAnswer = (answer: number) => {
@@ -761,7 +383,7 @@ function App() {
     try {
       localStorage.setItem(RECENT_QUESTION_IDS_KEY, JSON.stringify([...recentIds, ...nextQuestions.map(question => question.id)].slice(-30)))
     } catch {
-      setBackupMessage('تعذر حفظ سجل تدوير الأسئلة، لكن الاختبار الحالي جاهز.')
+      /* The rotation log is best-effort; the exam itself is ready either way. */
     }
     setQuestionIndex(0)
     setAnswers([])
@@ -805,7 +427,7 @@ function App() {
           disabled={!Capacitor.isNativePlatform()}
         >
           <div className="profile-avatar"><UserRound size={20} /></div>
-          <div><strong>{localProfile?.name ?? (Capacitor.isNativePlatform() ? 'إعداد الملف الشخصي' : 'مساحة المطوّر')}</strong><small>{localProfile?.email ?? (Capacitor.isNativePlatform() ? 'ملف محلي على الجهاز' : 'حفظ محلي على الجهاز')}</small></div>
+          <div><strong>{localProfile?.name ?? (Capacitor.isNativePlatform() ? 'إعداد الملف الشخصي' : 'الملف الشخصي')}</strong><small>{localProfile?.email ?? (Capacitor.isNativePlatform() ? 'ملف محلي على الجهاز' : 'يُحفظ على هذا الجهاز فقط')}</small></div>
           <span className={localProfile ? 'online-dot' : 'profile-idle-dot'} />
         </button>
 
@@ -833,7 +455,6 @@ function App() {
             <div className="breadcrumb">CODEVERSE <ChevronLeft size={14} /> <span>{activeTitle}</span></div>
           </div>
           <div className="topbar-actions">
-            <div className="status-pill"><span /> نسخة تجريبية محلية</div>
             <button
               type="button"
               className="icon-button preference-button"
@@ -872,7 +493,7 @@ function App() {
                 <div className="hero-foot"><span>01 / 06</span><div className="hero-progress"><i /></div><span>EXPLORE YOUR POTENTIAL</span></div>
               </section>
 
-              <section className="quick-stats" aria-label="ملخص مساحة العمل">
+              <section className="quick-stats" aria-label="ملخص تقدمك">
                 <article className="stat-card">
                   <span className="stat-icon mint"><GraduationCap size={18} /></span>
                   <div><strong>{CURRICULUM_STATS.tracks}</strong><span>مسار برمجي</span></div>
@@ -889,9 +510,9 @@ function App() {
                   <small>تقدمك محفوظ</small>
                 </article>
                 <article className="stat-card">
-                  <span className="stat-icon orange"><Layers3 size={18} /></span>
-                  <div><strong>{notes.length + snippets.length + projects.length}</strong><span>عنصر محفوظ</span></div>
-                  <small>في مساحة عملك</small>
+                  <span className="stat-icon orange"><Trophy size={18} /></span>
+                  <div><strong>{examHistory.length}</strong><span>اختبار مكتمل</span></div>
+                  <small>سجل محفوظ</small>
                 </article>
               </section>
               <Suspense fallback={<RouteLoading />}><ProgressCenter completedLessons={completedLessons.length} examHistory={examHistory} activityDays={activityDays} /></Suspense>
@@ -915,8 +536,8 @@ function App() {
 
               <section className="bottom-banner">
                 <div className="banner-icon"><Terminal size={22} /></div>
-                <div><strong>فكرتك تستحق إنها تتحول لكود.</strong><p>اكتب ملاحظاتك واحتفظ بأفكارك داخل مساحة العمل على جهازك.</p></div>
-                <button onClick={() => navigate('workspace')}>افتح مساحة العمل <ArrowLeft size={16} /></button>
+                <div><strong>فكرتك تستحق إنها تتحول لكود.</strong><p>افتح المحرر واكتب أول سطر، وكل شغلك محفوظ على جهازك.</p></div>
+                <button onClick={() => navigate('studio')}>افتح المحرر <ArrowLeft size={16} /></button>
               </section>
             </>
           )}
@@ -1077,23 +698,6 @@ function App() {
 
           {activePage === 'studio' && <Suspense fallback={<RouteLoading />}><CodeStudio onBackToLesson={lessonReturn ? returnToLesson : undefined} /></Suspense>}
 
-          {activePage === 'tools' && (
-            <section className="content-page">
-              <div className="page-heading"><span className="section-kicker">DEVELOPER TOOLKIT</span><h1>أدوات المطور<span>.</span></h1><p>أدوات صغيرة تنفذ مهامًا حقيقية مباشرة داخل المتصفح، دون إرسال بياناتك إلى أي مكان.</p></div>
-              <div className="tool-panel">
-                <div className="tool-title"><div className="feature-icon orange"><FileJson size={22} /></div><div><h2>منسّق JSON</h2><p>تحقق من صحة JSON، ثم رتّبه أو اضغطه.</p></div><span className="local-badge">محلي</span></div>
-                <label className="field-label" htmlFor="json-input">الإدخال</label>
-                <textarea id="json-input" className="code-area" dir="ltr" spellCheck={false} value={jsonInput} onChange={(event) => setJsonInput(event.target.value)} />
-                <div className="tool-actions"><button className="primary-button" onClick={() => formatJson(false)}>تنسيق JSON</button><button className="secondary-button" onClick={() => formatJson(true)}>ضغط JSON</button><button className="secondary-button" onClick={() => { setJsonInput(''); setJsonOutput(''); setJsonError(''); }}>مسح</button></div>
-                {jsonError && <div className="error-message">JSON غير صالح: {jsonError}</div>}
-                {jsonOutput && <div className="output-wrap"><div className="output-heading"><span>النتيجة</span><button className="copy-button" onClick={() => copyText(jsonOutput, 'تم النسخ')}><Copy size={14} /> {copyState || 'نسخ'}</button></div><pre className="code-output" dir="ltr">{jsonOutput}</pre></div>}
-              </div>
-              <Suspense fallback={<RouteLoading />}><DeveloperTools /></Suspense>
-              <Suspense fallback={<RouteLoading />}><BuildLabs onOpenInStudio={openLessonInEditor} /></Suspense>
-            </section>
-          )}
-
-
           {activePage === 'challenges' && (
             <section className="content-page">
               <div className="page-heading"><span className="section-kicker">ASSESSMENT CENTER</span><h1>الاختبارات والتحديات<span>.</span></h1><p>بنك أسئلة متعدد اللغات. اختر مسارًا أو اختبارًا شاملًا، وستُسحب الأسئلة عشوائيًا مع تفسير الإجابات.</p></div>
@@ -1138,69 +742,6 @@ function App() {
               </div>
               }
               {assessmentReady && questions.length === 0 && <div className="empty-state">لا توجد أسئلة متاحة لهذا المسار حاليًا.</div>}
-            </section>
-          )}
-
-          {activePage === 'library' && (
-            <section className="content-page">
-              <div className="page-heading"><span className="section-kicker">TECH LIBRARY</span><h1>المكتبة التقنية<span>.</span></h1><p>قاموس تأسيسي للمفاهيم المتكررة في البرمجة والشبكات والأمن.</p></div>
-              <label className="search-box library-search"><Search size={18} /><input type="search" aria-label="ابحث في المكتبة التقنية" value={libraryQuery} onChange={(event) => setLibraryQuery(event.target.value)} placeholder="ابحث عن مصطلح أو شرح..." /></label>
-              {!libraryReady && (libraryLoading ? <RouteLoading /> : <div className="empty-state">تعذر تحميل المكتبة التقنية.</div>)}
-              {dataLoadError && <div className="bac-exam-error" role="alert">{dataLoadError}</div>}
-              {libraryReady && <div className="library-list">{filteredLibrary.map((item) => <article className="library-item" key={item.term}><div><span className="library-category">{item.category}</span><h2>{item.term}</h2></div><p>{item.definition}</p></article>)}{filteredLibrary.length === 0 && <div className="empty-state">لم يتم العثور على مصطلح مطابق.</div>}</div>}
-            </section>
-          )}
-
-          {activePage === 'workspace' && (
-            <section className="content-page">
-              <div className="page-heading"><span className="section-kicker">PERSONAL WORKSPACE</span><h1>مساحة العمل<span>.</span></h1><p>احتفظ بأفكارك وملاحظاتك البرمجية على هذا الجهاز.</p></div>
-              <div className="storage-notice"><ShieldCheck size={18} /><p>الحفظ محلي داخل المتصفح على هذا الجهاز فقط. لا يوجد حساب أو مزامنة سحابية.</p></div>
-              <div className="backup-card">
-                <div><strong>النسخ الاحتياطي لمساحة العمل</strong><p>صدّر نسخة احتياطية أو استورد نسخة سابقة. النسخة تضم الملاحظات ومقاطع الكود والمشاريع، ولا تُرسل إلى أي مكان.</p></div>
-                <div className="backup-actions">
-                  <button className="secondary-button" type="button" onClick={exportWorkspace}><Save size={14} /> تصدير نسخة</button>
-                  <label className="secondary-button import-button"><RotateCcw size={14} /> استيراد نسخة<input type="file" accept="application/json,.json" onChange={importWorkspace} /></label>
-                </div>
-                {backupMessage && <p className="backup-message" role="status">{backupMessage}</p>}
-              </div>
-              <form className="note-form" onSubmit={addNote}><label htmlFor="note-draft">ملاحظة جديدة</label><textarea id="note-draft" value={noteDraft} onChange={(event) => setNoteDraft(event.target.value)} placeholder="اكتب فكرة مشروع أو أمرًا تريد تذكره..." rows={4} /><button className="primary-button" type="submit" disabled={!noteDraft.trim()}><Save size={15} /> حفظ الملاحظة</button></form>
-              <div className="notes-heading"><h2>ملاحظاتي</h2><span>{notes.length} ملاحظة</span></div>
-              <div className="notes-list">{notes.map((note) => <article className="note-card" key={note.id}><p>{note.text}</p><div><time>{new Date(note.createdAt).toLocaleDateString('ar-EG')}</time><button className="delete-button" onClick={() => setNotes((current) => current.filter((item) => item.id !== note.id))} aria-label="حذف الملاحظة"><Trash2 size={15} /></button></div></article>)}{notes.length === 0 && <div className="empty-state">لسه مفيش ملاحظات. اكتب أول فكرة واحتفظ بيها هنا.</div>}</div>
-              <div className="workspace-section-heading"><div><h2>مكتبة مقاطع الكود</h2><span>{snippets.length} مقطع محفوظ</span></div></div>
-              <form className="snippet-form" onSubmit={addSnippet}>
-                <label htmlFor="snippet-title">اسم المقطع</label>
-                <input id="snippet-title" value={snippetTitle} onChange={(event) => setSnippetTitle(event.target.value)} maxLength={100} placeholder="مثال: Fetch API request" />
-                <div className="snippet-field-row">
-                  <label htmlFor="snippet-language">اللغة</label>
-                  <select id="snippet-language" value={snippetLanguage} onChange={(event) => setSnippetLanguage(event.target.value)}>
-                    {['JavaScript', 'TypeScript', 'Python', 'HTML', 'CSS', 'Kotlin', 'C++', 'SQL', 'Bash', 'Other'].map((language) => <option key={language}>{language}</option>)}
-                  </select>
-                </div>
-                <label htmlFor="snippet-code">الكود</label>
-                <textarea id="snippet-code" className="snippet-code-input" dir="ltr" spellCheck={false} value={snippetCode} onChange={(event) => setSnippetCode(event.target.value)} maxLength={10000} rows={6} placeholder="Paste or write your code here..." />
-                <button className="primary-button" type="submit" disabled={!snippetTitle.trim() || !snippetCode.trim()}><Save size={15} /> حفظ مقطع الكود</button>
-              </form>
-              <div className="snippets-list">{snippets.map((snippet) => <article className="snippet-card" key={snippet.id}>
-                <div className="snippet-card-heading"><div><strong>{snippet.title}</strong><span>{snippet.language}</span></div><time>{new Date(snippet.createdAt).toLocaleDateString('ar-EG')}</time></div>
-                <pre dir="ltr">{snippet.code}</pre>
-                <div className="snippet-card-actions"><button className="copy-button" onClick={() => copyText(snippet.code, 'تم نسخ مقطع الكود')}><Copy size={14} /> {copyState === 'تم نسخ مقطع الكود' ? copyState : 'نسخ الكود'}</button><button className="delete-button" onClick={() => setSnippets((current) => current.filter((item) => item.id !== snippet.id))} aria-label="حذف مقطع الكود"><Trash2 size={15} /></button></div>
-              </article>)}{snippets.length === 0 && <div className="empty-state">احفظ أول مقطع كود مهم بالنسبة لك، وهتلاقيه هنا بعد كده.</div>}</div>
-              <div className="workspace-section-heading"><div><h2>مشاريعي</h2><span>{projects.length} مشروع محفوظ</span></div></div>
-              <form className="project-form" onSubmit={addProject}>
-                <label htmlFor="project-name">اسم المشروع</label>
-                <input id="project-name" value={projectName} onChange={(event) => setProjectName(event.target.value)} maxLength={100} placeholder="مثال: تطبيق إدارة المهام" />
-                <label htmlFor="project-stack">التقنيات المستخدمة</label>
-                <input id="project-stack" value={projectStack} onChange={(event) => setProjectStack(event.target.value)} maxLength={100} placeholder="مثال: React, TypeScript, SQLite" />
-                <label htmlFor="project-description">وصف مختصر</label>
-                <textarea id="project-description" value={projectDescription} onChange={(event) => setProjectDescription(event.target.value)} maxLength={1000} rows={3} placeholder="اكتب فكرة المشروع والهدف منه..." />
-                <button className="primary-button" type="submit" disabled={!projectName.trim()}><Save size={15} /> حفظ المشروع</button>
-              </form>
-              <div className="projects-list">{projects.map((project) => <article className="project-card" key={project.id}>
-                <div className="project-card-top"><div><h3>{project.name}</h3><span className={project.status === 'completed' ? 'project-status completed' : 'project-status'}>{project.status === 'completed' ? 'مكتمل' : 'قيد التطوير'}</span></div><time>{new Date(project.createdAt).toLocaleDateString('ar-EG')}</time></div>
-                {project.stack && <p className="project-stack">{project.stack}</p>}
-                {project.description && <p className="project-description">{project.description}</p>}
-                <div className="project-card-actions"><button className="secondary-button" onClick={() => toggleProjectStatus(project.id)}>{project.status === 'completed' ? 'إعادة فتح المشروع' : 'تحديد كمكتمل'}</button><button className="delete-button" onClick={() => setProjects((current) => current.filter((item) => item.id !== project.id))} aria-label="حذف المشروع"><Trash2 size={15} /></button></div>
-              </article>)}{projects.length === 0 && <div className="empty-state">أضف أول مشروع وسجّل تقنياته والهدف منه.</div>}</div>
             </section>
           )}
 

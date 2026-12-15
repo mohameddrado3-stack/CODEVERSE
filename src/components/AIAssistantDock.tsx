@@ -1,4 +1,4 @@
-import { Bot, ChevronLeft, ChevronRight, Sparkles, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import AIAssistant from './AIAssistant'
 
 type Props = {
@@ -26,18 +26,15 @@ export default function AIAssistantDock({ open, onOpenChange, workspaceContext }
       aria-label="مساعد CODEVERSE الجانبي"
       aria-hidden={!open}
     >
-      <header className="assistant-dock-topbar">
-        <div className="ai-chat-avatar"><Bot size={20} /></div>
-        <span>CODEVERSE AI <small><Sparkles size={10} /> مساعد القسم الحالي</small></span>
-        <button type="button" onClick={() => onOpenChange(false)} aria-label="إغلاق المساعد"><X size={17} /></button>
-      </header>
       <div className="assistant-dock-content">
         <AIAssistant
+          storageKey="dock"
           initialMode="tutor"
           workspaceContext={workspaceContext}
           heading="مساعد CODEVERSE"
           description="مساعدك داخل القسم المفتوح."
           variant="drawer"
+          onClose={() => onOpenChange(false)}
         />
       </div>
     </aside>

@@ -169,7 +169,7 @@ export default function CyberAcademy() {
 
           <section className="cyber-academy-example">
             <div className="cyber-academy-example-title"><BookOpen size={16} /><div><strong>{activeLesson.example.label}</strong><small>مثال تعليمي آمن</small></div></div>
-            <pre dir="ltr"><code>{activeLesson.example.code}</code></pre>
+            <pre dir="ltr"><code>{activeLesson.example.code.replace(/\\n/g, '\n')}</code></pre>
             <p>{activeLesson.example.note}</p>
           </section>
 

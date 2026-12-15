@@ -4,6 +4,9 @@ import { baccalaureateLessons, schoolChapters, type SchoolLesson, type SchoolQue
 import { enrichBaccalaureateLessons } from '../data/baccalaureate-curriculum-extensions'
 import { BookOpen, CheckCircle2, ChevronDown, CircleAlert, FileQuestion, FileText, GraduationCap, LoaderCircle, RefreshCw, Sparkles } from 'lucide-react'
 import type { ExamAttempt } from './ProgressCenter'
+import ExamRecords from './ExamRecords'
+import { addExamRecord, createExamRecordId } from '../lib/examRecords'
+import { gradeExam } from '../lib/examGrading'
 
 const LocalBookViewer = lazy(() => import('./LocalBookViewer'))
 
@@ -137,6 +140,9 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
   const [restored] = useState(() => !!draft?.exam)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [grading, setGrading] = useState(false)
+  const [gradeNote, setGradeNote] = useState('')
+  const [recordsKey, setRecordsKey] = useState(0)
 
   useEffect(() => {
     try {
@@ -266,9 +272,13 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
     }
   }
 
-  const submitExam = () => {
-    if (!exam || submitted) return
+  // Submitting a half-finished paper is allowed: blanks go up as blanks, they score zero
+  // and the record is flagged incomplete rather than treated as a failed paper.
+  const submitExam = async () => {
+    if (!exam || submitted || grading) return
     setSubmitted(true)
+    setGrading(true)
+    setGradeNote('')
     const wrongQuestionIds = exam.questions.filter(question => question.type === 'mcq' && answers[question.id] !== question.answerIndex).map(question => question.id)
     onExamFinished?.({
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
@@ -278,6 +288,71 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
       completedAt: Date.now(),
       wrongQuestionIds,
     })
+    const paper = exam.questions.map(question => ({
+      question: question.prompt,
+      maxMarks: question.type === 'mcq' ? 1 : (question.marks ?? 0),
+      studentAnswer: question.type === 'mcq'
+        ? (answers[question.id] === undefined ? '' : (question.options?.[answers[question.id]] ?? ''))
+        : (essayDrafts[question.id] ?? '').trim(),
+    }))
+    const incomplete = paper.some(item => item.studentAnswer === '')
+    const lessonText = lessons
+      .filter(item => selected.includes(item.id))
+      .map(item => item.title + ': ' + item.sections.map(section => section.title + ' — ' + section.explanation).join(' '))
+      .join('\n')
+      .slice(0, 8000)
+    const outcome = await gradeExam(exam.title, lessonText, paper)
+    setGrading(false)
+    const base = exam.questions.map((question, index) => ({
+      id: question.id,
+      type: question.type,
+      prompt: question.prompt,
+      answer: paper[index].studentAnswer,
+      maxMarks: paper[index].maxMarks,
+    }))
+    if (outcome.status === 'graded') {
+      addExamRecord({
+        id: createExamRecordId(),
+        title: exam.title,
+        completedAt: Date.now(),
+        score: outcome.total,
+        total: outcome.maxTotal,
+        incomplete,
+        ungraded: false,
+        lessonText,
+        questions: base.map((question, index) => ({
+          ...question,
+          marks: outcome.results[index].marks,
+          feedback: outcome.results[index].feedback,
+          why: outcome.results[index].why,
+          graded: true,
+        })),
+      })
+      setRecordsKey(key => key + 1)
+      setGradeNote('النتيجة الكلية: ' + outcome.total + ' من ' + outcome.maxTotal + '. اتحفظت في سجل الامتحانات.' + (incomplete ? ' الامتحان متسلّم ناقص.' : ''))
+      return
+    }
+    // Grading failed: that is not a zero. The mcq part is marked here, the essay part is
+    // saved unmarked and flagged, and the record is still kept so the paper is not lost.
+    addExamRecord({
+      id: createExamRecordId(),
+      title: exam.title,
+      completedAt: Date.now(),
+      score: mcqScore,
+      total: mcqTotal,
+      incomplete,
+      ungraded: true,
+      lessonText,
+      questions: base.map((question, index) => {
+        const source = exam.questions[index]
+        const correct = source.type === 'mcq' && answers[source.id] === source.answerIndex
+        return source.type === 'mcq'
+          ? { ...question, marks: correct ? 1 : 0, feedback: correct ? 'إجابة صحيحة' : 'راجع الإجابة الصحيحة', why: '', graded: true }
+          : { ...question, marks: 0, feedback: '', why: '', graded: false }
+      }),
+    })
+    setRecordsKey(key => key + 1)
+    setGradeNote(outcome.reason + ' حفظنا الامتحان في السجل بدرجة الاختيار من متعدد، والمقالي لسه مش مصحح.')
   }
 
   const currentIndex = lessons.findIndex(item => item.id === lesson.id)
@@ -336,8 +411,11 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
           {question.type === 'essay' && <div className="bac-generated-essay"><p>الدرجة المقترحة: {question.marks}</p><textarea rows={5} disabled={submitted} value={essayDrafts[question.id] ?? ''} onChange={event => setEssayDrafts(current => ({ ...current, [question.id]: event.target.value }))} placeholder="اكتب إجابتك المقالية هنا..."/></div>}
           {submitted && <div className="bac-feedback"><strong>{question.type === 'mcq' ? (answers[question.id] === question.answerIndex ? 'إجابة صحيحة' : 'راجع الإجابة الصحيحة') : 'عناصر تقييم الإجابة المقالية'}</strong><p>{question.explanation}</p>{question.type === 'mcq' && <p>الإجابة الصحيحة: {question.options?.[question.answerIndex ?? -1] ?? 'غير محددة'}</p>}{question.type === 'essay' && <ul>{(question.rubric ?? []).map((item, i) => <li key={i}>{item.criterion} — {item.marks} درجات</li>)}</ul>}{question.type === 'essay' && question.modelAnswer && <p><strong>إجابة استرشادية:</strong> {question.modelAnswer}</p>}</div>}
         </article>)}
-        {submitted ? <div className="bac-exam-result"><strong>نتيجة الاختيار من متعدد: {mcqScore} / {mcqTotal}</strong><span>أجبت عن {answered} من {mcqTotal}. المقالات لا تحصل على درجة آلية غير موثوقة؛ راجعها وفق عناصر التصحيح.</span></div> : <button type="button" className="primary-button bac-submit-exam" onClick={submitExam}>تسليم الامتحان وإظهار التصحيح</button>}
+        {submitted ? <div className="bac-exam-result"><strong>نتيجة الاختيار من متعدد: {mcqScore} / {mcqTotal}</strong><span>أجبت عن {answered} من {mcqTotal}. تصحيح المقالات بيجي من النموذج وبيظهر في سجل الامتحانات.</span></div> : <button type="button" className="primary-button bac-submit-exam" onClick={() => void submitExam()} disabled={grading}>{grading ? <><LoaderCircle size={17} className="bac-spin"/> بنصحح الامتحان...</> : 'تسليم الامتحان وإظهار التصحيح'}</button>}
+        {grading && <p className="bac-exam-restored"><LoaderCircle size={15} className="bac-spin"/> بنجهّز تصحيح المقالات، لحظة.</p>}
+        {!grading && gradeNote && <p className="bac-exam-restored">{gradeNote}</p>}
       </section>}
+      <ExamRecords refreshKey={recordsKey} />
     </div>}
     <footer className="bac-footer">الكتاب هو مرجع الإطار الدراسي. راجع نص الوزارة عند التعارض، وأبلغ عن أي نقطة علمية تحتاج مراجعة.</footer>
   </section>

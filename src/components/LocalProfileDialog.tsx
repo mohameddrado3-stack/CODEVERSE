@@ -1,20 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ShieldCheck, UserRound, X } from 'lucide-react'
-
-export type LocalProfile = {
-  name: string
-  email: string
-  updatedAt: number
-}
+import { GMAIL_PATTERN, normaliseLocalProfile, type LocalProfile } from '../data/local-profile'
 
 type Props = {
   open: boolean
   profile: LocalProfile | null
   onClose: () => void
-  onSave: (profile: LocalProfile) => void
+  onSave: (profile: LocalProfile) => string | null
 }
-
-const GMAIL_PATTERN = /^[a-z0-9._%+-]+@gmail\.com$/i
 
 export default function LocalProfileDialog({ open, profile, onClose, onSave }: Props) {
   const [name, setName] = useState(profile?.name ?? '')
@@ -42,7 +35,15 @@ export default function LocalProfileDialog({ open, profile, onClose, onSave }: P
       setError('اكتب عنوان Gmail صحيحًا ينتهي بـ @gmail.com.')
       return
     }
-    onSave({ name: cleanName, email: cleanEmail, updatedAt: Date.now() })
+    const candidate = normaliseLocalProfile({ name: cleanName, email: cleanEmail, updatedAt: Date.now() })
+    if (!candidate) {
+      setError('راجع الاسم والبريد ثم حاول مرة أخرى.')
+      return
+    }
+    // The save is only finished when the profile can be read back; a failed
+    // write used to close this dialog and ask again on the next launch.
+    const failure = onSave(candidate)
+    if (failure) setError(failure)
   }
 
   return (

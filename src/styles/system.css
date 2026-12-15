@@ -13,9 +13,7 @@
 
 /* ============================================================
    1. Base
-   ============================================================ */
-
-html {
+   ============================================================ */html {
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: calc(76px + env(safe-area-inset-top));
   scroll-behavior: smooth;
@@ -76,14 +74,7 @@ code, pre, kbd, samp { font-family: var(--font-mono); }
    2. Type does the hierarchy
    ============================================================ */
 
-/* Screen heroes */
-.page-heading h1,
-.bac-hero h1,
-.course-detail-heading h2,
-.lesson-content > h2,
-.detail-panel > h2,
-.quiz-panel > h2,
-.hero h1 {
+/* Screen heroes */.page-heading h1, .bac-hero h1, .course-detail-heading h2, .lesson-content > h2, .detail-panel > h2, .quiz-panel > h2, .hero h1 {
   font-size: var(--fs-display);
   line-height: var(--lh-display);
   font-weight: var(--fw-black);
@@ -101,45 +92,13 @@ code, pre, kbd, samp { font-family: var(--font-mono); }
   color: var(--accent);
 }
 
-/* Section titles */
-.welcome-row h2,
-.workspace-section-heading h2,
-.notes-heading h2,
-.tool-title h2,
-.progress-center-heading h2,
-.learning-suite-head h2,
-.algorithm-visualizer-heading h2,
-.build-labs-head h2,
-.quiz-result h2,
-.bac-generated-heading h2 {
+/* Section titles */.welcome-row h2, .progress-center-heading h2, .learning-suite-head h2, .algorithm-visualizer-heading h2, .build-labs-head h2, .quiz-result h2, .bac-generated-heading h2 {
   font-size: var(--fs-lg);
   font-weight: var(--fw-black);
   line-height: var(--lh-snug);
 }
 
-/* Card titles: one clear step above body, never a second headline */
-.feature-copy h3,
-.path-card h2,
-.cyber-card h2,
-.library-item h2,
-.snippet-card-heading strong,
-.project-card h3,
-.backup-card strong,
-.bac-panel > h3,
-.bac-explain-card h3,
-.bac-question-card h4,
-.bac-generated-question h3,
-.bac-exam-chapter h3,
-.lesson-check > h3,
-.available-lesson strong,
-.knowledge-node-detail h3,
-.spaced-card h3,
-.course-module-title strong,
-.lesson-practice-card h4,
-.answer-feedback strong,
-.lesson-feedback strong,
-.quiz-review-item strong,
-.ai-chat-head strong {
+/* Card titles: one clear step above body, never a second headline */.feature-copy h3, .path-card h2, .bac-panel > h3, .bac-explain-card h3, .bac-question-card h4, .bac-generated-question h3, .bac-exam-chapter h3, .lesson-check > h3, .available-lesson strong, .knowledge-node-detail h3, .spaced-card h3, .course-module-title strong, .lesson-practice-card h4, .answer-feedback strong, .lesson-feedback strong, .quiz-review-item strong, .ai-chat-head strong {
   font-size: var(--fs-md);
   font-weight: var(--fw-bold);
   line-height: var(--lh-snug);
@@ -151,174 +110,37 @@ code, pre, kbd, samp { font-family: var(--font-mono); }
   font-weight: var(--fw-black);
 }
 
-/* Body */
-.page-heading > p,
-.muted-copy,
-.feature-copy p,
-.path-card p,
-.cyber-card p,
-.library-item p,
-.note-card p,
-.project-description,
-.tool-title p,
-.ai-placeholder > p,
-.lesson-lead,
-.lesson-explanations p,
-.lesson-key-points li,
-.lesson-note p,
-.lesson-callout p,
-.bac-hero p,
-.bac-panel p,
-.bac-objectives li,
-.bac-explain-card p,
-.bac-worked-example p,
-.bac-mistakes li,
-.bac-option,
-.bac-feedback p,
-.bac-exam-intro p,
-.spaced-answer p,
-.knowledge-node-detail > p,
-.progress-center-heading p,
-.build-labs-head p,
-.learning-suite-head p,
-.storage-notice,
-.info-callout,
-.bac-source-note,
-.bottom-banner p,
-.ai-message-body p,
-.ai-safety-note,
-.quiz-review-item p,
-.developer-tools-heading p,
-.cyber-lab-question p {
+/* Body */.page-heading > p, .muted-copy, .feature-copy p, .path-card p, .lesson-lead, .lesson-explanations p, .lesson-key-points li, .lesson-note p, .lesson-callout p, .bac-hero p, .bac-panel p, .bac-objectives li, .bac-explain-card p, .bac-worked-example p, .bac-mistakes li, .bac-option, .bac-feedback p, .bac-exam-intro p, .spaced-answer p, .knowledge-node-detail > p, .progress-center-heading p, .build-labs-head p, .learning-suite-head p, .info-callout, .bac-source-note, .bottom-banner p, .ai-message-body p, .ai-safety-note, .quiz-review-item p, .cyber-lab-question p {
   color: var(--text-muted);
   font-size: var(--fs-sm);
   line-height: var(--lh-body);
 }
 
-/* Quiet uppercase labels */
-.section-kicker,
-.page-heading .section-kicker,
-.breadcrumb,
-.nav-caption,
-.hero-foot,
-.footer,
-.eyebrow,
-.feature-tag,
-.library-category,
-.card-index,
-.path-number,
-.stat-card small,
-.course-card-meta,
-.lesson-code-heading,
-.notes-heading span,
-.workspace-section-heading span,
-.quiz-top,
-.bac-question-meta,
-.field-label,
-.ai-composer-toolbar > span,
-.ai-composer-foot,
-.ai-chat-head small,
-.ai-service-indicator,
-.progress-center-stats span,
-.progress-badge small,
-.knowledge-node small,
-.spaced-list small,
-.debugger-state small,
-.forensic-timeline small,
-.forensic-metadata dt,
-.network-controls label,
-.build-code-label,
-.git-history article small,
-.git-branches small {
+/* Quiet uppercase labels */.section-kicker, .page-heading .section-kicker, .breadcrumb, .nav-caption, .hero-foot, .footer, .eyebrow, .feature-tag, .card-index, .path-number, .stat-card small, .course-card-meta, .lesson-code-heading, .quiz-top, .bac-question-meta, .ai-composer-toolbar > span, .ai-composer-foot, .ai-chat-head small, .ai-service-indicator, .progress-center-stats span, .progress-badge small, .knowledge-node small, .spaced-list small, .debugger-state small, .forensic-timeline small, .forensic-metadata dt, .network-controls label, .build-code-label, .git-history article small, .git-branches small {
   font-size: var(--fs-label);
   font-weight: var(--fw-bold);
   line-height: var(--lh-snug);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--text-dim);
-}
-
-.section-kicker,
-.eyebrow,
-.feature-tag,
-.library-category,
-.hero-foot,
-.footer,
-.breadcrumb,
-.nav-caption {
+}.section-kicker, .eyebrow, .feature-tag, .hero-foot, .footer, .breadcrumb, .nav-caption {
   font-family: var(--font-display);
   letter-spacing: var(--tracking-label);
 }
 
-/* Latin display runs get the tight Latin tracking; Arabic never does. */
-.brand strong,
-.stat-card strong,
-.academy-summary strong,
-.progress-center-stats strong,
-.progress-level strong,
-.knowledge-stats strong,
-.forensic-summary strong,
-.quiz-result h2,
-.bac-hero-icon strong,
-.hero h1 span,
-.page-heading h1 span {
+/* Latin display runs get the tight Latin tracking; Arabic never does. */.brand strong, .stat-card strong, .academy-summary strong, .progress-center-stats strong, .progress-level strong, .knowledge-stats strong, .forensic-summary strong, .quiz-result h2, .bac-hero-icon strong, .hero h1 span, .page-heading h1 span {
   font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
   letter-spacing: var(--tracking-latin);
 }
 
-/* Numbers lead where a screen is about numbers */
-.stat-card strong { font-size: var(--fs-xl); font-weight: var(--fw-black); }
+/* Numbers lead where a screen is about numbers */.stat-card strong { font-size: var(--fs-xl); font-weight: var(--fw-black); }
 .academy-summary strong { font-size: var(--fs-xl); font-weight: var(--fw-black); }
 .progress-center-stats strong { font-size: var(--fs-lg); font-weight: var(--fw-black); }
 
 /* ============================================================
    3. Depth from light, not strokes
-   ============================================================ */
-
-.feature-card,
-.path-card,
-.cyber-card,
-.detail-panel,
-.tool-panel,
-.quiz-panel,
-.ai-placeholder,
-.ai-chat-shell,
-.note-form,
-.backup-card,
-.snippet-form,
-.snippet-card,
-.project-form,
-.project-card,
-.note-card,
-.library-item,
-.lesson-check,
-.available-lesson,
-.course-module,
-.course-reference-list a,
-.local-book-header,
-.book-empty-state,
-.book-file-bar,
-.progress-center,
-.algorithm-visualizer,
-.build-lab-panel,
-.bac-panel,
-.bac-explain-card,
-.bac-question-card,
-.bac-exam-chapter,
-.bac-exam-controls,
-.bac-select-all,
-.bac-generated-exam,
-.cyber-lab,
-.cyber-lab-scenario,
-.developer-tool-card,
-.skill-tree,
-.studio-project-rail,
-.studio-workbench,
-.studio-diagnostics,
-.profile-dialog,
-.ai-service-status,
-.ai-mode-picker {
+   ============================================================ */.feature-card, .path-card, .detail-panel, .quiz-panel, .ai-chat-shell, .lesson-check, .available-lesson, .course-module, .course-reference-list a, .local-book-header, .book-empty-state, .book-file-bar, .progress-center, .algorithm-visualizer, .build-lab-panel, .bac-panel, .bac-explain-card, .bac-question-card, .bac-exam-chapter, .bac-exam-controls, .bac-select-all, .bac-generated-exam, .cyber-lab, .cyber-lab-scenario, .skill-tree, .studio-project-rail, .studio-workbench, .studio-diagnostics, .profile-dialog, .ai-service-status, .ai-mode-picker {
   border: 0;
   border-radius: var(--r-card);
   background: var(--grad-surface);
@@ -327,63 +149,14 @@ code, pre, kbd, samp { font-family: var(--font-mono); }
 }
 
 /* Small, dense items sit flat: a raised surface inside a raised surface reads
-   as soup, so nested items are a hairline rule instead. */
-.note-card,
-.snippet-card,
-.project-card,
-.available-lesson,
-.bac-question-card,
-.bac-generated-question,
-.bac-exam-chapter,
-.developer-tool-card,
-.stat-card,
-.progress-badge,
-.algorithm-complexity div,
-.knowledge-node,
-.spaced-list > div,
-.forensic-timeline article,
-.git-branches,
-.git-history,
-.debugger-state > div,
-.build-project-steps button {
+   as soup, so nested items are a hairline rule instead. */.available-lesson, .bac-question-card, .bac-generated-question, .bac-exam-chapter, .stat-card, .progress-badge, .algorithm-complexity div, .knowledge-node, .spaced-list > div, .forensic-timeline article, .git-branches, .git-history, .debugger-state > div, .build-project-steps button {
   border: 0;
   border-radius: var(--r-card);
   background: var(--surface-inset);
   box-shadow: none;
 }
 
-/* Sunken surfaces for anything you type into or read code in */
-.code-area,
-.code-output,
-.lesson-code,
-.snippet-card pre,
-.snippet-code-input,
-.note-form textarea,
-.snippet-form input,
-.snippet-form select,
-.snippet-form textarea,
-.project-form input,
-.project-form textarea,
-.book-search-row input,
-.book-page-toolbar input,
-.bac-search input,
-.bac-essay-practice textarea,
-.bac-generated-essay textarea,
-.ai-code-context textarea,
-.ai-input-row textarea,
-.ai-mode-picker select,
-.algorithm-controls select,
-.algorithm-controls input,
-.build-code-label textarea,
-.build-console,
-.debugger-code,
-.git-create-row input,
-.network-controls select,
-.book-page-canvas,
-.studio-console,
-.studio-output,
-.studio-preview,
-.studio-editor-wrap {
+/* Sunken surfaces for anything you type into or read code in */.lesson-code, .book-search-row input, .book-page-toolbar input, .bac-search input, .bac-essay-practice textarea, .bac-generated-essay textarea, .ai-code-context textarea, .ai-input-row textarea, .ai-mode-picker select, .algorithm-controls select, .algorithm-controls input, .build-code-label textarea, .build-console, .debugger-code, .git-create-row input, .network-controls select, .book-page-canvas, .studio-console, .studio-output, .studio-preview, .studio-editor-wrap {
   border: 0;
   border-radius: var(--r-control);
   background: var(--grad-sunken);
@@ -391,30 +164,13 @@ code, pre, kbd, samp { font-family: var(--font-mono); }
   color: var(--code-text);
   font-size: var(--fs-xs);
   line-height: 1.8;
-}
-
-:root[data-theme='light'] .code-area,
-:root[data-theme='light'] .code-output,
-:root[data-theme='light'] .lesson-code,
-:root[data-theme='light'] .snippet-card pre,
-:root[data-theme='light'] .note-form textarea,
-:root[data-theme='light'] .snippet-form input,
-:root[data-theme='light'] .snippet-form textarea,
-:root[data-theme='light'] .project-form input,
-:root[data-theme='light'] .project-form textarea,
-:root[data-theme='light'] .ai-input-row textarea,
-:root[data-theme='light'] .ai-code-context textarea {
+}:root[data-theme='light'] .lesson-code, :root[data-theme='light'] .ai-input-row textarea, :root[data-theme='light'] .ai-code-context textarea {
   box-shadow: inset 0 1px 2px rgba(76, 55, 33, .1);
 }
 
 /* ============================================================
    4. Controls and shapes
-   ============================================================ */
-
-.primary-button,
-.learning-primary,
-.build-primary,
-.studio-run-button {
+   ============================================================ */.primary-button, .learning-primary, .build-primary, .studio-run-button {
   min-height: 48px;
   padding: 0 var(--sp-6);
   border: 0;
@@ -487,15 +243,7 @@ code, pre, kbd, samp { font-family: var(--font-mono); }
 .preference-button:hover,
 .account-button:hover { color: var(--accent); }
 
-/* Inputs: a sunken field, no outline until focus */
-input[type='text'],
-input[type='search'],
-input[type='email'],
-input[type='password'],
-input[type='number'],
-input:not([type]),
-select,
-textarea {
+/* Inputs: a sunken field, no outline until focus */input[type='text'], input[type='search'], input[type='email'], input[type='password'], input[type='number'], input:not([type]), select, textarea {
   min-height: 48px;
   padding: var(--sp-3) var(--sp-4);
   border: 0;
@@ -518,24 +266,7 @@ textarea:focus {
   box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px var(--accent-softer);
 }
 
-/* Chips and CTAs are pills */
-.level-badge,
-.local-badge,
-.status-tag,
-.project-status,
-.completed-label,
-.snippet-card-heading span,
-.bac-level,
-.eyebrow,
-.learning-suite-badge,
-.build-safe-badge,
-.build-local-tag,
-.git-current-branch,
-.ai-attachment-list > span,
-.ai-message-files > small,
-.bac-exam-reminder,
-.bac-exam-restored,
-.status-pill {
+/* Chips and CTAs are pills */.level-badge, .completed-label, .bac-level, .eyebrow, .learning-suite-badge, .build-safe-badge, .build-local-tag, .git-current-branch, .ai-attachment-list > span, .ai-message-files > small, .bac-exam-reminder, .bac-exam-restored {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-1);
@@ -551,23 +282,13 @@ textarea:focus {
   text-transform: uppercase;
   line-height: var(--lh-snug);
   white-space: nowrap;
-}
-
-.eyebrow,
-.level-badge,
-.local-badge,
-.completed-label { color: var(--accent); background: var(--accent-soft); }
-
-.project-status,
-.status-tag.pending,
-.bac-level.advanced { color: var(--warning); background: var(--warning-soft); }
+}.eyebrow, .level-badge, .completed-label { color: var(--accent); background: var(--accent-soft); }.bac-level.advanced { color: var(--warning); background: var(--warning-soft); }
 
 /* ============================================================
    5. One lead per screen
    ============================================================ */
 
-/* HOME — the hero is the only surface at the top; everything else is quiet. */
-.hero {
+/* HOME — the hero is the only surface at the top; everything else is quiet. */.hero {
   position: relative;
   min-height: 0;
   border: 0;
@@ -584,8 +305,7 @@ textarea:focus {
 .hero-progress { background: var(--surface-inset); }
 .hero-progress i { background: var(--accent); }
 
-/* Stats stop being cards: they are numbers on the field, split by hairlines. */
-.quick-stats {
+/* Stats stop being cards: they are numbers on the field, split by hairlines. */.quick-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0;
@@ -614,8 +334,7 @@ textarea:focus {
 .stat-card small { display: none; }
 .stat-icon { display: none; }
 
-/* The section grid is a list of destinations, not a wall of cards */
-.section-grid { gap: 0; }
+/* The section grid is a list of destinations, not a wall of cards */.section-grid { gap: 0; }
 .feature-card {
   min-height: 0;
   padding: var(--sp-5) var(--sp-2) var(--sp-5) 0;
@@ -652,8 +371,7 @@ textarea:focus {
 .banner-icon { background: var(--accent-soft); color: var(--accent); border: 0; }
 .bottom-banner button { color: var(--accent); }
 
-/* ACADEMY — the first course is the lead, the rest are compact rows */
-.path-grid { grid-template-columns: 1fr; gap: 0; }
+/* ACADEMY — the first course is the lead, the rest are compact rows */.path-grid { grid-template-columns: 1fr; gap: 0; }
 
 .path-card {
   min-height: 0;
@@ -689,8 +407,7 @@ textarea:focus {
 .path-card:first-child .path-action { color: var(--accent); }
 .course-card-meta { margin-top: var(--sp-2); }
 
-/* LESSON — the article is the page; only code is a surface */
-.lesson-content { max-width: 44rem; }
+/* LESSON — the article is the page; only code is a surface */.lesson-content { max-width: 44rem; }
 .lesson-content > h2 { font-size: var(--fs-display); margin: var(--sp-3) 0 var(--sp-2); }
 .lesson-lead { font-size: var(--fs-md); line-height: 1.65; color: var(--text-muted); }
 .lesson-callout {
@@ -712,8 +429,7 @@ textarea:focus {
 .lesson-feedback { border: 0; border-radius: var(--r-card); background: var(--danger-soft); }
 .lesson-feedback.correct { background: var(--success-soft); color: var(--success); }
 
-/* EXAM — the question is the lead */
-.quiz-panel { background: none; box-shadow: none; padding: 0; }
+/* EXAM — the question is the lead */.quiz-panel { background: none; box-shadow: none; padding: 0; }
 .quiz-panel > h2 {
   font-size: var(--fs-xl);
   line-height: 1.45;
@@ -739,22 +455,19 @@ textarea:focus {
 .answer-feedback { border: 0; border-radius: var(--r-card); background: var(--surface-inset); }
 .result-icon { background: var(--accent-soft); color: var(--accent); border-radius: var(--r-card); }
 
-/* STUDIO — the workbench is the surface, the rail is flat */
-.studio-project-rail { background: none; box-shadow: none; padding: var(--sp-2) 0; }
+/* STUDIO — the workbench is the surface, the rail is flat */.studio-project-rail { background: none; box-shadow: none; padding: var(--sp-2) 0; }
 .studio-workbench { border-radius: var(--r-card); }
 .studio-project-item { border-radius: var(--r-control); }
 .studio-toolbar { border-radius: var(--r-control); }
 
-/* AI — the composer is the lead control */
-.ai-service-status { box-shadow: none; background: var(--surface-inset); border-radius: var(--r-card); }
+/* AI — the composer is the lead control */.ai-service-status { box-shadow: none; background: var(--surface-inset); border-radius: var(--r-card); }
 .ai-chat-shell { border-radius: var(--r-hero); }
 .ai-message-body { border: 0; border-radius: var(--r-card); background: var(--surface-inset); box-shadow: none; }
 .ai-message.user .ai-message-body { background: var(--accent-soft); border-radius: var(--r-card); }
 .ai-input-row > button { border-radius: var(--r-pill); background: var(--grad-accent); color: var(--on-accent); box-shadow: var(--e-inset), var(--e-accent); }
 .ai-input-row textarea { border-radius: var(--r-card); }
 
-/* PROGRESS — the level is the lead number */
-.progress-center { background: none; box-shadow: none; padding: 0; }
+/* PROGRESS — the level is the lead number */.progress-center { background: none; box-shadow: none; padding: 0; }
 .progress-level {
   min-width: 0;
   padding: var(--sp-4) var(--sp-5);
@@ -775,35 +488,7 @@ textarea:focus {
 .progress-badge.earned { background: var(--success-soft); }
 .progress-badge.earned > span, .progress-badge.earned i { color: var(--success); }
 
-/* LIBRARY — a reference list, not a card wall */
-.library-list { gap: 0; }
-.library-item {
-  grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr);
-  gap: var(--sp-5);
-  padding: var(--sp-5) 0;
-  background: none;
-  box-shadow: none;
-  border-radius: 0;
-  border-bottom: 1px solid var(--border-subtle);
-}
-.library-item:hover { background: none; transform: none; box-shadow: none; border-color: var(--border); }
-.library-item h2 { font-size: var(--fs-md); }
-.library-item p { color: var(--text-muted); }
-
-/* NOTES + WORKSPACE — the composer is the only raised surface */
-.note-form { border-radius: var(--r-card); }
-.note-card { border-radius: var(--r-card); }
-.notes-list, .snippets-list, .projects-list { gap: var(--sp-2); }
-.delete-button { border: 0; border-radius: var(--r-control); background: var(--danger-soft); color: var(--danger); }
-.delete-button:hover { background: var(--danger); color: var(--on-accent); }
-
-/* TOOLS — title and one action lead */
-.tool-panel { border-radius: var(--r-hero); }
-.tool-title { border-bottom: 1px solid var(--border-subtle); padding-bottom: var(--sp-4); }
-.code-area { min-height: 11rem; }
-
-/* Exam controls: a quiet field, not a ringed box */
-.exam-controls {
+/* Exam controls: a quiet field, not a ringed box */.exam-controls {
   border: 0;
   border-radius: var(--r-card);
   background: var(--surface-inset);
@@ -819,8 +504,7 @@ textarea:focus {
 }
 .exam-controls > div strong { color: var(--accent); font-family: var(--font-display); font-size: var(--fs-lg); }
 
-/* BACCALAUREATE + CYBER — one lead surface per screen */
-.bac-hero { border: 0; border-radius: var(--r-hero); background: var(--grad-hero); box-shadow: var(--e-inset), var(--e-2); }
+/* BACCALAUREATE + CYBER — one lead surface per screen */.bac-hero { border: 0; border-radius: var(--r-hero); background: var(--grad-hero); box-shadow: var(--e-inset), var(--e-2); }
 .bac-hero-icon { border: 0; background: var(--accent-soft); color: var(--accent); }
 .bac-tabs { gap: var(--sp-2); }
 .bac-tabs button { background: var(--surface-inset); box-shadow: none; }
@@ -842,9 +526,7 @@ textarea:focus {
 
 /* ============================================================
    6. States: empty, loading, error, long list
-   ============================================================ */
-
-.empty-state {
+   ============================================================ */.empty-state {
   display: grid;
   justify-items: center;
   gap: var(--sp-2);
@@ -889,19 +571,7 @@ textarea:focus {
   border-top-color: var(--accent);
   border-radius: 50%;
   animation: cv-spin 900ms linear infinite;
-}
-
-.error-message,
-.bac-exam-error,
-.ai-error,
-.ai-file-error,
-.profile-dialog-error,
-.build-error,
-.offline-error,
-.lesson-feedback:not(.correct),
-.studio-diagnostics-head .has-errors,
-.studio-diagnostic-item.error,
-.developer-tool-error {
+}.bac-exam-error, .ai-error, .ai-file-error, .profile-dialog-error, .build-error, .offline-error, .lesson-feedback:not(.correct), .studio-diagnostics-head .has-errors, .studio-diagnostic-item.error {
   border: 0;
   border-radius: var(--r-card);
   color: var(--danger);
@@ -919,18 +589,11 @@ textarea:focus {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-.lesson-feedback.correct,
-.backup-message,
-.offline-message,
-.git-notice,
-.bac-exam-result,
-.ai-file-reading { color: var(--success); background: var(--success-soft); }
+.lesson-feedback.correct, .offline-message, .git-notice, .bac-exam-result, .ai-file-reading { color: var(--success); background: var(--success-soft); }
 
 /* ============================================================
    7. Motion: physical, short, everywhere
-   ============================================================ */
-
-@keyframes cv-shimmer { from { background-position: 200% 0; } to { background-position: -60% 0; } }
+   ============================================================ */@keyframes cv-shimmer { from { background-position: 200% 0; } to { background-position: -60% 0; } }
 @keyframes cv-spin { to { transform: rotate(360deg); } }
 
 @keyframes cv-page-fwd {
@@ -948,81 +611,23 @@ textarea:focus {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Direction-aware page arrival: RTL reads forward as leftward. */
-.page-wrap { animation: cv-page-fwd var(--dur-page) var(--ease-out) both; }
+/* Direction-aware page arrival: RTL reads forward as leftward. */.page-wrap { animation: cv-page-fwd var(--dur-page) var(--ease-out) both; }
 .page-wrap[data-nav='back'] { animation-name: cv-page-back; }
 .content-page { animation: none; }
 
 .lesson-content { animation: cv-rise var(--dur-slow) var(--ease-out) both; }
 .detail-panel { animation: cv-rise var(--dur-base) var(--ease-out) both; }
 
-/* Staggered entry where a list is scanned */
-.section-grid > *,
-.path-grid > *,
-.library-list > *,
-.notes-list > *,
-.snippets-list > *,
-.projects-list > *,
-.quick-stats > *,
-.academy-summary > *,
-.available-lesson,
-.progress-badges > *,
-.knowledge-graph-grid > * {
+/* Staggered entry where a list is scanned */.section-grid > *, .path-grid > *, .quick-stats > *, .academy-summary > *, .available-lesson, .progress-badges > *, .knowledge-graph-grid > * {
   animation: cv-rise var(--dur-slow) var(--ease-out) both;
-}
+}.section-grid > *:nth-child(1), .path-grid > *:nth-child(1), .quick-stats > *:nth-child(1), .academy-summary > *:nth-child(1), .available-lesson:nth-of-type(1), .progress-badges > *:nth-child(1) { animation-delay: 0ms; }.section-grid > *:nth-child(2), .path-grid > *:nth-child(2), .quick-stats > *:nth-child(2), .academy-summary > *:nth-child(2), .available-lesson:nth-of-type(2), .progress-badges > *:nth-child(2) { animation-delay: calc(var(--stagger) * 1); }.section-grid > *:nth-child(3), .path-grid > *:nth-child(3), .quick-stats > *:nth-child(3), .academy-summary > *:nth-child(3), .available-lesson:nth-of-type(3), .progress-badges > *:nth-child(3) { animation-delay: calc(var(--stagger) * 2); }.section-grid > *:nth-child(4), .path-grid > *:nth-child(4), .quick-stats > *:nth-child(4), .academy-summary > *:nth-child(4), .available-lesson:nth-of-type(4), .progress-badges > *:nth-child(4) { animation-delay: calc(var(--stagger) * 3); }.section-grid > *:nth-child(n+5), .path-grid > *:nth-child(n+5), .available-lesson:nth-of-type(n+5), .progress-badges > *:nth-child(n+5) { animation-delay: calc(var(--stagger) * 4); }
 
-.section-grid > *:nth-child(1), .path-grid > *:nth-child(1), .library-list > *:nth-child(1),
-.notes-list > *:nth-child(1), .snippets-list > *:nth-child(1), .projects-list > *:nth-child(1),
-.quick-stats > *:nth-child(1), .academy-summary > *:nth-child(1),
-.available-lesson:nth-of-type(1), .progress-badges > *:nth-child(1) { animation-delay: 0ms; }
-.section-grid > *:nth-child(2), .path-grid > *:nth-child(2), .library-list > *:nth-child(2),
-.notes-list > *:nth-child(2), .snippets-list > *:nth-child(2), .projects-list > *:nth-child(2),
-.quick-stats > *:nth-child(2), .academy-summary > *:nth-child(2),
-.available-lesson:nth-of-type(2), .progress-badges > *:nth-child(2) { animation-delay: calc(var(--stagger) * 1); }
-.section-grid > *:nth-child(3), .path-grid > *:nth-child(3), .library-list > *:nth-child(3),
-.notes-list > *:nth-child(3), .snippets-list > *:nth-child(3), .projects-list > *:nth-child(3),
-.quick-stats > *:nth-child(3), .academy-summary > *:nth-child(3),
-.available-lesson:nth-of-type(3), .progress-badges > *:nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
-.section-grid > *:nth-child(4), .path-grid > *:nth-child(4), .library-list > *:nth-child(4),
-.notes-list > *:nth-child(4), .snippets-list > *:nth-child(4), .projects-list > *:nth-child(4),
-.quick-stats > *:nth-child(4), .academy-summary > *:nth-child(4),
-.available-lesson:nth-of-type(4), .progress-badges > *:nth-child(4) { animation-delay: calc(var(--stagger) * 3); }
-.section-grid > *:nth-child(n+5), .path-grid > *:nth-child(n+5), .library-list > *:nth-child(n+5),
-.notes-list > *:nth-child(n+5), .snippets-list > *:nth-child(n+5), .projects-list > *:nth-child(n+5),
-.available-lesson:nth-of-type(n+5), .progress-badges > *:nth-child(n+5) { animation-delay: calc(var(--stagger) * 4); }
+/* Press: a real 0.97 with a spring back */button, .tab-item, .nav-item { transition: transform var(--dur-fast) var(--ease-spring), background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out); }.primary-button:active, .secondary-button:active, .copy-button:active, .icon-button:active, .preference-button:active, .learning-primary:active, .build-primary:active, .ai-input-row > button:active, .bac-tabs button:active, .answer-option:active, .lesson-answer:active, .bac-option:active, .tab-item:active, .path-card:active, .feature-card:active, .available-lesson:active, .stat-card:active { transform: scale(.97); }
 
-/* Press: a real 0.97 with a spring back */
-button,
-.tab-item,
-.nav-item { transition: transform var(--dur-fast) var(--ease-spring), background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out); }
+/* Hover is a light change, not a jump */.feature-card:hover .card-arrow { transform: translateX(-4px); }
 
-.primary-button:active,
-.secondary-button:active,
-.copy-button:active,
-.icon-button:active,
-.preference-button:active,
-.delete-button:active,
-.learning-primary:active,
-.build-primary:active,
-.ai-input-row > button:active,
-.bac-tabs button:active,
-.answer-option:active,
-.lesson-answer:active,
-.bac-option:active,
-.tab-item:active,
-.path-card:active,
-.feature-card:active,
-.library-item:active,
-.available-lesson:active,
-.stat-card:active { transform: scale(.97); }
-
-/* Hover is a light change, not a jump */
-.feature-card:hover .card-arrow { transform: translateX(-4px); }
-
-/* Decorative motion only where it earns its keep */
-.hero-art .orbit { animation: cv-spin 30s linear infinite; }
+/* Decorative motion only where it earns its keep */.hero-art .orbit { animation: cv-spin 30s linear infinite; }
 .hero-art .core { animation: cv-float 8s var(--ease-out) infinite; }
-.ai-orb { animation: cv-float 9s var(--ease-out) infinite; }
 
 @keyframes cv-float {
   0%, 100% { transform: translateY(0); }
@@ -1042,19 +647,12 @@ button,
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
     scroll-behavior: auto !important;
-  }
-  .page-wrap, .lesson-content, .detail-panel,
-  .section-grid > *, .path-grid > *, .library-list > *, .notes-list > *,
-  .snippets-list > *, .projects-list > *, .quick-stats > *, .academy-summary > *,
-  .available-lesson, .progress-badges > *, .hero-art .orbit, .hero-art .core,
-  .ai-orb, .skeleton { animation: none !important; opacity: 1 !important; transform: none !important; }
+  }.page-wrap, .lesson-content, .detail-panel, .section-grid > *, .path-grid > *, .quick-stats > *, .academy-summary > *, .available-lesson, .progress-badges > *, .hero-art .orbit, .hero-art .core, .skeleton { animation: none !important; opacity: 1 !important; transform: none !important; }
 }
 
 /* ============================================================
    8. Shell
-   ============================================================ */
-
-.sidebar {
+   ============================================================ */.sidebar {
   width: 252px;
   padding: var(--sp-6) var(--sp-4) var(--sp-5);
   background: var(--grad-sidebar);
@@ -1116,12 +714,9 @@ button,
 
 .breadcrumb { color: var(--text-dim); gap: var(--sp-2); }
 .breadcrumb span { color: var(--text); font-size: var(--fs-sm); font-weight: var(--fw-bold); text-transform: none; letter-spacing: 0; }
-.status-pill { color: var(--text-muted); background: var(--surface-inset); box-shadow: none; }
-.status-pill span { background: var(--success); box-shadow: 0 0 0 3px var(--success-soft); }
 .help-button { color: var(--text-muted); border-radius: var(--r-control); }
 
-/* Phone tab bar: a floating pill that slides */
-.tab-bar { display: none; }
+/* Phone tab bar: a floating pill that slides */.tab-bar { display: none; }
 
 @media (max-width: 760px) {
   .tab-bar::before {
@@ -1205,9 +800,7 @@ button,
 
 /* ============================================================
    9. Layout rhythm
-   ============================================================ */
-
-.page-wrap {
+   ============================================================ */.page-wrap {
   display: grid;
   gap: var(--sp-6);
   align-content: start;
@@ -1223,7 +816,6 @@ button,
 .page-heading > p { max-width: 34rem; }
 
 .welcome-row { margin: var(--sp-2) 0 0; gap: var(--sp-4); align-items: end; }
-.notes-heading, .workspace-section-heading { margin: var(--sp-7) 0 var(--sp-3); }
 
 .search-box {
   min-height: 50px;
@@ -1247,17 +839,14 @@ button,
 .footer { margin-top: var(--sp-6); padding: var(--sp-6) 0 max(var(--sp-4), env(safe-area-inset-bottom)); border-top: 1px solid var(--border-subtle); color: var(--text-dim); }
 
 /* The tab bar already owns the assistant on a phone; a floating copy would sit
-   on top of the cards. */
-@media (max-width: 760px) {
+   on top of the cards. */@media (max-width: 760px) {
   .assistant-dock-toggle { display: none; }
   .assistant-dock-panel { right: var(--sp-2); left: var(--sp-2); width: auto; border-radius: var(--r-hero); }
 }
 
 /* ============================================================
    10. Light theme: warm paper
-   ============================================================ */
-
-:root[data-theme='light'] .sidebar { box-shadow: none; }
+   ============================================================ */:root[data-theme='light'] .sidebar { box-shadow: none; }
 :root[data-theme='light'] .topbar { box-shadow: 0 1px 0 rgba(76, 55, 33, .05); }
 :root[data-theme='light'] .hero::after { display: none; }
 :root[data-theme='light'] .core,
@@ -1275,9 +864,7 @@ button,
 
 /* ============================================================
    11. Phone first: 390px is the target
-   ============================================================ */
-
-@media (max-width: 760px) {
+   ============================================================ */@media (max-width: 760px) {
   .main-content { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
 
   .page-wrap {
@@ -1315,7 +902,7 @@ button,
   .stat-card:nth-child(n+3) { border-top: 1px solid var(--border-subtle); }
   .stat-card strong { font-size: var(--fs-lg); }
 
-  .section-grid, .path-grid, .cyber-grid, .projects-list, .library-list, .lesson-points { grid-template-columns: 1fr; gap: 0; }
+  .section-grid, .path-grid, .cyber-grid, .lesson-points { grid-template-columns: 1fr; gap: 0; }
   .feature-card { padding: var(--sp-4) 0; }
   .path-card { padding: var(--sp-4) 0; }
   .path-card:first-child { padding: var(--sp-5); }
@@ -1325,14 +912,12 @@ button,
   .quiz-panel > h2 { font-size: var(--fs-lg); }
   .progress-level strong { font-size: var(--fs-xl); }
 
-  .detail-panel, .tool-panel, .quiz-panel, .note-form, .snippet-form, .project-form, .cyber-lab { padding: var(--sp-4); }
+  .detail-panel, .quiz-panel, .cyber-lab { padding: var(--sp-4); }
   .quiz-panel { padding: 0; }
 
-  .library-item { grid-template-columns: 1fr; gap: var(--sp-1); padding: var(--sp-4) 0; }
   .academy-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); }
   .available-lesson { padding: var(--sp-4); border-radius: var(--r-card); }
   .available-lesson .primary-button { width: 100%; }
-  .tool-actions { display: grid; grid-template-columns: 1fr; }
   .progress-badges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .route-skeleton-grid { grid-template-columns: 1fr; }
   .footer { font-size: var(--fs-label); }
@@ -1341,38 +926,28 @@ button,
 @media (max-width: 400px) {
   .page-wrap { padding-inline: var(--sp-4); }
   .topbar { padding-inline: var(--sp-4); }
-  .status-pill { display: none; }
 }
 
-/* Utilities */
-.visually-hidden {
+/* Utilities */.visually-hidden {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
   overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
 }
 
 .app-shell { overflow-x: clip; }
-.page-wrap > * { min-width: 0; }
-.content-page, .lesson-content, .detail-panel, .tool-panel, .quiz-panel,
-.ai-chat-shell, .lesson-check, .bac-learning-layout, .bac-lesson-content { min-width: 0; max-width: 100%; }
-.lesson-code, .snippet-card pre, .code-area, .code-output, .build-console,
-.debugger-code, .network-map, .studio-console, .studio-output { max-width: 100%; }
+.page-wrap > * { min-width: 0; }.content-page, .lesson-content, .detail-panel, .quiz-panel, .ai-chat-shell, .lesson-check, .bac-learning-layout, .bac-lesson-content { min-width: 0; max-width: 100%; }.lesson-code, .build-console, .debugger-code, .network-map, .studio-console, .studio-output { max-width: 100%; }
 .book-page-canvas canvas { background: #fff; }
 
 
-/* Assistant panel owns the screen while it is open: no tab bar under it */
-body:has(.assistant-dock-panel.is-open) .tab-bar { display: none; }
+/* Assistant panel owns the screen while it is open: no tab bar under it */body:has(.assistant-dock-panel.is-open) .tab-bar { display: none; }
 
-/* Progress dashboard: numbers on the field, bars in the accent */
-.knowledge-stats article { border: 0; border-radius: var(--r-card); background: var(--surface-inset); box-shadow: var(--e-inset); }
+/* Progress dashboard: numbers on the field, bars in the accent */.knowledge-stats article { border: 0; border-radius: var(--r-card); background: var(--surface-inset); box-shadow: var(--e-inset); }
 .dashboard-chart { border: 0; border-radius: var(--r-card); background: var(--surface-inset); box-shadow: var(--e-inset); }
 .dashboard-bars > div > span { border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 40%, transparent)); }
 .dashboard-recommendation { border: 0; border-radius: var(--r-card); background: var(--accent-soft); box-shadow: var(--e-inset); }
 
-/* Assistant: the composer stays put while the transcript scrolls */
-.assistant-dock-panel .ai-composer { position: sticky; bottom: 0; z-index: 2; border-top: 0; background: var(--surface-sunken); }
+/* Assistant: the composer stays put while the transcript scrolls */.assistant-dock-panel .ai-composer { position: sticky; bottom: 0; z-index: 2; border-top: 0; background: var(--surface-sunken); }
 
-/* Assistant dock: the panel scrolls, the composer is pinned to its bottom edge */
-.assistant-dock-panel { display: flex; flex-direction: column; gap: 0; overflow: hidden; }
+/* Assistant dock: the panel scrolls, the composer is pinned to its bottom edge */.assistant-dock-panel { display: flex; flex-direction: column; gap: 0; overflow: hidden; }
 .assistant-dock-panel > .assistant-dock-content { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .assistant-dock-content > .ai-drawer-page { display: block; overflow: visible; padding: var(--sp-3); }
 .assistant-dock-content .ai-drawer-page > .page-heading { display: none; }
@@ -1380,8 +955,7 @@ body:has(.assistant-dock-panel.is-open) .tab-bar { display: none; }
 .assistant-dock-content .ai-messages { max-height: none; overflow: visible; }
 .assistant-dock-content .ai-composer { position: sticky; bottom: 0; z-index: 2; background: var(--surface-sunken); border-top: 0; box-shadow: 0 -14px 24px -14px rgba(0, 0, 0, .55); }
 
-/* ---- Assistant panel: one header, a quiet status row, one mode row, transcript grows ---- */
-.assistant-dock-content .ai-service-status {
+/* ---- Assistant panel: one header, a quiet status row, one mode row, transcript grows ---- */.assistant-dock-content .ai-service-status {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1424,11 +998,9 @@ body:has(.assistant-dock-panel.is-open) .tab-bar { display: none; }
 .assistant-dock-content .ai-chat-head strong { display: block; font-size: var(--fs-sm); line-height: 1.5; }
 .assistant-dock-content .ai-reset-button { flex: 0 0 auto; min-height: 32px; padding: var(--sp-1) var(--sp-2); font-size: var(--fs-label); }
 .assistant-dock-content .ai-messages { padding: var(--sp-3); }
-/* Short viewport (keyboard open): the composer scrolls inside itself, the transcript keeps a floor */
-.assistant-dock-content .ai-composer { max-height: min(46vh, 420px); overflow-y: auto; overscroll-behavior: contain; }
+/* Short viewport (keyboard open): the composer scrolls inside itself, the transcript keeps a floor */.assistant-dock-content .ai-composer { max-height: min(46vh, 420px); overflow-y: auto; overscroll-behavior: contain; }
 .assistant-dock-content .ai-messages { min-height: 96px; }
-/* Assistant: status is a quiet inline chip, the mode row is one aligned line */
-.assistant-dock-content .ai-service-status {
+/* Assistant: status is a quiet inline chip, the mode row is one aligned line */.assistant-dock-content .ai-service-status {
   justify-content: flex-start;
   width: fit-content;
   max-width: 100%;
@@ -1442,8 +1014,7 @@ body:has(.assistant-dock-panel.is-open) .tab-bar { display: none; }
 .assistant-dock-content .ai-mode-picker select { min-width: 0; width: 100%; height: 40px; padding-inline: var(--sp-2); }
 .assistant-dock-content .ai-chat-head { border-bottom: 1px solid var(--border-subtle); }
 
-/* Empty transcript: three quiet starters instead of a void */
-.ai-starters { display: flex; flex-wrap: wrap; gap: var(--sp-2); padding-top: var(--sp-2); }
+/* Empty transcript: three quiet starters instead of a void */.ai-starters { display: flex; flex-wrap: wrap; gap: var(--sp-2); padding-top: var(--sp-2); }
 .ai-starters button {
   min-height: 34px;
   padding: var(--sp-1) var(--sp-3);
@@ -1457,18 +1028,15 @@ body:has(.assistant-dock-panel.is-open) .tab-bar { display: none; }
   transition: color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
 }
 .ai-starters button:hover { color: var(--text); background: var(--surface-raised); }
-/* Keyboard open: the optional code-attach block steps aside so the input and send stay visible */
-@media (max-height: 560px) {
+/* Keyboard open: the optional code-attach block steps aside so the input and send stay visible */@media (max-height: 560px) {
   .assistant-dock-content .ai-code-context { display: none; }
   .assistant-dock-content .ai-composer { padding: var(--sp-2); gap: var(--sp-1); }
 }
 
-/* Assistant: one flat surface for the shell, and a head that reads as one row */
-.assistant-dock-content .ai-chat-shell { background: var(--surface); }
+/* Assistant: one flat surface for the shell, and a head that reads as one row */.assistant-dock-content .ai-chat-shell { background: var(--surface); }
 .assistant-dock-content .ai-chat-head { background: transparent; }
 
-/* Mode row: the label is a caption line above the select, both starting at the panel's content edge */
-.assistant-dock-content .ai-mode-picker {
+/* Mode row: the label is a caption line above the select, both starting at the panel's content edge */.assistant-dock-content .ai-mode-picker {
   grid-template-columns: minmax(0, 1fr);
   column-gap: 0;
   row-gap: var(--sp-1);
@@ -1478,35 +1046,207 @@ body:has(.assistant-dock-panel.is-open) .tab-bar { display: none; }
   background: none;
   box-shadow: none;
 }
-/* Panel rhythm: every block separated by one step of the scale, nothing else */
-.assistant-dock-content .ai-drawer-page > .ai-service-status { margin: 0 0 var(--sp-3); }
+/* Panel rhythm: every block separated by one step of the scale, nothing else */.assistant-dock-content .ai-drawer-page > .ai-service-status { margin: 0 0 var(--sp-3); }
 .assistant-dock-content .ai-mode-picker { margin: 0 0 var(--sp-3); }
 .assistant-dock-content .ai-chat-shell { margin-top: 0; }
 .assistant-dock-content .ai-mode-picker label { white-space: normal; }
 .assistant-dock-content .ai-mode-picker select { width: 100%; min-width: 0; }
 
-/* Dev tools: one header shape for all four cards — icon at the start, title, badge at the end, description under the title */
-.tool-title {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: "icon title badge" "icon desc desc";
+
+/* Dock-only: the panel is a fixed column so the transcript scrolls and the composer does not */
+.assistant-dock-content { overflow: hidden; padding: 0; }
+.assistant-dock-content > .ai-drawer-page { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: var(--sp-3) !important; }
+.assistant-dock-content .ai-chat-shell { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.assistant-dock-content .ai-chat-head { flex: 0 0 auto; }
+.assistant-dock-content .ai-messages { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.assistant-dock-content .ai-composer { position: static; flex: 0 0 auto; }
+.assistant-dock-content .ai-error { flex: 0 0 auto; margin: 0 0 var(--sp-2); }
+.assistant-dock-content .ai-setup-note { flex: 0 0 auto; }
+
+/* A chat input is never user-resizable, in either place */
+.ai-page .ai-composer-row textarea, .ai-page .ai-input-row textarea { resize: none; }
+/* ---- Assistant panel: a plain chat. One header, plain text bubbles, one composer ---- */.ai-page .ai-chat-shell { background: transparent; border: 0; box-shadow: none; padding: 0; }
+.ai-page .ai-chat-head {
+  display: flex;
   align-items: center;
-  column-gap: var(--sp-3);
-  row-gap: 2px;
+  gap: var(--sp-2);
+  padding: 0 0 var(--sp-2);
+  border-bottom: 1px solid var(--border-subtle);
+  background: transparent;
 }
-.tool-title > .feature-icon { grid-area: icon; }
-.tool-title > div:nth-child(2) { display: contents; }
-.tool-title h2 { grid-area: title; align-self: end; text-align: start; }
-.tool-title p { grid-area: desc; align-self: start; text-align: start; text-align-last: start; }
-.tool-title .local-badge { grid-area: badge; justify-self: end; align-self: center; margin: 0; white-space: nowrap; }
-.developer-tool-title {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  column-gap: var(--sp-3);
-  row-gap: 2px;
+.ai-page .ai-chat-head strong {
+  color: var(--text);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-black);
+  letter-spacing: .18em;
+  text-transform: uppercase;
 }
-.developer-tool-title > svg { margin-top: 2px; color: var(--text-dim); }
-.developer-tool-title > div { min-width: 0; text-align: start; }
-.developer-tool-title strong,
-.developer-tool-title small { display: block; text-align: start; text-align-last: start; }
+.ai-page .ai-head-state { display: inline-flex; align-items: center; gap: var(--sp-1); color: var(--text-dim); font-size: var(--fs-label); }
+.ai-page .ai-head-state::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+.ai-page .ai-head-state[data-state='checking']::before { background: var(--warning); }
+.ai-page .ai-head-state[data-state='offline']::before,
+.ai-page .ai-head-state[data-state='unconfigured']::before { background: var(--danger); }
+.ai-page .ai-head-retry { border: 0; padding: 0; background: none; color: var(--text-muted); font-size: var(--fs-label); text-decoration: underline; text-underline-offset: 3px; }
+.ai-page .ai-reset-button,
+.ai-page .ai-page-button,
+.ai-page .ai-summary-button,
+.ai-page .ai-head-close {
+  display: grid; place-items: center; width: 30px; height: 30px; min-height: 0; padding: 0;
+  border: 0; border-radius: var(--r-control); background: var(--surface-inset); box-shadow: none; color: var(--text-muted);
+}
+.ai-page .ai-reset-button { margin-inline-start: auto; }
+.ai-page .ai-summary-button:disabled,
+.ai-page .ai-page-button:disabled { cursor: not-allowed; opacity: .45; }
+.ai-page .ai-head-close { margin-inline-start: 0; }
+/* The transcript reads as a messenger thread: bot avatar and name on one side, the learner's
+   own bubbles on the other, every bubble hugging its text with a time inside it, a date
+   between days. Sides follow the Arabic convention WhatsApp itself uses in RTL: incoming
+   from the start edge (right), your own from the end edge (left). */.ai-page .ai-messages { display: grid; gap: var(--sp-2); align-content: end; justify-items: start; padding: var(--sp-3) var(--sp-2) var(--sp-4); min-height: 96px; }
+.ai-page .ai-day-sep {
+  justify-self: center; margin: var(--sp-1) 0 var(--sp-2); padding: 3px var(--sp-3);
+  border-radius: var(--r-pill, 999px); background: var(--surface-inset);
+  color: var(--text-dim); font-size: var(--fs-label); line-height: 1.6;
+}
+.ai-page .ai-msg { display: flex; align-items: flex-start; gap: var(--sp-2); max-width: 92%; min-width: 0; }
+.ai-page .ai-msg.user { justify-self: end; }
+.ai-page .ai-msg-avatar {
+  display: grid; place-items: center; width: 28px; height: 28px; flex: 0 0 28px;
+  margin-top: 6px; border-radius: var(--r-pill, 999px);
+  background: var(--accent-soft); color: var(--accent);
+}
+.ai-page .ai-msg-bubble {
+  min-width: 0; padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-card); border-start-start-radius: 5px;
+  background: var(--surface-raised);
+}
+.ai-page .ai-msg.user .ai-msg-bubble { background: var(--accent-soft); border-start-start-radius: var(--r-card); border-start-end-radius: 5px; }
+.ai-page .ai-msg-name {
+  display: block; margin-bottom: 2px; color: var(--accent);
+  font: 700 var(--fs-label) 'Space Grotesk', sans-serif; letter-spacing: .1em;
+}
+.ai-page .ai-msg p {
+  margin: 0; color: var(--text); font-size: var(--fs-sm); line-height: 1.85;
+  white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; max-width: 100%;
+}
+/* The bubble's own footer: the reply controls at the start, the time at the end */
+.ai-page .ai-msg-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-top: 4px; }
+.ai-page .ai-msg-actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; min-width: 0; }
+.ai-page .ai-msg-foot { flex-wrap: wrap; }
+.ai-page .ai-msg-action {
+  display: inline-flex; align-items: center; gap: 3px; padding: 2px 5px;
+  border: 0; border-radius: var(--r-control); background: transparent;
+  color: var(--text-dim); font-size: 10px; line-height: 1.6; white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+.ai-page .ai-msg-action:hover { color: var(--text); background: var(--surface-inset); }
+.ai-page .ai-msg-action:disabled { cursor: not-allowed; opacity: .45; }
+.ai-page .ai-msg-time {
+  color: var(--text-dim); font-size: 10px; line-height: 1.6;
+  text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+/* On the white bubble the dim token is too faint to read */
+:root[data-theme='light'] .ai-page .ai-msg-time { color: var(--text-muted); }
+.ai-page .ai-thinking { display: flex; align-items: center; gap: var(--sp-1); color: var(--text-dim); font-size: var(--fs-label); }
+/* Suggestions read as the bot's own lines, indented to clear the avatar */.ai-page .ai-starters {
+  display: grid; gap: var(--sp-2); justify-items: start; width: 100%;
+  padding-block-start: var(--sp-1); padding-inline-start: calc(28px + var(--sp-2)); padding-inline-end: 0;
+}
+/* The suggestions span the same width as the bot's bubbles instead of hugging their
+   text: ragged left edges made the row read as a floating block in the middle. */.ai-page .ai-starters { justify-items: stretch; }
+.ai-page .ai-starters button {
+  width: 100%; max-width: 100%; min-height: 0; padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-card); border-start-start-radius: 5px;
+  text-align: start; line-height: 1.7; overflow-wrap: anywhere;
+}
+.ai-page .ai-composer { display: grid; gap: 0; padding: var(--sp-2) 0 0; border-top: 0; background: var(--surface); box-shadow: none; position: sticky; bottom: 0; }
+.ai-page .ai-composer-row { display: flex; align-items: flex-end; gap: var(--sp-2); min-width: 0; }
+.ai-page .ai-composer-row textarea {
+  flex: 1 1 auto; min-width: 0; max-height: 132px; padding: var(--sp-2) var(--sp-3);
+  border: 0; border-radius: var(--r-card); background: var(--surface-inset); box-shadow: var(--e-inset);
+  color: var(--text); font-size: var(--fs-sm); line-height: 1.7; resize: none; overflow-y: auto;
+}
+.ai-page .ai-composer-row textarea:focus { box-shadow: var(--e-inset), 0 0 0 2px var(--accent-line); }
+.ai-page .ai-send {
+  display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 40px; padding: 0;
+  border: 0; border-radius: var(--r-pill, 999px); background: var(--accent); color: var(--on-accent);
+}
+.ai-page .ai-send:disabled { opacity: .45; }
+.ai-page .ai-composer-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3) 0; min-width: 0; }
+.ai-page .ai-mode-select {
+  max-width: 60%; padding: 2px var(--sp-1); border: 0; border-radius: var(--r-control);
+  background: transparent; color: var(--text-dim); font-size: var(--fs-label); text-overflow: ellipsis;
+}
+.ai-page .ai-composer-note { color: var(--text-dim); font-size: var(--fs-label); text-align: end; }
+
+/* The panel is a fixed column: header, a transcript that scrolls, a composer that never moves.
+   Nothing is sticky inside a scrolling area, so a long answer can never run under the composer. */.assistant-dock-content { overflow: hidden; padding: 0; }
+.assistant-dock-content > .ai-drawer-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding: var(--sp-3) !important;
+}
+.ai-page .ai-chat-shell { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.ai-page .ai-chat-head { flex: 0 0 auto; }
+.ai-page .ai-messages { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.ai-page .ai-composer { position: static; flex: 0 0 auto; }
+.ai-page .ai-error { flex: 0 0 auto; margin: 0 0 var(--sp-2); }
+.ai-page .ai-setup-note { flex: 0 0 auto; }
+
+/* The quiz sits under the thread: the Worker writes the questions, the marking happens here */
+.ai-page .ai-quiz { display: grid; gap: var(--sp-2); max-height: min(58vh, 470px); overflow-y: auto; overscroll-behavior: contain; margin-top: var(--sp-3); padding: var(--sp-3); border: 1px solid var(--border-strong); border-radius: var(--r-card); background: var(--surface-raised); }
+.ai-page .ai-quiz-head { display: flex; align-items: center; gap: var(--sp-2); }
+.ai-page .ai-quiz-head strong { color: var(--text); font-size: var(--fs-sm); }
+.ai-page .ai-quiz-head span { color: var(--text-dim); font-size: var(--fs-label); }
+.ai-page .ai-quiz-close { display: grid; place-items: center; width: 26px; height: 26px; flex: 0 0 26px; margin-inline-start: auto; border: 0; border-radius: var(--r-control); background: var(--surface-inset); color: var(--text-muted); }
+.ai-page .ai-quiz-note { display: flex; align-items: center; gap: var(--sp-1); margin: 0; color: var(--text-muted); font-size: var(--fs-xs); line-height: 1.9; }
+.ai-page .ai-quiz-body { display: grid; gap: var(--sp-2); }
+.ai-page .ai-quiz-progress { color: var(--accent); font-size: var(--fs-label); }
+.ai-page .ai-quiz-question { margin: 0; color: var(--text); font-size: var(--fs-sm); line-height: 1.9; }
+.ai-page .ai-quiz-options { display: grid; gap: 6px; }
+.ai-page .ai-quiz-option { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2); border: 1px solid var(--border-strong); border-radius: var(--r-control); background: var(--surface); color: var(--text-muted); font-size: var(--fs-xs); text-align: start; line-height: 1.8; }
+.ai-page .ai-quiz-option > span { display: grid; place-items: center; width: 22px; height: 22px; flex: 0 0 22px; border-radius: 6px; background: var(--surface-inset); color: var(--text-dim); font-size: var(--fs-label); }
+.ai-page .ai-quiz-option.chosen { border-color: var(--accent-line); background: var(--accent-soft); color: var(--text); }
+.ai-page .ai-quiz-option.chosen > span { background: var(--accent); color: var(--on-accent); }
+.ai-page .ai-quiz-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.ai-page .ai-quiz-primary { padding: var(--sp-2) var(--sp-3); border: 0; border-radius: var(--r-control); background: var(--accent); color: var(--on-accent); font-size: var(--fs-xs); font-weight: 700; }
+.ai-page .ai-quiz-primary:disabled { opacity: .45; cursor: not-allowed; }
+.ai-page .ai-quiz-secondary { padding: var(--sp-2) var(--sp-3); border: 1px solid var(--border-strong); border-radius: var(--r-control); background: var(--surface); color: var(--text-muted); font-size: var(--fs-xs); }
+.ai-page .ai-quiz-secondary:disabled { opacity: .45; cursor: not-allowed; }
+.ai-page .ai-quiz-result { display: grid; gap: var(--sp-2); }
+.ai-page .ai-quiz-result > strong { color: var(--text); font-size: var(--fs-sm); }
+.ai-page .ai-quiz-wrong { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.ai-page .ai-quiz-wrong li { display: grid; gap: 3px; padding: var(--sp-2); border: 1px solid color-mix(in srgb, var(--danger) 32%, transparent); border-radius: var(--r-control); background: var(--danger-soft); }
+.ai-page .ai-quiz-wrong b { color: var(--text); font-size: var(--fs-xs); line-height: 1.8; }
+.ai-page .ai-quiz-wrong span { color: var(--text-muted); font-size: var(--fs-label); }
+.ai-page .ai-quiz-wrong small { color: var(--text-dim); font-size: var(--fs-label); line-height: 1.8; }
+
+/* Sizing pass: the tab indicator belongs only to the four tab screens */.tab-bar[data-tab-index='-1'] .tab-indicator { display: none; }
+
+/* Long code samples wrap inside their card instead of running past the screen edge */.cyber-academy-example pre, .cyber-academy-example pre code, .cyber-lesson pre, .cyber-lab pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
+}
+
+/* The composer footer is one line: the mode picker is a small control, not a 48px field */.ai-page .ai-composer-foot { align-items: center; padding: var(--sp-2) var(--sp-3) var(--sp-1); }
+.ai-page .ai-mode-select {
+  height: 26px;
+  min-height: 0;
+  padding: 0 var(--sp-1);
+  border-radius: var(--r-pill, 999px);
+  background: var(--surface-inset);
+  font-size: var(--fs-label);
+  line-height: 1;
+}
+
+/* Learning tabs: six tools, all visible. A scroller hid three of them behind a cut edge. */.learning-suite-tabs { flex-wrap: wrap; overflow-x: visible; row-gap: 6px; }
+.learning-suite-tabs button { min-height: 34px; }
+
+/* Phone: the fixed tab bar is 64px tall and content could end underneath it.
+   Every page keeps room below its last element so nothing sits behind the nav. */
+@media (max-width: 760px) {
+  .page-wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+}

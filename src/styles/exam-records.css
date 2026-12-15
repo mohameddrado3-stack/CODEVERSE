@@ -1,0 +1,74 @@
+.exam-records {
+  display: grid;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+  padding: var(--sp-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-card);
+  background: var(--surface-raised);
+}
+.exam-records-head { display: flex; align-items: center; gap: var(--sp-2); color: var(--text-muted); }
+.exam-records-head strong { color: var(--text); font-size: var(--fs-sm); }
+.exam-records-head span { color: var(--text-dim); font-size: var(--fs-label); margin-inline-start: auto; }
+.exam-records-back {
+  display: flex; align-items: center; gap: 4px; padding: 4px 8px;
+  border: 1px solid var(--border-strong); border-radius: var(--r-control);
+  background: var(--surface-inset); color: var(--text-muted); font-size: var(--fs-label);
+}
+.exam-records-empty { margin: 0; color: var(--text-muted); font-size: var(--fs-xs); line-height: 1.9; }
+.exam-records-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.exam-record { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.exam-record-open {
+  flex: 1 1 200px; display: flex; align-items: center; gap: var(--sp-2);
+  padding: var(--sp-2); border: 1px solid var(--border-strong); border-radius: var(--r-control);
+  background: var(--surface); color: var(--text); text-align: start;
+}
+.exam-record-main { display: grid; gap: 2px; min-width: 0; }
+.exam-record-main strong { font-size: var(--fs-xs); color: var(--text); }
+.exam-record-main small { font-size: var(--fs-label); color: var(--text-dim); }
+.exam-record-score { margin-inline-start: auto; color: var(--accent); font-size: var(--fs-xs); white-space: nowrap; }
+.exam-record-flag {
+  padding: 2px 8px; border: 1px solid var(--danger); border-radius: 999px;
+  color: var(--danger); background: var(--danger-soft); font-size: var(--fs-label); white-space: nowrap;
+}
+.exam-record-delete {
+  display: inline-flex; align-items: center; gap: 4px; padding: 8px 10px;
+  border: 1px solid var(--border-strong); border-radius: var(--r-control);
+  background: var(--surface-inset); color: var(--text-muted); font-size: var(--fs-label);
+}
+.exam-record-delete:hover { color: var(--danger); border-color: var(--danger); }
+.exam-record-confirm {
+  flex: 1 1 100%; display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap;
+  padding: var(--sp-2); border: 1px solid var(--danger); border-radius: var(--r-control);
+  background: var(--danger-soft); color: var(--text); font-size: var(--fs-label);
+}
+.exam-record-danger {
+  padding: 6px 10px; border: 0; border-radius: var(--r-control);
+  background: var(--danger); color: #fff; font-size: var(--fs-label);
+}
+.exam-record-plain {
+  padding: 6px 10px; border: 1px solid var(--border-strong); border-radius: var(--r-control);
+  background: var(--surface); color: var(--text-muted); font-size: var(--fs-label);
+}
+.exam-record-summary { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; font-size: var(--fs-label); color: var(--text-dim); }
+.exam-record-summary strong { color: var(--accent); font-size: var(--fs-sm); }
+.exam-record-note { margin: 0; color: var(--text-muted); font-size: var(--fs-xs); line-height: 1.9; }
+.exam-record-questions { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.exam-record-question {
+  display: grid; gap: 6px; padding: var(--sp-2);
+  border: 1px solid var(--border-strong); border-radius: var(--r-control); background: var(--surface);
+}
+.exam-record-question-head { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-label); color: var(--text-dim); }
+.exam-record-question-head > span {
+  display: grid; place-items: center; width: 20px; height: 20px; flex: 0 0 20px;
+  border-radius: 6px; background: var(--surface-inset); color: var(--text-dim);
+}
+.exam-record-question-head b { margin-inline-start: auto; color: var(--accent); font-weight: 600; }
+.exam-record-prompt { margin: 0; color: var(--text); font-size: var(--fs-xs); line-height: 1.9; }
+.exam-record-answer { margin: 0; color: var(--text-muted); font-size: var(--fs-xs); line-height: 1.9; }
+.exam-record-feedback { margin: 0; color: var(--text-dim); font-size: var(--fs-label); line-height: 1.9; }
+.exam-record-why { margin: 0; color: var(--text-dim); font-size: var(--fs-label); line-height: 1.9; opacity: .85; }
+.exam-record-retry { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; padding: var(--sp-2); border: 1px solid var(--border-strong); border-radius: var(--r-control); background: var(--surface); }
+.exam-record-retry-button { padding: 8px 12px; border: 1px solid var(--accent-line); border-radius: var(--r-control); background: var(--accent-soft); color: var(--text); font-size: var(--fs-xs); }
+.exam-record-retry-button:disabled { opacity: .7; }
+.exam-record-retry-note { color: var(--text-muted); font-size: var(--fs-label); line-height: 1.9; }
