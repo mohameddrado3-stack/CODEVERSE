@@ -1,42 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
-  <title id="title">CODEVERSE icon</title>
-  <desc id="desc">A modern cyan and violet code symbol orbiting a bright digital planet.</desc>
+  <title id="title">CODEVERSE</title>
+  <desc id="desc">A precision geometric prism formed by three interlocking dimensional paths.</desc>
   <defs>
-    <linearGradient id="bg" x1="42" y1="24" x2="470" y2="488" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#111A3A"/>
-      <stop offset="1" stop-color="#070B1C"/>
-    </linearGradient>
-    <linearGradient id="ring" x1="110" y1="100" x2="415" y2="420" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#65F4FF"/>
-      <stop offset=".48" stop-color="#8B7CFF"/>
-      <stop offset="1" stop-color="#D75CFF"/>
-    </linearGradient>
-    <linearGradient id="planet" x1="185" y1="164" x2="338" y2="353" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#8CF4D1"/>
-      <stop offset="1" stop-color="#3ED1D8"/>
-    </linearGradient>
-    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="8" result="blur"/>
-      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
+    <linearGradient id="bg" x1="52" y1="38" x2="458" y2="476" gradientUnits="userSpaceOnUse"><stop stop-color="#172b40"/><stop offset="1" stop-color="#07101c"/></linearGradient>
+    <linearGradient id="ice" x1="126" y1="116" x2="372" y2="390" gradientUnits="userSpaceOnUse"><stop stop-color="#c8fff4"/><stop offset=".45" stop-color="#56e0ce"/><stop offset="1" stop-color="#2597ad"/></linearGradient>
+    <linearGradient id="amber" x1="150" y1="90" x2="367" y2="410" gradientUnits="userSpaceOnUse"><stop stop-color="#ffe5ac"/><stop offset="1" stop-color="#e99c4e"/></linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>
-  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
-  <circle cx="256" cy="256" r="190" fill="none" stroke="#1E2B55" stroke-width="2"/>
-  <circle cx="256" cy="256" r="154" fill="none" stroke="#172449" stroke-width="2" stroke-dasharray="3 13"/>
-  <g fill="#B8C5FF">
-    <circle cx="126" cy="157" r="4"/><circle cx="397" cy="168" r="4"/>
-    <circle cx="106" cy="326" r="3"/><circle cx="401" cy="354" r="3"/>
-  </g>
-  <g fill="none" stroke="url(#ring)" stroke-width="27" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
-    <path d="m202 176-78 80 78 80"/>
-    <path d="m310 176 78 80-78 80"/>
-  </g>
-  <ellipse cx="256" cy="256" rx="154" ry="65" fill="none" stroke="url(#ring)" stroke-width="12" transform="rotate(-28 256 256)" opacity=".9"/>
-  <circle cx="256" cy="256" r="78" fill="#0C1830" stroke="#263A6B" stroke-width="5"/>
-  <circle cx="256" cy="256" r="59" fill="url(#planet)"/>
-  <path d="M214 239c22-18 54-22 84-8M211 270c28 17 58 18 91 2" fill="none" stroke="#0D4161" stroke-width="9" stroke-linecap="round" opacity=".75"/>
-  <path d="m241 252 17-17v42l17-17" fill="none" stroke="#F1FFFC" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="256" cy="256" r="9" fill="#FFFFFF" filter="url(#glow)"/>
-  <circle cx="256" cy="103" r="9" fill="#65F4FF" filter="url(#glow)"/>
-  <circle cx="405" cy="256" r="8" fill="#D75CFF" filter="url(#glow)"/>
+  <rect width="512" height="512" rx="118" fill="url(#bg)"/>
+  <path d="M256 52 430 152v208L256 460 82 360V152z" fill="none" stroke="#6b91a7" stroke-opacity=".23" stroke-width="3"/>
+  <path d="m256 108 126 73v150l-126 73-126-73V181z" fill="#0e2132" stroke="#41657b" stroke-width="5"/>
+  <path d="m256 108 126 73-126 73-126-73z" fill="#25495b" stroke="#72cfc5" stroke-opacity=".5" stroke-width="3"/>
+  <path d="m130 181 126 73v150l-126-73z" fill="#102d3e" stroke="#56e0ce" stroke-width="4"/>
+  <path d="m382 181-126 73v150l126-73z" fill="#16384a" stroke="#56e0ce" stroke-width="4"/>
+  <path d="M256 108v146m0 0 126-73m-126 73-126-73m126 73v150" fill="none" stroke="url(#ice)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+  <path d="m256 165 54 31v62l-54 31-54-31v-62z" fill="#0a1725" stroke="url(#amber)" stroke-width="7"/>
+  <path d="m229 218 27-16 27 16v31l-27 16-27-16z" fill="none" stroke="#e9fff9" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="256" cy="108" r="10" fill="#ffe0a1"/><circle cx="130" cy="181" r="8" fill="#7af2dc"/><circle cx="382" cy="181" r="8" fill="#7af2dc"/><circle cx="256" cy="404" r="9" fill="#7af2dc"/>
 </svg>

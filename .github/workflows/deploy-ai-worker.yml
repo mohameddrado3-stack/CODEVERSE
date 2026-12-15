@@ -1,0 +1,115 @@
+name: Verify CODEVERSE AI Worker
+
+on:
+  push:
+    branches: [agent/codeverse-reliability-fixes]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-deploy:
+    name: Verify CODEVERSE AI Worker
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: workers/ai-proxy
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Worker tooling
+        run: npm install
+
+      - name: Typecheck Worker
+        run: npm run typecheck
+
+      - name: Test Worker request handling
+        run: npm test
+
+      - name: Package Worker
+        run: npm run build
+
+      - name: Build uploadable Worker bundle
+        run: npx wrangler deploy --dry-run --outdir dist --config wrangler.toml
+
+      - name: Upload compiled Worker bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeverse-ai-worker-bundle
+          path: workers/ai-proxy/dist/
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Smoke test deployed CODEVERSE Worker
+        working-directory: .
+        run: |
+          node --input-type=module <<'NODE'
+          const endpoint = 'https://codeverse-ai-proxy.mohameddrado3.workers.dev'
+          const origin = 'https://localhost'
+          const request = (path, init = {}) => fetch(endpoint + path, {
+            ...init,
+            headers: { Origin: origin, ...(init.headers || {}) },
+          })
+
+          const health = await request('/health')
+          if (!health.ok || (await health.json()).ok !== true) {
+            throw new Error('Live Worker health check failed: HTTP ' + health.status)
+          }
+
+          const exam = await request('/exam', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              count: 10,
+              lessons: [{
+                id: '1-1',
+                title: 'تطور تكنولوجيا المعلومات والتحول الاجتماعي',
+                content: 'تطورت تكنولوجيا المعلومات من الحواسيب الإلكترونية الكبيرة في الأربعينيات والستينيات إلى الحواسيب الشخصية في السبعينيات والثمانينيات، ثم انتشار الإنترنت التجاري في التسعينيات، فالهواتف الذكية في العقد الأول من الألفية، ثم الحوسبة السحابية وتحليل البيانات الضخمة. يصف قانون مور اتجاهًا تاريخيًا لتضاعف عدد الترانزستورات تقريبًا كل عامين، لكنه ليس قانونًا فيزيائيًا ثابتًا. تشمل التحولات الاجتماعية التجارة الإلكترونية والعمل عن بعد والتعلم عبر الإنترنت والدفع غير النقدي. وتعالج الحوسبة الطرفية البيانات قرب مصدرها لتقليل زمن الاستجابة، بينما يضيف الواقع المعزز عناصر رقمية للعالم الحقيقي ويضع الواقع الافتراضي المستخدم في بيئة رقمية.'
+              }]
+            }),
+          })
+          const examBody = await exam.json()
+          if (!exam.ok) throw new Error('Live cumulative exam failed: HTTP ' + exam.status + ' ' + JSON.stringify(examBody))
+          const questions = examBody.exam?.questions
+          if (!Array.isArray(questions) || questions.length !== 10) {
+            throw new Error('Live cumulative exam returned an incorrect question count.')
+          }
+          const mcq = questions.filter(question => question.type === 'mcq')
+          const essay = questions.filter(question => question.type === 'essay')
+          if (mcq.length !== 5 || essay.length !== 5) {
+            throw new Error('Live cumulative exam did not return an exact 5/5 MCQ/essay split.')
+          }
+          for (const question of mcq) {
+            if (!Array.isArray(question.options) || question.options.length !== 4 ||
+                !Number.isInteger(question.answerIndex) || !question.explanation) {
+              throw new Error('Live cumulative exam returned an invalid MCQ.')
+            }
+          }
+          for (const question of essay) {
+            if (!Number.isInteger(question.marks) ||
+                !Array.isArray(question.rubric) ||
+                question.rubric.reduce((sum, item) => sum + item.marks, 0) !== question.marks) {
+              throw new Error('Live cumulative exam returned an invalid essay rubric.')
+            }
+          }
+
+          const outOfScope = await request('/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ messages: [{ role: 'user', content: 'Tell me a joke.' }] }),
+          })
+          const chatBody = await outOfScope.json()
+          if (!outOfScope.ok || !String(chatBody.response || '').includes('CODEVERSE')) {
+            throw new Error('Live assistant scope guard failed: HTTP ' + outOfScope.status)
+          }
+
+          console.log('Live Worker health: PASS')
+          console.log('Live cumulative exam: PASS (10 questions, 5 MCQ + 5 essay)')
+          console.log('Live assistant scope guard: PASS')
+          NODE
