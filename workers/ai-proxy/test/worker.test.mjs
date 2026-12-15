@@ -400,8 +400,8 @@ test('generates a validated cumulative exam with an exact 50/50 split using two 
   assert.equal(payload.exam.questions.filter(question => question.type === 'mcq').length, 5)
   assert.equal(payload.exam.questions.filter(question => question.type === 'essay').length, 5)
   assert.equal(calls.ai.length, 2)
-  assert.equal(calls.ai[0].input.max_tokens, 2500)
-  assert.equal(calls.ai[1].input.max_tokens, 3000)
+  assert.equal(calls.ai[0].input.max_completion_tokens, 2500)
+  assert.equal(calls.ai[1].input.max_completion_tokens, 3000)
   assert.match(calls.ai[0].input.messages[1].content, /multiple-choice/)
   assert.match(calls.ai[1].input.messages[1].content, /essay/)
   assert.equal(payload.exam.questions.filter(question => question.type === 'essay').every(question =>
@@ -417,8 +417,8 @@ test('generates a 20-question exam using two 10-question batches', async () => {
   assert.equal(payload.exam.questions.filter(question => question.type === 'mcq').length, 10)
   assert.equal(payload.exam.questions.filter(question => question.type === 'essay').length, 10)
   assert.equal(calls.ai.length, 2)
-  assert.equal(calls.ai[0].input.max_tokens, 4200)
-  assert.equal(calls.ai[1].input.max_tokens, 4800)
+  assert.equal(calls.ai[0].input.max_completion_tokens, 4200)
+  assert.equal(calls.ai[1].input.max_completion_tokens, 4800)
 })
 
 test('generates one half per request when the app asks for a single batch type', async () => {
@@ -431,6 +431,27 @@ test('generates one half per request when the app asks for a single batch type',
   assert.equal(payload.exam.questions.every(question => question.type === 'mcq'), true)
   assert.equal(calls.ai.length, 1)
   assert.match(calls.ai[0].input.messages[1].content, /multiple-choice/)
+})
+
+test('honours a smaller batch size and uses the chat generation profile', async () => {
+  const { env, calls } = makeEnv({ aiResultsByType: { mcq: [makeExamBatchResult('mcq', 2)] } })
+  const body = { ...makeExamBody(10), type: 'mcq', batch: 2 }
+  const response = await worker.fetch(makeRequest('/exam', { body: JSON.stringify(body) }), env)
+  assert.equal(response.status, 200)
+  const payload = await response.json()
+  assert.equal(payload.exam.questions.length, 2)
+  assert.match(calls.ai[0].input.messages[1].content, /Write exactly 2 /)
+  assert.equal(calls.ai[0].input.chat_template_kwargs.enable_thinking, false)
+  assert.equal(calls.ai[0].input.max_completion_tokens, 1200)
+  assert.equal(calls.ai[0].input.max_tokens, undefined)
+})
+
+test('rejects a batch size larger than half the exam', async () => {
+  const { env, calls } = makeEnv()
+  const body = { ...makeExamBody(10), type: 'mcq', batch: 6 }
+  const response = await worker.fetch(makeRequest('/exam', { body: JSON.stringify(body) }), env)
+  assert.equal(response.status, 400)
+  assert.equal(calls.ai.length, 0)
 })
 
 test('rejects an unknown exam batch type', async () => {

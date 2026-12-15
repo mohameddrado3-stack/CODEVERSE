@@ -257,8 +257,14 @@ const createExamBatch = async (
           { role: 'system', content: BASE_SYSTEM_PROMPT + ' You are a rigorous Egyptian Baccalaureate assessment writer. Follow the requested JSON schema exactly and do not reveal internal reasoning.' },
           { role: 'user', content: prompt + (attempt > 1 ? '\n\nThe previous draft failed validation: ' + previousError + '. Regenerate the entire batch and correct every issue.' : '') },
         ],
-        max_tokens: type === 'mcq' ? (count === 10 ? 4200 : 2500) : (count === 5 ? 3000 : 4800),
+        // The chat route answers in about fifteen seconds with these settings; the
+        // exam route used to run without them, so the same model spent its budget
+        // on reasoning, returned truncated JSON, failed validation, and retried.
+        max_completion_tokens: type === 'mcq'
+          ? (count <= 2 ? 1200 : count <= 5 ? 2500 : 4200)
+          : (count <= 2 ? 1400 : count <= 5 ? 3000 : 4800),
         temperature: 0.12,
+        chat_template_kwargs: { enable_thinking: false },
       })
       const raw = getModelResponse(result)
       if (!raw.trim() || raw.length > 40000) {
@@ -473,6 +479,13 @@ export default {
     if (requestedType !== undefined && requestedType !== 'mcq' && requestedType !== 'essay') {
       return json({ error: 'Exam batch type must be mcq or essay.' }, 400, origin)
     }
+    const half = count / 2
+    const requestedBatch = body.batch
+    if (requestedBatch !== undefined &&
+      (!Number.isInteger(requestedBatch) || (requestedBatch as number) < 1 || (requestedBatch as number) > half)) {
+      return json({ error: 'Exam batch size must be a whole number between 1 and ' + half + '.' }, 400, origin)
+    }
+    const batchSize = requestedBatch === undefined ? half : requestedBatch as number
     if (!Array.isArray(body.lessons) || body.lessons.length < 1 || body.lessons.length > 14) {
       return json({ error: 'Select between 1 and 14 lessons.' }, 400, origin)
     }
@@ -498,13 +511,12 @@ export default {
     }
 
     const lessonMaterial = lessons.map(lesson => 'LESSON ' + lesson.id + ': ' + lesson.title + '\n' + lesson.content).join('\n\n---\n\n')
-    const half = count / 2
 
-    // One half per request: a single batch finishes well inside the app's two
-    // minute abort, where generating both halves in one request did not.
+    // A few questions per request, so every model call stays short and has a much
+    // better chance of returning valid JSON on the first attempt.
     if (requestedType === 'mcq' || requestedType === 'essay') {
       try {
-        const batch = await createExamBatch(env, requestedType, half, lessons, lessonMaterial)
+        const batch = await createExamBatch(env, requestedType, batchSize, lessons, lessonMaterial)
         if (!batch) {
           const failedPart = requestedType === 'mcq' ? 'الاختيار من متعدد' : 'الأسئلة المقالية'
           return json({ error: 'تعذر إكمال ' + failedPart + ' بعد محاولات التحقق. لم يتم اعتماد امتحان ناقص؛ أعد المحاولة أو قلّل عدد الدروس.' }, 502, origin)

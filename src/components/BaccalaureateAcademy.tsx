@@ -116,7 +116,6 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
   const [submitted, setSubmitted] = useState(() => draft?.submitted ?? false)
   const [restored] = useState(() => !!draft?.exam)
   const [busy, setBusy] = useState(false)
-  const [stage, setStage] = useState<'mcq' | 'essay' | null>(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -143,14 +142,14 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
     resetExam()
   }
 
-  const requestBatch = async (type: 'mcq' | 'essay', lessonPayload: Array<{ id: string; title: string; content: string }>): Promise<ExamQuestion[]> => {
+  const requestQuestions = async (type: 'mcq' | 'essay', lessonPayload: Array<{ id: string; title: string; content: string }>, batch: number): Promise<ExamQuestion[]> => {
     const controller = new AbortController()
     const timeout = window.setTimeout(() => controller.abort(), 120000)
     try {
       const response = await fetch(proxyUrl + '/exam', {
         method: 'POST',
         headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lessons: lessonPayload, count, type }),
+        body: JSON.stringify({ lessons: lessonPayload, count, type, batch }),
         cache: 'no-store',
         signal: controller.signal,
       })
@@ -174,6 +173,37 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
     }
   }
 
+  // Two questions per model call, several calls in flight: every call is short
+  // enough to come back well inside the abort window, and a call that returns
+  // nothing usable no longer wastes the whole exam.
+  const collectQuestions = async (type: 'mcq' | 'essay', lessonPayload: Array<{ id: string; title: string; content: string }>): Promise<ExamQuestion[]> => {
+    const need = count / 2
+    const size = Math.min(2, need)
+    const collected: ExamQuestion[] = []
+    const seen = new Set<string>()
+    let firstError: unknown = null
+    for (let round = 0; round < 3 && collected.length < need; round += 1) {
+      const missing = need - collected.length
+      const plan: number[] = []
+      for (let left = missing; left > 0; left -= size) plan.push(Math.min(size, left))
+      const settled = await Promise.allSettled(plan.map(batch => requestQuestions(type, lessonPayload, batch)))
+      for (const result of settled) {
+        if (result.status === 'rejected') { firstError ??= result.reason; continue }
+        for (const question of result.value) {
+          const key = question.prompt.trim().toLocaleLowerCase('ar')
+          if (seen.has(key)) continue
+          seen.add(key)
+          collected.push(question)
+        }
+      }
+    }
+    if (collected.length < need) {
+      if (firstError instanceof Error) throw firstError
+      throw new Error('تعذر إكمال ' + (type === 'mcq' ? 'الاختيار من متعدد' : 'الأسئلة المقالية') + ' بعد عدة محاولات. أعد المحاولة.')
+    }
+    return collected.slice(0, need)
+  }
+
   const createExam = async () => {
     if (busy) return
     if (!selected.length) { setError('اختر درسًا واحدًا على الأقل.'); return }
@@ -192,10 +222,10 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
     try {
       // One half per request. The Worker finishes a single batch well inside the
       // two minute abort window, where both halves in one request did not.
-      setStage('mcq')
-      const mcq = await requestBatch('mcq', lessonPayload)
-      setStage('essay')
-      const essay = await requestBatch('essay', lessonPayload)
+      const [mcq, essay] = await Promise.all([
+        collectQuestions('mcq', lessonPayload),
+        collectQuestions('essay', lessonPayload),
+      ])
       const questions: ExamQuestion[] = []
       for (let index = 0; index < Math.max(mcq.length, essay.length); index += 1) {
         if (mcq[index]) questions.push(mcq[index])
@@ -205,7 +235,6 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'حدث خطأ أثناء إنشاء الامتحان.')
     } finally {
-      setStage(null)
       setBusy(false)
     }
   }
@@ -270,7 +299,7 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
       <div className="bac-exam-controls"><label>عدد الأسئلة <select value={count} onChange={event => { setCount(Number(event.target.value)); resetExam() }}><option value={10}>10 أسئلة (5 اختيار + 5 مقالي)</option><option value={20}>20 سؤالًا (10 اختيار + 10 مقالي)</option></select></label><span>العدد زوجي حتى يكون التقسيم نصفًا بنصف بدقة.</span></div>
       <div className="bac-select-all"><strong>اختر الدروس الداخلة في الامتحان</strong><div><button type="button" className="bac-inline-button" onClick={() => { setSelected(lessons.map(item => item.id)); resetExam() }}>اختيار الكل</button><button type="button" className="bac-inline-button" onClick={() => { setSelected([]); resetExam() }}>إلغاء الكل</button></div></div>
       {schoolChapters.map(chapter => <div className="bac-exam-chapter" key={chapter.id}><h3>الفصل {chapter.id}: {chapter.title}</h3><div className="bac-exam-lessons">{lessons.filter(item => item.chapter === chapter.id).map(item => <label key={item.id} className={selected.includes(item.id) ? 'selected' : ''}><input type="checkbox" checked={selected.includes(item.id)} onChange={() => toggleSelected(item.id)}/><span><b>{item.id}</b>{item.title}</span></label>)}</div></div>)}
-      <div className="bac-generate-row"><span>{selected.length} درس محدد · {count / 2} اختيار + {count / 2} مقالي</span><button type="button" className="primary-button" onClick={() => void createExam()} disabled={busy || !selected.length}>{busy ? <><LoaderCircle size={17} className="bac-spin"/> {stage === 'essay' ? 'جارٍ إعداد الأسئلة المقالية...' : 'جارٍ إعداد الاختيار من متعدد...'}</> : <><Sparkles size={17}/> إنشاء الامتحان</>}</button></div>
+      <div className="bac-generate-row"><span>{selected.length} درس محدد · {count / 2} اختيار + {count / 2} مقالي</span><button type="button" className="primary-button" onClick={() => void createExam()} disabled={busy || !selected.length}>{busy ? <><LoaderCircle size={17} className="bac-spin"/> جارٍ إعداد الأسئلة...</> : <><Sparkles size={17}/> إنشاء الامتحان</>}</button></div>
       {error && <div className="bac-exam-error" role="alert"><CircleAlert size={17}/>{error}</div>}
       {restored && exam && !submitted && <p className="bac-exam-restored">تم استعادة الامتحان وإجاباتك من الجلسة السابقة.</p>}
       {exam && <section className="bac-generated-exam"><div className="bac-generated-heading"><div><span className="section-kicker">GENERATED EXAM</span><h2>{exam.title}</h2><p>{mcqTotal} اختيار من متعدد · {essayTotal} مقالي · {selected.length} درس</p></div><button type="button" className="bac-inline-button" onClick={resetExam}><RefreshCw size={15}/> امتحان جديد</button></div>
