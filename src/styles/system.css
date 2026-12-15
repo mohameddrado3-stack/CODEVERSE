@@ -1370,3 +1370,48 @@ body:has(.assistant-dock-panel.is-open) .tab-bar { display: none; }
 .assistant-dock-content .ai-chat-shell { display: block; overflow: visible; }
 .assistant-dock-content .ai-messages { max-height: none; overflow: visible; }
 .assistant-dock-content .ai-composer { position: sticky; bottom: 0; z-index: 2; background: var(--surface-sunken); border-top: 0; box-shadow: 0 -14px 24px -14px rgba(0, 0, 0, .55); }
+
+/* ---- Assistant panel: one header, a quiet status row, one mode row, transcript grows ---- */
+.assistant-dock-content .ai-service-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--surface-inset);
+  box-shadow: var(--e-inset);
+  font-size: var(--fs-label);
+  color: var(--text-muted);
+}
+.assistant-dock-content .ai-service-indicator { display: flex; align-items: center; gap: var(--sp-1); min-width: 0; }
+.assistant-dock-content .ai-service-indicator span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.assistant-dock-content .ai-health-retry {
+  flex: 0 0 auto;
+  min-height: 30px;
+  padding: var(--sp-1) var(--sp-2);
+  border: 0;
+  border-radius: var(--r-pill, 999px);
+  background: var(--surface-raised);
+  box-shadow: var(--e-inset);
+  color: var(--text-muted);
+  font-size: var(--fs-label);
+}
+.assistant-dock-content .ai-mode-picker {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.assistant-dock-content .ai-mode-picker label { white-space: nowrap; margin: 0; }
+.assistant-dock-content .ai-mode-picker select { min-height: 40px; border: 0; border-radius: var(--r-control); background: var(--surface-raised); box-shadow: var(--e-inset); font-size: var(--fs-xs); }
+.assistant-dock-content .ai-chat-head { gap: var(--sp-2); padding: var(--sp-3); }
+.assistant-dock-content .ai-chat-head > div:nth-child(2) { flex: 1 1 auto; min-width: 0; }
+.assistant-dock-content .ai-chat-head strong { display: block; font-size: var(--fs-sm); line-height: 1.5; }
+.assistant-dock-content .ai-reset-button { flex: 0 0 auto; min-height: 32px; padding: var(--sp-1) var(--sp-2); font-size: var(--fs-label); }
+.assistant-dock-content .ai-messages { padding: var(--sp-3); }
