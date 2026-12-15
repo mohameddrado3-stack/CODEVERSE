@@ -1321,3 +1321,16 @@ button,
 .lesson-code, .snippet-card pre, .code-area, .code-output, .build-console,
 .debugger-code, .network-map, .studio-console, .studio-output { max-width: 100%; }
 .book-page-canvas canvas { background: #fff; }
+
+
+/* Assistant panel owns the screen while it is open: no tab bar under it */
+body:has(.assistant-dock-panel.is-open) .tab-bar { display: none; }
+
+/* Progress dashboard: numbers on the field, bars in the accent */
+.knowledge-stats article { border: 0; border-radius: var(--r-card); background: var(--surface-inset); box-shadow: var(--e-inset); }
+.dashboard-chart { border: 0; border-radius: var(--r-card); background: var(--surface-inset); box-shadow: var(--e-inset); }
+.dashboard-bars > div > span { border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 40%, transparent)); }
+.dashboard-recommendation { border: 0; border-radius: var(--r-card); background: var(--accent-soft); box-shadow: var(--e-inset); }
+
+/* Assistant: the composer stays put while the transcript scrolls */
+.assistant-dock-panel .ai-composer { position: sticky; bottom: 0; z-index: 2; border-top: 0; background: var(--surface-sunken); }
