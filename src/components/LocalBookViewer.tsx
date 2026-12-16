@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { resolveBookStartPage } from '../data/book-link'
 import { Bookmark, BookmarkCheck, BookOpen, ChevronLeft, ChevronRight, ListChecks, LoaderCircle, Search, X } from 'lucide-react'
 
 type Props = { onClose?: () => void; startPage?: number }
@@ -48,10 +49,7 @@ export default function LocalBookViewer({ onClose, startPage }: Props) {
   const [pages, setPages] = useState<BookPage[]>([])
   // A page that was asked for wins over the remembered one. Search results and the
   // resume card name a page, and opening a different one made them lie.
-  const [page, setPage] = useState(() => {
-    if (typeof startPage === 'number' && Number.isInteger(startPage) && startPage > 0) return startPage
-    return readNumber(LAST_PAGE_KEY) ?? 5
-  })
+  const [page, setPage] = useState(() => resolveBookStartPage(startPage, readNumber(LAST_PAGE_KEY)))
   const [pageDraft, setPageDraft] = useState(String(page))
   const readerRef = useRef<HTMLElement>(null)
   const [zoom, setZoom] = useState(1)

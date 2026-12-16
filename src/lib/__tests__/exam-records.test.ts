@@ -1,0 +1,65 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { addExamRecord, deleteExamRecord, readExamRecords, updateExamRecord, type ExamRecord } from '../examRecords'
+
+class MemoryStorage {
+  private data = new Map<string, string>()
+  getItem(key: string) { return this.data.has(key) ? this.data.get(key)! : null }
+  setItem(key: string, value: string) { this.data.set(key, value) }
+  removeItem(key: string) { this.data.delete(key) }
+  clear() { this.data.clear() }
+}
+
+const record = (overrides: Partial<ExamRecord> = {}): ExamRecord => ({
+  id: 'exam-1',
+  title: 'امتحان',
+  completedAt: 1000,
+  score: 3,
+  total: 5,
+  incomplete: false,
+  ungraded: true,
+  lessonText: 'نص الدرس',
+  questions: [
+    { id: 'q1', type: 'mcq', prompt: 'سؤال', answer: 'أ', marks: 1, maxMarks: 1, feedback: 'صح', why: '', graded: true },
+    { id: 'q2', type: 'essay', prompt: 'مقالي', answer: 'إجابة', marks: 0, maxMarks: 4, feedback: '', why: '', graded: false },
+  ],
+  ...overrides,
+})
+
+describe('exam records', () => {
+  beforeEach(() => { globalThis.localStorage = new MemoryStorage() as unknown as Storage })
+
+  it('keeps a paper whose essays were never marked, so grading can fail without losing it', () => {
+    addExamRecord(record())
+    const stored = readExamRecords()
+    expect(stored).toHaveLength(1)
+    expect(stored[0].ungraded).toBe(true)
+    expect(stored[0].questions[1].graded).toBe(false)
+    expect(stored[0].lessonText).toBe('نص الدرس')
+  })
+
+  it('re-grading updates the paper in place instead of making a second one', () => {
+    addExamRecord(record())
+    updateExamRecord(record({ ungraded: false, score: 6, total: 9 }))
+    const stored = readExamRecords()
+    expect(stored).toHaveLength(1)
+    expect(stored[0].ungraded).toBe(false)
+    expect(stored[0].score).toBe(6)
+  })
+
+  it('returns no records rather than throwing when the store is corrupt', () => {
+    localStorage.setItem('codeverse-exam-records-v1', '{not json')
+    expect(readExamRecords()).toEqual([])
+  })
+
+  it('drops a record that does not match the shape instead of rendering it', () => {
+    localStorage.setItem('codeverse-exam-records-v1', JSON.stringify([{ id: 'x' }, record()]))
+    expect(readExamRecords()).toHaveLength(1)
+  })
+
+  it('deletes one paper and keeps the rest', () => {
+    addExamRecord(record())
+    addExamRecord(record({ id: 'exam-2', completedAt: 2000 }))
+    expect(deleteExamRecord('exam-1')).toHaveLength(1)
+    expect(readExamRecords()[0].id).toBe('exam-2')
+  })
+})

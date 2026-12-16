@@ -12,6 +12,15 @@ const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩'
 
 export const toLatinDigits = (value: string) => value.replace(/[٠-٩]/g, digit => String(ARABIC_DIGITS.indexOf(digit)))
 
+// A page that was asked for (a search hit, a citation, the resume card) wins over the
+// remembered one, and neither may name a page past the end of the book.
+export function resolveBookStartPage(requested: number | undefined, remembered: number | null): number {
+  const clamp = (value: number) => Math.min(MAX_PAGE, Math.max(1, Math.round(value)))
+  if (typeof requested === 'number' && Number.isInteger(requested) && requested > 0) return clamp(requested)
+  if (typeof remembered === 'number' && Number.isInteger(remembered) && remembered > 0) return clamp(remembered)
+  return 5
+}
+
 export function openBookAt(page: number): void {
   if (!Number.isFinite(page)) return
   const safe = Math.min(MAX_PAGE, Math.max(1, Math.round(page)))

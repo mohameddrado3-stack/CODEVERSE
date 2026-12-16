@@ -2,6 +2,7 @@ import '../styles/study-tools.css'
 import { useEffect, useState } from 'react'
 import { CircleAlert, RotateCcw, Trash2 } from 'lucide-react'
 import type { MistakeEntry } from '../data/mistakes-store'
+import { describeMistakeSource } from '../lib/mistake-source'
 
 type Props = {
   entries: MistakeEntry[]
@@ -45,15 +46,9 @@ export default function MistakesList({ entries, onRetry, onClear }: Props) {
     return () => { active = false }
   }, [])
 
-  const describe = (entry: MistakeEntry): string => {
-    const named = ready ? courseNames?.get(entry.courseId) : undefined
-    const matched = ready ? questionSources?.get(entry.question.trim()) : undefined
-    const course = named ?? matched?.course ?? (entry.courseId === 'all' ? 'اختبار شامل' : entry.courseId)
-    // The wording match is only allowed to name a lesson inside the course the
-    // question actually came from; otherwise it names a lesson he never studied.
-    const lesson = matched && matched.course === course ? matched.lesson : undefined
-    return lesson ? course + ' · ' + lesson : course
-  }
+  const describe = (entry: MistakeEntry): string => (ready && courseNames && questionSources
+    ? describeMistakeSource(entry.courseId, entry.question, courseNames, questionSources)
+    : entry.courseId === 'all' ? 'اختبار شامل' : entry.courseId)
 
   return <section className="mistakes-panel" aria-labelledby="mistakes-title">
     <div className="mistakes-head">
