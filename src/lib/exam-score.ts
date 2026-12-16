@@ -15,9 +15,13 @@ export const recordHasSelfMark = (record: ExamRecord): boolean =>
   record.questions.some(question => question.selfMarked === true)
 
 export function describeRecordScore(record: ExamRecord): string {
+  const single = record.score + ' من ' + record.total
   const essayMax = essayMaximum(record)
+  if (!essayMax) return single
+  // Once an essay carries a real mark, the score already includes it, so calling it
+  // "اختيار" would claim the paper is worth less than it is.
+  if (record.questions.some(question => question.type === 'essay' && question.graded)) return single
   const selfTotal = selfMarkedTotal(record)
-  if (!essayMax) return record.score + ' من ' + record.total
-  const base = record.score + ' من ' + record.total + ' اختيار'
+  const base = single + ' اختيار'
   return selfTotal > 0 ? base + ' + ' + selfTotal + ' من ' + essayMax + ' مقالي' : base
 }

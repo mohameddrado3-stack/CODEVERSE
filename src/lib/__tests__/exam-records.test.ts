@@ -114,6 +114,17 @@ describe('describeRecordScore', () => {
     expect(describeRecordScore(record())).toBe('3 من 5 اختيار')
   })
 
+  it('writes one figure once the essays carry real marks, because the score includes them', () => {
+    const graded = record({
+      score: 7, total: 10,
+      questions: [
+        record().questions[0],
+        { ...record().questions[1], graded: true, marks: 6, feedback: 'تصحيح', maxMarks: 6 },
+      ],
+    })
+    expect(describeRecordScore(graded)).toBe('7 من 10')
+  })
+
   it('adds the self-marked half once he has marked it himself', () => {
     const selfMarked = record({
       questions: [

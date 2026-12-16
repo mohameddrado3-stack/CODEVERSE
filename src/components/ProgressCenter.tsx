@@ -1,7 +1,7 @@
 import '../styles/progress.css'
 import { Award, Flame, Gauge, GraduationCap, Trophy } from 'lucide-react'
 import { bestAccuracyPercentage } from '../lib/exam-accuracy'
-import { readExamProgress } from '../lib/exam-progress'
+import type { ExamProgress } from '../lib/exam-progress'
 
 export type ExamAttempt = {
   id: string
@@ -16,6 +16,9 @@ type ProgressCenterProps = {
   completedLessons: number
   examHistory: ExamAttempt[]
   activityDays: string[]
+  // Computed once by the app so the home tiles and this panel cannot disagree about
+  // how many papers are finished.
+  progress: ExamProgress
 }
 
 const getCairoToday = () => {
@@ -34,7 +37,7 @@ const shiftDay = (key: string, amount: number) => {
   return new Date(Date.UTC(year, month - 1, day + amount)).toISOString().slice(0, 10)
 }
 
-export default function ProgressCenter({ completedLessons, examHistory, activityDays }: ProgressCenterProps) {
+export default function ProgressCenter({ completedLessons, examHistory, activityDays, progress }: ProgressCenterProps) {
   const today = getCairoToday()
   const activeDays = new Set(activityDays)
   let cursor = activeDays.has(today) ? today : shiftDay(today, -1)
@@ -47,7 +50,6 @@ export default function ProgressCenter({ completedLessons, examHistory, activity
   // XP comes from what is actually marked: the multiple-choice half as it stands, plus
   // the essay half when it was graded or self-marked (a self-mark at half weight). A
   // paper that is still half unmarked earns for the half it has.
-  const progress = readExamProgress(examHistory)
   const xp = completedLessons * 40 + Math.round(progress.examPoints * 5)
   const level = Math.floor(xp / 300) + 1
   const levelXp = xp % 300

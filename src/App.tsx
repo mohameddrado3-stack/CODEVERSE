@@ -6,6 +6,7 @@ import type { AssessmentQuestion } from './data/assessment-bank'
 import { readLocalProfile, writeLocalProfile, type LocalProfile } from './data/local-profile'
 import { CURRICULUM_STATS, loadCourseDirectory } from './data/course-directory'
 import { readOfflineLearningPayload } from './data/offline-learning-store'
+import { readExamProgress } from './lib/exam-progress'
 const CodeStudio = lazy(() => import('./components/CodeStudio'))
 const BaccalaureateAcademy = lazy(() => import('./components/BaccalaureateAcademy'))
 const LearningSuite = lazy(() => import('./components/LearningSuite'))
@@ -326,6 +327,9 @@ function App() {
     }
   }, [completedLessons])
 
+  // The finished-paper count is computed once here and handed to both the home tile
+  // and the progress panel, so the two can never show different numbers.
+  const examProgress = readExamProgress(examHistory)
   const activeTitle = navigation.find((item) => item.id === activePage)?.title ?? 'الرئيسية'
   const selectedCourse = languageCourses.find((course) => course.id === selectedTrack)
   const lesson = selectedCourse?.lessons.find((item) => item.id === activeLessonId) ?? selectedCourse?.lessons[0]
@@ -753,11 +757,11 @@ function App() {
                 </article>
                 <article className="stat-card">
                   <span className="stat-icon orange"><Trophy size={18} /></span>
-                  <div><strong>{examHistory.length}</strong><span>اختبار مكتمل</span></div>
+                  <div><strong>{examProgress.finishedPapers}</strong><span>اختبار مكتمل</span></div>
                   <small>سجل محفوظ</small>
                 </article>
               </section>
-              <Suspense fallback={<RouteLoading />}><ProgressCenter completedLessons={completedLessons.length} examHistory={examHistory} activityDays={activityDays} /></Suspense>
+              <Suspense fallback={<RouteLoading />}><ProgressCenter completedLessons={completedLessons.length} examHistory={examHistory} activityDays={activityDays} progress={examProgress} /></Suspense>
 
               <section className="welcome-row">
                 <div><span className="section-kicker">اكتشف إمكانياتك</span><h2>كل أدواتك في مكان واحد<span>.</span></h2><p>اختار نقطة البداية، والباقي هيتبني خطوة بخطوة.</p></div>
