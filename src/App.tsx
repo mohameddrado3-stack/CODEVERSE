@@ -6,7 +6,9 @@ import { isWebViewTooOld } from './lib/webview-check'
 import { readExamWindow, selectExamQuestions, writeExamWindow } from './lib/exam-selection'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
-import type { LanguageCourse } from './data/language-curriculum'
+import type { LanguageCourse, LanguageLesson } from './data/language-curriculum'
+import { courseIndex as COURSE_INDEX, type CourseIndexEntry } from './data/course-index'
+import { loadCourseLessons } from './data/course-lessons'
 import type { CourseLibraryEntry } from './data/course-library'
 import type { AssessmentQuestion } from './data/assessment-bank'
 import { dismissProfileDialog, profileDialogDismissed, readLocalProfile, writeLocalProfile, type LocalProfile } from './data/local-profile'
@@ -118,11 +120,20 @@ const sections = [
 ]
 
 
-let languageCoursesPromise: Promise<LanguageCourse[]> | null = null
 let courseLibraryPromise: Promise<Record<string, CourseLibraryEntry>> | null = null
 let assessmentBankPromise: Promise<AssessmentQuestion[]> | null = null
 
-const loadLanguageCourses = () => languageCoursesPromise ??= (async () => { const offline = await readOfflineLearningPayload(); if (offline?.curriculum) return offline.curriculum; return (await import('./data/full-curriculum')).languageCourses })().catch(error => { languageCoursesPromise = null; throw error })
+// The academy list needs course metadata and lesson ids, not lesson bodies. A downloaded offline
+// pack carries everything, so it wins; otherwise the index is loaded and one course's lessons are
+// fetched when a track is opened.
+let academyPromise: Promise<{ index: CourseIndexEntry[]; offline: LanguageCourse[] | null }> | null = null
+const loadAcademy = () => academyPromise ??= (async () => {
+  const offline = await readOfflineLearningPayload()
+  if (offline?.curriculum) {
+    return { index: offline.curriculum.map(course => ({ id: course.id, name: course.name, category: course.category, level: course.level, description: course.description, prerequisites: course.prerequisites, roadmap: course.roadmap, lessonIds: course.lessons.map(lesson => lesson.id) })), offline: offline.curriculum }
+  }
+  return { index: COURSE_INDEX, offline: null }
+})().catch(error => { academyPromise = null; throw error })
 const loadCourseLibrary = () => courseLibraryPromise ??= (async () => { const offline = await readOfflineLearningPayload(); if (offline?.library) return offline.library; return (await import('./data/course-library')).courseLibraryById })().catch(error => { courseLibraryPromise = null; throw error })
 const loadAssessmentBank = () => assessmentBankPromise ??= (async () => { const offline = await readOfflineLearningPayload(); if (offline?.assessment) return offline.assessment; return (await import('./data/full-assessment-bank')).assessmentQuestions })().catch(error => { assessmentBankPromise = null; throw error })
 
@@ -138,7 +149,10 @@ function App() {
   const [assistantOpen, setAssistantOpen] = useState(false)
   // Text the editor hands to the assistant: it fills the box, it is never sent on its own.
   const [assistantDraftRequest, setAssistantDraftRequest] = useState<{ text: string; at: number } | undefined>(undefined)
-  const [languageCourses, setLanguageCourses] = useState<LanguageCourse[]>([])
+  const [courseIndex, setCourseIndex] = useState<CourseIndexEntry[]>([])
+  const [offlineCourses, setOfflineCourses] = useState<LanguageCourse[] | null>(null)
+  const [courseLessons, setCourseLessons] = useState<LanguageLesson[]>([])
+  const [lessonsLoading, setLessonsLoading] = useState(false)
   const [courseOptions, setCourseOptions] = useState<Array<{ id: string; name: string }>>([])
   const [courseOptionsReady, setCourseOptionsReady] = useState(false)
   const [courseDataLoading, setCourseDataLoading] = useState(false)
@@ -188,8 +202,8 @@ function App() {
       const jobs: Promise<void>[] = []
       if (activePage === 'academy' && !courseDataReady) {
         setCourseDataLoading(true)
-        jobs.push(loadLanguageCourses().then(data => {
-          if (active) { setLanguageCourses(data); setCourseDataReady(true) }
+        jobs.push(loadAcademy().then(({ index, offline }) => {
+          if (active) { setCourseIndex(index); setOfflineCourses(offline); setCourseDataReady(true) }
         }).catch(() => {
           if (active) setDataLoadError('تعذر تحميل مسارات التعلم. تحقق من مساحة التخزين.')
         }).finally(() => { if (active) setCourseDataLoading(false) }))
@@ -315,8 +329,22 @@ function App() {
   // and the progress panel, so the two can never show different numbers.
   const examProgress = readExamProgress(examHistory)
   const activeTitle = navigation.find((item) => item.id === activePage)?.title ?? 'الرئيسية'
-  const selectedCourse = languageCourses.find((course) => course.id === selectedTrack)
-  const lesson = selectedCourse?.lessons.find((item) => item.id === activeLessonId) ?? selectedCourse?.lessons[0]
+  const selectedCourse = courseIndex.find((course) => course.id === selectedTrack)
+  const lesson = courseLessons.find((item) => item.id === activeLessonId) ?? courseLessons[0]
+
+  // Only the opened track's lessons are fetched. A downloaded offline pack already holds them all.
+  useEffect(() => {
+    if (!selectedTrack) { setCourseLessons([]); return }
+    const packed = offlineCourses?.find(course => course.id === selectedTrack)?.lessons
+    if (packed) { setCourseLessons(packed); return }
+    let active = true
+    setLessonsLoading(true)
+    loadCourseLessons(selectedTrack)
+      .then(lessons => { if (active) setCourseLessons(lessons) })
+      .catch(() => { if (active) setCourseLessons([]) })
+      .finally(() => { if (active) setLessonsLoading(false) })
+    return () => { active = false }
+  }, [selectedTrack, offlineCourses])
   const assistantWorkspaceContext = [
     'القسم المفتوح الآن في CODEVERSE: ' + activeTitle + ' (' + activePage + ').',
     selectedCourse ? 'المسار الدراسي الحالي: ' + selectedCourse.name + '.' : '',
@@ -325,7 +353,7 @@ function App() {
     activePage === 'baccalaureate' ? 'القسم الحالي هو أكاديمية البكالوريا. أعطِ الأولوية للمنهج والدرس والاختبار المعروض.' : '',
     activePage === 'cyber' ? 'القسم الحالي هو الأمن السيبراني. ركّز على الدفاع والتعلّم داخل مختبرات مصرح بها.' : '',
   ].filter(Boolean).join('\n').slice(0, 5000)
-  const filteredCourses = languageCourses.filter((course) =>
+  const filteredCourses = courseIndex.filter((course) =>
     (course.name + course.category + course.description + course.level).toLowerCase().includes(academyQuery.trim().toLowerCase()),
   )
   const filteredSections = sections.filter((section) =>
@@ -791,18 +819,18 @@ function App() {
               {!courseDataReady && (courseDataLoading ? <RouteLoading /> : <SectionError message="تعذر تحميل المنهج." onRetry={() => setReloadNonce(value => value + 1)} retrying={courseDataLoading} />)}
               {dataLoadError && <SectionError message={dataLoadError} onRetry={() => setReloadNonce(value => value + 1)} />}
               {courseDataReady && <div className="academy-summary">
-                <div><strong>{languageCourses.length}</strong><span>مسارًا تقنيًا</span></div>
-                <div><strong>{languageCourses.reduce((total, course) => total + course.lessons.length, 0)}</strong><span>درسًا تفصيليًا متاحًا</span></div>
+                <div><strong>{courseIndex.length}</strong><span>مسارًا تقنيًا</span></div>
+                <div><strong>{courseIndex.reduce((total, course) => total + course.lessonIds.length, 0)}</strong><span>درسًا تفصيليًا متاحًا</span></div>
                 <div><strong>{completedLessons.length}</strong><span>درسًا مكتملًا</span></div>
               </div>}
               {courseDataReady && (selectedCourse ? (
                 <div className="detail-panel">
-                  {lessonOpen ? (
+                  {lessonOpen && lesson ? (
                     <div className="lesson-content">
                       <button className="back-link" onClick={() => { setLessonOpen(false); setLessonAnswer(null) }}><ArrowLeft size={16} /> العودة إلى {selectedCourse.name}</button>
                       {lesson && (
                         <article>
-                          <div className="lesson-meta"><span className="feature-tag">{selectedCourse.name.toUpperCase()} · LESSON {String(selectedCourse.lessons.findIndex((item) => item.id === lesson.id) + 1).padStart(2, '0')}</span><span className="level-badge">{lesson.duration}</span></div>
+                          <div className="lesson-meta"><span className="feature-tag">{selectedCourse.name.toUpperCase()} · LESSON {String(courseLessons.findIndex((item) => item.id === lesson.id) + 1).padStart(2, '0')}</span><span className="level-badge">{lesson.duration}</span></div>
                           <h2>{lesson.title}</h2>
                           <p className="lesson-lead">{lesson.objective}</p>
                           <div className="lesson-callout"><strong>قبل أن تبدأ</strong><p>{selectedCourse.prerequisites}</p></div>
@@ -867,18 +895,19 @@ function App() {
                       <button className="back-link" onClick={() => setSelectedTrack(null)}><ArrowLeft size={16} /> كل المسارات</button>
                       <div className="course-detail-heading"><span className="feature-tag">{selectedCourse.category.toUpperCase()} · {selectedCourse.level}</span><h2>{selectedCourse.name}</h2><p className="muted-copy">{selectedCourse.description}</p></div>
                       <div className="info-callout"><strong>المتطلبات:</strong> {selectedCourse.prerequisites}</div>
-                      <Suspense fallback={<RouteLoading />}><SkillTree course={selectedCourse} completedLessonIds={completedLessons} /></Suspense>
+                      <Suspense fallback={<RouteLoading />}><SkillTree course={{ ...selectedCourse, lessons: courseLessons }} completedLessonIds={completedLessons} /></Suspense>
                       <h3 className="subheading">المنهج التفصيلي للمسار</h3>
+                      {lessonsLoading && <RouteLoading />}
                       {courseLibraryLoading && <RouteLoading />}
               {courseLibraryReady && <div className="course-module-list">
                         {(courseLibraryById[selectedCourse.id]?.modules ?? []).map((module, moduleIndex) => (
                           <details className="course-module" key={module.id}>
                             <summary><span className="course-module-index">{String(moduleIndex + 1).padStart(2, '0')}</span><span className="course-module-title"><strong>{module.title}</strong><small>{module.objective}</small></span><span className="course-module-count">{module.topics.length} موضوعات</span></summary>
                             <ol>{module.topics.map((topic, topicIndex) => <li key={topic}><span>{String(topicIndex + 1).padStart(2, '0')}</span>{topic}</li>)}</ol>
-                            {selectedCourse.lessons.some((lesson) => lesson.moduleId === module.id) && (
+                            {courseLessons.some((lesson) => lesson.moduleId === module.id) && (
                               <div className="module-linked-lessons">
                                 <strong>الدروس المرتبطة بهذه الوحدة</strong>
-                                {selectedCourse.lessons.filter((lesson) => lesson.moduleId === module.id).map((lesson) => (
+                                {courseLessons.filter((lesson) => lesson.moduleId === module.id).map((lesson) => (
                                   <button key={lesson.id} onClick={() => { setActiveLessonId(lesson.id); setLessonOpen(true); setLessonAnswer(null) }}>
                                     <BookOpen size={14} /><span>{lesson.title}</span><small>{lesson.stage ?? 'تأسيس'}</small>
                                   </button>
@@ -897,9 +926,9 @@ function App() {
                         ))}
                       </div>
                       <h3 className="subheading">الدروس المكتوبة والمتاحة حاليًا</h3>
-                      {selectedCourse.lessons.map((lesson) => (
+                      {courseLessons.map((lesson) => (
                         <article className="available-lesson" key={lesson.id}>
-                          <div><span className="lesson-number">{String(selectedCourse.lessons.findIndex((item) => item.id === lesson.id) + 1).padStart(2, '0')}</span><div><strong>{lesson.title}</strong><small>{lesson.duration} · {lesson.stage ?? 'تأسيس'}</small></div></div>
+                          <div><span className="lesson-number">{String(courseLessons.findIndex((item) => item.id === lesson.id) + 1).padStart(2, '0')}</span><div><strong>{lesson.title}</strong><small>{lesson.duration} · {lesson.stage ?? 'تأسيس'}</small></div></div>
                           {completedLessons.includes(lesson.id) ? <span className="completed-label"><Check size={14} /> مكتمل</span> : <button className="primary-button" onClick={() => { setActiveLessonId(lesson.id); setLessonOpen(true); setLessonAnswer(null) }}>ابدأ الدرس <ArrowLeft size={15} /></button>}
                         </article>
                       ))}
@@ -911,12 +940,12 @@ function App() {
                 <>
                   <label className="search-box academy-search"><Search size={18} /><input type="search" aria-label="ابحث عن لغة أو مجال" value={academyQuery} onChange={(event) => setAcademyQuery(event.target.value)} placeholder="ابحث عن لغة أو مجال..." /></label>
                   <div className="path-grid">{filteredCourses.map((course, index) => {
-                    const completed = course.lessons.filter((lesson) => completedLessons.includes(lesson.id)).length
+                    const completed = course.lessonIds.filter(id => completedLessons.includes(id)).length
                     return <button className="path-card" key={course.id} onClick={() => setSelectedTrack(course.id)}>
                       <div className="path-card-top"><span className="path-number">{String(index + 1).padStart(2, '0')}</span><span className="level-badge">{course.level}</span></div>
-                      <div className="course-card-meta"><span>{course.category}</span><span>{completed}/{course.lessons.length} مكتمل</span></div>
-                      <div className="course-progress" role="progressbar" aria-label={`تقدم مسار ${course.name}`} aria-valuemin={0} aria-valuemax={course.lessons.length} aria-valuenow={completed}>
-                        <i style={{ width: `${course.lessons.length ? (completed / course.lessons.length) * 100 : 0}%` }} />
+                      <div className="course-card-meta"><span>{course.category}</span><span>{completed}/{course.lessonIds.length} مكتمل</span></div>
+                      <div className="course-progress" role="progressbar" aria-label={`تقدم مسار ${course.name}`} aria-valuemin={0} aria-valuemax={course.lessonIds.length} aria-valuenow={completed}>
+                        <i style={{ width: `${course.lessonIds.length ? (completed / course.lessonIds.length) * 100 : 0}%` }} />
                       </div>
                       <h2>{course.name}</h2><p>{course.description}</p>
                       <span className="path-action">عرض المنهج والدروس <ArrowLeft size={15} /></span>
