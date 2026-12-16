@@ -145,9 +145,9 @@ export function selectExamQuestions(options: SelectOptions): ExamDraw {
   }
 
   const target = quotas(required, mix)
-  const fillDifficulty = (difficulty: Difficulty, limit: number) => {
+  const fillDifficulty = (difficulty: Difficulty, limit: number, sources: AssessmentQuestion[][]) => {
     let taken = chosen.filter(question => question.difficulty === difficulty).length
-    for (const source of [preferred, allowedLater]) {
+    for (const source of sources) {
       if (taken >= limit) break
       const fromWindow = source === allowedLater
       const candidates = interleaveBySkill(source.filter(question =>
@@ -160,19 +160,21 @@ export function selectExamQuestions(options: SelectOptions): ExamDraw {
     }
   }
 
-  for (const difficulty of ['easy', 'medium', 'hard'] as const) fillDifficulty(difficulty, target[difficulty])
-
-  // Any room left (a course with no hard questions, for example) comes from the
-  // rest of the pool in the same order.
-  if (chosen.length < required) {
-    for (const source of [preferred, allowedLater]) {
+  // Avoiding a repeat comes before matching the difficulty mix: a paper is first filled from what the
+  // window has not seen, by difficulty and then from anything unseen, and only a paper that is still
+  // short reaches back into the window, oldest exam first.
+  const fillAny = (source: AssessmentQuestion[]) => {
+    const fromWindow = source === allowedLater
+    for (const question of interleaveBySkill(source.filter(item => !chosen.some(chosenItem => chosenItem.id === item.id)), random)) {
       if (chosen.length >= required) break
-      const fromWindow = source === allowedLater
-      for (const question of interleaveBySkill(source.filter(item => !chosen.some(chosenItem => chosenItem.id === item.id)), random)) {
-        if (chosen.length >= required) break
-        take(question, fromWindow)
-      }
+      take(question, fromWindow)
     }
+  }
+  for (const difficulty of ['easy', 'medium', 'hard'] as const) fillDifficulty(difficulty, target[difficulty], [preferred])
+  if (chosen.length < required) fillAny(preferred)
+  if (chosen.length < required) {
+    for (const difficulty of ['easy', 'medium', 'hard'] as const) fillDifficulty(difficulty, target[difficulty], [allowedLater])
+    fillAny(allowedLater)
   }
 
   return {

@@ -1,3 +1,4 @@
+import { readExamWindow, selectExamQuestions, writeExamWindow } from './lib/exam-selection'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import type { LanguageCourse } from './data/language-curriculum'
@@ -118,53 +119,10 @@ const loadLanguageCourses = () => languageCoursesPromise ??= (async () => { cons
 const loadCourseLibrary = () => courseLibraryPromise ??= (async () => { const offline = await readOfflineLearningPayload(); if (offline?.library) return offline.library; return (await import('./data/course-library')).courseLibraryById })().catch(error => { courseLibraryPromise = null; throw error })
 const loadAssessmentBank = () => assessmentBankPromise ??= (async () => { const offline = await readOfflineLearningPayload(); if (offline?.assessment) return offline.assessment; return (await import('./data/full-assessment-bank')).assessmentQuestions })().catch(error => { assessmentBankPromise = null; throw error })
 
-const RECENT_QUESTION_IDS_KEY = 'codeverse-recent-question-ids-v1'
-
-const readRecentQuestionIds = (): string[] => {
-  try {
-    const value: unknown = JSON.parse(localStorage.getItem(RECENT_QUESTION_IDS_KEY) ?? '[]')
-    return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string').slice(-30) : []
-  } catch {
-    return []
-  }
-}
-
-const shuffleQuestions = (items: AssessmentQuestion[]) => {
-  const shuffled = [...items]
-  for (let index = shuffled.length - 1; index > 0; index -= 1) {
-    const swapIndex = Math.floor(Math.random() * (index + 1))
-    ;[shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]]
-  }
-  return shuffled
-}
-
-const createExam = (questions: AssessmentQuestion[], courseId: string, recentIds: string[] = [], weakQuestionIds: string[] = []): AssessmentQuestion[] => {
-  const pool = courseId === 'all' ? questions : questions.filter((question) => question.courseId === courseId)
-  if (pool.length === 0) return []
-  const required = Math.min(10, pool.length)
-  const unseen = pool.filter(question => !recentIds.includes(question.id))
-  const source = unseen.length >= required ? unseen : pool
-  const selected: AssessmentQuestion[] = []
-  const weak = shuffleQuestions(source.filter(question => weakQuestionIds.includes(question.id)))
-  selected.push(...weak.slice(0, Math.min(3, Math.ceil(required * 0.3))))
-  const quotas: Record<AssessmentQuestion['difficulty'], number> = {
-    easy: Math.round(required * 0.3),
-    medium: Math.round(required * 0.4),
-    hard: required - Math.round(required * 0.3) - Math.round(required * 0.4),
-  }
-  const counts = { easy: 0, medium: 0, hard: 0 }
-  selected.forEach(question => { counts[question.difficulty] += 1 })
-  for (const difficulty of ['easy', 'medium', 'hard'] as const) {
-    const candidates = shuffleQuestions(source.filter(question => question.difficulty === difficulty && !selected.some(item => item.id === question.id)))
-    const needed = Math.max(0, quotas[difficulty] - counts[difficulty])
-    selected.push(...candidates.slice(0, needed))
-  }
-  if (selected.length < required) {
-    const remaining = shuffleQuestions(source.filter(question => !selected.some(item => item.id === question.id)))
-    selected.push(...remaining.slice(0, required - selected.length))
-  }
-  return shuffleQuestions(selected).slice(0, required)
-}
+// The paper is drawn by src/lib/exam-selection.ts: it keeps a window of the last exams and does not
+// ask a question from them again while the bank can fill the paper without it.
+const drawExam = (bank: AssessmentQuestion[], courseId: string, weakQuestionIds: string[] = []): AssessmentQuestion[] =>
+  selectExamQuestions({ bank, courseId, window: readExamWindow(), weakQuestionIds }).questions
 
 
 function App() {
@@ -258,7 +216,7 @@ function App() {
               setQuestionIndex(session.questionIndex)
               setExamCourse(session.courseId)
             } else {
-              setQuestions(createExam(data, 'all', readRecentQuestionIds()))
+              setQuestions(drawExam(data, 'all'))
             }
             setAssessmentReady(true)
           }
@@ -596,22 +554,24 @@ function App() {
     setActivityDays(current => current.includes(today) ? current : [...current, today].sort().slice(-365))
   }
 
+  // A paper counts as asked once he answers its first question. The next draws avoid it.
+  const recordedPaperRef = useRef('')
   const chooseAnswer = (answer: number) => {
+    if (answers.length === 0 && questions.length > 0) {
+      const ids = questions.map(question => question.id)
+      const paper = ids.join('|')
+      const window = readExamWindow()
+      if (recordedPaperRef.current !== paper && window[0]?.join('|') !== paper) writeExamWindow([ids, ...window])
+      recordedPaperRef.current = paper
+    }
     if (answers.length === questionIndex) setAnswers((current) => [...current, answer])
   }
 
   const startExam = (courseId = examCourse) => {
     setExamCourse(courseId)
-    const recentIds = readRecentQuestionIds()
     if (!assessmentReady || assessmentQuestions.length === 0) { setDataLoadError('بنك الأسئلة لم يكتمل تحميله بعد. أعد فتح قسم الاختبارات.'); return }
     const weakQuestionIds = examHistory.slice(0, 5).flatMap(attempt => attempt.wrongQuestionIds ?? [])
-    const nextQuestions = createExam(assessmentQuestions, courseId, recentIds, weakQuestionIds)
-    setQuestions(nextQuestions)
-    try {
-      localStorage.setItem(RECENT_QUESTION_IDS_KEY, JSON.stringify([...recentIds, ...nextQuestions.map(question => question.id)].slice(-30)))
-    } catch {
-      /* The rotation log is best-effort; the exam itself is ready either way. */
-    }
+    setQuestions(drawExam(assessmentQuestions, courseId, weakQuestionIds))
     setQuestionIndex(0)
     setAnswers([])
   }
