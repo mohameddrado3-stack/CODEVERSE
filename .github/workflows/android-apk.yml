@@ -57,6 +57,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: gradle
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
@@ -64,7 +65,7 @@ jobs:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --fetch-retries=5 --fetch-retry-mintimeout=15000 --fetch-retry-maxtimeout=120000
 
       - name: Build web application
         run: npm run build
@@ -94,14 +95,17 @@ jobs:
           ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
         run: |
           chmod +x ./gradlew
-          for attempt in 1 2 3; do
-            echo "Gradle build attempt $attempt/3"
-            if ./gradlew assembleRelease --no-daemon --max-workers=2 --console=plain; then
+          # Retries at two levels: Gradle retries each failed download with backoff, and the whole build
+          # is retried if a throttle still gets through. Maven Central is reached through Google's mirror first.
+          GRADLE_FLAGS="--init-script ../android-ci/maven-mirror.init.gradle -Dorg.gradle.internal.repository.max.retries=8 -Dorg.gradle.internal.repository.initial.backoff=2000 -Dorg.gradle.internal.http.connectionTimeout=60000 -Dorg.gradle.internal.http.socketTimeout=120000"
+          for attempt in 1 2 3 4 5; do
+            echo "Gradle build attempt $attempt/5"
+            if ./gradlew assembleRelease --no-daemon --max-workers=2 --console=plain $GRADLE_FLAGS; then
               exit 0
             fi
-            if [ "$attempt" -lt 3 ]; then
+            if [ "$attempt" -lt 5 ]; then
               echo "Build failed; waiting before retry to recover from transient dependency throttling."
-              sleep $((attempt * 30))
+              sleep $((attempt * 45))
             fi
           done
           exit 1
