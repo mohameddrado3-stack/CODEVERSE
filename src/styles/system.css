@@ -712,8 +712,15 @@ textarea:focus {
   box-shadow: none;
 }
 
-.breadcrumb { color: var(--text-dim); gap: var(--sp-2); }
-.breadcrumb span { color: var(--text); font-size: var(--fs-sm); font-weight: var(--fw-bold); text-transform: none; letter-spacing: 0; }
+/* One line, always: the section name gives way, the buttons do not. At the largest text
+   size the brand plus a long section name is wider than the phone, and the start block
+   used to push the theme button off the left edge (header scroll width 403 in a 360
+   viewport). The buttons keep their touch size; only the name truncates. */
+.topbar-start { flex: 1 1 auto; min-width: 0; }
+.topbar-start .icon-button { flex: 0 0 auto; }
+.topbar-actions { flex: 0 0 auto; }
+.breadcrumb { color: var(--text-dim); gap: var(--sp-2); min-width: 0; overflow: hidden; }
+.breadcrumb span { color: var(--text); font-size: var(--fs-sm); font-weight: var(--fw-bold); text-transform: none; letter-spacing: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; /* The bar's own direction is ltr for the Latin brand, so without this the section name loses its first word to the ellipsis instead of its last. */ direction: rtl; }
 .help-button { color: var(--text-muted); border-radius: var(--r-control); }
 
 /* Phone tab bar: a floating pill that slides */.tab-bar { display: none; }
