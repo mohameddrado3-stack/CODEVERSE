@@ -24,7 +24,7 @@ jobs:
           node-version: 22
 
       - name: Install Worker tooling
-        run: npm install
+        run: npm install --fetch-retries=5 --fetch-retry-mintimeout=15000 --fetch-retry-maxtimeout=120000
 
       - name: Typecheck Worker
         run: npm run typecheck
