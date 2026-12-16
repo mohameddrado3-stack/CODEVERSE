@@ -6,7 +6,7 @@ import { BookOpen, CheckCircle2, ChevronDown, CircleAlert, FileQuestion, FileTex
 import type { ExamAttempt } from './ProgressCenter'
 import ExamRecords from './ExamRecords'
 import { addExamRecord, createExamRecordId } from '../lib/examRecords'
-import { gradeExam } from '../lib/examGrading'
+import { gradeAbortController, gradeExam } from '../lib/examGrading'
 import { readResumeState, saveResumeEntry } from '../data/resume-state'
 
 const LocalBookViewer = lazy(() => import('./LocalBookViewer'))
@@ -41,11 +41,11 @@ const isSameExamQuestion = (left: string, right: string): boolean => {
 }
 
 // A cumulative exam costs two minutes of generation and the learner's answers.
-// Keeping it in sessionStorage means a reload, a dropped connection, or the
-// phone reclaiming the WebView resumes the same exam instead of losing it.
+// It lives in localStorage, not sessionStorage: sessionStorage dies when Android
+// reclaims the WebView, and that is exactly the case this has to survive.
 function readExamDraft(): ExamDraft | null {
   try {
-    const value = JSON.parse(sessionStorage.getItem(EXAM_DRAFT_KEY) ?? 'null') as Partial<ExamDraft> | null
+    const value = JSON.parse(localStorage.getItem(EXAM_DRAFT_KEY) ?? 'null') as Partial<ExamDraft> | null
     if (!value || typeof value !== 'object' || !value.exam || !Array.isArray(value.exam.questions) || !value.exam.questions.length) return null
     const isNumberMap = (item: unknown) => !!item && typeof item === 'object' && !Array.isArray(item) && Object.values(item as Record<string, unknown>).every(entry => typeof entry === 'number')
     const isTextMap = (item: unknown) => !!item && typeof item === 'object' && !Array.isArray(item) && Object.values(item as Record<string, unknown>).every(entry => typeof entry === 'string')
@@ -152,8 +152,8 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
 
   useEffect(() => {
     try {
-      if (!exam) { sessionStorage.removeItem(EXAM_DRAFT_KEY); return }
-      sessionStorage.setItem(EXAM_DRAFT_KEY, JSON.stringify({ exam, answers, essayDrafts, submitted, count, selected }))
+      if (!exam) { localStorage.removeItem(EXAM_DRAFT_KEY); return }
+      localStorage.setItem(EXAM_DRAFT_KEY, JSON.stringify({ exam, answers, essayDrafts, submitted, count, selected }))
     } catch { /* storage can be full or blocked; the exam still works without it */ }
   }, [exam, answers, essayDrafts, submitted, count, selected])
 
@@ -283,18 +283,20 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
   // and the record is flagged incomplete rather than treated as a failed paper.
   const submitExam = async () => {
     if (!exam || submitted || grading) return
-    setSubmitted(true)
+    // Submitted is set only once the record is on the device. Until then the paper
+    // stays open: a reload, a kill, or a grade that never comes back must leave him
+    // with "your paper is still here, submit again", never a locked empty screen.
     setGrading(true)
     setGradeNote('')
     const wrongQuestionIds = exam.questions.filter(question => question.type === 'mcq' && answers[question.id] !== question.answerIndex).map(question => question.id)
-    onExamFinished?.({
+    const attempt: ExamAttempt = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       courseId: 'baccalaureate',
       score: mcqScore,
       total: mcqTotal,
       completedAt: Date.now(),
       wrongQuestionIds,
-    })
+    }
     const paper = exam.questions.map(question => ({
       question: question.prompt,
       maxMarks: question.type === 'mcq' ? 1 : (question.marks ?? 0),
@@ -308,7 +310,8 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
       .map(item => item.title + ': ' + item.sections.map(section => section.title + ' — ' + section.explanation).join(' '))
       .join('\n')
       .slice(0, 8000)
-    const outcome = await gradeExam(exam.title, lessonText, paper)
+    const gradeAttempt = gradeAbortController()
+    const outcome = await gradeExam(exam.title, lessonText, paper, gradeAttempt.controller.signal).finally(gradeAttempt.clear)
     setGrading(false)
     const base = exam.questions.map((question, index) => ({
       id: question.id,
@@ -336,6 +339,8 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
         })),
       })
       setRecordsKey(key => key + 1)
+      setSubmitted(true)
+      onExamFinished?.(attempt)
       setGradeNote('النتيجة الكلية: ' + outcome.total + ' من ' + outcome.maxTotal + '. اتحفظت في سجل الامتحانات.' + (incomplete ? ' الامتحان متسلّم ناقص.' : ''))
       return
     }
@@ -359,6 +364,8 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
       }),
     })
     setRecordsKey(key => key + 1)
+    setSubmitted(true)
+    onExamFinished?.(attempt)
     setGradeNote(outcome.reason + ' حفظنا الامتحان في السجل بدرجة الاختيار من متعدد، والمقالي لسه مش مصحح.')
   }
 
@@ -414,8 +421,8 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
       {exam && <section className="bac-generated-exam"><div className="bac-generated-heading"><div><span className="section-kicker">GENERATED EXAM</span><h2>{exam.title}</h2><p>{mcqTotal} اختيار من متعدد · {essayTotal} مقالي · {selected.length} درس</p></div><button type="button" className="bac-inline-button" onClick={resetExam}><RefreshCw size={15}/> امتحان جديد</button></div>
         {!submitted && <p className="bac-exam-reminder">لن تظهر صحة الإجابات أو عناصر التصحيح قبل تسليم الامتحان.</p>}
         {exam.questions.map((question, index) => <article className="bac-generated-question" key={question.id}><div className="bac-question-meta"><span>{question.type === 'mcq' ? 'اختيار من متعدد' : 'مقالي'}</span>{question.lessonId ? <span>الدرس {question.lessonId}</span> : null}<span className={'bac-level ' + (question.level === 'عليا' ? 'advanced' : '')}>{question.level}</span><span>{index + 1}</span></div><h3>{question.prompt}</h3>
-          {question.type === 'mcq' && question.options && <div className="bac-options">{question.options.map((option, i) => <button type="button" key={i} disabled={submitted} className={'bac-option' + (!submitted && answers[question.id] === i ? ' selected' : '') + (submitted && i === question.answerIndex ? ' correct' : '') + (submitted && answers[question.id] === i && i !== question.answerIndex ? ' wrong' : '')} aria-pressed={answers[question.id] === i} onClick={() => setAnswers(current => ({ ...current, [question.id]: i }))}><span>{['أ', 'ب', 'ج', 'د'][i]}</span>{option}</button>)}</div>}
-          {question.type === 'essay' && <div className="bac-generated-essay"><p>الدرجة المقترحة: {question.marks}</p><textarea rows={5} disabled={submitted} value={essayDrafts[question.id] ?? ''} onChange={event => setEssayDrafts(current => ({ ...current, [question.id]: event.target.value }))} placeholder="اكتب إجابتك المقالية هنا..."/></div>}
+          {question.type === 'mcq' && question.options && <div className="bac-options">{question.options.map((option, i) => <button type="button" key={i} disabled={submitted || grading} className={'bac-option' + (!submitted && answers[question.id] === i ? ' selected' : '') + (submitted && i === question.answerIndex ? ' correct' : '') + (submitted && answers[question.id] === i && i !== question.answerIndex ? ' wrong' : '')} aria-pressed={answers[question.id] === i} onClick={() => setAnswers(current => ({ ...current, [question.id]: i }))}><span>{['أ', 'ب', 'ج', 'د'][i]}</span>{option}</button>)}</div>}
+          {question.type === 'essay' && <div className="bac-generated-essay"><p>الدرجة المقترحة: {question.marks}</p><textarea rows={5} disabled={submitted || grading} value={essayDrafts[question.id] ?? ''} onChange={event => setEssayDrafts(current => ({ ...current, [question.id]: event.target.value }))} placeholder="اكتب إجابتك المقالية هنا..."/></div>}
           {submitted && <div className="bac-feedback"><strong>{question.type === 'mcq' ? (answers[question.id] === question.answerIndex ? 'إجابة صحيحة' : 'راجع الإجابة الصحيحة') : 'عناصر تقييم الإجابة المقالية'}</strong><p>{question.explanation}</p>{question.type === 'mcq' && <p>الإجابة الصحيحة: {question.options?.[question.answerIndex ?? -1] ?? 'غير محددة'}</p>}{question.type === 'essay' && <ul>{(question.rubric ?? []).map((item, i) => <li key={i}>{item.criterion} — {item.marks} درجات</li>)}</ul>}{question.type === 'essay' && question.modelAnswer && <p><strong>إجابة استرشادية:</strong> {question.modelAnswer}</p>}</div>}
         </article>)}
         {submitted ? <div className="bac-exam-result"><strong>نتيجة الاختيار من متعدد: {mcqScore} / {mcqTotal}</strong><span>أجبت عن {answered} من {mcqTotal}. تصحيح المقالات بيجي من النموذج وبيظهر في سجل الامتحانات.</span></div> : <button type="button" className="primary-button bac-submit-exam" onClick={() => void submitExam()} disabled={grading}>{grading ? <><LoaderCircle size={17} className="bac-spin"/> بنصحح الامتحان...</> : 'تسليم الامتحان وإظهار التصحيح'}</button>}
