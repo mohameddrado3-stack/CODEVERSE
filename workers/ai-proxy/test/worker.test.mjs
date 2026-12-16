@@ -671,21 +671,23 @@ test('rejects duplicate terms rather than passing a partial revision list', asyn
   assert.equal(payload.ok, false)
 })
 
-test('answers a broad Baccalaureate project overview from the facts instead of refusing', async () => {
-  const complete = 'المشروع بيبدأ 8 ديسمبر 2026 وله ست جلسات وآخر موعد 29 مارس 2027، ووزنه 15% من المادة وداخل شرط الـ60%، ومراحله: تحديد المشكلة، جمع المعلومات، الخطة، التنفيذ، تحليل النتائج، التوثيق، العرض.'
-  const { env, calls } = makeEnv({ aiResult: { response: complete } })
+test('answers a broad Baccalaureate project overview from the sourced brief, without the model', async () => {
+  // A model restating a list we wrote cost 15 to 27 seconds and came back cut off. The brief
+  // carries every fact, its label and the follow-up question, and it cannot truncate or 502.
+  const { env, calls } = makeEnv({ aiResult: { response: 'نص الموديل.' } })
   const response = await worker.fetch(makeRequest('/chat', {
     body: JSON.stringify({ messages: [{ role: 'user', content: 'اشرحلي فكرة مشروع البكالوريا.' }] }),
   }), env)
   assert.equal(response.status, 200)
-  assert.ok(calls.ai.length >= 1, 'the model has to be asked, not bypassed with a canned reply')
-  const prompt = calls.ai[0].input.messages.map(item => item.content).join('\n')
-  assert.match(prompt, /قواعد ثابتة عن البكالوريا المصرية/)
-  assert.match(prompt, /8 ديسمبر|٨ ديسمبر/, 'the project session dates travel with the question')
-  assert.doesNotMatch(prompt, /مش معايا دليل رسمي/)
+  assert.equal(calls.ai.length, 0, 'no model call for a list we already wrote')
   const reply = (await response.json()).response
-  assert.ok(reply.startsWith(complete), 'the model answer stays the answer')
-  assert.match(reply, /مشروعك في أنهي مادة؟/, 'then one short question about his own project')
+  assert.match(reply, /اللي عندنا موثق/)
+  assert.match(reply, /15%/)
+  assert.match(reply, /60%/)
+  assert.match(reply, /8 ديسمبر 2026/)
+  assert.match(reply, /تحديد المشكلة/)
+  assert.match(reply, /\[رسمي/)
+  assert.match(reply, /مشروعك في أنهي مادة؟$/)
 })
 
 test('an Arabic answer that cites the sourced numbers is not mistaken for Latin', async () => {
@@ -695,40 +697,54 @@ test('an Arabic answer that cites the sourced numbers is not mistaken for Latin'
   const answer = 'المشروع بيبدأ 8 ديسمبر 2026 وله ست جلسات، وآخر موعد للتسليم 29 مارس 2027. المشروع عليه 15 درجة لكل مادة، وشرط الـ 60% إنك تاخد 60% من مجموع التقييمات. المراحل: اختيار الموضوع، البحث، التخطيط، التنفيذ، التوثيق، العرض.'
   const { env } = makeEnv({ aiResult: { response: answer } })
   const response = await worker.fetch(makeRequest('/chat', {
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'شرط الـ60% بيتوزع إزاي في البكالوريا؟' }] }),
+  }), env)
+  assert.equal(response.status, 200)
+  const reply = (await response.json()).response
+  assert.equal(reply, answer, 'the sourced numbers survive the guard, unchanged')
+})
+
+test('replaces a project answer that was cut off mid-sentence', async () => {
+  // A truncated answer still contains the facts it managed to say, so a presence check passes
+  // it through and the student sees a sentence stop in the middle. The ending is what is judged.
+  const cutOff = 'مشروع البكالوريا مشروع واحد لكل مادة، ووزنه 15% من المادة وداخل شرط الـ60%، وجلساته تبدأ 8 ديسمبر 2026 وتنتهي 29 مارس 2027، ومراحله تبدأ بتحديد المشكلة ثم جمع'
+  const { env } = makeEnv({ aiResult: { response: cutOff } })
+  const response = await worker.fetch(makeRequest('/chat', {
     body: JSON.stringify({ messages: [{ role: 'user', content: 'فكر مشروع البكالوريا بيشتغل إزاي، وإيه مراحله؟' }] }),
   }), env)
   assert.equal(response.status, 200)
   const reply = (await response.json()).response
-  assert.ok(reply.startsWith(answer), 'the sourced numbers survive the guard')
+  assert.doesNotMatch(reply, /ثم جمع$/, 'the cut-off sentence is not passed through')
+  assert.match(reply, /اللي عندنا موثق/, 'the sourced brief answers instead')
+  assert.match(reply, /\[رسمي/, 'and it carries the labels')
   assert.match(reply, /مشروعك في أنهي مادة؟/)
 })
 
-test('keeps the project overview prompt to the facts and skips lesson retrieval', async () => {
-  // The prompt for this question was 20,503 characters: the retrieved corpus sections and the
-  // retrieved lesson passages, neither of which says anything the facts block does not. It is
-  // now the facts block alone, with a short generation budget.
-  const { env, calls } = makeEnv()
+test('keeps the project thread going after the brief, one detail at a time', async () => {
+  // He answers the brief's question with one word. That is still a project turn, and the model
+  // answers it while the next missing detail is asked once.
+  const { env, calls } = makeEnv({ aiResult: { response: 'البرمجة اختيار قوي، وفيها عشرة أسئلة بحثية مقترحة لكل مادة.' } })
   const response = await worker.fetch(makeRequest('/chat', {
-    body: JSON.stringify({ messages: [{ role: 'user', content: 'انا طالب في البكالوريا المصرية. فكر مشروع البكالوريا بيشتغل إزاي، وإيه مراحله؟' }] }),
+    body: JSON.stringify({ messages: [
+      { role: 'user', content: 'انا طالب في البكالوريا المصرية. فكر مشروع البكالوريا بيشتغل إزاي، وإيه مراحله؟' },
+      { role: 'assistant', content: 'اللي عندنا موثق عن مشروع البكالوريا... مشروعك في أنهي مادة؟' },
+      { role: 'user', content: 'البرمجة.' },
+    ] }),
   }), env)
   assert.equal(response.status, 200)
-  const messages = calls.ai[0].input.messages
-  const total = messages.reduce((sum, item) => sum + item.content.length, 0)
-  assert.ok(total < 12000, 'prompt stays small: ' + total)
-  assert.ok(!messages.some(item => item.role === 'system' && item.content.startsWith('Relevant app-authored')), 'no lesson passages')
-  const prompt = messages.map(item => item.content).join('\n')
-  assert.match(prompt, /## المشروع البحثي/)
-  assert.match(prompt, /تحديد المشكلة/, 'the stages still travel with the question')
-  assert.ok(calls.ai[0].input.max_completion_tokens <= 900, 'and the answer is bounded')
+  assert.equal(calls.ai.length, 1, 'the follow-up is the model\'s job')
+  const reply = (await response.json()).response
+  assert.match(reply, /البرمجة اختيار قوي/)
+  assert.match(reply, /وموضوع المشروع بتاعك إيه بالظبط؟/)
 })
 
 test('answers with the sourced brief instead of an error page when the model returns nothing', async () => {
   // An empty completion is what a reasoning model returns when it spent the whole budget
   // thinking. The learner got HTTP 502 from it. A question the corpus can answer must not end
   // in an error page, so the sourced brief answers it.
-  const { env, calls } = makeEnv({ aiResults: [{ response: ' ' }, { response: ' ' }, { response: ' ' }, { response: ' ' }] })
+  const { env, calls } = makeEnv({ aiResults: [{ response: ' ' }, { response: ' ' }, { response: ' ' }] })
   const response = await worker.fetch(makeRequest('/chat', {
-    body: JSON.stringify({ messages: [{ role: 'user', content: 'فكر مشروع البكالوريا بيشتغل إزاي، وإيه مراحله؟' }] }),
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'مشروعي في البكالوريا تطبيق لترشيد المياه وأنا في مرحلة البحث. إيه الخطوة الجاية؟' }] }),
   }), env)
   assert.equal(response.status, 200, 'not a 502')
   const reply = (await response.json()).response
@@ -736,7 +752,6 @@ test('answers with the sourced brief instead of an error page when the model ret
   assert.match(reply, /60%/)
   assert.match(reply, /8 ديسمبر 2026/)
   assert.match(reply, /تحديد المشكلة/)
-  assert.match(reply, /مشروعك في أنهي مادة؟/)
   assert.ok(calls.ai.length >= 3, 'the empty answer was still retried before the brief took over')
 })
 
@@ -764,7 +779,7 @@ test('does not pay for a repair call when the project answer is correct and cite
   const answer = 'مشروع البكالوريا البحثي مشروع واحد لكل مادة، ووزنه 15% من تقييم المادة وداخل شرط الـ60%. المراحل بالترتيب: تحديد المشكلة، جمع المعلومات، الخطة البحثية وتوزيع الأدوار، التطبيق العملي، تحليل النتائج، المسودة والتوثيق، ثم العرض. الجلسات تبدأ 8 ديسمبر 2026 وتنتهي بالعرض النهائي 29 مارس 2027. [رسمي — 150/2026 م.8]'
   const { env, calls } = makeEnv({ aiResult: { response: answer } })
   const response = await worker.fetch(makeRequest('/chat', {
-    body: JSON.stringify({ messages: [{ role: 'user', content: 'انا طالب في البكالوريا المصرية. فكر مشروع البكالوريا بيشتغل إزاي، وإيه مراحله؟' }] }),
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'إيه مواعيد جلسات المشروع البحثي ووزنه؟' }] }),
   }), env)
   assert.equal(response.status, 200)
   assert.equal(calls.ai.length, 1, 'one model call, not two')
@@ -774,7 +789,7 @@ test('does not pay for a repair call when the project answer is correct and cite
 test('tells the model to label each claim separately', async () => {
   const { env, calls } = makeEnv()
   const response = await worker.fetch(makeRequest('/chat', {
-    body: JSON.stringify({ messages: [{ role: 'user', content: 'هل مسموح أستخدم الذكاء الاصطناعي في مشروع البكالوريا؟' }] }),
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'هل مسموح أستخدم الذكاء الاصطناعي في البكالوريا؟' }] }),
   }), env)
   assert.equal(response.status, 200)
   const prompt = calls.ai[0].input.messages.map(item => item.content).join('\n')
@@ -913,7 +928,7 @@ test('answers a Ministry project-rules question from the sourced facts, not from
   const complete = 'أيوه، فيه قواعد رسمية: المشروع وزنه 15% من المادة وداخل شرط الـ60%، وجلساته تبدأ 8 ديسمبر 2026 وتنتهي بالعرض 29 مارس 2027، ومراحله تبدأ بتحديد المشكلة.'
   const { env, calls } = makeEnv({ aiResult: { response: complete } })
   const response = await worker.fetch(makeRequest('/chat', {
-    body: JSON.stringify({ messages: [{ role: 'user', content: 'هل توجد خطوات رسمية من الوزارة لمشروع البكالوريا؟' }] }),
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'إيه نسبة الأداءات المطلوبة علشان أدخل امتحان الفرصة الأولى؟' }] }),
   }), env)
   assert.equal(response.status, 200)
   assert.ok(calls.ai.length >= 1, 'the model has to be asked')

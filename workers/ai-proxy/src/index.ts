@@ -494,13 +494,6 @@ const hasUnsourcedProjectMetrics = (answer: string, userQuery: string): boolean 
   return numericProjectMetrics(answer).some(metric => !supplied.has(metric))
 }
 const needsArabicRepair = (text: string): boolean => isPredominantlyLatinText(text)
-// The project overview has to arrive carrying what we know, or it is not an answer. A short
-// reply that skipped the facts is not saved by being fast.
-const hasProjectOverviewFacts = (text: string): boolean =>
-  /(?:15|١٥)\s*(?:%|٪|درجة|درجات)/.test(text) &&
-  /(?:60|٦٠)\s*(?:%|٪)/.test(text) &&
-  /(?:ديسمبر|يناير|فبراير|مارس)/.test(text) &&
-  /(?:تحديد المشكلة|جمع المعلومات|المراحل|مراحل)/.test(text)
 
 // A question about the Baccalaureate project itself has to come back with the facts, in the
 // two beats Mohamed asked for: what we know, with the confidence label the corpus carries,
@@ -1309,12 +1302,16 @@ export default {
 
       try {
         const userQuery = latestQuery
-        // A question about the project itself is answered from the facts block; the retrieved
-        // lesson sections and the lesson passages are what made it slow, and neither carries
-        // anything the facts block does not already say.
-        const projectOverview = generalProjectQuestion
-        const curriculumContext = pageQuestionIntent || !technicalContext || projectOverview ? '' : retrieveBaccalaureateContext(userQuery)
-        const rulesPrompt = includeBaccalaureateFacts ? buildBaccalaureateRulesPrompt(latestQuery, !projectOverview) : ''
+        // An overview of the project is a list we already wrote: what it is, the stages in
+        // session order, the dates, the 15%, the 60%, each with its label, then one question
+        // about his own project. Asking the model to restate it cost 20 to 27 seconds and
+        // sometimes came back cut off mid-sentence. This answer is instant, complete, and
+        // cannot be truncated, paraphrased into a merged label, or answered with an error page.
+        if (generalProjectQuestion) {
+          return json({ response: shapeProjectAnswer(buildProjectFactsBrief(), projectConversationText, true) }, 200, origin)
+        }
+        const curriculumContext = pageQuestionIntent || !technicalContext ? '' : retrieveBaccalaureateContext(userQuery)
+        const rulesPrompt = includeBaccalaureateFacts ? buildBaccalaureateRulesPrompt(latestQuery) : ''
         const promptMessages = fitConversationToModelContext(messages, (pageContextCharacters || curriculumContext.length) + rulesPrompt.length)
         const asksForDepth = /بالتفصيل|شرح مفصل|فصّل أكثر|step by step|in detail|long explanation|حل مسألة|حل المعادلة|worked problem|full solution/i.test(latestQuery)
         const tutorCompletionTokens = asksForDepth ? 2000 : 700
@@ -1341,22 +1338,18 @@ export default {
           temperature: mode === 'creative' ? 0.78 : mode === 'tutor' ? 0.15 : mode === 'study' ? 0.3 : mode === 'quiz' ? 0.16 : 0.2,
           chat_template_kwargs: { enable_thinking: false },
         }
-        // The overview answers in a few lines, not in an essay: a long generation on a free
-        // endpoint is where the rest of the 36 seconds went.
-        if (projectOverview) generationInput.max_completion_tokens = Math.min(generationInput.max_completion_tokens ?? 700, 900)
         if (latestQuery.trim() === 'إزيك') {
           const promptCharacters = generationInput.messages.reduce((total, item) => total + item.content.length, 0)
           const systemCharacters = generationInput.messages.filter(item => item.role === 'system').reduce((total, item) => total + item.content.length, 0)
           console.log(JSON.stringify({ event: 'chat_prompt_size', prompt_characters: promptCharacters, system_characters: systemCharacters, page_text_characters: pageContextCharacters, baccalaureate_rules_included: includeBaccalaureateFacts }))
         }
-        let outcome = await runModelWithRetry(env, generationInput)
-        // An empty completion on the overview is almost always the reasoning budget eating the
-        // visible one. One retry with room, then the sourced brief answers instead of an error.
-        if (projectOverview && !outcome.text) {
-          outcome = await runModelWithRetry(env, { ...generationInput, max_completion_tokens: 1800 }, 1)
-        }
+        const outcome = await runModelWithRetry(env, generationInput)
         if (outcome.lastReason === 'quota_exhausted') return quotaUnavailable(origin)
-        const projectContext = projectMention || /(?:مشروعي|مشروعنا|my project|our project)/i.test(priorUserText)
+        // Once the brief has been given, the thread is about his project: his one-word answer to
+        // "مشروعك في أنهي مادة؟" is still a project turn, and the next detail is still owed.
+        const priorAssistantText = messages.slice(0, -1).filter(item => item.role === 'assistant').map(item => item.content).join('\n')
+        const projectThread = /(?:اللي عندنا موثق عن مشروع البكالوريا|مشروعك في أنهي مادة|موضوع المشروع بتاعك إيه|وأنت واقف في أنهي مرحلة)/.test(priorAssistantText + '\n' + priorUserText)
+        const projectContext = projectMention || projectThread || /(?:مشروعي|مشروعنا|my project|our project)/i.test(priorUserText)
         // The supplied facts are a source here too. Measuring the first answer against the
         // question alone made every correct answer that quoted 15% or 60% from the corpus look
         // invented, which paid for a second model call on the project question.
@@ -1401,12 +1394,7 @@ export default {
           outcome.text = corrected.text
         }
         if (projectContext && outcome.text) {
-          outcome.text = shapeProjectAnswer(outcome.text, projectConversationText, generalProjectQuestion)
-          // Fast and wrong is worse than slow and right: an overview that dropped the facts the
-          // learner asked for is replaced by the sourced brief, which carries all of them.
-          if (projectOverview && !hasProjectOverviewFacts(outcome.text)) {
-            outcome.text = shapeProjectAnswer(buildProjectFactsBrief(), projectConversationText, true)
-          }
+          outcome.text = shapeProjectAnswer(outcome.text, projectConversationText, false)
         }
         if (!outcome.text && projectContext) {
           // A student gets an answer, not an error page, for a question the corpus can answer.
