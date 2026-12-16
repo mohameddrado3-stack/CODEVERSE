@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The CODEVERSE mark: the hexagon, the plate and the terminal chevrons. Kept as vectors so
+     the launcher icon is crisp at every density instead of being scaled from one SVG. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#10263A"
+        android:pathData="M54,8L94,31L94,77L54,100L14,77L14,31Z" />
+    <path
+        android:fillColor="#17394B"
+        android:strokeColor="#56E0CE"
+        android:strokeWidth="3"
+        android:pathData="M54,17L85,35L85,73L54,91L23,73L23,35Z" />
+    <path
+        android:fillColor="#244C5D"
+        android:strokeColor="#C8FFF4"
+        android:strokeWidth="2.2"
+        android:pathData="M54,17L85,35L54,53L23,35Z" />
+    <path
+        android:fillColor="#102D3E"
+        android:strokeColor="#56E0CE"
+        android:strokeWidth="2.2"
+        android:pathData="M23,35L54,53L54,91L23,73Z" />
+    <path
+        android:fillColor="#16384A"
+        android:strokeColor="#56E0CE"
+        android:strokeWidth="2.2"
+        android:pathData="M85,35L54,53L54,91L85,73Z" />
+    <path
+        android:fillColor="#091725"
+        android:strokeColor="#F4C77E"
+        android:strokeWidth="2.5"
+        android:pathData="M54,37L68,45L68,61L54,69L40,61L40,45Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#E9FFF9"
+        android:strokeWidth="2"
+        android:pathData="M47,48L54,44L61,48L61,57L54,61L47,57Z" />
+</vector>

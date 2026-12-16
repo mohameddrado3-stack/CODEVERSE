@@ -7,7 +7,18 @@ dist-ssr
 .env
 .env.*
 !.env.example
-android
+# The Android project is committed: release hardening (signing, R8, backup rules, network
+# security config, adaptive icon) has to be reviewable, and generating it per build made every
+# change invisible. Only the generated parts are ignored.
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/debug.keystore
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/app/src/main/res/xml/config.xml
 ios
 # The Worker's compiled test bundle: built by npm test, never committed
 workers/ai-proxy/.test-dist

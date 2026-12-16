@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No cleartext anywhere. The only network endpoint the app talks to is the assistant Worker,
+     which is HTTPS, and it is named here so a future change to that host is a visible edit
+     rather than a silent widening of what the app may reach. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">codeverse-ai-proxy.mohameddrado3.workers.dev</domain>
+        <domain includeSubdomains="true">workers.dev</domain>
+    </domain-config>
+</network-security-config>

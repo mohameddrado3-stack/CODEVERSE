@@ -33,6 +33,38 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    {
+      // The Content-Security-Policy is injected into the built HTML only. In dev, Vite serves
+      // modules from its own server and needs inline scripts, so a policy there would break the
+      // dev loop without telling us anything about the shipped app.
+      name: 'codeverse-csp',
+      apply: 'build',
+      transformIndexHtml(html) {
+        const policy = [
+          "default-src 'self'",
+          "base-uri 'self'",
+          "object-src 'none'",
+          "form-action 'none'",
+          // wasm-unsafe-eval is for Pyodide; blob: is for the preview iframe and the workers
+          // CodeMirror and the Python runtime start.
+          "script-src 'self' 'wasm-unsafe-eval' blob:",
+          "style-src 'self' 'unsafe-inline'",
+          "img-src 'self' data: blob:",
+          "font-src 'self' data:",
+          "media-src 'self' blob:",
+          "worker-src 'self' blob:",
+          "frame-src 'self' blob: data:",
+          "manifest-src 'self'",
+          // The only network endpoint the app may reach: the assistant Worker. Everything else
+          // the app needs is inside the build.
+          "connect-src 'self' https://codeverse-ai-proxy.mohameddrado3.workers.dev",
+        ].join('; ')
+        return html.replace(
+          '<meta charset="UTF-8" />',
+          `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${policy}" />`,
+        )
+      },
+    },
     viteStaticCopy({
       targets: [
         {

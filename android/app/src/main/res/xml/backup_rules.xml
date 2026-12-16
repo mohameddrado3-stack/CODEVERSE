@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and below (fullBackupContent). Only the WebView's Local Storage is backed up,
+     because that is where the learner's progress lives. Everything else stays on the device:
+     the service worker cache, the Pyodide and CodeMirror caches in CacheStorage, and the
+     IndexedDB the assistant conversations are moving to. Listing includes means the rest is
+     excluded. -->
+<full-backup-content>
+    <include domain="root" path="app_webview/Local Storage/" />
+    <include domain="root" path="app_webview/Default/Local Storage/" />
+</full-backup-content>
