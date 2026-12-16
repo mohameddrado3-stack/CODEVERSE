@@ -256,3 +256,14 @@
 @media (prefers-reduced-motion: reduce) {
   .assistant-dock-panel, .assistant-dock-toggle { transition: none; }
 }
+
+/* Consent, privacy and the stop button */
+.ai-consent, .ai-privacy-panel { display: grid; gap: 10px; padding: 14px; border-bottom: 1px solid var(--border-strong); background: var(--surface-sunken); }
+.ai-consent p, .ai-privacy-note { margin: 0; line-height: 1.7; font-size: .92em; color: var(--text-muted, inherit); }
+.ai-consent-toggle { display: flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer; }
+.ai-consent-toggle input { width: 22px; height: 22px; flex: 0 0 auto; }
+.ai-privacy-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ai-privacy-actions button { min-height: 44px; }
+.ai-danger { background: var(--danger); border-color: var(--danger); }
+.ai-send.ai-stop { background: var(--danger); border-color: var(--danger); color: #fff; }
+.ai-msg[data-streaming="true"] .ai-msg-bubble { overflow-wrap: anywhere; }

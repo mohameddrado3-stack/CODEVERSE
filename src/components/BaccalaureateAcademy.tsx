@@ -1,3 +1,4 @@
+import { proxyUrl as getProxyUrl } from '../lib/assistantConfig'
 import '../styles/academy.css'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { baccalaureateLessons, schoolChapters, type SchoolLesson, type SchoolQuestion } from '../data/baccalaureate-curriculum'
@@ -64,7 +65,6 @@ function readExamDraft(): ExamDraft | null {
 
 const lessons = enrichBaccalaureateLessons(baccalaureateLessons)
 
-const proxyUrl = ((import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_AI_PROXY_URL ?? 'https://codeverse-ai-proxy.mohameddrado3.workers.dev').trim().replace(/\/+$/, '')
 
 function lessonContext(lesson: SchoolLesson, compact = false): string {
   const shorten = (value: string, limit: number) => value.length > limit ? value.slice(0, limit).trimEnd() + '…' : value
@@ -189,7 +189,7 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
     const controller = new AbortController()
     const timeout = window.setTimeout(() => controller.abort(), 120000)
     try {
-      const response = await fetch(proxyUrl + '/exam', {
+      const response = await fetch(getProxyUrl() + '/exam', {
         method: 'POST',
         headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
         body: JSON.stringify({ lessons: lessonPayload, count, type, batch, avoid: avoid.slice(0, 40) }),
