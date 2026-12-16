@@ -1,0 +1,18 @@
+// A busy public repository must delay a build, not fail it. On 2026-12-16 the release build failed
+// because Maven Central answered 429 Too Many Requests to the shared runner, twice in a row.
+//
+// This puts Google's own mirror of Maven Central in front of Maven Central. It serves the same
+// artifacts from Google Cloud Storage. A file the mirror does not have is a 404 and Gradle falls
+// through to the next repository, so nothing can resolve to something different from what
+// Maven Central would have given. Used by CI only (--init-script); the app's own Gradle files are untouched.
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+allprojects {
+    buildscript {
+        repositories {
+            maven { name = 'MavenCentralMirror'; url = mirror }
+        }
+    }
+    repositories {
+        maven { name = 'MavenCentralMirror'; url = mirror }
+    }
+}
