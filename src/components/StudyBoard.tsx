@@ -1,17 +1,20 @@
 import '../styles/study-board.css'
 import { useMemo, useState } from 'react'
-import { CheckCircle2, CircleDashed, Info, Share2, Target } from 'lucide-react'
+import { CalendarDays, CheckCircle2, CircleDashed, Info, Share2, Target } from 'lucide-react'
 import { type CompletionReport, type LessonProgress } from '../data/completion-store'
 import { useCompletionReport } from '../lib/use-completion-report'
+import ReviewPlanScreen from './ReviewPlanScreen'
 import ShareScreen from './ShareScreen'
 
 // One board for the study figures. The completion tab is the honest percentage;
-// the share tab turns what he finished into something he can send.
+// the plan tab works backwards from a date; the share tab turns what he finished
+// into something he can send.
 
-type StudyTab = 'completion' | 'share'
+type StudyTab = 'completion' | 'plan' | 'share'
 
 const tabs: Array<{ id: StudyTab; title: string; icon: typeof Target }> = [
   { id: 'completion', title: 'نسبة الإنجاز', icon: Target },
+  { id: 'plan', title: 'خطة المراجعة', icon: CalendarDays },
   { id: 'share', title: 'مشاركة', icon: Share2 },
 ]
 
@@ -110,6 +113,8 @@ export default function StudyBoard({ initialTab = 'completion' }: { initialTab?:
     {tab === 'completion' && (!report
       ? <div className="study-empty">{failed ? 'تعذر حساب النسبة من البيانات المحفوظة. أعد فتح الصفحة.' : 'بنحسب نسبتك من البيانات المحفوظة على جهازك…'}</div>
       : <CompletionDetail report={report} />)}
+
+    {tab === 'plan' && <ReviewPlanScreen />}
 
     {tab === 'share' && <ShareScreen />}
   </section>
