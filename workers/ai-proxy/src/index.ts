@@ -426,6 +426,41 @@ const quotaUnavailable = (origin: string, field: 'error' | 'reason' = 'error') =
   origin,
 )
 
+// A 429 is two different things and only one of them is about the day. Z.ai answers an
+// overloaded model with 1305 ("busy, retry shortly") and an exhausted balance with 1113;
+// OpenRouter says per-day or per-minute in the message. Telling a student to come back tomorrow
+// when a retry in a minute would work is a lie, so the provider's own code decides.
+const AI_BUSY_CODE = 'ai_busy'
+const AI_BUSY_NOTICE = 'المساعد مشغول دلوقتي، جرّب تاني بعد شوية دقايق.'
+const busyUnavailable = (origin: string, field: 'error' | 'reason' = 'error') => json(
+  field === 'reason'
+    ? { ok: false, code: AI_BUSY_CODE, reason: AI_BUSY_NOTICE }
+    : { code: AI_BUSY_CODE, error: AI_BUSY_NOTICE },
+  503,
+  origin,
+)
+const unavailableResponse = (reason: string, origin: string, field: 'error' | 'reason' = 'error') =>
+  reason === 'busy' ? busyUnavailable(origin, field) : quotaUnavailable(origin, field)
+const providerErrorCode = (raw: string): string | null => {
+  try {
+    const parsed = JSON.parse(raw) as { error?: { code?: unknown; type?: unknown }; code?: unknown }
+    const code = parsed?.error?.code ?? parsed?.error?.type ?? parsed?.code
+    return code === undefined || code === null ? null : String(code)
+  } catch {
+    return null
+  }
+}
+const rateLimitKind = (raw: string, code: string | null): 'quota' | 'busy' => {
+  // The provider's own code outranks any wording we might guess from.
+  if (code === '1113' || code === '1002') return 'quota'
+  if (code === '1305') return 'busy'
+  const text = raw.toLowerCase()
+  if (/per[-_ ]?day|daily|insufficient|quota|balance|credit/.test(text)) return 'quota'
+  if (/per[-_ ]?min|overload|busy|concurrent|temporarily|try again/.test(text)) return 'busy'
+  // Unknown 429: "busy, try again shortly" costs a retry. "Come back tomorrow" costs the day.
+  return 'busy'
+}
+
 const parseRequestBody = (rawBody: string): Record<string, unknown> | Response => {
   let parsed: unknown
   try { parsed = JSON.parse(rawBody) as unknown } catch { return json({ error: 'Request body must contain valid JSON.' }, 400) }
@@ -650,9 +685,12 @@ const runRemoteInference = async (env: Env, provider: RemoteProvider, input: Mod
     const raw = await response.text().catch(() => '')
     // 429 covers the per-minute and the per-day ceiling on both providers. Neither is worth
     // retrying behind a 250ms backoff, and to the app both mean the same thing: not now.
+    const code = providerErrorCode(raw)
     throw new ProviderError(
       provider + ' ' + response.status + ' ' + raw.slice(0, 300),
-      response.status === 429 ? 'remote_quota' : provider + '_' + response.status,
+      response.status === 429
+        ? (rateLimitKind(raw, code) === 'quota' ? 'remote_quota' : 'remote_busy')
+        : provider + '_' + response.status,
     )
   }
   return await response.json()
@@ -709,6 +747,12 @@ const runModelWithRetry = async (
       // provider returns for the same thing. Both are terminal, and so is a missing key:
       // retrying spends quota we do not have, or repeats a configuration error three times.
       if (String(errorCode) === '4006' || String(errorCode) === 'remote_quota') return { text: '', attempts: attempt, lastReason: 'quota_exhausted', errorCode: String(errorCode) }
+      // A busy model is worth another attempt; if it stays busy, the caller says so plainly
+      // instead of telling the student the day is over.
+      if (String(errorCode) === 'remote_busy') {
+        lastReason = 'busy'
+        continue
+      }
       if (String(errorCode) === 'missing_key') return { text: '', attempts: attempt, lastReason: 'missing_key', errorCode }
     }
   }
@@ -817,7 +861,7 @@ const createExamBatch = async (
   material: string,
   attemptLimit = 2,
   avoidPrompts: string[] = [],
-): Promise<ExamQuestion[] | null | 'quota_exhausted'> => {
+): Promise<ExamQuestion[] | null | 'quota_exhausted' | 'busy'> => {
   const allowedLessonIds = new Set(lessons.map(lesson => lesson.id))
   const typeLabel = type === 'mcq' ? 'multiple-choice' : 'essay'
   const questionRules = type === 'mcq'
@@ -869,6 +913,7 @@ const createExamBatch = async (
         chat_template_kwargs: { enable_thinking: false },
       }, 2)
       if (outcome.lastReason === 'quota_exhausted') return 'quota_exhausted'
+      if (outcome.lastReason === 'busy') return 'busy'
       const raw = outcome.text
       if (!raw.trim() || raw.length > 40000) {
         previousError = outcome.lastReason === 'model error' ? 'model inference failed' : 'empty or oversized response'
@@ -1066,7 +1111,7 @@ export default {
         let lastQuizFailure = 'تعذر التحقق من الاختبار.'
         for (let attempt = 0; attempt < 2; attempt += 1) {
           const outcome = await runModelWithRetry(env, quizInput, 2)
-          if (outcome.lastReason === 'quota_exhausted') return quotaUnavailable(origin, 'reason')
+          if (outcome.lastReason === 'quota_exhausted' || outcome.lastReason === 'busy') return unavailableResponse(outcome.lastReason, origin, 'reason')
           if (!outcome.text || outcome.text.length > 18000) {
             lastQuizFailure = 'تعذر إنشاء اختبار صالح.'
             continue
@@ -1153,7 +1198,7 @@ export default {
         let failure = 'تعذر قراءة نتيجة التصحيح بصيغة مفهومة. لم تُحفظ درجة.'
         for (let attempt = 0; attempt < 2; attempt += 1) {
           const outcome = await runModelWithRetry(env, gradeInput, 2)
-          if (outcome.lastReason === 'quota_exhausted') return quotaUnavailable(origin, 'reason')
+          if (outcome.lastReason === 'quota_exhausted' || outcome.lastReason === 'busy') return unavailableResponse(outcome.lastReason, origin, 'reason')
           let parsed: unknown
           try { parsed = parseGradeJson(outcome.text) } catch (error) {
             const parseReason = error instanceof Error ? error.message : ''
@@ -1220,7 +1265,7 @@ export default {
         let failure = 'تعذر التحقق من المصطلحات.'
         for (let attempt = 0; attempt < 2; attempt += 1) {
           const outcome = await runModelWithRetry(env, termsInput, 2)
-          if (outcome.lastReason === 'quota_exhausted') return quotaUnavailable(origin, 'reason')
+          if (outcome.lastReason === 'quota_exhausted' || outcome.lastReason === 'busy') return unavailableResponse(outcome.lastReason, origin, 'reason')
           let parsed: unknown
           try { parsed = JSON.parse(outcome.text.trim()) as unknown } catch {
             failure = 'تعذر قراءة صيغة المصطلحات.'
@@ -1383,7 +1428,7 @@ export default {
           console.log(JSON.stringify({ event: 'chat_prompt_size', prompt_characters: promptCharacters, system_characters: systemCharacters, page_text_characters: pageContextCharacters, baccalaureate_rules_included: includeBaccalaureateFacts }))
         }
         const outcome = await runModelWithRetry(env, generationInput)
-        if (outcome.lastReason === 'quota_exhausted') return quotaUnavailable(origin)
+        if (outcome.lastReason === 'quota_exhausted' || outcome.lastReason === 'busy') return unavailableResponse(outcome.lastReason, origin)
         // Once the brief has been given, the thread is about his project: his one-word answer to
         // "مشروعك في أنهي مادة؟" is still a project turn, and the next detail is still owed.
         const priorAssistantText = messages.slice(0, -1).filter(item => item.role === 'assistant').map(item => item.content).join('\n')
@@ -1409,7 +1454,7 @@ export default {
             ],
             temperature: 0.15,
           }, 1)
-          if (corrected.lastReason === 'quota_exhausted') return quotaUnavailable(origin)
+          if (corrected.lastReason === 'quota_exhausted' || corrected.lastReason === 'busy') return unavailableResponse(corrected.lastReason, origin)
           // Numbers that came from the facts we supplied are sourced: an answer quoting 15 marks
           // and 60% from the corpus is not inventing a rule. Only numbers absent from both the
           // question and the supplied facts count as unasked.
@@ -1503,7 +1548,7 @@ export default {
     if (requestedType === 'mcq' || requestedType === 'essay') {
       try {
         const batch = await createExamBatch(env, requestedType, batchSize, lessons, lessonMaterial, 2, avoidPrompts)
-        if (batch === 'quota_exhausted') return quotaUnavailable(origin)
+        if (batch === 'quota_exhausted' || batch === 'busy') return unavailableResponse(batch, origin)
         if (!batch) {
           const failedPart = requestedType === 'mcq' ? 'الاختيار من متعدد' : 'الأسئلة المقالية'
           return json({ error: 'تعذر إكمال ' + failedPart + ' بعد محاولات التحقق. لم يتم اعتماد امتحان ناقص؛ أعد المحاولة أو قلّل عدد الدروس.' }, 502, origin)
@@ -1525,7 +1570,8 @@ export default {
         createExamBatch(env, 'mcq', half, lessons, lessonMaterial),
         createExamBatch(env, 'essay', half, lessons, lessonMaterial),
       ])
-      if (mcqQuestions === 'quota_exhausted' || essayQuestions === 'quota_exhausted') return quotaUnavailable(origin)
+      if (mcqQuestions === 'quota_exhausted' || mcqQuestions === 'busy') return unavailableResponse(mcqQuestions, origin)
+      if (essayQuestions === 'quota_exhausted' || essayQuestions === 'busy') return unavailableResponse(essayQuestions, origin)
       if (!mcqQuestions || !essayQuestions) {
         const failedParts = [!mcqQuestions ? 'الاختيار من متعدد' : '', !essayQuestions ? 'الأسئلة المقالية' : ''].filter(Boolean).join(' و')
         return json({ error: 'تعذر إكمال ' + failedParts + ' بعد محاولات التحقق. لم يتم اعتماد امتحان ناقص؛ أعد المحاولة أو قلّل عدد الدروس.' }, 502, origin)

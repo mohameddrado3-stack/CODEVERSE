@@ -1091,6 +1091,64 @@ test('says the free allowance is spent and comes back tomorrow', async () => {
   assert.doesNotMatch(payload.error, /[A-Za-z]{3,}/, 'no code names')
 })
 
+const errorResponse = (status, body) => new Response(JSON.stringify(body), {
+  status,
+  headers: { 'content-type': 'application/json' },
+})
+
+test('an overloaded provider says try again shortly, not come back tomorrow', async () => {
+  // Z.ai answers an overloaded model with 429 code 1305. Telling the student the day is over
+  // when a retry in a minute works is the lie this split exists to remove.
+  const { env } = remoteEnv('zai')
+  const { seen, restore } = stubFetch(() => errorResponse(429, {
+    error: { code: '1305', message: 'The model is currently overloaded, please try again later.' },
+  }))
+  try {
+    const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
+    assert.equal(response.status, 503)
+    const payload = await response.json()
+    assert.equal(payload.code, 'ai_busy')
+    assert.match(payload.error, /مشغول/)
+    assert.match(payload.error, /دقايق/)
+    assert.doesNotMatch(payload.error, /بكرة/, 'not the end of the day')
+    assert.ok(seen.length >= 2, 'a busy model is retried before it is reported')
+  } finally {
+    restore()
+  }
+})
+
+test('an exhausted balance still says the allowance comes back tomorrow', async () => {
+  const { env } = remoteEnv('zai')
+  const { seen, restore } = stubFetch(() => errorResponse(429, {
+    error: { code: '1113', message: 'Insufficient balance or no resource package.' },
+  }))
+  try {
+    const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
+    assert.equal(response.status, 503)
+    const payload = await response.json()
+    assert.equal(payload.code, 'ai_quota_exhausted')
+    assert.match(payload.error, /بكرة/)
+    assert.equal(seen.length, 1, 'a spent allowance is terminal, not retried')
+  } finally {
+    restore()
+  }
+})
+
+test('reads a per-day limit out of the provider message when it sends no code', async () => {
+  const { env } = remoteEnv('openrouter')
+  const { restore } = stubFetch(() => errorResponse(429, {
+    error: { message: 'Rate limit exceeded: free-models-per-day. Add 10 credits to unlock more.' },
+  }))
+  try {
+    const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
+    const payload = await response.json()
+    assert.equal(payload.code, 'ai_quota_exhausted')
+    assert.match(payload.error, /بكرة/)
+  } finally {
+    restore()
+  }
+})
+
 test('retries an empty completion and answers the request', async () => {
   const { env, calls } = makeEnv({ aiResults: [{ response: '' }, { response: 'المتغير هو اسم يخزن قيمة.' }] })
   const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
