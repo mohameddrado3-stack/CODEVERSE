@@ -48,8 +48,11 @@ export default function MistakesList({ entries, onRetry, onClear }: Props) {
   const describe = (entry: MistakeEntry): string => {
     const named = ready ? courseNames?.get(entry.courseId) : undefined
     const matched = ready ? questionSources?.get(entry.question.trim()) : undefined
-    const course = matched?.course ?? named ?? (entry.courseId === 'all' ? 'اختبار شامل' : entry.courseId)
-    return matched?.lesson ? course + ' · ' + matched.lesson : course
+    const course = named ?? matched?.course ?? (entry.courseId === 'all' ? 'اختبار شامل' : entry.courseId)
+    // The wording match is only allowed to name a lesson inside the course the
+    // question actually came from; otherwise it names a lesson he never studied.
+    const lesson = matched && matched.course === course ? matched.lesson : undefined
+    return lesson ? course + ' · ' + lesson : course
   }
 
   return <section className="mistakes-panel" aria-labelledby="mistakes-title">
