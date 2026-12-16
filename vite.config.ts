@@ -14,8 +14,11 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           const path = id.split(String.fromCharCode(92)).join('/')
+          // React and its runtime get their own chunk. Without this they were pulled
+          // into the editor chunk, so the entry had to download 595 kB of CodeMirror
+          // before it could paint.
+          if (path.includes('/node_modules/react/') || path.includes('/node_modules/react-dom/') || path.includes('/node_modules/scheduler/')) return 'react'
           if (path.includes('/node_modules/pdfjs-dist/')) return 'pdf-engine'
-          if (path.includes('/node_modules/@codemirror/') || path.includes('/node_modules/@uiw/react-codemirror/') || path.includes('/node_modules/@lezer/')) return 'code-editor'
           if (path.includes('/node_modules/lucide-react/')) return 'icon-library'
           const phases = ['one', 'two', 'three', 'four', 'five', 'six', 'seven']
           const phase = phases.find(name => path.endsWith('/src/data/curriculum-phase-' + name + '.ts'))
