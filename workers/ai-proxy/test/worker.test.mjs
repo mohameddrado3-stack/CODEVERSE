@@ -1017,7 +1017,7 @@ test('returns a distinct quota notice and does not retry any AI mode after error
       assert.equal(response.status, 503)
       const payload = await response.json()
       assert.equal(payload.code, 'ai_quota_exhausted')
-      assert.match(payload[item.field], /لم تُنشأ إجابة/)
+      assert.match(payload[item.field], /خلص حد الاستخدام المجاني بتاع النهارده/)
       assert.equal('response' in payload, false)
       assert.equal('quiz' in payload, false)
       assert.equal('results' in payload, false)
@@ -1037,9 +1037,58 @@ test('does not return an unguarded draft if the Arabic repair call hits quota', 
   assert.equal(response.status, 503)
   const payload = await response.json()
   assert.equal(payload.code, 'ai_quota_exhausted')
-  assert.match(payload.error, /لم تُنشأ إجابة/)
+  assert.match(payload.error, /خلص حد الاستخدام المجاني بتاع النهارده/)
   assert.equal('response' in payload, false)
   assert.equal(calls.ai.length, 2)
+})
+
+const truncatedAnswer = (text) => new Response(JSON.stringify({
+  choices: [{ message: { role: 'assistant', content: text }, finish_reason: 'length' }],
+}), { status: 200, headers: { 'content-type': 'application/json' } })
+
+test('gives a cut-off answer room to finish before using it', async () => {
+  const full = 'المشروع وزنه 15% من المادة، وشرط الـ60% يبدأ من 2026/2027.'
+  const { env } = remoteEnv('openrouter')
+  const { seen, restore } = stubFetch(count => count === 1
+    ? truncatedAnswer('المشروع وزنه 15% من المادة، وشرط الـ60%')
+    : answer(full))
+  try {
+    const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
+    assert.equal(response.status, 200)
+    assert.equal(seen.length, 2, 'one retry')
+    const first = JSON.parse(seen[0].init.body)
+    const second = JSON.parse(seen[1].init.body)
+    assert.ok(second.max_tokens > first.max_tokens, 'the retry asks for more room: ' + first.max_tokens + ' -> ' + second.max_tokens)
+    assert.equal((await response.json()).response, full)
+  } finally {
+    restore()
+  }
+})
+
+test('never passes a truncated answer through', async () => {
+  const { env } = remoteEnv('openrouter')
+  const { seen, restore } = stubFetch(() => truncatedAnswer('المشروع وزنه 15% من المادة، وشرط الـ60%'))
+  try {
+    const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
+    assert.equal(response.status, 502)
+    const payload = await response.json()
+    assert.equal('response' in payload, false, 'the cut-off text is not handed to the learner')
+    assert.ok(seen.length >= 2)
+  } finally {
+    restore()
+  }
+})
+
+test('says the free allowance is spent and comes back tomorrow', async () => {
+  // "الخدمة غير متاحة مؤقتًا" reads like a fault. This is a limit, and it resets.
+  const { env } = makeEnv({ aiError: new Error('4006: daily free allocation exhausted') })
+  const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
+  assert.equal(response.status, 503)
+  const payload = await response.json()
+  assert.match(payload.error, /النهارده/)
+  assert.match(payload.error, /بكرة/, 'it says when it comes back')
+  assert.doesNotMatch(payload.error, /غير متاحة مؤقتًا/, 'not phrased as a fault')
+  assert.doesNotMatch(payload.error, /[A-Za-z]{3,}/, 'no code names')
 })
 
 test('retries an empty completion and answers the request', async () => {

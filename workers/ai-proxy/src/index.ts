@@ -407,7 +407,9 @@ const json = (body: unknown, status = 200, origin = '') => new Response(JSON.str
 })
 
 const AI_QUOTA_CODE = 'ai_quota_exhausted'
-const AI_QUOTA_NOTICE = 'خدمة الذكاء الاصطناعي غير متاحة مؤقتًا بسبب حد الخدمة المجاني. لم تُنشأ إجابة. يمكنك إعادة المحاولة يدويًا لاحقًا.'
+// A limit, not a fault. "الخدمة غير متاحة مؤقتًا" reads like something is broken; this says
+// plainly that today's free allowance is spent and it comes back tomorrow.
+const AI_QUOTA_NOTICE = 'خلص حد الاستخدام المجاني بتاع النهارده، وهيرجع تاني بكرة.'
 const quotaUnavailable = (origin: string, field: 'error' | 'reason' = 'error') => json(
   field === 'reason'
     ? { ok: false, code: AI_QUOTA_CODE, reason: AI_QUOTA_NOTICE }
@@ -435,6 +437,19 @@ const getModelResponse = (result: unknown): string => {
   }
   return ''
 }
+
+// Why the model stopped. "length" means the token budget ran out and the answer was cut off:
+// the text that came back is not an answer, however much of it looks right.
+const getFinishReason = (result: unknown): string => {
+  if (!result || typeof result !== 'object' || !('choices' in result)) return ''
+  const choices = (result as { choices?: unknown }).choices
+  if (!Array.isArray(choices)) return ''
+  const first = choices[0]
+  if (!first || typeof first !== 'object' || !('finish_reason' in first)) return ''
+  const reason = (first as { finish_reason?: unknown }).finish_reason
+  return typeof reason === 'string' ? reason : ''
+}
+const TRUNCATION_RETRY_CEILING = 6000
 
 type ModelInput = Parameters<Env['AI']['run']>[1]
 
@@ -646,13 +661,29 @@ const runModelWithRetry = async (
   const fallback = (env.AI_FALLBACK_MODEL ?? '').trim()
   let lastReason = 'empty response'
   let lastErrorCode: string | number | null = null
+  let request = input
+  let budget = input.max_completion_tokens ?? input.max_tokens
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     if (attempt > 1) await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS * (attempt - 1)))
     const model = attempt === 2 && fallback ? fallback : primary
     try {
       const provider = activeProvider(env)
-      const result = provider === 'workers-ai' ? await env.AI.run(model, input) : await runRemoteInference(env, provider, input)
+      const result = provider === 'workers-ai' ? await env.AI.run(model, request) : await runRemoteInference(env, provider, request)
       const text = getModelResponse(result)
+      // A cut-off answer is not an answer: half a sentence that contains the right words reads
+      // as broken to the student and passes every presence check. Give it room once, then refuse
+      // to pass it through at all.
+      if (getFinishReason(result) === 'length') {
+        lastReason = 'truncated'
+        lastErrorCode = null
+        console.log(JSON.stringify({ event: 'model_output_truncated', provider: activeProvider(env), model, attempt, budget: budget ?? null }))
+        if (typeof budget === 'number' && budget < TRUNCATION_RETRY_CEILING && attempt < attempts) {
+          budget = Math.min(TRUNCATION_RETRY_CEILING, Math.max(1200, Math.round(budget * 2)))
+          request = { ...input, max_completion_tokens: budget }
+          continue
+        }
+        return { text: '', attempts: attempt, lastReason: 'truncated', errorCode: null }
+      }
       if (text.trim()) return { text, attempts: attempt, lastReason: '', errorCode: null }
       lastReason = 'empty response'
       lastErrorCode = null
