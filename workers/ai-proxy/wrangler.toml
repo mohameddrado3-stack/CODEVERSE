@@ -7,20 +7,21 @@ compatibility_date = "2026-12-10"
 binding = "AI"
 
 [vars]
-# Which route serves inference: "openrouter" (what we deploy today), "gemini", "zai", or
-# "workers-ai" (the AI binding above, kept as the fallback). Every remote route reads the one
+# Which route serves inference: "zai" (what we deploy today), "openrouter", "gemini", or
+# "workers-ai" (the AI binding above, kept as the last resort). Every remote route reads the one
 # AI_API_KEY secret (wrangler secret put AI_API_KEY), so switching provider is this line plus
 # the matching key, and nothing else. The binding is never removed, so switching back to
-# workers-ai is this one line. The value lives here rather than in the dashboard so a deploy
-# carries it and only the secret has to be set by hand.
-# zai: https://api.z.ai/api/paas/v4/chat/completions, model glm-4.7-flash.
-AI_PROVIDER = "openrouter"
-# The remote model, in the file rather than passed with --var at deploy time, so a plain
-# deploy cannot silently fall back to the gemma id. On OpenRouter's free pool gemma is
-# congested (429 on its shared upstream), and nemotron is the route that actually answers
-# today - it returned a correct Arabic answer and valid grading JSON on 16 Dec.
-# Left unset, gemini would use gemma-4-26b-a4b-it and openrouter google/gemma-4-26b-a4b-it:free.
-AI_MODEL_REMOTE = "nvidia/nemotron-3-ultra-550b-a55b:free"
+# workers-ai is this one line. Both values live here rather than in the dashboard so a plain
+# deploy is coherent and nobody has to remember a second var at deploy time.
+#
+# zai: https://api.z.ai/api/paas/v4/chat/completions. Chosen on data terms: their education
+# clauses cover services that require a licence or professional review, not applications used
+# for studying, and their API terms explicitly forbid training on API content. OpenRouter's free
+# allowance for the day was spent, which is why the route moved.
+AI_PROVIDER = "zai"
+# The remote model, in the file rather than passed with --var at deploy time, so a plain deploy
+# cannot silently fall back to another provider's model id.
+AI_MODEL_REMOTE = "glm-4.7-flash"
 AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"
 # Optional second model for the retry when the primary returns an empty
 # completion. Uncomment once a second model is confirmed available in this
