@@ -7,11 +7,12 @@ compatibility_date = "2026-12-10"
 binding = "AI"
 
 [vars]
-# Which route serves inference: "workers-ai" (the AI binding above, the default),
-# "gemini", or "openrouter". The two remote routes both read the AI_API_KEY secret
-# (wrangler secret put AI_API_KEY); the binding is never removed, so switching back to
-# workers-ai is this one line.
-AI_PROVIDER = "workers-ai"
+# Which route serves inference: "openrouter" (what we deploy today), "gemini", or
+# "workers-ai" (the AI binding above, kept as the fallback). The two remote routes read
+# the AI_API_KEY secret (wrangler secret put AI_API_KEY); the binding is never removed, so
+# switching back to workers-ai is this one line. The value lives here rather than in the
+# dashboard so a deploy carries it and only the secret has to be set by hand.
+AI_PROVIDER = "openrouter"
 # Optional override for the remote model. Left unset, gemini uses gemma-4-26b-a4b-it and
 # openrouter uses google/gemma-4-26b-a4b-it:free.
 # AI_MODEL_REMOTE = ""
