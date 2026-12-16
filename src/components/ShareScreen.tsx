@@ -203,7 +203,7 @@ export default function ShareScreen() {
     </div>}
 
     {card && <section className="share-text" aria-label="نص المشاركة">
-      <span className="section-kicker">TEXT CARD</span>
+      <span className="share-text-label">النص اللي هيتبعت</span>
       <pre dir="rtl">{shareCardText(card)}</pre>
     </section>}
 

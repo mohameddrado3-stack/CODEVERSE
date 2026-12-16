@@ -50,10 +50,12 @@ const palettes: Record<'dark' | 'light', Palette> = {
     glowSecond: 'rgba(20,184,166,.10)',
     frame: 'rgba(28,23,32,.12)',
     title: '#1c1720',
-    muted: '#5d5560',
-    accent: '#b4530a',
-    accentSoft: 'rgba(180,83,10,.08)',
-    mint: '#0f766e',
+    // The light card is read at arm's length on a phone in a chat, so the second
+    // and third levels are darker than the screen's own quiet greys.
+    muted: '#443d4a',
+    accent: '#9a4507',
+    accentSoft: 'rgba(180,83,10,.10)',
+    mint: '#0f6b62',
   },
 }
 
@@ -144,7 +146,7 @@ export function drawShareCard(content: ShareCardContent, theme: 'dark' | 'light'
   ctx.direction = 'rtl'
   ctx.textAlign = 'right'
   ctx.fillStyle = palette.muted
-  ctx.font = '600 32px ' + fontStack
+  ctx.font = '600 34px ' + fontStack
   const eyebrowLines = wrapLines(ctx, content.eyebrow, maxWidth, 1)
   ctx.fillText(eyebrowLines[0] ?? '', right, 150)
 

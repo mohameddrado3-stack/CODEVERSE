@@ -16,5 +16,6 @@
 .share-hint { margin: 0; color: var(--text-dim); font-size: var(--fs-xs); line-height: 1.8; }
 .share-status { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--success); font-size: var(--fs-xs); }
 .share-text { display: grid; gap: 7px; padding: 14px; border: 1px dashed var(--border); border-radius: var(--r-control); background: var(--surface); }
+.share-text-label { color: var(--text-muted); font-size: var(--fs-xs); font-weight: var(--fw-bold); }
 .share-text pre { margin: 0; color: var(--text); font: inherit; font-size: var(--fs-xs); line-height: 1.9; white-space: pre-wrap; word-break: break-word; }
 .share-empty { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 0; padding: 16px; border: 1px dashed var(--border); border-radius: var(--r-control); color: var(--text-muted); font-size: var(--fs-xs); line-height: 1.8; text-align: center; }
