@@ -16,6 +16,7 @@ import './styles/system.css'
 
 import { initNativeShell, isNative } from './lib/native'
 import { hydrateStorage, requestPersistence } from './lib/appStorage'
+import { refreshNotifications } from './lib/notifications-refresh'
 
 // The service worker is a web/PWA feature: in the native app every file is already inside the
 // APK, so registering one only adds a second cache to keep in step with the build. It stays on
@@ -39,5 +40,8 @@ const start = async () => {
     </React.StrictMode>,
   )
   void requestPersistence()
+  void refreshNotifications()
+  // Plans are recomputed whenever he leaves the app, from what he has done by then.
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') void refreshNotifications() })
 }
 void start()

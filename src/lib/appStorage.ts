@@ -48,6 +48,7 @@ const SHAPES: Record<string, Shape> = {
   'codeverse-exam-session-v1': 'objectOrNull',
   'codeverse-local-profile-v1': 'objectOrNull',
   'codeverse-bac-exam-draft-v1': 'objectOrNull',
+  'codeverse-notification-settings-v1': 'objectOrNull',
   'codeverse-book-last-page-v1': 'number',
   'codeverse-book-bookmark-v1': 'number',
 }

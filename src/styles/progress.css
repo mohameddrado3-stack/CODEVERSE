@@ -41,3 +41,7 @@
 
 .weekly-summary { margin-top: 18px; padding: 14px; border: 1px solid var(--border-strong); border-radius: 14px; display: grid; gap: 6px; }
 .weekly-summary p { margin: 0; line-height: 1.7; }
+
+.notification-settings { margin-top: 18px; padding: 14px; border: 1px solid var(--border-strong); border-radius: 14px; display: grid; gap: 6px; }
+.notification-settings p { margin: 0; line-height: 1.7; font-size: .92em; }
+.notification-time { display: flex; gap: 10px; align-items: center; min-height: 44px; }
