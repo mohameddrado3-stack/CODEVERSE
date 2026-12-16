@@ -205,6 +205,7 @@ function App() {
   const [bookPage, setBookPage] = useState<number | null>(null)
   const [mistakes, setMistakes] = useState<MistakeEntry[]>(readMistakes)
   const [retryQuestions, setRetryQuestions] = useState<AssessmentQuestion[] | null>(null)
+  const [examRestartPrompt, setExamRestartPrompt] = useState<string | null>(null)
   useEffect(() => {
     let active = true
     const load = async () => {
@@ -594,7 +595,15 @@ function App() {
     setAnswers([])
   }
 
-  const restartQuiz = () => startExam(examCourse)
+  const restartQuiz = () => requestStartExam(examCourse)
+
+  // A new paper throws away every answer on the current one, so it asks first when
+  // an exam is actually running.
+  const examInProgress = questions.length > 0 && questionIndex < questions.length && answers.length > 0
+  const requestStartExam = (courseId: string) => {
+    if (examInProgress) { setExamRestartPrompt(courseId); return }
+    startExam(courseId)
+  }
 
   const advanceExam = () => {
     if (questionIndex === questions.length - 1) {
@@ -934,9 +943,15 @@ function App() {
               <div className="page-heading"><span className="section-kicker">ASSESSMENT CENTER</span><h1>الاختبارات والتحديات<span>.</span></h1><p>بنك أسئلة متعدد اللغات. اختر مسارًا أو اختبارًا شاملًا، وستُسحب الأسئلة عشوائيًا مع تفسير الإجابات.</p></div>
               {!assessmentReady && (assessmentLoading ? <RouteLoading /> : <div className="empty-state">تعذر تحميل بنك الأسئلة.</div>)}
               {dataLoadError && <div className="bac-exam-error" role="alert">{dataLoadError}</div>}
-              <div className="exam-controls">
-                <label>المادة / اللغة
-                  <select value={examCourse} onChange={(event) => startExam(event.target.value)} disabled={!assessmentReady || !courseOptionsReady}>
+              {examRestartPrompt !== null && <div className="exam-restart-confirm" role="alertdialog" aria-label="تأكيد بدء اختبار جديد">
+                <span>عندك اختبار شغّال فيه {answers.length} إجابة. لو بدأت واحد جديد، ده هيتلغى ويروح.</span>
+                <div>
+                  <button type="button" className="primary-button" onClick={() => { const course = examRestartPrompt; setExamRestartPrompt(null); startExam(course) }}>ابدأ الجديد</button>
+                  <button type="button" className="secondary-button" onClick={() => setExamRestartPrompt(null)}>كمّل الحالي</button>
+                </div>
+              </div>}
+              <div className="exam-controls">                <label>المادة / اللغة
+                  <select value={examCourse} onChange={(event) => requestStartExam(event.target.value)} disabled={!assessmentReady || !courseOptionsReady}>
                     <option value="all">اختبار شامل من كل اللغات</option>
                     {courseOptions.map((course) => <option key={course.id} value={course.id}>{course.name}</option>)}
                   </select>

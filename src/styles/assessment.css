@@ -128,3 +128,9 @@
 .module-linked-lessons button span { flex: 1; font-size: var(--fs-sm); }
 .module-linked-lessons button small { color: var(--mint); font-size: var(--fs-xs); }
 
+
+/* A new paper discards a running one, so it asks before it does. */
+.exam-restart-confirm { display: grid; gap: 10px; margin: 14px 0; padding: 12px 13px; border: 1px solid var(--danger); border-radius: 12px; background: var(--danger-soft); font-size: var(--fs-sm); }
+.exam-restart-confirm > span { color: var(--text); line-height: 1.8; }
+.exam-restart-confirm > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.exam-restart-confirm button { min-height: 44px; }
