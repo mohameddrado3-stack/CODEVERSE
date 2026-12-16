@@ -889,7 +889,7 @@ textarea:focus {
   }
   .hero-content { position: relative; z-index: 1; }
   .hero-content { padding: var(--sp-6) var(--sp-5) var(--sp-7); }
-  .hero h1 { font-size: clamp(23px, 6.6vw, 28px); line-height: 1.35; }
+  .hero h1 { font-size: clamp(1.375rem, 6.6vw, 1.75rem); line-height: 1.35; }
   .bac-hero h1, .page-heading h1, .lesson-content > h2 { font-size: clamp(21px, 6vw, 26px); line-height: 1.45; }
   .bac-hero h1 { overflow-wrap: anywhere; }
   .hero-content > p { font-size: var(--fs-sm); }

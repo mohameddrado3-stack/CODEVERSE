@@ -118,14 +118,16 @@
   --font-display: 'Space Grotesk', 'Cairo', system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Consolas, 'Courier New', monospace;
 
-  --fs-label: 11px;
-  --fs-xs: 12px;
-  --fs-sm: 14px;
-  --fs-md: 17px;
-  --fs-lg: 22px;
-  --fs-xl: 28px;
-  --fs-display: 34px;
-  --fs-display-lg: 40px;
+  /* The scale is in rem so the system text-size setting actually reaches it:
+     at the default 16px root these are 11, 12, 14, 17, 22, 28, 34 and 40px. */
+  --fs-label: 0.6875rem;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1.0625rem;
+  --fs-lg: 1.375rem;
+  --fs-xl: 1.75rem;
+  --fs-display: 2.125rem;
+  --fs-display-lg: 2.5rem;
 
   /* Arabic wants air between lines; Latin display wants it tight. */
   --lh-display: 1.32;
