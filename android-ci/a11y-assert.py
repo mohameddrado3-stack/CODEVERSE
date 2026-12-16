@@ -71,20 +71,33 @@ def main() -> int:
         named = [node for node in webviews if (node.get("content-desc") or node.get("text") or "").strip()]
         print("a11y: %d app node(s) in the tree, %d with a name" % (len(webviews), len(named)))
 
-    # The tab bar's order is asserted in the browser check; note here whether this dump could even
-    # show it, so the evidence file explains itself.
-    labels = [(node.get("text") or node.get("content-desc") or "").strip() for node in nodes]
-    tab_names = [label for label in labels if label in ("الرئيسية", "البكالوريا", "المحرر", "المساعد")]
-    if tab_names:
-        xs = [centre_x(node) for node in nodes
-              if (node.get("text") or node.get("content-desc") or "").strip() in ("الرئيسية", "البكالوريا", "المحرر", "المساعد")]
+    # The tab bar, when this dump happens to expose it: keep the lowest node for each name (the tab
+    # bar sits at the bottom, and a label can also appear in a heading or a card above it), then check
+    # that the first tab sits to the right of the next one, which is what Arabic readers expect.
+    labels = ("الرئيسية", "البكالوريا", "المحرر", "المساعد")
+    lowest = {}
+    for node in nodes:
+        label = (node.get("text") or node.get("content-desc") or "").strip()
+        if label not in labels:
+            continue
+        match = re.match(r"\[\d+,(\d+)\]\[\d+,(\d+)\]", node.get("bounds") or "")
+        x = centre_x(node)
+        if not match or x is None:
+            continue
+        bottom = int(match.group(2))
+        if label not in lowest or bottom > lowest[label][0]:
+            lowest[label] = (bottom, x)
+    if len(lowest) >= 2:
+        ordered = sorted(lowest.items(), key=lambda item: item[1][0], reverse=True)
+        names = [name for name, _ in ordered]
+        xs = [value[1] for _, value in ordered]
         if xs == sorted(xs, reverse=True):
-            print("a11y: tab bar exposed and right-to-left: %s" % ", ".join(tab_names))
+            print("a11y: tab bar exposed and right-to-left: %s" % ", ".join(names))
         else:
-            fail("tab order in the tree is not right-to-left: %s at %s" % (tab_names, xs))
+            fail("tab order in the tree is not right-to-left: %s at %s" % (names, xs))
     else:
-        print("a11y: WebView content is not walked by uiautomator here (expected without a screen reader); "
-              "tab names and RTL order are asserted in scripts/verify-a11y.mjs")
+        print("a11y: this dump does not expose the tab bar (WebView content is walked only once a "
+              "screen reader asks); the tab names and RTL order are asserted in scripts/verify-a11y.mjs")
 
     if failures == 0:
         print("a11y: no unnamed tappable controls and the app's view is in the tree")
