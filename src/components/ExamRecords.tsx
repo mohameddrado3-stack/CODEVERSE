@@ -91,8 +91,9 @@ export default function ExamRecords({ refreshKey = 0 }: { refreshKey?: number })
           <span>{dateLabel(opened.completedAt)}</span>
           <strong>{opened.score} من {opened.total}</strong>
           {opened.incomplete && <span className="exam-record-flag">ناقص</span>}
-          {opened.ungraded && <span className="exam-record-flag">المقالي مش مصحح</span>}
-          {opened.questions.some(question => question.selfMarked) && <span className="exam-record-flag is-self">مصحح بنفسك</span>}
+          {opened.ungraded && (opened.questions.some(question => question.selfMarked)
+            ? <span className="exam-record-flag is-self">المقالي مصحح بنفسك</span>
+            : <span className="exam-record-flag">المقالي مش مصحح</span>)}
         </div>
         {opened.incomplete && <p className="exam-record-note">الامتحان ده متسلّم ناقص. اللي سيبته فاضي خد صفر ومحسبش رسوب.</p>}
         {opened.ungraded && <p className="exam-record-note">التصحيح مرجعش وقت التسليم، فالدرجة دي للاختيار من متعدد بس. المقالي لسه محتاج تصحيح.</p>}
@@ -187,8 +188,9 @@ export default function ExamRecords({ refreshKey = 0 }: { refreshKey?: number })
                 </span>
                 <span className="exam-record-score">{record.score} من {record.total}</span>
                 {record.incomplete && <span className="exam-record-flag">ناقص</span>}
-                {record.ungraded && <span className="exam-record-flag">المقالي مش مصحح</span>}
-                {record.questions.some(question => question.selfMarked) && <span className="exam-record-flag is-self">مصحح بنفسك</span>}
+                {record.ungraded && (record.questions.some(question => question.selfMarked)
+                  ? <span className="exam-record-flag is-self">المقالي مصحح بنفسك</span>
+                  : <span className="exam-record-flag">المقالي مش مصحح</span>)}
               </button>
               <button type="button" className="exam-record-delete" onClick={() => setConfirmId(record.id)} aria-label={'حذف ' + record.title}><Trash2 size={14} /></button>
               {confirmId === record.id && confirmRow(record.id)}

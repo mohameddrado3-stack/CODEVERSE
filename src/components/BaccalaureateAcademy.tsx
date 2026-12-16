@@ -374,7 +374,7 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
     setRecordsKey(key => key + 1)
     setSubmitted(true)
     onExamFinished?.(attempt)
-    setGradeNote(outcome.reason + ' حفظنا الامتحان في السجل بدرجة الاختيار من متعدد، والمقالي لسه مش مصحح.')
+    setGradeNote(outcome.reason + ' حفظنا الامتحان في السجل بدرجة الاختيار من متعدد. المقالي لسه مش مصحح، وتقدر تصححه بنفسك من سجل الامتحانات تحت، بعناصر التصحيح.')
   }
 
   const currentIndex = lessons.findIndex(item => item.id === lesson.id)
