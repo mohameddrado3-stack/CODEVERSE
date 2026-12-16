@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Bookmark, BookmarkCheck, BookOpen, ChevronLeft, ChevronRight, LoaderCircle, Search, X } from 'lucide-react'
 
-type Props = { onClose?: () => void }
+type Props = { onClose?: () => void; startPage?: number }
 type BookPage = { page: number; text: string }
 
 // The ministry PDF is not rendered in the app: pdf.js mangles this file's Arabic
@@ -44,9 +44,16 @@ const readNumber = (key: string): number | null => {
   } catch { return null }
 }
 
-export default function LocalBookViewer({ onClose }: Props) {
+export default function LocalBookViewer({ onClose, startPage }: Props) {
   const [pages, setPages] = useState<BookPage[]>([])
-  const [page, setPage] = useState(() => readNumber(LAST_PAGE_KEY) ?? 5)
+  // A page that was asked for wins over the remembered one. Search results and the
+  // resume card name a page, and opening a different one made them lie.
+  const [page, setPage] = useState(() => {
+    if (typeof startPage === 'number' && Number.isInteger(startPage) && startPage > 0) return startPage
+    return readNumber(LAST_PAGE_KEY) ?? 5
+  })
+  const [pageDraft, setPageDraft] = useState(String(page))
+  const readerRef = useRef<HTMLElement>(null)
   const [zoom, setZoom] = useState(1)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -72,27 +79,42 @@ export default function LocalBookViewer({ onClose }: Props) {
     element.scrollLeft = element.scrollWidth
   }, [zoom])
 
-  // Fit a whole page in the screen: the page box is sized from the space left
-  // under the app header, the reader header and the toolbar, and the image is
-  // contained inside it at whatever aspect ratio it has. The book's pages are
-  // all 1653x2339, but nothing here assumes that.
+  // Fit a whole page in the space it actually has. The old version subtracted the
+  // app header, the reader header and the tab bar from window.innerHeight as if the
+  // reader started at the top of the screen, which is true in the overlay and false
+  // inside the baccalaureate tab, where the reader sits ~900px down the page. The
+  // measurement now starts from where the page box really is, and only subtracts
+  // the tab bar when it really covers the reader.
   useLayoutEffect(() => {
     if (loading) return
     const measure = () => {
       const canvas = canvasRef.current
       if (!canvas) return
-      const heightOf = (element: Element | null) => (element ? element.getBoundingClientRect().height : 0)
-      const header = heightOf(document.querySelector('header'))
+      const after = (element: Element | null): number => {
+        if (!element) return 0
+        let total = 0
+        let node = element.nextElementSibling
+        while (node) { total += node.getBoundingClientRect().height; node = node.nextElementSibling }
+        return total
+      }
       const reader = canvas.closest('.local-book-viewer')
-      const readerHeader = heightOf(reader?.querySelector('.local-book-header') ?? null)
-      const toolbar = heightOf(canvas.parentElement?.querySelector('.book-page-toolbar') ?? null)
-      const tabBar = heightOf(document.querySelector('.tab-bar'))
-      const box = Math.max(240, Math.floor(window.innerHeight - header - readerHeader - toolbar - tabBar - 16))
+      const readerRect = reader?.getBoundingClientRect() ?? null
+      const tabRect = document.querySelector('.tab-bar')?.getBoundingClientRect() ?? null
+      const tabOverlap = tabRect && readerRect && tabRect.top > 0 && tabRect.top < readerRect.bottom ? tabRect.height : 0
+      const below = after(canvas) + after(canvas.parentElement)
+      const top = Math.max(0, canvas.getBoundingClientRect().top)
+      const box = Math.max(240, Math.floor(window.innerHeight - top - below - tabOverlap - 12))
       const image = canvas.querySelector('img')
       const aspect = image && image.naturalWidth ? image.naturalWidth / image.naturalHeight : 1653 / 2339
       const width = Math.max(120, canvas.clientWidth - 12)
-      const fittedWidth = Math.min(width, box * aspect)
-      setFitBox({ width: Math.round(fittedWidth), height: Math.round(fittedWidth / aspect) })
+      const widthFitted = Math.round(width)
+      const heightAtWidth = Math.round(widthFitted / aspect)
+      // Fill the column first: the reader's own chrome (header, search, toolbar) is
+      // ~400px tall, so a strict fit to the remaining space shrinks the page to
+      // 170px wide and unreadable. Only cap by height when the page would run past
+      // the screen and there is still real room to read in (320px+).
+      const fittedWidth = heightAtWidth > box && box >= 320 ? Math.round(box * aspect) : widthFitted
+      setFitBox({ width: fittedWidth, height: Math.round(fittedWidth / aspect) })
     }
     measure()
     window.addEventListener('resize', measure)
@@ -131,6 +153,27 @@ export default function LocalBookViewer({ onClose }: Props) {
   useEffect(() => {
     try { window.localStorage.setItem(LAST_PAGE_KEY, String(page)) } catch { /* storage may be blocked */ }
   }, [page])
+
+  // The reader is also mounted inside the baccalaureate tab, where it used to sit
+  // 900px down the page: tapping the tab showed the controls and no page at all.
+  // It now brings itself to the top of the screen on open.
+  useEffect(() => {
+    if (loading) return
+    const reader = readerRef.current
+    if (!reader) return
+    const top = reader.getBoundingClientRect().top
+    if (top > 120) reader.scrollIntoView({ block: 'start' })
+  }, [loading])
+
+  useEffect(() => {
+    setPageDraft(String(page))
+  }, [page])
+
+  const commitPageDraft = () => {
+    const parsed = Number.parseInt(pageDraft, 10)
+    if (!Number.isFinite(parsed)) { setPageDraft(String(page)); return }
+    goToPage(parsed)
+  }
 
   const pageText = useMemo(() => pages.find(item => item.page === page)?.text ?? '', [pages, page])
 
@@ -188,14 +231,13 @@ export default function LocalBookViewer({ onClose }: Props) {
 
   if (loading) return <div className="book-empty-state"><LoaderCircle className="ai-spin" size={22}/> {status || 'جارٍ تجهيز كتاب الوزارة...'}</div>
 
-  return <section className="local-book-viewer" aria-label="قارئ كتاب الوزارة">
+  return <section className="local-book-viewer" aria-label="قارئ كتاب الوزارة" ref={readerRef}>
     <header className="local-book-header">
       <div className="local-book-title"><BookOpen size={21}/><div><strong>كتاب البرمجة والذكاء الاصطناعي</strong><small>النسخة الرسمية · الترم الأول · الجزء الأول</small></div></div>
       {onClose && <button type="button" className="bac-inline-button" onClick={onClose}><X size={15}/> إغلاق</button>}
     </header>
     <div className="book-viewer-content">
       <div className="book-file-bar">
-        <span><BookOpen size={14}/>كتاب الوزارة الرسمي</span>
         <span>{pageCount} صفحة</span>
         <button type="button" className={'bac-inline-button book-offline-button' + (bookmark === page ? ' is-marked' : '')} onClick={toggleBookmark}>
           {bookmark === page ? <BookmarkCheck size={14}/> : <Bookmark size={14}/>} {bookmark === page ? 'إزالة العلامة' : 'علامة على هذه الصفحة'}
@@ -213,7 +255,10 @@ export default function LocalBookViewer({ onClose }: Props) {
       </form>
       <div className="book-page-toolbar">
         <button type="button" className="bac-inline-button" disabled={page <= 1} onClick={() => goToPage(page - 1)}><ChevronRight size={16}/> السابق</button>
-        <label>صفحة <input type="number" min={1} max={pageCount} value={page} onChange={event => goToPage(Number(event.target.value) || 1)}/> من {pageCount}</label>
+        <label>صفحة <input type="number" inputMode="numeric" min={1} max={pageCount} value={pageDraft}
+          onChange={event => setPageDraft(event.target.value)}
+          onBlur={commitPageDraft}
+          onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); commitPageDraft(); event.currentTarget.blur() } }}/> من {pageCount}</label>
         <button type="button" className="bac-inline-button" disabled={page >= pageCount} onClick={() => goToPage(page + 1)}>التالي <ChevronLeft size={16}/></button>
         <div className="book-zoom" role="group" aria-label="تكبير الصفحة">
           <button type="button" className="bac-inline-button" disabled={zoom <= 1} onClick={() => setZoom(value => Math.max(1, Math.round((value - 0.25) * 100) / 100))} aria-label="تصغير">−</button>

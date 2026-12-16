@@ -1027,7 +1027,7 @@ function App() {
       </nav>
       {bookPage !== null && <div className="book-overlay" role="dialog" aria-modal="true" aria-label="قارئ كتاب الوزارة">
         <Suspense fallback={<RouteLoading />}>
-          <LocalBookViewer key={bookPage} onClose={() => setBookPage(null)} />
+          <LocalBookViewer key={bookPage} startPage={bookPage} onClose={() => setBookPage(null)} />
         </Suspense>
       </div>}
       {profileDialogOpen && Capacitor.isNativePlatform() && <Suspense fallback={<RouteLoading />}>
