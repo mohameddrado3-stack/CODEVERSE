@@ -9,3 +9,5 @@ dist-ssr
 !.env.example
 android
 ios
+# The Worker's compiled test bundle: built by npm test, never committed
+workers/ai-proxy/.test-dist

@@ -13,9 +13,12 @@ binding = "AI"
 # switching back to workers-ai is this one line. The value lives here rather than in the
 # dashboard so a deploy carries it and only the secret has to be set by hand.
 AI_PROVIDER = "openrouter"
-# Optional override for the remote model. Left unset, gemini uses gemma-4-26b-a4b-it and
-# openrouter uses google/gemma-4-26b-a4b-it:free.
-# AI_MODEL_REMOTE = ""
+# The remote model, in the file rather than passed with --var at deploy time, so a plain
+# deploy cannot silently fall back to the gemma id. On OpenRouter's free pool gemma is
+# congested (429 on its shared upstream), and nemotron is the route that actually answers
+# today - it returned a correct Arabic answer and valid grading JSON on 16 Dec.
+# Left unset, gemini would use gemma-4-26b-a4b-it and openrouter google/gemma-4-26b-a4b-it:free.
+AI_MODEL_REMOTE = "nvidia/nemotron-3-ultra-550b-a55b:free"
 AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"
 # Optional second model for the retry when the primary returns an empty
 # completion. Uncomment once a second model is confirmed available in this
