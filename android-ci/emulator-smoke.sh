@@ -69,15 +69,29 @@ adb install -r -t "$APK" || fail "install failed on API $API"
 
 echo "== launching"
 adb shell am start -W -n "$ACTIVITY" >/dev/null || fail "activity did not start on API $API"
-# The app is ready when its window is focused and its first screen has stopped painting. 12 seconds
-# was a guess that the slower images sometimes lost; this waits for the app instead.
-launch_deadline=$(( $(date +%s) + 60 ))
+# The app is ready when its window is focused and its first screen has stopped painting. A fixed
+# 12 seconds was a guess that the slower images sometimes lost, so this waits for the app instead.
+# It gives a cold-booted image 90 seconds, and when that runs out it says so with a screenshot
+# rather than exiting quietly.
+echo "== waiting for the app's first screen"
+launch_deadline=$(( $(date +%s) + 90 ))
+app_up=0
 while [ "$(date +%s)" -lt "$launch_deadline" ]; do
-  if app_focused && settle_screen 20 /tmp/smoke-launch.png; then break; fi
+  if app_focused; then
+    app_up=1
+    settle_screen 20 /tmp/smoke-launch.png || true
+    break
+  fi
   sleep 2
 done
+if [ "$app_up" = "0" ]; then
+  echo "focus after 90s: $(foreground || true)"
+  adb exec-out screencap -p > "$OUT/api-$API-0-not-foreground.png" 2>/dev/null || true
+  adb logcat -d -b crash > "crash-$API.txt" || true
+  fail "the app did not come to the foreground within 90 seconds on API $API"
+fi
 
-pid="$(adb shell pidof "$PACKAGE" | tr -d '\r')"
+pid="$(adb shell pidof "$PACKAGE" 2>/dev/null | tr -d '\r' || true)"
 [ -n "$pid" ] || fail "the app process is not running on API $API"
 
 focus="$(foreground || true)"
@@ -114,7 +128,7 @@ if adb shell cat /sdcard/ui.xml 2>/dev/null | grep -q "LOCAL MOBILE PROFILE"; th
   settle_screen 20 "$OUT/api-$API-0-profile-closed.png" || true
 fi
 
-adb exec-out screencap -p > "$OUT/api-$API-1-home.png"
+settle_screen 20 "$OUT/api-$API-1-home.png" || true
 
 echo "== opening an internal screen through the bottom tab bar"
 # The tab bar sits at the bottom; the second tab is the first real destination.
