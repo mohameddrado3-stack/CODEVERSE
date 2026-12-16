@@ -266,10 +266,11 @@ test('passes valid conversation to AI with the server-owned system prompt', asyn
   assert.doesNotMatch(calls.ai[0].input.messages[0].content, /مش لاقي ده في مصدر رسمي/)
   assert.match(calls.ai[0].input.messages[0].content, /under about 90 words/)
   assert.match(calls.ai[0].input.messages[1].content, /اكتب بالعامية المصرية البسيطة/)
-  assert.match(calls.ai[0].input.messages[2].content, /Relevant app-authored Egyptian Baccalaureate lesson passages/)
-  assert.match(calls.ai[0].input.messages[2].content, /قانون مور/)
-  assert.match(calls.ai[0].input.messages[2].content, /تطور تكنولوجيا المعلومات والتحول الاجتماعي/)
-  assert.deepEqual(calls.ai[0].input.messages[3], validBody.messages[0])
+  const curriculumMessage = calls.ai[0].input.messages.find(item => /Relevant app-authored Egyptian Baccalaureate lesson passages/.test(item.content))
+  assert.ok(curriculumMessage, 'the curriculum passages should reach the model')
+  assert.match(curriculumMessage.content, /قانون مور/)
+  assert.match(curriculumMessage.content, /تطور تكنولوجيا المعلومات والتحول الاجتماعي/)
+  assert.deepEqual(calls.ai[0].input.messages.at(-1), validBody.messages[0])
   assert.equal(calls.ai[0].input.max_completion_tokens, 700)
   assert.equal(calls.ai[0].input.temperature, 0.15)
   assert.deepEqual(calls.ai[0].input.chat_template_kwargs, { enable_thinking: false })
@@ -424,7 +425,7 @@ test('logs a compact prompt size and drops irrelevant inline context for an ordi
   assert.equal(calls.ai.length, 1)
   assert.deepEqual(calls.ai[0].input.messages.at(-1), { role: 'user', content: 'إزيك' })
   const metric = JSON.parse(logs.find(line => line.includes('chat_prompt_size')))
-  assert.ok(metric.prompt_characters < 4000)
+  assert.ok(metric.prompt_characters < 4400, 'a greeting should stay a small prompt, got ' + metric.prompt_characters)
   assert.equal(metric.page_text_characters, 0)
   assert.equal(metric.baccalaureate_rules_included, false)
 })
@@ -670,18 +671,29 @@ test('rejects duplicate terms rather than passing a partial revision list', asyn
   assert.equal(payload.ok, false)
 })
 
-test('answers a broad Baccalaureate project overview with safe general guidance without calling the model', async () => {
-  const { env, calls } = makeEnv()
+test('answers a broad Baccalaureate project overview from the facts instead of refusing', async () => {
+  const { env, calls } = makeEnv({ aiResult: { response: 'المشروع بيبدأ ٨ ديسمبر وله ست جلسات.' } })
   const response = await worker.fetch(makeRequest('/chat', {
     body: JSON.stringify({ messages: [{ role: 'user', content: 'اشرحلي فكرة مشروع البكالوريا.' }] }),
   }), env)
   assert.equal(response.status, 200)
-  assert.equal(calls.ai.length, 0)
-  const reply = (await response.json()).response
-  assert.match(reply, /مش معايا دليل رسمي/)
-  assert.match(reply, /كطريقة عامة فقط/)
-  assert.match(reply, /ليست شروطًا وزارية/)
-  assert.match(reply, /ما موضوعك ومادتك، وأنت في أي مرحلة/)
+  assert.ok(calls.ai.length >= 1, 'the model has to be asked, not bypassed with a canned reply')
+  const prompt = calls.ai[0].input.messages.map(item => item.content).join('\n')
+  assert.match(prompt, /قواعد ثابتة عن البكالوريا المصرية/)
+  assert.match(prompt, /8 ديسمبر|٨ ديسمبر/, 'the project session dates travel with the question')
+  assert.doesNotMatch(prompt, /مش معايا دليل رسمي/)
+  assert.equal((await response.json()).response, 'المشروع بيبدأ ٨ ديسمبر وله ست جلسات.')
+})
+
+test('never treats a plain programming question as off-topic', async () => {
+  const { env, calls } = makeEnv({ aiResult: { response: 'let بتسمح بتغيير القيمة، const لأ.' } })
+  const response = await worker.fetch(makeRequest('/chat', {
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'اشرح لي الفرق بين let و const في JavaScript في نقاط مرقمة.' }] }),
+  }), env)
+  assert.equal(response.status, 200)
+  const body = await response.json()
+  assert.notEqual(body.kind, 'scope', 'a language question inside a programming app is core material')
+  assert.ok(calls.ai.length >= 1, 'the model answers it')
 })
 
 test('routes a short factual Baccalaureate question to the model', async () => {
@@ -733,14 +745,17 @@ test('routes curriculum rule questions through the assistant even when they are 
   }
 })
 
-test('does not invent Ministry project rules when no project guide is supplied', async () => {
-  const { env, calls } = makeEnv()
+test('answers a Ministry project-rules question from the sourced facts, not from a refusal', async () => {
+  const { env, calls } = makeEnv({ aiResult: { response: 'أيوه، فيه قواعد رسمية للمشروع في المرجع.' } })
   const response = await worker.fetch(makeRequest('/chat', {
     body: JSON.stringify({ messages: [{ role: 'user', content: 'هل توجد خطوات رسمية من الوزارة لمشروع البكالوريا؟' }] }),
   }), env)
   assert.equal(response.status, 200)
-  assert.equal(calls.ai.length, 0)
-  assert.match((await response.json()).response, /مش معايا دليل رسمي/)
+  assert.ok(calls.ai.length >= 1, 'the model has to be asked')
+  const prompt = calls.ai[0].input.messages.map(item => item.content).join('\n')
+  assert.match(prompt, /\[رسمي/, 'the sourced rules reach the model with their confidence labels')
+  assert.match(prompt, /150\/2026/)
+  assert.equal((await response.json()).response, 'أيوه، فيه قواعد رسمية للمشروع في المرجع.')
 })
 
 test('uses recent project context for an in-scope next-step question', async () => {
