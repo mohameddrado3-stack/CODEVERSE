@@ -11,3 +11,6 @@
 @media (max-width: 520px) {
   .learning-suite-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.spaced-confirm { display: grid; gap: 8px; margin-top: 10px; font-size: var(--fs-sm); }
+.spaced-confirm button { min-height: 44px; }
