@@ -11,6 +11,14 @@ export type ExamRecordQuestion = {
   feedback: string
   why: string
   graded: boolean
+  // A mark the learner gave himself against the question's own rubric, when the AI
+  // grade is unavailable or he chose to mark it himself. It is stored in its own
+  // field so a self-marked paper can never be read as an AI-marked one.
+  selfMarked?: boolean
+  selfMarks?: number
+  // The rubric he marked himself against, kept with the paper so the record still
+  // explains its own marks after the exam is gone.
+  rubric?: Array<{ criterion: string; marks: number }>
 }
 
 export type ExamRecord = {
@@ -44,6 +52,13 @@ const readQuestion = (value: unknown): ExamRecordQuestion | null => {
   if (typeof item.feedback !== 'string') return null
   if (typeof item.why !== 'string') return null
   if (typeof item.graded !== 'boolean') return null
+  const rubric = Array.isArray(item.rubric)
+    ? item.rubric
+      .filter((point): point is { criterion: string; marks: number } => !!point && typeof point === 'object' &&
+        typeof (point as { criterion?: unknown }).criterion === 'string' &&
+        isNumber((point as { marks?: unknown }).marks) && (point as { marks: number }).marks > 0)
+      .map(point => ({ criterion: point.criterion, marks: point.marks }))
+    : []
   return {
     id: item.id,
     type: item.type,
@@ -54,6 +69,9 @@ const readQuestion = (value: unknown): ExamRecordQuestion | null => {
     feedback: item.feedback,
     why: item.why,
     graded: item.graded,
+    ...(typeof item.selfMarked === 'boolean' ? { selfMarked: item.selfMarked } : {}),
+    ...(isNumber(item.selfMarks) && item.selfMarks >= 0 && item.selfMarks <= item.maxMarks ? { selfMarks: item.selfMarks } : {}),
+    ...(rubric.length ? { rubric } : {}),
   }
 }
 

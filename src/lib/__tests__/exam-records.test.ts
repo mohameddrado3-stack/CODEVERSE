@@ -63,3 +63,43 @@ describe('exam records', () => {
     expect(readExamRecords()[0].id).toBe('exam-2')
   })
 })
+
+describe('self-marked papers', () => {
+  beforeEach(() => { globalThis.localStorage = new MemoryStorage() as unknown as Storage })
+
+  it('keeps a self-mark beside the AI mark instead of replacing it', () => {
+    addExamRecord(record({
+      questions: [
+        { id: 'q1', type: 'mcq', prompt: 'سؤال', answer: 'أ', marks: 1, maxMarks: 1, feedback: 'صح', why: '', graded: true },
+        {
+          id: 'q2', type: 'essay', prompt: 'مقالي', answer: 'إجابة', marks: 0, maxMarks: 4, feedback: '', why: '', graded: false,
+          selfMarked: true, selfMarks: 3, rubric: [{ criterion: 'فكرة', marks: 2 }, { criterion: 'أسلوب', marks: 2 }],
+        },
+      ],
+    }))
+    const stored = readExamRecords()[0]
+    const essay = stored.questions[1]
+    expect(essay.graded).toBe(false)
+    expect(essay.selfMarked).toBe(true)
+    expect(essay.selfMarks).toBe(3)
+    expect(essay.rubric).toHaveLength(2)
+  })
+
+  it('reads a record written before self-marking existed without inventing a self mark', () => {
+    addExamRecord(record())
+    const essay = readExamRecords()[0].questions[1]
+    expect(essay.selfMarked).toBeUndefined()
+    expect(essay.selfMarks).toBeUndefined()
+    expect(essay.graded).toBe(false)
+  })
+
+  it('refuses a self mark above the question maximum rather than storing a lie', () => {
+    addExamRecord(record({
+      questions: [
+        { id: 'q1', type: 'mcq', prompt: 'سؤال', answer: 'أ', marks: 1, maxMarks: 1, feedback: '', why: '', graded: true },
+        { id: 'q2', type: 'essay', prompt: 'مقالي', answer: '', marks: 0, maxMarks: 4, feedback: '', why: '', graded: false, selfMarked: true, selfMarks: 9 },
+      ],
+    }))
+    expect(readExamRecords()[0].questions[1].selfMarks).toBeUndefined()
+  })
+})
