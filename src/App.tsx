@@ -1,11 +1,13 @@
 import DueToday from './components/DueToday'
+import SectionError from './components/SectionError'
+import PrivacyScreen from './components/PrivacyScreen'
 import { readExamWindow, selectExamQuestions, writeExamWindow } from './lib/exam-selection'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import type { LanguageCourse } from './data/language-curriculum'
 import type { CourseLibraryEntry } from './data/course-library'
 import type { AssessmentQuestion } from './data/assessment-bank'
-import { readLocalProfile, writeLocalProfile, type LocalProfile } from './data/local-profile'
+import { dismissProfileDialog, profileDialogDismissed, readLocalProfile, writeLocalProfile, type LocalProfile } from './data/local-profile'
 import { CURRICULUM_STATS, loadCourseDirectory } from './data/course-directory'
 import { readOfflineLearningPayload } from './data/offline-learning-store'
 import { readExamProgress } from './lib/exam-progress'
@@ -51,7 +53,7 @@ function RouteLoading() {
   </div>
 }
 
-type PageId = 'home' | 'academy' | 'learning' | 'cards' | 'baccalaureate' | 'cyber' | 'studio' | 'ai' | 'challenges' | 'study'
+type PageId = 'home' | 'academy' | 'learning' | 'cards' | 'baccalaureate' | 'cyber' | 'studio' | 'ai' | 'challenges' | 'study' | 'privacy'
 const readExamHistory = (): ExamAttempt[] => {
   try {
     const value: unknown = JSON.parse(appStorage.getItem('codeverse-exam-history-v1') ?? '[]')
@@ -90,6 +92,7 @@ const navigation: { id: PageId; title: string; icon: typeof Compass }[] = [
   { id: 'ai', title: 'مساعد الذكاء الاصطناعي', icon: Bot },
   { id: 'challenges', title: 'التحديات والمسابقات', icon: Trophy },
   { id: 'study', title: 'دراستي', icon: Activity },
+  { id: 'privacy', title: 'الخصوصية', icon: ShieldCheck },
 ]
 
 // Phone navigation: the four screens a learner opens all day, plus the rest of
@@ -147,7 +150,8 @@ function App() {
   const [dataLoadError, setDataLoadError] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
   const [localProfile, setLocalProfile] = useState<LocalProfile | null>(() => readLocalProfile())
-  const [profileDialogOpen, setProfileDialogOpen] = useState(() => Capacitor.isNativePlatform() && !readLocalProfile())
+  // Asked once: a learner who closed it without filling it in is not asked again on every launch.
+  const [profileDialogOpen, setProfileDialogOpen] = useState(() => Capacitor.isNativePlatform() && !readLocalProfile() && !profileDialogDismissed())
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     try { return localStorage.getItem('codeverse-theme-v1') === 'light' ? 'light' : 'dark' } catch { return 'dark' }
   })
@@ -173,6 +177,8 @@ function App() {
   const [mistakes, setMistakes] = useState<MistakeEntry[]>(readMistakes)
   const [retryQuestions, setRetryQuestions] = useState<AssessmentQuestion[] | null>(null)
   const [examRestartPrompt, setExamRestartPrompt] = useState<string | null>(null)
+  // Bumped by the retry button in a section's error state: the loader below runs again.
+  const [reloadNonce, setReloadNonce] = useState(0)
   useEffect(() => {
     let active = true
     const load = async () => {
@@ -183,14 +189,14 @@ function App() {
         jobs.push(loadLanguageCourses().then(data => {
           if (active) { setLanguageCourses(data); setCourseDataReady(true) }
         }).catch(() => {
-          if (active) setDataLoadError('تعذر تحميل مسارات التعلم. تحقق من مساحة التخزين ثم أعد فتح القسم.')
+          if (active) setDataLoadError('تعذر تحميل مسارات التعلم. تحقق من مساحة التخزين.')
         }).finally(() => { if (active) setCourseDataLoading(false) }))
       }
       if (activePage === 'challenges' && !courseOptionsReady) {
         jobs.push(loadCourseDirectory().then(data => {
           if (active) { setCourseOptions(data); setCourseOptionsReady(true) }
         }).catch(() => {
-          if (active) setDataLoadError('تعذر تحميل قائمة المسارات. أعد فتح قسم الاختبارات.')
+          if (active) setDataLoadError('تعذر تحميل قائمة المسارات.')
         }))
       }
       if (activePage === 'academy' && !courseLibraryReady) {
@@ -225,14 +231,14 @@ function App() {
             setAssessmentReady(true)
           }
         }).catch(() => {
-          if (active) setDataLoadError('تعذر تحميل بنك الأسئلة. أعد فتح قسم الاختبارات.')
+          if (active) setDataLoadError('تعذر تحميل بنك الأسئلة.')
         }).finally(() => { if (active) setAssessmentLoading(false) }))
       }
       await Promise.all(jobs)
     }
     void load()
     return () => { active = false }
-  }, [activePage, courseDataReady, courseOptionsReady, courseLibraryReady, assessmentReady])
+  }, [activePage, courseDataReady, courseOptionsReady, courseLibraryReady, assessmentReady, reloadNonce])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -672,7 +678,7 @@ function App() {
         <header className="topbar">
           <div className="topbar-start">
             <button type="button" className="icon-button mobile-menu" onClick={() => setMenuOpen(true)} aria-label="فتح القائمة" aria-expanded={menuOpen} aria-controls="primary-sidebar"><Menu size={21} /></button>
-            <div className="breadcrumb">CODEVERSE <ChevronLeft size={14} /> <span>{activeTitle}</span></div>
+            <div className="breadcrumb"><span className="breadcrumb-brand">CODEVERSE</span> <ChevronLeft size={14} className="breadcrumb-separator" /> <span className="breadcrumb-page">{activeTitle}</span></div>
           </div>
           <div className="topbar-actions">
             <button
@@ -775,8 +781,8 @@ function App() {
           {activePage === 'academy' && (
             <section className="content-page">
               <div className="page-heading"><span className="section-kicker">MULTI-LANGUAGE ACADEMY</span><h1>أكاديمية البرمجة<span>.</span></h1><p>مناهج منظمة للغات وتقنيات مختلفة، مع شرح وأمثلة وتمارين واختبارات قصيرة. تقدمك يُحفظ محليًا على جهازك.</p></div>
-              {!courseDataReady && (courseDataLoading ? <RouteLoading /> : <div className="empty-state">تعذر تحميل المنهج. أعد فتح القسم.</div>)}
-              {dataLoadError && <div className="bac-exam-error" role="alert">{dataLoadError}</div>}
+              {!courseDataReady && (courseDataLoading ? <RouteLoading /> : <SectionError message="تعذر تحميل المنهج." onRetry={() => setReloadNonce(value => value + 1)} retrying={courseDataLoading} />)}
+              {dataLoadError && <SectionError message={dataLoadError} onRetry={() => setReloadNonce(value => value + 1)} />}
               {courseDataReady && <div className="academy-summary">
                 <div><strong>{languageCourses.length}</strong><span>مسارًا تقنيًا</span></div>
                 <div><strong>{languageCourses.reduce((total, course) => total + course.lessons.length, 0)}</strong><span>درسًا تفصيليًا متاحًا</span></div>
@@ -927,12 +933,13 @@ function App() {
           {activePage === 'cards' && <Suspense fallback={<RouteLoading />}><Flashcards /></Suspense>}
 
           {activePage === 'study' && <Suspense fallback={<RouteLoading />}><StudyBoard /></Suspense>}
+          {activePage === 'privacy' && <Suspense fallback={<RouteLoading />}><PrivacyScreen /></Suspense>}
 
           {activePage === 'challenges' && (
             <section className="content-page">
               <div className="page-heading"><span className="section-kicker">ASSESSMENT CENTER</span><h1>الاختبارات والتحديات<span>.</span></h1><p>بنك أسئلة متعدد اللغات. اختر مسارًا أو اختبارًا شاملًا، وستُسحب الأسئلة عشوائيًا مع تفسير الإجابات.</p></div>
               {!assessmentReady && (assessmentLoading ? <RouteLoading /> : <div className="empty-state">تعذر تحميل بنك الأسئلة.</div>)}
-              {dataLoadError && <div className="bac-exam-error" role="alert">{dataLoadError}</div>}
+              {dataLoadError && <SectionError message={dataLoadError} onRetry={() => setReloadNonce(value => value + 1)} />}
               {examRestartPrompt !== null && <div className="exam-restart-confirm" role="alertdialog" aria-label="تأكيد بدء اختبار جديد">
                 <span>عندك اختبار شغّال فيه {answers.length} إجابة. لو بدأت واحد جديد، ده هيتلغى ويروح.</span>
                 <div>
@@ -1017,7 +1024,7 @@ function App() {
         <LocalProfileDialog
           open={profileDialogOpen}
           profile={localProfile}
-          onClose={() => setProfileDialogOpen(false)}
+          onClose={() => { dismissProfileDialog(); setProfileDialogOpen(false) }}
           onSave={saveLocalProfile}
         />
       </Suspense>}

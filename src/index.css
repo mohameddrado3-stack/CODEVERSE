@@ -1817,3 +1817,135 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   padding: 6px 10px; border: 1px dashed var(--accent-line); border-radius: 9px;
   background: transparent; color: var(--accent); font-size: var(--fs-label);
 }
+
+/* ---- the phone's text size, when it is set large -------------------------------------------
+   Every text size already scales through --fs-scale. What does not scale on its own is the
+   layout built around the default size: a heading kept to one line with an ellipsis, a badge
+   that only just fits, a row whose height was measured for 14px. src/lib/font-scale.ts adds
+   .fs-large to <html> from 140% up, and only those sizes get the looser rules. */
+.fs-large .breadcrumb-page {
+  max-width: 58vw;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.25;
+}
+
+/* A badge is one line by design; at large text it becomes ordinary flowing text so a long
+   Arabic label wraps inside the card instead of running past its edge. */
+.fs-large .eyebrow {
+  display: inline-block;
+  max-width: 100%;
+  line-height: 1.7;
+  white-space: normal;
+}
+
+.fs-large .eyebrow svg {
+  vertical-align: -3px;
+  margin-inline-end: 6px;
+}
+
+/* The header is one fixed-height row: brand on one side, page name on the other. Once the page
+   name needs two lines it gets its own line instead of landing on top of the brand. */
+.fs-large .topbar {
+  height: auto;
+  min-height: 62px;
+  align-items: flex-start;
+  padding-block: 8px;
+}
+
+.fs-large .topbar-start {
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: flex-start;
+}
+
+.fs-large .breadcrumb {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
+/* The tab bar gets taller with its labels, so the page needs more room under it. */
+.fs-large .main-content {
+  padding-bottom: calc(126px + env(safe-area-inset-bottom));
+}
+
+/* The hero's footer line sits absolutely at the bottom of a fixed-height panel, which only works
+   while it is one line. Large text puts it back in the flow. */
+.fs-large .hero {
+  padding-bottom: 26px;
+}
+
+.fs-large .hero-foot {
+  position: static;
+  margin: 22px 24px 0;
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+.fs-large .feature-card {
+  min-height: 0;
+}
+
+.fs-large .hero h1,
+.fs-large .welcome-row h2 {
+  letter-spacing: 0;
+}
+
+/* A fixed-size stat tile ("14 درسًا") cannot hold 28px text: it keeps its shape and grows. */
+.fs-large .bac-hero-icon {
+  flex: 0 0 auto;
+  width: auto;
+  height: auto;
+  min-width: 72px;
+  padding: 10px 12px;
+  gap: 2px;
+}
+
+/* Rows of three or four short stats are measured for a phone at the default text size. At large
+   text the numbers grow but the columns do not, so the labels collide; they stack instead. */
+.fs-large .academy-summary,
+.fs-large .flash-stats {
+  grid-template-columns: 1fr;
+}
+
+.fs-large .quick-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.fs-large .quick-stats > * {
+  min-width: 0;
+}
+
+/* On a narrow phone the header holds three icon buttons and the page name. The brand word was taking
+   the room the name needed, and the name was cut to two letters («الرئ…»). The name is what tells a
+   learner where he is, so the brand steps aside below 400px and at large text. */
+@media (max-width: 400px) {
+  .breadcrumb-brand,
+  .breadcrumb-separator {
+    display: none;
+  }
+  .breadcrumb-page {
+    max-width: 46vw;
+  }
+}
+
+.fs-large .breadcrumb-brand,
+.fs-large .breadcrumb-separator {
+  display: none;
+}
+
+/* ---- privacy screen ------------------------------------------------------------------------- */
+.privacy-page { max-width: 760px; }
+.privacy-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.privacy-badge { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border: 1px solid var(--accent-line); border-radius: 999px; background: var(--accent-soft); color: var(--mint); font-size: var(--fs-label); }
+.privacy-switch { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-sunken); }
+.privacy-switch button { padding: 6px 14px; border: 0; border-radius: 999px; background: transparent; color: var(--text-dim); font: 700 var(--fs-label)/1.2 'Cairo', sans-serif; cursor: pointer; }
+.privacy-switch button.is-on { background: var(--accent-soft); color: var(--warning); }
+.privacy-body h1 { margin: 0 0 6px; font-size: var(--fs-xl); line-height: 1.35; }
+.privacy-body h1 span { color: var(--mint); }
+.privacy-body h2 { margin: 22px 0 6px; font-size: var(--fs-md); color: var(--text); }
+.privacy-body p { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); line-height: 2; }
+.privacy-lead { color: var(--text-dim); font-size: var(--fs-label); }
+
+.fs-large .privacy-switch button { padding: 8px 16px; }

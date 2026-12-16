@@ -15,6 +15,7 @@ import './styles/progress.css'
 import './styles/system.css'
 
 import { initNativeShell, isNative } from './lib/native'
+import { initFontScale } from './lib/font-scale'
 import { hydrateStorage, requestPersistence } from './lib/appStorage'
 import { refreshNotifications } from './lib/notifications-refresh'
 
@@ -28,6 +29,8 @@ if (import.meta.env.PROD && !isNative() && 'serviceWorker' in navigator && /^htt
 }
 
 void initNativeShell()
+// The phone's text-size setting is applied before the first screen paints.
+void initFontScale()
 
 // Everything the learner has done is loaded into memory before the first screen, so every screen
 // still reads it synchronously and nothing flashes as empty. If loading fails the app starts on the

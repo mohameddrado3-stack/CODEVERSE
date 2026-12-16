@@ -267,3 +267,99 @@
 .ai-danger { background: var(--danger); border-color: var(--danger); }
 .ai-send.ai-stop { background: var(--danger); border-color: var(--danger); color: #fff; }
 .ai-msg[data-streaming="true"] .ai-msg-bubble { overflow-wrap: anywhere; }
+
+/* ---- the assistant at any text size ---------------------------------------------------------
+   The header used to be one row holding the name, the connection state and five controls. At the
+   default size that fits; at 200% they wrapped onto each other and the controls landed on top of the
+   first message. The name now owns its row and the controls own the row under it, so nothing can
+   overlap however wide the text gets. The composer keeps its own space at the bottom, and the
+   privacy line and the mode selector each get a full row instead of sharing one. */
+.ai-chat-head {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+.ai-chat-head > strong {
+  flex: 1 0 100%;
+  font-size: var(--fs-md);
+  letter-spacing: .3px;
+}
+
+.ai-chat-head > button,
+.ai-chat-head .ai-head-state {
+  flex: 0 0 auto;
+}
+
+.ai-chat-head > .ai-reset-button {
+  margin-right: 0;
+}
+
+.ai-composer {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+}
+
+.ai-composer-foot {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+
+.ai-composer-foot > .ai-mode-select {
+  flex: 1 1 100%;
+  max-width: 100%;
+}
+
+.ai-composer-foot > .ai-composer-note {
+  flex: 1 0 100%;
+  order: -1;
+}
+
+.ai-input-row > button {
+  flex: 0 0 auto;
+}
+
+/* The message list scrolls; the composer stays where it is, keyboard or no keyboard. */
+.ai-chat-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.ai-messages {
+  min-height: 0;
+}
+
+/* GUARD, temporary: the assistant keeps the default text size until its rebuild lands, so that a
+   learner on the largest system text size gets today's screen rather than the broken 200% one.
+   The rebuild deletes this rule in its own commit - that deletion is what makes this screen follow
+   the phone's text size like every other screen. */
+.ai-page,
+.ai-drawer-page {
+  --fs-scale: 1;
+  /* Text that inherits instead of naming a token inherits this, which is the default size. */
+  font-size: 1.0625rem;
+  /* The tokens are computed where they are declared, so pinning the scale is not enough: the sizes
+     themselves are restated here at their default values. */
+  --fs-label: 0.8125rem;
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1.0625rem;
+  --fs-lg: 1.375rem;
+  --fs-xl: 1.75rem;
+  --fs-display: 2.125rem;
+  --fs-display-lg: 2.5rem;
+}
+
+.assistant-dock-panel {
+  --fs-scale: 1;
+  font-size: 1.0625rem;
+  --fs-label: 0.8125rem;
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1.0625rem;
+  --fs-lg: 1.375rem;
+  --fs-xl: 1.75rem;
+  --fs-display: 2.125rem;
+  --fs-display-lg: 2.5rem;
+}
