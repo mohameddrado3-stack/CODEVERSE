@@ -10,9 +10,11 @@ import { ArrowRight, Check, Code2, Download, FilePlus2, FolderPlus, History, Max
 import { appStorage } from '../lib/appStorage'
 import { exportFile } from '../lib/share-file'
 import { exportProjectZip, explainExportFailure, type StudioExportFile } from '../lib/studio-export'
+import { checkLessonTask, taskPassed, type StudioCheck } from '../lib/studio-task'
+import { lessonKey, noteStudioTaskPassed } from '../data/completion-store'
 
 type StudioFile = { id: string; name: string; language: string; content: string; folder?: string }
-type StudioProject = { id: string; name: string; language: string; files: StudioFile[]; folders?: string[]; activeFileId: string; updatedAt: number; lessonId?: string }
+type StudioProject = { id: string; name: string; language: string; files: StudioFile[]; folders?: string[]; activeFileId: string; updatedAt: number; lessonId?: string; lessonCode?: string }
 type StudioRevision = { id: string; fileId: string; content: string; createdAt: number }
 const STORAGE_KEY = 'codeverse-studio-projects-v1'
 const LAST_PROJECT_KEY = 'codeverse-studio-active-project-v1'
@@ -157,6 +159,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
   const jsWorkerRef = useRef<Worker | null>(null)
   const [editorFontSize, setEditorFontSize] = useState(14)
   const [fullScreen, setFullScreen] = useState(false)
+  const [taskChecks, setTaskChecks] = useState<StudioCheck[] | null>(null)
   const importRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -215,11 +218,9 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
       const existing = lessonId ? projects.find(project => project.lessonId === lessonId) : undefined
       if (existing) {
         const file: StudioFile = { id: makeId(), name: data.fileName.slice(0, 100), language: data.language, content: data.code }
-        if (existing.files.length === 0) {
-          setProjects(current => current.map(project => project.id === existing.id
-            ? { ...project, files: [file], activeFileId: file.id, updatedAt: Date.now() }
-            : project))
-        }
+        setProjects(current => current.map(project => project.id === existing.id
+          ? { ...project, files: project.files.length === 0 ? [file] : project.files, activeFileId: project.files.length === 0 ? file.id : project.activeFileId, lessonCode: project.lessonCode ?? data.code, updatedAt: Date.now() }
+          : project))
         setActiveProjectId(existing.id)
         setActiveFolder('*')
         setFileSearch('')
@@ -242,7 +243,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
         folders: [],
         activeFileId: file.id,
         updatedAt: Date.now(),
-        ...(lessonId ? { lessonId } : {}),
+        ...(lessonId ? { lessonId, lessonCode: data.code } : {}),
       }
       setProjects(current => [project, ...current].slice(0, 100))
       setActiveProjectId(project.id)
@@ -749,6 +750,20 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
                 {symbols.map(symbol => <button type="button" key={symbol.label} onClick={() => insertAtCursor(symbol.insert)}>{symbol.label}</button>)}
               </div>
             </div>}
+            {activeProject?.lessonId && <section className="studio-task" aria-label="مهمة الدرس">
+              <div className="studio-task-head"><strong>مهمة الدرس</strong><small>فحص بسيط: الكود موجود، أسماء مثال الدرس لسه موجودة، وعدّلت عليه. مش تشغيل كامل.</small></div>
+              {taskChecks ? <ul className="studio-task-checks">{taskChecks.map(check => <li key={check.id} className={check.ok ? 'ok' : 'no'}>{check.ok ? <Check size={14} /> : <X size={14} />}{check.label}</li>)}</ul> : null}
+              <button type="button" className="studio-run-button" onClick={() => {
+                const checks = checkLessonTask(activeProject.lessonCode ?? '', activeProject.files)
+                setTaskChecks(checks)
+                if (taskPassed(checks)) {
+                  noteStudioTaskPassed(lessonKey.academy(activeProject.lessonId as string))
+                  setNotice('مهمة الدرس نجحت، والدرس اتسجل كمكتمل.')
+                } else {
+                  setNotice('لسه فيه نقط محتاجة تتظبط. شوف القائمة فوق.')
+                }
+              }}><Check size={14} /> تحقق من المهمة</button>
+            </section>}
             <div className="studio-diagnostics" role="status"><div className="studio-diagnostics-head"><strong>فحص الكود المبدئي</strong><span className={diagnostics.some(item => item.severity === 'error') ? 'has-errors' : diagnostics.some(item => item.severity === 'warning') ? 'has-warnings' : diagnostics.some(item => item.severity === 'info') ? 'has-info' : 'is-clean'}>{diagnostics.some(item => item.severity === 'error') ? 'يوجد خطأ' : diagnostics.some(item => item.severity === 'warning') ? 'يحتاج مراجعة' : diagnostics.some(item => item.severity === 'info') ? 'فحص محدود' : 'لا توجد أخطاء ظاهرة'}</span></div>{diagnostics.map((item, index) => <p className={'studio-diagnostic-item ' + item.severity} key={index}>{item.message}{item.detail ? <bdi className="studio-diagnostic-detail">{item.detail}</bdi> : null}</p>)}<small>الفحص المبدئي لا يغني عن تشغيل البرنامج أو المترجم الحقيقي.</small></div>
             <div className="studio-output"><div className="studio-output-head"><div><Code2 size={16} /><strong>منطقة التشغيل</strong><span className="studio-output-state">Sandbox</span>{previewTime !== null && <span className="studio-render-time">العارض: {previewTime} ms</span>}</div><div className="studio-output-tabs"><button type="button" className={activeTab === 'console' ? 'active' : ''} onClick={() => setActiveTab('console')}>Console</button><button type="button" className={activeTab === 'preview' ? 'active' : ''} onClick={() => setActiveTab('preview')}>Preview</button><button type="button" onClick={() => { setOutput('تم مسح المخرجات.'); setPreviewDocument('') }}><Trash2 size={12} /></button></div></div>
               {activeTab === 'console' && <pre className="studio-console" dir="ltr">{output}</pre>}<iframe ref={frameRef} className="studio-preview" style={{ display: activeTab === 'preview' ? undefined : 'none' }} title="معاينة المشروع داخل بيئة معزولة" sandbox="allow-scripts" referrerPolicy="no-referrer" onLoad={() => { if (previewStartedAt.current !== null) { setPreviewTime(Math.max(0, Math.round(performance.now() - previewStartedAt.current))); previewStartedAt.current = null } }} srcDoc={previewDocument || '<!doctype html><html><body style="background:#0b1725;color:#dcece8;font:14px system-ui;padding:20px">اضغط تشغيل / معاينة لعرض مشروعك.</body></html>'} />
