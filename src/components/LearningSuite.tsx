@@ -1,3 +1,4 @@
+import { isDue, normaliseCards, review, type CardState } from '../lib/spaced-repetition'
 import '../styles/learning-suite.css'
 import { useEffect, useMemo, useState } from 'react'
 import { Activity, ArrowLeft, ArrowRight, BrainCircuit, Check, CheckCircle2, Clock3, Code2, Database, Download, GraduationCap, Network, ShieldCheck, Sparkles, Target, Trash2, Trophy, WifiOff } from 'lucide-react'
@@ -7,7 +8,7 @@ import { appStorage } from '../lib/appStorage'
 
 type Props = { completedLessonIds: string[]; examHistory: ExamAttempt[]; activityDays: string[] }
 type Tab = 'mentor' | 'review' | 'graph' | 'spaced' | 'dashboard' | 'offline'
-type ReviewState = { interval: number; dueAt: number; reviews: number }
+type ReviewState = CardState
 type Pack = { id: string; createdAt: number; bytes: number; courses: number; lessons: number; modules: number; questions: number; payload: unknown }
 
 const cards = [
@@ -33,7 +34,7 @@ const nodes = [
  {id:'git',title:'Git',group:'الأدوات',pre:[],next:['testing'],detail:'تاريخ التغييرات والفروع والدمج ومراجعة الشيفرة.'}
 ]
 const readMastered=()=>{try{const v:unknown=JSON.parse(appStorage.getItem('codeverse-knowledge-mastered-v1')||'[]');return Array.isArray(v)?v.filter((x):x is string=>typeof x==='string'):[]}catch{return []}}
-const readReviews=():Record<string,ReviewState>=>{try{const v:unknown=JSON.parse(appStorage.getItem('codeverse-spaced-repetition-v1')||'{}');return v&&typeof v==='object'?v as Record<string,ReviewState>:{} }catch{return {}}}
+const readReviews=():Record<string,ReviewState>=>{try{return normaliseCards(JSON.parse(appStorage.getItem('codeverse-spaced-repetition-v1')||'{}'))}catch{return {}}}
 const openDb=()=>new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open('codeverse-learning-packs-v1',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('packs'))r.result.createObjectStore('packs',{keyPath:'id'})};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})
 const savePack=async(pack:Pack)=>{const db=await openDb();await new Promise<void>((resolve,reject)=>{const tx=db.transaction('packs','readwrite');tx.objectStore('packs').put(pack);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error)});db.close()}
 const loadPack=async()=>{const db=await openDb();const value=await new Promise<Pack|undefined>((resolve,reject)=>{const r=db.transaction('packs','readonly').objectStore('packs').get('core');r.onsuccess=()=>resolve(r.result as Pack|undefined);r.onerror=()=>reject(r.error)});db.close();return value}
@@ -69,12 +70,12 @@ export default function LearningSuite({completedLessonIds,examHistory,activityDa
   }).catch(()=>{if(active)setWeakQuestionContext('')})
   return ()=>{active=false}
  },[examHistory])
- const due=useMemo(()=>cards.filter(c=>!reviewState[c.id]||reviewState[c.id].dueAt<=Date.now()),[reviewState])
+ const due=useMemo(()=>cards.filter(c=>isDue(reviewState[c.id],Date.now())),[reviewState])
  const activeCard=due[0]
  const selected=nodes.find(n=>n.id===selectedNode)||nodes[0]
  const mentorContext='الدروس المكتملة: '+completedLessonIds.length+'. آخر نتائج الاختبارات: '+(examHistory.slice(0,5).map(a=>a.score+'/'+a.total).join('، ')||'لا توجد محاولات')+'. أيام النشاط: '+activityDays.length+'. المفاهيم التي علّمها المتعلم كمتقنة: '+(mastered.join(', ')||'لم يحدد بعد')+'. أسئلة ظهرت فيها أخطاء متكررة: '+(weakQuestionContext||'لا توجد بيانات كافية بعد')+'. بطاقات مراجعة مستحقة: '+due.length+'. استخدمها كمؤشرات محدودة لا كحكم نهائي.'
  const average=examHistory.length?Math.round(examHistory.reduce((n,a)=>n+a.score/Math.max(1,a.total),0)/examHistory.length*100):0
- const gradeCard=(grade:'again'|'hard'|'good'|'easy')=>{if(!activeCard)return;const days=grade==='again'?1:grade==='hard'?2:grade==='good'?5:12;setReviewState(current=>({...current,[activeCard.id]:{interval:days,dueAt:Date.now()+days*86400000,reviews:(current[activeCard.id]?.reviews||0)+1}}));setShowAnswer(false)}
+ const gradeCard=(grade:'again'|'hard'|'good'|'easy')=>{if(!activeCard)return;setReviewState(current=>({...current,[activeCard.id]:review(current[activeCard.id],grade,Date.now())}));setShowAnswer(false)}
  const downloadPack=async()=>{if(busy)return;setBusy(true);setProgress(5);setError('');setMessage('');try{const curriculum=await import('../data/full-curriculum');setProgress(35);const library=await import('../data/course-library');setProgress(60);const bank=await import('../data/full-assessment-bank');setProgress(82);const payload={curriculum:curriculum.languageCourses,library:library.courseLibraryById,assessment:bank.assessmentQuestions};const serialized=JSON.stringify(payload);const bytes=new Blob([serialized]).size;if(bytes>45*1024*1024)throw new Error('حجم المحتوى تجاوز الحد الآمن للحزمة المحلية (45 MB).');const lessons=curriculum.languageCourses.reduce((n,c)=>n+c.lessons.length,0);const saved:Pack={id:'core',createdAt:Date.now(),bytes,courses:curriculum.languageCourses.length,lessons,modules:Object.values(library.courseLibraryById).reduce((n,c)=>n+c.modules.length,0),questions:bank.assessmentQuestions.length,payload};await savePack(saved);setPack(saved);setProgress(100);setMessage('تم حفظ المحتوى في IndexedDB. كما تم تحميل وحدات البيانات، وسيحاول Service Worker الاحتفاظ بملفاتها محليًا عند دعم المتصفح.')}catch(e){setError(e instanceof Error?e.message:'فشل تجهيز الحزمة.')}finally{setBusy(false)}}
  const tabs:{id:Tab;label:string;icon:typeof BrainCircuit}[]=[{id:'mentor',label:'AI Mentor',icon:BrainCircuit},{id:'review',label:'مراجع الأكواد',icon:Code2},{id:'graph',label:'خريطة المعرفة',icon:Network},{id:'spaced',label:'المراجعة الذكية',icon:Clock3},{id:'dashboard',label:'لوحة المعرفة',icon:Activity},{id:'offline',label:'التعلم دون إنترنت',icon:WifiOff}]
  const mode:ChatMode=tab==='review'?(reviewLevel==='beginner'?'code-review-beginner':'code-review-professional'):'mentor'
@@ -94,7 +95,7 @@ export default function LearningSuite({completedLessonIds,examHistory,activityDa
   {tab==='spaced'&&<section className="spaced-panel">
    <div className="knowledge-graph-intro"><div><span className="section-kicker">SPACED REPETITION</span><h3>مراجعتك المستحقة</h3><p>راجع البطاقة ثم قيّم سهولة تذكّرها. المواعيد تحفظ على هذا الجهاز.</p></div><div className="knowledge-graph-count"><strong>{due.length}</strong><small>بطاقة مستحقة</small></div></div>
    {activeCard?<article className="spaced-card"><div className="spaced-card-meta"><span>{activeCard.topic}</span><small>بطاقة من {due.length}</small></div><h3>{activeCard.question}</h3>{showAnswer?<div className="spaced-answer"><strong>الإجابة</strong><p>{activeCard.answer}</p></div>:<button type="button" className="learning-primary" onClick={()=>setShowAnswer(true)}>اعرض الإجابة</button>}{showAnswer&&<div className="spaced-grades"><button onClick={()=>gradeCard('again')}>مرة أخرى · يوم</button><button onClick={()=>gradeCard('hard')}>صعبة · يومان</button><button onClick={()=>gradeCard('good')}>جيدة · 5 أيام</button><button onClick={()=>gradeCard('easy')}>سهلة · 12 يومًا</button></div>}</article>:<div className="learning-empty"><CheckCircle2 size={25}/><strong>لا توجد بطاقات مستحقة الآن</strong><p>عد لاحقًا عندما يحين موعد المراجعة.</p>{confirmReset?<div className="spaced-confirm" role="alertdialog" aria-label="تأكيد إعادة الجدولة"><span>كل مواعيد المراجعة هترجع للصفر. متأكد؟</span><button onClick={()=>{setReviewState({});setConfirmReset(false)}}>أيوة، جدولها تاني</button><button onClick={()=>setConfirmReset(false)}>لا، سيبها</button></div>:<button onClick={()=>setConfirmReset(true)}>إعادة جدولة البطاقات</button>}</div>}
-   <div className="spaced-list">{cards.map(card=><div key={card.id}><span>{card.topic}</span><strong>{card.question}</strong><small>{reviewState[card.id]?'المراجعات: '+reviewState[card.id].reviews+' · الموعد: '+new Date(reviewState[card.id].dueAt).toLocaleDateString('ar-EG'):'لم تتم المراجعة بعد'}</small></div>)}</div>
+   <div className="spaced-list">{cards.map(card=><div key={card.id}><span>{card.topic}</span><strong>{card.question}</strong><small>{reviewState[card.id]?'المراجعات: '+reviewState[card.id].reviews+(reviewState[card.id].lapses?' · نسيتها '+reviewState[card.id].lapses+' مرة':'')+' · الموعد: '+new Date(reviewState[card.id].dueAt).toLocaleDateString('ar-EG'):'لم تتم المراجعة بعد'}</small></div>)}</div>
   </section>}
   {tab==='dashboard'&&<section className="knowledge-dashboard">
    <div className="knowledge-graph-intro"><div><span className="section-kicker">LEARNING ANALYTICS</span><h3>مؤشرات التقدم</h3><p>بيانات محلية مسجلة، وليست قياسًا كاملًا للمعرفة.</p></div><div className="knowledge-graph-count"><strong>{average}%</strong><small>متوسط نتائج الاختبارات</small></div></div>
