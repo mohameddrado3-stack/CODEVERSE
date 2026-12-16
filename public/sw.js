@@ -55,7 +55,7 @@ self.addEventListener('fetch', event => {
         return response
       } catch {
         return (await cache.match(request)) || (await cache.match('/')) || new Response(
-          '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Offline</title><body style="font:16px system-ui;padding:24px;background:#10151f;color:#edf3f8"><h1>You are offline</h1><p>Open CODEVERSE once while connected to the internet to save the app shell for offline use.</p></body></html>',
+          '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>CODEVERSE</title><body style="font:15px system-ui;padding:28px;background:#0b0a11;color:#f6f2ee;line-height:1.9"><h1 style="font-size:18px;margin:0 0 8px">CODEVERSE</h1><p style="margin:0 0 6px;color:#f6f2ee">حصلت مشكلة عندنا وإحنا بنجهّز التطبيق.</p><p style="margin:0;color:#a9a2ae">مش مشكلة في اتصالك بالإنترنت. اقفل التطبيق وافتحه تاني بعد شوية.</p>',
           { status: 503, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } },
         )
       }

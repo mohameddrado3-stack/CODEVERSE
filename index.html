@@ -8,9 +8,31 @@
     <link rel="icon" type="image/svg+xml" href="/codeverse-icon.svg" />
     <meta name="description" content="CODEVERSE — مساحة واحدة لتعلّم البرمجة والتقنية وبناء المشاريع." />
     <title>CODEVERSE — عالم المطورين</title>
+    <style>
+      html, body { margin: 0; background: #0b0a11; }
+      .boot {
+        position: fixed; inset: 0; display: grid; place-content: center; justify-items: center;
+        gap: 14px; background: radial-gradient(ellipse at 50% 0%, rgba(255,179,92,.10), transparent 60%), #0b0a11;
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #f6f2ee;
+      }
+      .boot-mark { display: flex; align-items: center; gap: 9px; font-weight: 800; letter-spacing: 2px; font-size: 19px; direction: ltr; }
+      .boot-mark span { width: 9px; height: 9px; border-radius: 50%; background: #ffb35c; box-shadow: 0 0 14px rgba(255,179,92,.8); }
+      .boot-line { margin: 0; color: #a9a2ae; font-size: 13px; }
+      .boot-bar { width: 132px; height: 2px; border-radius: 2px; background: rgba(255,255,255,.08); overflow: hidden; }
+      .boot-bar i { display: block; width: 40%; height: 100%; border-radius: 2px; background: linear-gradient(90deg, #ffb35c, #5eead4); animation: boot 1.15s ease-in-out infinite; }
+      @keyframes boot { 0% { transform: translateX(-110%); } 100% { transform: translateX(330%); } }
+      @media (prefers-reduced-motion: reduce) { .boot-bar i { animation: none; width: 100%; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!-- Boot state: inline, no requests. React replaces this on mount,
+      so a slow connection shows the app rather than a blank screen. -->
+      <div class="boot">
+        <div class="boot-mark"><span></span>CODEVERSE</div>
+        <p class="boot-line">بنجهّز مساحتك…</p>
+        <div class="boot-bar"><i></i></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
