@@ -10,8 +10,8 @@ import { join } from 'node:path'
 
 const COMPONENTS = 'src/components'
 
-const walk = (dir) => {
-  const out = []
+const walk = (dir: string): string[] => {
+  const out: string[] = []
   for (const entry of readdirSync(dir)) {
     const full = join(dir, entry)
     if (statSync(full).isDirectory()) out.push(...walk(full))
@@ -51,7 +51,7 @@ describe('motion respects the system setting', () => {
 
   it('every stylesheet that animates is imported by the app, so the global rule reaches it', () => {
     const imported = new Set()
-    const walkSources = (dir) => {
+    const walkSources = (dir: string): void => {
       for (const entry of readdirSync(dir)) {
         const full = join(dir, entry)
         if (statSync(full).isDirectory()) { walkSources(full); continue }
