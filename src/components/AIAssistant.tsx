@@ -86,7 +86,7 @@ const HEALTH_LABEL: Record<HealthState, string> = {
 
 // workspaceContext is still passed by the screens but is not sent: the turn the Worker sees is
 // exactly what the learner typed, and the page he is reading rides in its own page_text field.
-type AIAssistantProps = { initialMode?: ChatMode; workspaceContext?: string; heading?: string; description?: string; variant?: 'page' | 'drawer'; onClose?: () => void; storageKey?: string }
+type AIAssistantProps = { draftRequest?: { text: string; at: number }; initialMode?: ChatMode; workspaceContext?: string; heading?: string; description?: string; variant?: 'page' | 'drawer'; onClose?: () => void; storageKey?: string }
 
 // The reader owns the book, so the two of us agree on events rather than files:
 // it announces "codeverse:book-page" with { pageNumber, text } whenever the visible page
@@ -122,7 +122,7 @@ const readBookPage = (detail: unknown): BookPage | null => {
   return { pageNumber: Math.trunc(value.pageNumber), text: value.text }
 }
 
-export default function AIAssistant({ initialMode = 'tutor', heading = 'مساعد الذكاء الاصطناعي', description = 'مساعد CODEVERSE للتعلم والإبداع وتحليل الملفات والبرمجة.', variant = 'page', onClose, storageKey = 'default' }: AIAssistantProps) {
+export default function AIAssistant({ draftRequest, initialMode = 'tutor', heading = 'مساعد الذكاء الاصطناعي', description = 'مساعد CODEVERSE للتعلم والإبداع وتحليل الملفات والبرمجة.', variant = 'page', onClose, storageKey = 'default' }: AIAssistantProps) {
   const [messages, setMessages] = useState<Message[]>(() => [{ role: 'assistant', content: WELCOME, at: Date.now() }])
   const [loaded, setLoaded] = useState(false)
   const [consent, setConsentState] = useState<Consent | null | undefined>(undefined)
@@ -140,6 +140,14 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
   const [bookPage, setBookPage] = useState<BookPage | null>(null)
   const [quiz, setQuiz] = useState<{ status: 'idle' | 'loading' | 'ready' | 'unavailable'; questions: QuizQuestion[]; answers: Record<number, number>; index: number; marked: boolean }>({ status: 'idle', questions: [], answers: {}, index: 0, marked: false })
   const [draft, setDraft] = useState('')
+  // A draft handed over from the editor fills the box and is never sent: the learner reads it,
+  // decides, and presses send himself.
+  const lastDraftRequest = useRef(0)
+  useEffect(() => {
+    if (!draftRequest || draftRequest.at === lastDraftRequest.current) return
+    lastDraftRequest.current = draftRequest.at
+    setDraft(draftRequest.text)
+  }, [draftRequest])
   const [mode, setMode] = useState<ChatMode>(initialMode)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')

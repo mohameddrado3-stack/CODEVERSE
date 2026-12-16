@@ -4,10 +4,11 @@ import AIAssistant from './AIAssistant'
 type Props = {
   open: boolean
   onOpenChange: (open: boolean) => void
+  draftRequest?: { text: string; at: number }
   workspaceContext: string
 }
 
-export default function AIAssistantDock({ open, onOpenChange, workspaceContext }: Props) {
+export default function AIAssistantDock({ open, onOpenChange, workspaceContext, draftRequest }: Props) {
   return <>
     <button
       type="button"
@@ -30,6 +31,7 @@ export default function AIAssistantDock({ open, onOpenChange, workspaceContext }
         <AIAssistant
           storageKey="dock"
           initialMode="tutor"
+          draftRequest={draftRequest}
           workspaceContext={workspaceContext}
           heading="مساعد CODEVERSE"
           description="مساعدك داخل القسم المفتوح."
