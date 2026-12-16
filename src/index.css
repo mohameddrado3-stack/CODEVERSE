@@ -1817,3 +1817,77 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   padding: 6px 10px; border: 1px dashed var(--accent-line); border-radius: 9px;
   background: transparent; color: var(--accent); font-size: var(--fs-label);
 }
+
+/* ---- the phone's text size, when it is set large -------------------------------------------
+   Every text size already scales through --fs-scale. What does not scale on its own is the
+   layout built around the default size: a heading kept to one line with an ellipsis, a badge
+   that only just fits, a row whose height was measured for 14px. src/lib/font-scale.ts adds
+   .fs-large to <html> from 140% up, and only those sizes get the looser rules. */
+.fs-large .breadcrumb span {
+  max-width: 58vw;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.25;
+}
+
+/* A badge is one line by design; at large text it becomes ordinary flowing text so a long
+   Arabic label wraps inside the card instead of running past its edge. */
+.fs-large .eyebrow {
+  display: inline-block;
+  max-width: 100%;
+  line-height: 1.7;
+  white-space: normal;
+}
+
+.fs-large .eyebrow svg {
+  vertical-align: -3px;
+  margin-inline-end: 6px;
+}
+
+/* The header is one fixed-height row: brand on one side, page name on the other. Once the page
+   name needs two lines it gets its own line instead of landing on top of the brand. */
+.fs-large .topbar {
+  height: auto;
+  min-height: 62px;
+  align-items: flex-start;
+  padding-block: 8px;
+}
+
+.fs-large .topbar-start {
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: flex-start;
+}
+
+.fs-large .breadcrumb {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
+/* The tab bar gets taller with its labels, so the page needs more room under it. */
+.fs-large .main-content {
+  padding-bottom: calc(126px + env(safe-area-inset-bottom));
+}
+
+/* The hero's footer line sits absolutely at the bottom of a fixed-height panel, which only works
+   while it is one line. Large text puts it back in the flow. */
+.fs-large .hero {
+  padding-bottom: 26px;
+}
+
+.fs-large .hero-foot {
+  position: static;
+  margin: 22px 24px 0;
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+.fs-large .feature-card {
+  min-height: 0;
+}
+
+.fs-large .hero h1,
+.fs-large .welcome-row h2 {
+  letter-spacing: 0;
+}

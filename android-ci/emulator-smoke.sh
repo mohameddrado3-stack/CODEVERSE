@@ -144,11 +144,15 @@ echo "== accessibility tree on the home screen"
 a11y_dump=""
 for attempt in 1 2 3; do
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-  if adb shell cat /sdcard/ui.xml > "$OUT/api-$API-a11y-home.xml" 2>/dev/null && [ -s "$OUT/api-$API-a11y-home.xml" ] && grep -q "<hierarchy" "$OUT/api-$API-a11y-home.xml"; then
+  # A tree that does not mention the app at all is not a tree of the app: the dump can land while
+  # the window is still being replaced, and API 35 does that more often than the older images. It is
+  # retried, and when it never arrives the assertion is skipped with a warning rather than failed,
+  # because nothing about the app was actually read.
+  if adb shell cat /sdcard/ui.xml > "$OUT/api-$API-a11y-home.xml" 2>/dev/null && [ -s "$OUT/api-$API-a11y-home.xml" ] && grep -q "<hierarchy" "$OUT/api-$API-a11y-home.xml" && grep -q "$PACKAGE" "$OUT/api-$API-a11y-home.xml"; then
     a11y_dump="$OUT/api-$API-a11y-home.xml"
     break
   fi
-  echo "uiautomator dump attempt $attempt did not produce a tree on API $API"
+  echo "uiautomator dump attempt $attempt did not produce a tree that contains the app on API $API"
   settle_screen 10 "/tmp/a11y-retry-$API.png" || true
 done
 if [ -n "$a11y_dump" ]; then

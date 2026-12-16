@@ -1,0 +1,64 @@
+name: CODEVERSE app screenshots
+
+# Photographs the installed release APK, screen by screen, in both themes, on a real Android image.
+# It reuses the APK the APK workflow already built and signed, so the pictures are of the artefact
+# that ships, not of a web build that happens to look similar.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [phase6-responsive, main]
+    paths:
+      - 'android-ci/emulator-tour.sh'
+      - 'android-ci/tap-target.py'
+      - '.github/workflows/app-shots.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  shots:
+    name: Screenshots on Android 34
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download the newest signed release APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          run_id=$(gh run list --workflow=android-apk.yml --status=success --limit=1 --json databaseId --jq '.[0].databaseId')
+          echo "using run $run_id"
+          gh run download "$run_id" --name CODEVERSE-release-apk --dir artifact
+          ls -l artifact
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Walk the app and photograph every screen
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          API_LEVEL: 34
+          SHOT_DIR: shots
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -camera-back none -gpu swiftshader_indirect
+          script: bash android-ci/emulator-tour.sh artifact/app-release.apk
+
+      - name: Upload the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-screenshots
+          path: shots/
+          if-no-files-found: warn
+          retention-days: 14
