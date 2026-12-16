@@ -1891,3 +1891,28 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .fs-large .welcome-row h2 {
   letter-spacing: 0;
 }
+
+/* A fixed-size stat tile ("14 درسًا") cannot hold 28px text: it keeps its shape and grows. */
+.fs-large .bac-hero-icon {
+  flex: 0 0 auto;
+  width: auto;
+  height: auto;
+  min-width: 72px;
+  padding: 10px 12px;
+  gap: 2px;
+}
+
+/* Rows of three or four short stats are measured for a phone at the default text size. At large
+   text the numbers grow but the columns do not, so the labels collide; they stack instead. */
+.fs-large .academy-summary,
+.fs-large .flash-stats {
+  grid-template-columns: 1fr;
+}
+
+.fs-large .quick-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.fs-large .quick-stats > * {
+  min-width: 0;
+}
