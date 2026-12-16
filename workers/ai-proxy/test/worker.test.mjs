@@ -1997,3 +1997,116 @@ test('AI_MODEL_REMOTE overrides the default remote model without touching the bi
     restore()
   }
 })
+
+// --- streaming ---------------------------------------------------------------------------------
+function sseUpstream(pieces, options = {}) {
+  const state = { aborted: false, bodies: [] }
+  const encoder = new TextEncoder()
+  const respond = (count, init) => {
+    state.bodies.push(JSON.parse(init.body))
+    if (!JSON.parse(init.body).stream) return answer(options.plain ?? 'رد كامل من المسار العادي.')
+    const body = new ReadableStream({
+      async start(controller) {
+        init.signal?.addEventListener('abort', () => { state.aborted = true; try { controller.error(new Error('aborted')) } catch { /* closed */ } })
+        for (const piece of pieces) {
+          if (state.aborted) return
+          controller.enqueue(encoder.encode('data: ' + JSON.stringify({ choices: [{ delta: { content: piece } }] }) + '\n\n'))
+          await new Promise(resolve => setTimeout(resolve, options.gap ?? 5))
+        }
+        if (options.hang) await new Promise(() => undefined)
+        controller.enqueue(encoder.encode('data: ' + JSON.stringify({ choices: [{ delta: {}, finish_reason: 'stop' }] }) + '\n\ndata: [DONE]\n\n'))
+        controller.close()
+      },
+    })
+    return new Response(body, { status: 200, headers: { 'content-type': 'text/event-stream' } })
+  }
+  const original = globalThis.fetch
+  globalThis.fetch = async (url, init) => respond(1, init)
+  return { state, restore: () => { globalThis.fetch = original } }
+}
+
+async function readEvents(response) {
+  const text = await response.text()
+  return text.split('\n\n').filter(Boolean).map(chunk => JSON.parse(chunk.replace(/^data: /, '')))
+}
+
+test('stream:true answers as server-sent events: deltas first, then the final text', async () => {
+  const { env } = remoteEnv('openrouter')
+  const up = sseUpstream(['المتغير ', 'هو مكان ', 'لتخزين قيمة.'])
+  try {
+    const response = await worker.fetch(makeRequest('/v1/chat', { body: JSON.stringify({ ...validBody, stream: true }) }), env)
+    assert.equal(response.status, 200)
+    assert.match(response.headers.get('content-type'), /text\/event-stream/)
+    const events = await readEvents(response)
+    assert.deepEqual(events.filter(e => e.delta).map(e => e.delta), ['المتغير ', 'هو مكان ', 'لتخزين قيمة.'])
+    assert.deepEqual(events[events.length - 1], { done: true, text: 'المتغير هو مكان لتخزين قيمة.' })
+    assert.equal(up.state.bodies[0].stream, true)
+  } finally { up.restore() }
+})
+
+test('without stream the same request still returns the ordinary JSON answer', async () => {
+  const { env } = remoteEnv('openrouter')
+  const up = sseUpstream([], { plain: 'رد عادي.' })
+  try {
+    const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
+    assert.match(response.headers.get('content-type'), /application\/json/)
+    assert.equal((await response.json()).response, 'رد عادي.')
+    assert.equal(up.state.bodies[0].stream, undefined)
+  } finally { up.restore() }
+})
+
+test('closing the stream aborts the upstream request', async () => {
+  const { env } = remoteEnv('openrouter')
+  const up = sseUpstream(['أول ', 'ثاني ', 'ثالث '], { gap: 30, hang: true })
+  try {
+    const response = await worker.fetch(makeRequest('/v1/chat', { body: JSON.stringify({ ...validBody, stream: true }) }), env)
+    const reader = response.body.getReader()
+    await reader.read()
+    await reader.cancel()
+    await new Promise(resolve => setTimeout(resolve, 60))
+    assert.equal(up.state.aborted, true, 'the upstream fetch was told to stop')
+  } finally { up.restore() }
+})
+
+test('a client abort signal on the request also aborts the upstream request', async () => {
+  const { env } = remoteEnv('openrouter')
+  const up = sseUpstream(['أول ', 'ثاني '], { gap: 30, hang: true })
+  const controller = new AbortController()
+  try {
+    const request = new Request('https://codeverse-worker.test/v1/chat', {
+      method: 'POST', signal: controller.signal,
+      headers: { Origin: ORIGIN, 'CF-Connecting-IP': IP, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...validBody, stream: true }),
+    })
+    const response = await worker.fetch(request, env)
+    await response.body.getReader().read()
+    controller.abort()
+    await new Promise(resolve => setTimeout(resolve, 60))
+    assert.equal(up.state.aborted, true)
+  } finally { up.restore() }
+})
+
+test('a streamed answer that fails the language guard is replaced by the checked answer', async () => {
+  const { env } = remoteEnv('openrouter')
+  const up = sseUpstream(['This is an answer written entirely in English with no Arabic at all.'], { plain: 'ده الرد بعد الفحص.' })
+  try {
+    const response = await worker.fetch(makeRequest('/v1/chat', { body: JSON.stringify({ ...validBody, stream: true }) }), env)
+    const events = await readEvents(response)
+    assert.deepEqual(events[events.length - 1], { done: true, text: 'ده الرد بعد الفحص.' })
+  } finally { up.restore() }
+})
+
+test('stream must be a boolean and is refused otherwise', async () => {
+  const { env } = remoteEnv('openrouter')
+  const response = await worker.fetch(makeRequest('/v1/chat', { body: JSON.stringify({ ...validBody, stream: 'yes' }) }), env)
+  assert.equal(response.status, 400)
+})
+
+test('a project turn ignores stream and answers as JSON, because it is reshaped after the model', async () => {
+  const { env } = remoteEnv('openrouter')
+  const up = sseUpstream([])
+  try {
+    const response = await worker.fetch(makeRequest('/v1/chat', { body: JSON.stringify({ mode: 'tutor', message: 'ايه هو مشروع البكالوريا؟', history: [], stream: true }) }), env)
+    assert.match(response.headers.get('content-type'), /application\/json/)
+  } finally { up.restore() }
+})

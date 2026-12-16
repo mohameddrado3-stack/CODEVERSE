@@ -57,7 +57,7 @@ export default defineConfig({
           "manifest-src 'self'",
           // The only network endpoint the app may reach: the assistant Worker. Everything else
           // the app needs is inside the build.
-          "connect-src 'self' https://codeverse-ai-proxy.mohameddrado3.workers.dev",
+          "connect-src 'self' https://codeverse-ai-proxy.mohameddrado3.workers.dev https://*.workers.dev https://raw.githubusercontent.com/mohameddrado3-stack/CODEVERSE/main/assistant-config.json",
         ].join('; ')
         return html.replace(
           '<meta charset="UTF-8" />',

@@ -1,9 +1,9 @@
 // Grading happens on the Worker: the paper goes up, marks and feedback come back.
 // The route and the field names live here, and nowhere else in the app.
 
+import { proxyUrl as getProxyUrl } from './assistantConfig'
 import { serviceFailure } from './service-errors'
 
-const proxyUrl = ((import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_AI_PROXY_URL ?? 'https://codeverse-ai-proxy.mohameddrado3.workers.dev').trim().replace(/\/+$/, '')
 
 export const EXAM_GRADE_PATH = '/chat'
 
@@ -60,7 +60,7 @@ const readGraded = (payload: Record<string, unknown>, count: number): GradeOutco
 
 export const gradeExam = async (lessonTitle: string, lessonText: string, items: GradeItem[], signal?: AbortSignal): Promise<GradeOutcome> => {
   try {
-    const response = await fetch(proxyUrl + EXAM_GRADE_PATH, {
+    const response = await fetch(getProxyUrl() + EXAM_GRADE_PATH, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       cache: 'no-store',

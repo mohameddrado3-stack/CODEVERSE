@@ -1,9 +1,12 @@
 import '../styles/ai-assistant.css'
 import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react'
-import { BookOpen, Bot, Check, CircleAlert, Copy, GraduationCap, ListChecks, LoaderCircle, Minus, Plus, Repeat2, RotateCcw, Send, X } from 'lucide-react'
+import { BookOpen, Bot, Check, CircleAlert, Copy, GraduationCap, ListChecks, LoaderCircle, Minus, Plus, Repeat2, RotateCcw, Send, ShieldCheck, Square, X } from 'lucide-react'
 import { citedBookPages, openBookAt } from '../data/book-link'
 import RichMessage from './RichMessage'
 import { networkIsUp } from '../lib/native'
+import { proxyUrl as getProxyUrl, loadRemoteConfig } from '../lib/assistantConfig'
+import { AssistantFailure, FAILURE_COPY, askAssistant, type FailureKind } from '../lib/assistantClient'
+import { deleteAllThreads, deleteThread, deviceId, exportThreads, getConsent, loadThread, saveThread, setConsent, storageUsage, type Consent } from '../lib/assistantStore'
 
 export type ChatMode = 'tutor' | 'mentor' | 'creative' | 'code-review' | 'code-review-beginner' | 'code-review-professional' | 'debug' | 'study' | 'architect' | 'file-analysis' | 'quiz'
 type Message = { role: 'user' | 'assistant'; content: string; at: number; bookPages?: number[] }
@@ -28,30 +31,34 @@ const dayLabel = (at: number) => {
   return dayFormat.format(new Date(at))
 }
 
-// The thread lives on the device, so closing the assistant and coming back keeps the conversation.
-const THREAD_KEY = 'codeverse-assistant-thread-v1'
-const readThread = (key: string): Message[] | null => {
+// The thread lives on the device (IndexedDB, see lib/assistantStore), so closing the assistant and
+// coming back keeps the conversation without it riding the app backup.
+const WELCOME = 'أهلًا! اسألني في البرمجة والذكاء الاصطناعي أو منهج البكالوريا.'
+
+// Hand the learner's export to the phone: the share sheet where the WebView has one, a download otherwise.
+const exportFile = async (json: string, fileName: string): Promise<'shared' | 'saved' | 'cancelled' | 'failed'> => {
+  const file = new File([json], fileName, { type: 'application/json' })
   try {
-    const raw = localStorage.getItem(THREAD_KEY + ':' + key)
-    if (!raw) return null
-    const parsed: unknown = JSON.parse(raw)
-    if (!Array.isArray(parsed)) return null
-    const stored = parsed
-      .filter((item): item is Message => !!item && typeof item === 'object'
-        && ((item as Message).role === 'user' || (item as Message).role === 'assistant')
-        && typeof (item as Message).content === 'string' && (item as Message).content.trim().length > 0
-        && typeof (item as Message).at === 'number' && Number.isFinite((item as Message).at))
-      .slice(-200)
-      .map(item => ({ role: item.role, content: item.content.slice(0, 24000), at: item.at }))
-    return stored.length ? stored : null
-  } catch { return null }
+    if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] }) && typeof navigator.share === 'function') {
+      await navigator.share({ files: [file] })
+      return 'shared'
+    }
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') return 'cancelled'
+  }
+  try {
+    const url = URL.createObjectURL(file)
+    const anchor = document.createElement('a')
+    anchor.href = url
+    anchor.download = fileName
+    document.body.appendChild(anchor)
+    anchor.click()
+    anchor.remove()
+    window.setTimeout(() => URL.revokeObjectURL(url), 4000)
+    return 'saved'
+  } catch { return 'failed' }
 }
-const writeThread = (key: string, messages: Message[]) => {
-  try { localStorage.setItem(THREAD_KEY + ':' + key, JSON.stringify(messages.slice(-200))) } catch { /* the thread stays in memory for this session */ }
-}
-const clearThread = (key: string) => {
-  try { localStorage.removeItem(THREAD_KEY + ':' + key) } catch { /* nothing was stored */ }
-}
+const formatSize = (bytes: number) => bytes < 1024 * 1024 ? Math.max(1, Math.round(bytes / 1024)) + ' ك.ب' : (bytes / 1024 / 1024).toFixed(1) + ' م.ب'
 
 // The most recent complete turns, oldest first: a turn is a learner message and the reply it got.
 const historyFor = (conversation: Message[]) => {
@@ -77,8 +84,6 @@ const modeOptions: { id: ChatMode; label: string; description: string }[] = [
   { id: 'quiz', label: 'منشئ اختبارات', description: 'إنشاء أسئلة أصلية من منهج CODEVERSE.' },
 ]
 
-const proxyUrl = ((import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_AI_PROXY_URL ?? 'https://codeverse-ai-proxy.mohameddrado3.workers.dev').trim().replace(/\/+$/, '')
-
 const parseResponse = async (response: Response): Promise<{ response?: string; error?: string; ok?: boolean; model?: string; quiz?: { questions?: unknown } }> => {
   const raw = await response.text()
   try {
@@ -91,19 +96,7 @@ const parseResponse = async (response: Response): Promise<{ response?: string; e
 
 // Every failure reads the same to the learner. The status, the reason and anything
 // technical go to the console for us, never to the screen.
-const ASSISTANT_UNAVAILABLE = 'خدمة المساعد مش بترد دلوقتي. المشكلة عندنا مش في النت عندك. جرّب تاني بعد شويّة.'
-const ASSISTANT_OFFLINE = 'تعذر الوصول للمساعد. اتأكد من الاتصال بالإنترنت ثم أعد المحاولة.'
-
-// A failed request has two very different causes and he needs to tell them apart:
-// the service is down (nothing he can do but wait) or his connection is gone (he
-// can do something about it). Saying "غير متصل" for a dead model sends him to
-// check his data for nothing.
-const explainStatus = (status: number, detail?: string): { message: string; state: HealthState } => {
-  console.warn('[assistant] request failed', status, detail ?? '')
-  if (status === 413) return { message: 'الرسالة أو الملفات أكبر من الحد المسموح. قلل عدد الملفات أو اختصر محتواها.', state: 'connected' }
-  if (status === 429) return { message: 'المساعد مشغول دلوقتي. استنى دقيقة وجرّب تاني.', state: 'unavailable' }
-  return { message: ASSISTANT_UNAVAILABLE, state: 'unavailable' }
-}
+const ASSISTANT_UNAVAILABLE = FAILURE_COPY.server
 
 const HEALTH_LABEL: Record<HealthState, string> = {
   unknown: '',
@@ -152,9 +145,19 @@ const readBookPage = (detail: unknown): BookPage | null => {
 }
 
 export default function AIAssistant({ initialMode = 'tutor', heading = 'مساعد الذكاء الاصطناعي', description = 'مساعد CODEVERSE للتعلم والإبداع وتحليل الملفات والبرمجة.', variant = 'page', onClose, storageKey = 'default' }: AIAssistantProps) {
-  const [messages, setMessages] = useState<Message[]>(() => readThread(storageKey) ?? [
-    { role: 'assistant', content: 'أهلًا! اسألني في البرمجة والذكاء الاصطناعي أو منهج البكالوريا.', at: Date.now() },
-  ])
+  const [messages, setMessages] = useState<Message[]>(() => [{ role: 'assistant', content: WELCOME, at: Date.now() }])
+  const [loaded, setLoaded] = useState(false)
+  const [consent, setConsentState] = useState<Consent | null | undefined>(undefined)
+  const [pendingSend, setPendingSend] = useState<(() => void) | null>(null)
+  const [consentPageText, setConsentPageText] = useState(true)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [usage, setUsage] = useState<{ bytes: number; threads: number; limit: number } | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [notice, setNotice] = useState('')
+  const [streamingText, setStreamingText] = useState('')
+  const [failureKind, setFailureKind] = useState<FailureKind | null>(null)
+  const stoppedRef = useRef(false)
+  const streamedRef = useRef('')
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null)
   const [bookPage, setBookPage] = useState<BookPage | null>(null)
   const [quiz, setQuiz] = useState<{ status: 'idle' | 'loading' | 'ready' | 'unavailable'; questions: QuizQuestion[]; answers: Record<number, number>; index: number; marked: boolean }>({ status: 'idle', questions: [], answers: {}, index: 0, marked: false })
@@ -163,7 +166,7 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [failedMessages, setFailedMessages] = useState<Message[] | null>(null)
-  const [health, setHealth] = useState<HealthState>(proxyUrl ? 'unknown' : 'unconfigured')
+  const [health, setHealth] = useState<HealthState>(getProxyUrl() ? 'unknown' : 'unconfigured')
   const bottomRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const chatControllerRef = useRef<AbortController | null>(null)
@@ -175,7 +178,7 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
     // A phone loses and regains a connection all day. When it comes back, forget
     // what we knew rather than announcing the assistant is fine: the next real
     // reply is what tells us.
-    const forget = () => { setHealth(proxyUrl ? 'unknown' : 'unconfigured') }
+    const forget = () => { setHealth(getProxyUrl() ? 'unknown' : 'unconfigured') }
     const onVisible = () => { if (document.visibilityState === 'visible') forget() }
     window.addEventListener('online', forget)
     document.addEventListener('visibilitychange', onVisible)
@@ -204,9 +207,26 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
     return () => cancelAnimationFrame(handle)
   }, [quiz.status, quiz.index, quiz.marked])
 
+  // The thread and the consent come out of IndexedDB. The composer waits for them, so a message
+  // typed in the first instant cannot be written over an older thread.
   useEffect(() => {
-    writeThread(storageKey, messages)
-  }, [messages, storageKey])
+    let cancelled = false
+    void (async () => {
+      void loadRemoteConfig() // never makes the composer wait: an unreachable file just leaves the build's address
+      const [stored, saved] = await Promise.all([loadThread(storageKey), getConsent()])
+      if (cancelled) return
+      if (stored) setMessages(stored)
+      setConsentState(saved ?? null)
+      if (saved) setConsentPageText(saved.pageText)
+      setLoaded(true)
+    })()
+    return () => { cancelled = true }
+  }, [storageKey])
+
+  useEffect(() => {
+    // A thread that is only the greeting is not a conversation: nothing is kept for it.
+    if (loaded) void (messages.length > 1 ? saveThread(storageKey, messages) : deleteThread(storageKey))
+  }, [messages, storageKey, loaded])
 
   // Whatever page the reader has open, held here so the control can send it with the question.
   useEffect(() => {
@@ -227,82 +247,132 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
   }, [draft])
 
   const sendConversation = async (conversation: Message[], pageForTurn?: BookPage | null) => {
-    if (!proxyUrl || busy) return
+    if (!getProxyUrl() || busy) return
     const requestId = ++requestIdRef.current
     const controller = new AbortController()
     chatControllerRef.current?.abort()
     chatControllerRef.current = controller
-    const timer = window.setTimeout(() => controller.abort(), 45000)
+    stoppedRef.current = false
+    streamedRef.current = ''
+    setStreamingText('')
+    // Waiting for the first words is allowed 45 seconds; once words are arriving, a 30 second
+    // silence means the connection is stuck.
+    let timer = window.setTimeout(() => controller.abort(), 45000)
     setBusy(true)
     setError('')
+    setFailureKind(null)
     try {
-      const recentMessages = conversation.slice(-12)
       const currentTurn = conversation[conversation.length - 1]
       // The Worker owns the system prompt. The turn is exactly what the learner typed; the page he is
-      // reading travels in its own field, capped at 8000 characters, and never enters his words or history.
-      const pageTextForRequest = (pageForTurn?.text ?? '').trim().slice(0, 8000)
-      const memoryRequest = { mode, history: historyFor(conversation), message: currentTurn.content, ...(pageTextForRequest ? { page_text: pageTextForRequest } : {}) }
-      const legacyRequest = { messages: recentMessages.map(message => ({ role: message.role, content: message.content })), mode }
-      const post = async (body: unknown) => {
-        const reply = await fetch(proxyUrl + '/chat', {
-          method: 'POST',
-          headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-          cache: 'no-store',
-          signal: controller.signal,
-        })
-        return { reply, payload: await parseResponse(reply) }
+      // reading travels in its own field, capped at 8000 characters, only if he allowed it, and never
+      // enters his words or history. The client sends a mode name and data, never a prompt.
+      const pageTextForRequest = consent?.pageText === false ? '' : (pageForTurn?.text ?? '').trim().slice(0, 8000)
+      const body = {
+        mode,
+        history: historyFor(conversation),
+        message: currentTurn.content,
+        device_id: await deviceId(),
+        ...(pageTextForRequest ? { page_text: pageTextForRequest } : {}),
       }
-      let { reply: response, payload: data } = await post(memoryRequest)
-      // A Worker that does not take the memory shape yet still answers the original request.
-      if (!response.ok && [400, 404, 405, 415, 422].includes(response.status)) {
-        const fallback = await post(legacyRequest)
-        response = fallback.reply
-        data = fallback.payload
-      }
-      if (!response.ok) {
-        const failure = explainStatus(response.status, data.error)
-        const failed = new Error(failure.message) as Error & { healthState?: HealthState }
-        failed.healthState = failure.state
-        throw failed
-      }
-      if (typeof data.response !== 'string' || !data.response.trim()) {
-        throw new Error('وصل رد من الخادم لكنه لا يحتوي على إجابة. جرّب مرة أخرى.')
-      }
+      const answerText = await askAssistant({
+        baseUrl: getProxyUrl(),
+        body,
+        signal: controller.signal,
+        online: networkIsUp,
+        onText: text => {
+          window.clearTimeout(timer)
+          timer = window.setTimeout(() => controller.abort(), 30000)
+          streamedRef.current = text
+          if (requestId === requestIdRef.current) setStreamingText(text)
+        },
+      })
       if (requestId !== requestIdRef.current) return
-      const answer = data.response!.slice(0, 24000)
+      const answer = answerText.slice(0, 24000)
       const bookPages = citedBookPages(answer)
       setMessages(current => [...current, { role: 'assistant', content: answer, at: Date.now(), ...(bookPages.length ? { bookPages } : {}) }])
       setFailedMessages(null)
       setHealth('connected')
     } catch (cause) {
       if (requestId !== requestIdRef.current) return
-      const raw = cause instanceof Error ? cause.message : ''
-      const failureState = (cause as { healthState?: HealthState } | null)?.healthState
-      const networkGone = /failed to fetch|networkerror|load failed/i.test(raw) || !networkIsUp()
-      const message = controller.signal.aborted
-        ? 'انتهت مهلة انتظار رد المساعد. احتفظنا بسؤالك؛ تقدر تعيد إرساله.'
-        : networkGone
-          ? ASSISTANT_OFFLINE
-          : raw || 'حدث خطأ غير معروف أثناء إرسال السؤال.'
-      setError(message)
+      if (stoppedRef.current) {
+        // He pressed stop: what had arrived stays, nothing is reported as a failure.
+        const partial = streamedRef.current.trim()
+        if (partial) setMessages(current => [...current, { role: 'assistant', content: partial.slice(0, 24000), at: Date.now() }])
+        else setFailedMessages(conversation.slice(-12))
+        return
+      }
+      const failure = cause instanceof AssistantFailure
+        ? cause
+        : controller.signal.aborted
+          ? new AssistantFailure('server', 'انتهت مهلة انتظار رد المساعد. احتفظنا بسؤالك؛ تقدر تعيد إرساله.')
+          : new AssistantFailure(networkIsUp() ? 'server' : 'offline')
+      setError(failure.message)
+      setFailureKind(failure.kind)
       setFailedMessages(conversation.slice(-12))
-      setHealth(failureState ?? (networkGone ? 'offline' : 'unavailable'))
+      setHealth(failure.kind === 'offline' ? 'offline' : failure.kind === 'server' ? 'unavailable' : failure.kind === 'limit' ? 'unavailable' : 'unavailable')
     } finally {
       window.clearTimeout(timer)
       if (requestId === requestIdRef.current) {
         chatControllerRef.current = null
+        setStreamingText('')
         setBusy(false)
         inputRef.current?.focus()
       }
     }
   }
 
+  // The stop button cuts the connection; the Worker sees it close and stops its upstream request too.
+  const stopAnswer = () => {
+    stoppedRef.current = true
+    chatControllerRef.current?.abort()
+  }
+
+  // The first message waits for his consent: what is sent, and whether the page he is reading is part of it.
+  const withConsent = (action: () => void) => {
+    if (consent === null) { setPendingSend(() => action); return }
+    action()
+  }
+  const acceptConsent = async () => {
+    await setConsent(consentPageText)
+    setConsentState({ version: 1, pageText: consentPageText, at: Date.now() })
+    const action = pendingSend
+    setPendingSend(null)
+    if (action) window.setTimeout(action, 0)
+  }
+  const changePageText = async (value: boolean) => {
+    setConsentPageText(value)
+    await setConsent(value)
+    setConsentState({ version: 1, pageText: value, at: Date.now() })
+  }
+  const openSettings = async () => {
+    setSettingsOpen(open => !open)
+    setConfirmDelete(false)
+    setNotice('')
+    setUsage(await storageUsage())
+  }
+  const exportConversations = async () => {
+    const outcome = await exportFile(await exportThreads(), 'codeverse-assistant-' + new Date().toISOString().slice(0, 10) + '.json')
+    setNotice(outcome === 'failed' ? 'تعذر تصدير المحادثات من الجهاز ده.' : outcome === 'cancelled' ? '' : 'تم تصدير المحادثات.')
+  }
+  const deleteConversations = async () => {
+    if (!confirmDelete) { setConfirmDelete(true); return }
+    await deleteAllThreads()
+    requestIdRef.current += 1
+    chatControllerRef.current?.abort()
+    setBusy(false)
+    setMessages([{ role: 'assistant', content: WELCOME, at: Date.now() }])
+    setFailedMessages(null)
+    setError('')
+    setConfirmDelete(false)
+    setUsage(await storageUsage())
+    setNotice('اتمسحت كل المحادثات من الجهاز.')
+  }
+
   const sendMessage = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const text = draft.trim()
     if (!text || busy) return
-    if (!proxyUrl) {
+    if (!getProxyUrl()) {
       setError('المساعد غير متصل الآن. أعد المحاولة بعد قليل.')
       return
     }
@@ -311,10 +381,12 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
       return
     }
     const nextMessages: Message[] = [...messages, { role: 'user', content: text, at: Date.now() }]
-    setMessages(nextMessages)
-    setDraft('')
-    setFailedMessages(null)
-    await sendConversation(nextMessages)
+    withConsent(() => {
+      setMessages(nextMessages)
+      setDraft('')
+      setFailedMessages(null)
+      void sendConversation(nextMessages)
+    })
   }
 
   const retryLastMessage = async () => {
@@ -327,7 +399,7 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
     chatControllerRef.current?.abort()
     chatControllerRef.current = null
     setBusy(false)
-    clearThread(storageKey)
+    void deleteThread(storageKey)
     setMessages([{ role: 'assistant', content: 'خلّينا نبدأ محادثة جديدة. اكتب سؤالك، أو الصق الكود اللي عايز أراجعه.', at: Date.now() }])
     setFailedMessages(null)
     setError('')
@@ -365,7 +437,7 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
     if (busy) return
     const trimmed = text.trim()
     if (!trimmed) return
-    if (!proxyUrl) {
+    if (!getProxyUrl()) {
       setError('المساعد غير متصل الآن. أعد المحاولة بعد قليل.')
       return
     }
@@ -374,10 +446,12 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
       return
     }
     const next: Message[] = [...messages, { role: 'user', content: trimmed, at: Date.now() }]
-    setMessages(next)
-    setFailedMessages(null)
-    setError('')
-    await sendConversation(next, pageForTurn)
+    withConsent(() => {
+      setMessages(next)
+      setFailedMessages(null)
+      setError('')
+      void sendConversation(next, pageForTurn)
+    })
   }
 
   const askAgain = async (index: number) => {
@@ -408,6 +482,7 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
       }, 600)
     })
     if (!page) return
+    if (consent?.pageText === false) { setError('أوقفت إرسال نص الصفحة. شغّله من إعدادات الخصوصية عشان أقدر أقرا الصفحة.'); return }
     setBookPage(page)
     const question = draft.trim() || 'اشرح لي الصفحة دي ببساطة.'
     setDraft('')
@@ -422,12 +497,13 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
   const startQuiz = async () => {
     if (busy || quiz.status === 'loading') return
     const page = bookPage
-    if (!page || !proxyUrl) return
+    if (!page || !getProxyUrl()) return
+    if (consent?.pageText === false) { setError('أوقفت إرسال نص الصفحة. شغّله من إعدادات الخصوصية عشان أعمل اختبار عليها.'); return }
     setQuiz({ status: 'loading', questions: [], answers: {}, index: 0, marked: false })
     const controller = new AbortController()
     const timer = window.setTimeout(() => controller.abort(), 45000)
     try {
-      const response = await fetch(proxyUrl + '/chat', {
+      const response = await fetch(getProxyUrl() + '/chat', {
         method: 'POST',
         headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
         body: JSON.stringify({ mode: 'quiz', lesson_title: 'الصفحة ' + page.pageNumber, lesson_text: page.text.trim().slice(0, 8000), history: [] }),
@@ -460,6 +536,7 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
           <strong>CODEVERSE BOT</strong>
           {health !== 'unknown' && <span className="ai-head-state" data-state={health}>{HEALTH_LABEL[health]}</span>}
           {(health === 'offline' || health === 'unavailable') && <button type="button" className="ai-head-retry" onClick={() => { setError(''); setHealth('unknown') }}>مسح الرسالة والمحاولة</button>}
+          <button type="button" className="ai-privacy-button" onClick={() => void openSettings()} aria-label="إعدادات الخصوصية والمحادثات" aria-expanded={settingsOpen}><ShieldCheck size={15} /></button>
           <button type="button" className="ai-reset-button" onClick={resetChat} disabled={busy} aria-label="محادثة جديدة"><RotateCcw size={15} /></button>
           <button
             type="button"
@@ -487,6 +564,25 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
           ><ListChecks size={15} /></button>
           {onClose && <button type="button" className="ai-head-close" onClick={onClose} aria-label="إغلاق المساعد"><X size={16} /></button>}
         </div>
+        {settingsOpen && <section className="ai-privacy-panel" aria-label="الخصوصية والمحادثات">
+          <label className="ai-consent-toggle"><input type="checkbox" checked={consent?.pageText ?? consentPageText} onChange={event => void changePageText(event.target.checked)} /><span>ابعت نص الصفحة اللي بقراها مع سؤالي</span></label>
+          <p className="ai-privacy-note">المحادثات محفوظة على جهازك بس{usage ? '، وحجمها دلوقتي ' + formatSize(usage.bytes) + ' من ' + formatSize(usage.limit) : ''}. لو زادت عن الحد بنمسح الأقدم.</p>
+          <div className="ai-privacy-actions">
+            <button type="button" className="ai-quiz-secondary" onClick={() => void exportConversations()}>تصدير المحادثات</button>
+            <button type="button" className={confirmDelete ? 'ai-quiz-primary ai-danger' : 'ai-quiz-secondary'} onClick={() => void deleteConversations()}>{confirmDelete ? 'أكّد مسح كل المحادثات' : 'مسح كل المحادثات'}</button>
+          </div>
+          {notice && <p className="ai-privacy-note" role="status">{notice}</p>}
+        </section>}
+        {pendingSend && <section className="ai-consent" role="dialog" aria-label="قبل ما نبدأ">
+          <strong>قبل أول رسالة</strong>
+          <p>هنبعت للمساعد: رسالتك، وآخر كام رسالة من المحادثة، والنمط اللي اخترته، ورقم عشوائي بيعرّف جهازك بس عشان نحسب عدد الرسائل في اليوم. المحادثة بتتحفظ على جهازك، ومابنسجلش محتواها على الخادم.</p>
+          <label className="ai-consent-toggle"><input type="checkbox" checked={consentPageText} onChange={event => setConsentPageText(event.target.checked)} /><span>ابعت نص الصفحة اللي بقراها من الكتاب لما أسأل عنها</span></label>
+          <p className="ai-privacy-note">تقدر تغيّر ده في أي وقت من أيقونة الخصوصية.</p>
+          <div className="ai-privacy-actions">
+            <button type="button" className="ai-quiz-primary" onClick={() => void acceptConsent()}>موافق وكمّل</button>
+            <button type="button" className="ai-quiz-secondary" onClick={() => setPendingSend(null)}>مش دلوقتي</button>
+          </div>
+        </section>}
         <div className="ai-messages" aria-live="polite">
           {messages.map((message, index) => {
             const previous = messages[index - 1]
@@ -526,7 +622,8 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
           {messages.length === 1 && !busy && <div className="ai-starters">
             {['اشرح لي فكرة مشروع البكالوريا', 'أنا في مرحلة اختيار الموضوع، ساعدني', 'راجع فكرتي وقول لي إيه الناقص'].map((prompt) => <button type="button" key={prompt} onClick={() => setDraft(prompt)}>{prompt}</button>)}
           </div>}
-          {busy && <article className="ai-msg assistant"><span className="ai-msg-avatar" aria-hidden="true"><Bot size={15} /></span><div className="ai-msg-bubble ai-thinking"><LoaderCircle size={14} className="ai-spin" /> يكتب…</div></article>}
+          {busy && streamingText && <article className="ai-msg assistant" data-streaming="true"><span className="ai-msg-avatar" aria-hidden="true"><Bot size={15} /></span><div className="ai-msg-bubble"><span className="ai-msg-name">CODEVERSE BOT</span><RichMessage text={streamingText} /></div></article>}
+          {busy && !streamingText && <article className="ai-msg assistant"><span className="ai-msg-avatar" aria-hidden="true"><Bot size={15} /></span><div className="ai-msg-bubble ai-thinking"><LoaderCircle size={14} className="ai-spin" /> يكتب…</div></article>}
           <div ref={bottomRef} />
         </div>
         {quiz.status === 'idle' && <form className="ai-composer" onSubmit={sendMessage}>
@@ -539,9 +636,11 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
               placeholder="اكتب رسالتك…"
               rows={1}
               maxLength={6000}
-              disabled={busy}
+              disabled={busy || !loaded}
             />
-            <button type="submit" className="ai-send" disabled={busy || !draft.trim()} aria-label="إرسال"><Send size={18} /></button>
+            {busy
+              ? <button type="button" className="ai-send ai-stop" onClick={stopAnswer} aria-label="إيقاف الرد"><Square size={16} /></button>
+              : <button type="submit" className="ai-send" disabled={!loaded || !draft.trim()} aria-label="إرسال"><Send size={18} /></button>}
           </div>
           <div className="ai-composer-foot">
             <select className="ai-mode-select" aria-label="نمط المساعدة" value={mode} onChange={event => setMode(event.target.value as ChatMode)} disabled={busy}>
@@ -600,7 +699,7 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
           </div>
         })()}
       </section>}
-      {error && <div className="ai-error" role="alert"><CircleAlert size={17} /><span>{error}</span>{failedMessages && <button type="button" className="ai-retry-button" onClick={() => void retryLastMessage()} disabled={busy}><RotateCcw size={14} /> إعادة إرسال</button>}</div>}
+      {error && <div className="ai-error" role="alert" data-kind={failureKind ?? undefined}><CircleAlert size={17} /><span>{error}</span>{failedMessages && <button type="button" className="ai-retry-button" onClick={() => void retryLastMessage()} disabled={busy}><RotateCcw size={14} /> إعادة إرسال</button>}</div>}
       {health === 'unconfigured' && <div className="ai-setup-note"><CircleAlert size={18} /><div><strong>المساعد غير متاح الآن</strong><p>أعد المحاولة بعد قليل.</p></div></div>}
     </section>
   )

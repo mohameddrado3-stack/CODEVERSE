@@ -454,7 +454,7 @@ const assistantDisabled = (env: Env): boolean => (env.ASSISTANT_DISABLED ?? '').
 
 // Every field the assistant route accepts. Anything else is refused rather than ignored, so a
 // request cannot smuggle a system prompt, a second model, or a tool definition past the schema.
-const CHAT_ALLOWED_FIELDS = new Set(['mode', 'message', 'history', 'messages', 'page_text', 'lesson_title', 'lesson_text', 'items', 'device_id'])
+const CHAT_ALLOWED_FIELDS = new Set(['mode', 'message', 'history', 'messages', 'page_text', 'lesson_title', 'lesson_text', 'items', 'device_id', 'stream'])
 const DEVICE_ID_PATTERN = /^[A-Za-z0-9_-]{8,64}$/
 
 // Two daily ceilings on top of the per-minute limiter: one per network address and one per
@@ -701,7 +701,7 @@ class ProviderError extends Error {
 // Gemini and OpenRouter both speak the OpenAI chat-completions shape, so one request
 // builder serves them, and the response needs no adapter: getModelResponse already reads
 // choices[0].message.content.
-const runRemoteInference = async (env: Env, provider: RemoteProvider, input: ModelInput): Promise<unknown> => {
+const buildRemoteRequest = (env: Env, provider: RemoteProvider, input: ModelInput, stream: boolean) => {
   const apiKey = (env.AI_API_KEY ?? '').trim()
   if (!apiKey) throw new ProviderError('AI_API_KEY is not set.', 'missing_key')
   const target = REMOTE_PROVIDERS[provider]
@@ -730,8 +730,12 @@ const runRemoteInference = async (env: Env, provider: RemoteProvider, input: Mod
     headers['http-referer'] = 'https://github.com/mohameddrado3-stack/CODEVERSE'
     headers['x-title'] = 'CODEVERSE'
   }
-  const response = await fetch(target.url, { method: 'POST', headers, body: JSON.stringify(body) })
-  if (!response.ok) {
+  if (stream) body.stream = true
+  return { url: target.url, headers, body: JSON.stringify(body) }
+}
+
+const failRemote = async (provider: RemoteProvider, response: Response): Promise<never> => {
+  {
     const raw = await response.text().catch(() => '')
     // 429 covers the per-minute and the per-day ceiling on both providers. Neither is worth
     // retrying behind a 250ms backoff, and to the app both mean the same thing: not now.
@@ -743,7 +747,116 @@ const runRemoteInference = async (env: Env, provider: RemoteProvider, input: Mod
         : provider + '_' + response.status,
     )
   }
+}
+
+const runRemoteInference = async (env: Env, provider: RemoteProvider, input: ModelInput): Promise<unknown> => {
+  const request = buildRemoteRequest(env, provider, input, false)
+  const response = await fetch(request.url, { method: 'POST', headers: request.headers, body: request.body })
+  if (!response.ok) await failRemote(provider, response)
   return await response.json()
+}
+
+// --- Streaming ------------------------------------------------------------------------------
+// The answer is sent as server-sent events while the model writes it: {"delta":"..."} per piece,
+// then {"done":true,"text":"..."} with the text the app should keep. The model's words are only
+// ever the words of a plain answer; anything the non-streaming path would have repaired, replaced
+// or refused is re-run through that path, and its result arrives as the final text. Closing the
+// connection aborts the upstream request, so a stopped answer stops costing allowance.
+const internalReplays = new WeakSet<Request>()
+const sseHeaders = (origin: string): Record<string, string> => ({
+  'content-type': 'text/event-stream; charset=utf-8',
+  'cache-control': 'no-store, no-transform',
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'no-referrer',
+  'vary': 'Origin',
+  'access-control-allow-origin': origin,
+  'access-control-allow-methods': 'GET, POST, OPTIONS',
+  'access-control-allow-headers': 'Content-Type',
+})
+
+const streamAnswer = async (
+  env: Env,
+  provider: RemoteProvider,
+  input: ModelInput,
+  request: Request,
+  origin: string,
+  replay: () => Promise<string | null>,
+  acceptable: (text: string) => boolean,
+): Promise<Response> => {
+  const upstreamAbort = new AbortController()
+  const onClientGone = () => upstreamAbort.abort()
+  if (request.signal.aborted) upstreamAbort.abort()
+  request.signal.addEventListener('abort', onClientGone)
+  const remote = buildRemoteRequest(env, provider, input, true)
+  let upstream: Response
+  try {
+    upstream = await fetch(remote.url, { method: 'POST', headers: remote.headers, body: remote.body, signal: upstreamAbort.signal })
+  } catch {
+    request.signal.removeEventListener('abort', onClientGone)
+    return json({ error: 'The AI service could not complete this request.' }, 502, origin)
+  }
+  if (!upstream.ok || !upstream.body) {
+    request.signal.removeEventListener('abort', onClientGone)
+    const raw = await upstream.text().catch(() => '')
+    if (upstream.status === 429) return unavailableResponse(rateLimitKind(raw, providerErrorCode(raw)) === 'quota' ? 'quota_exhausted' : 'busy', origin)
+    return json({ error: 'The AI service could not complete this request.' }, 502, origin)
+  }
+  const encoder = new TextEncoder()
+  const decoder = new TextDecoder()
+  const reader = upstream.body.getReader()
+  const out = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const send = (payload: unknown) => controller.enqueue(encoder.encode('data: ' + JSON.stringify(payload) + '\n\n'))
+      let text = ''
+      let finish = ''
+      let buffer = ''
+      try {
+        for (;;) {
+          const { done, value } = await reader.read()
+          if (done) break
+          buffer += decoder.decode(value, { stream: true })
+          let newline = buffer.indexOf('\n')
+          while (newline >= 0) {
+            const line = buffer.slice(0, newline).trim()
+            buffer = buffer.slice(newline + 1)
+            newline = buffer.indexOf('\n')
+            if (!line.startsWith('data:')) continue
+            const data = line.slice(5).trim()
+            if (!data || data === '[DONE]') continue
+            let parsed: { choices?: Array<{ delta?: { content?: unknown }; finish_reason?: string | null }> }
+            try { parsed = JSON.parse(data) } catch { continue }
+            const choice = parsed.choices?.[0]
+            if (typeof choice?.finish_reason === 'string') finish = choice.finish_reason
+            const piece = choice?.delta?.content
+            if (typeof piece === 'string' && piece) {
+              text += piece
+              if (text.length <= 36000) send({ delta: piece })
+            }
+          }
+        }
+        if (finish !== 'length' && text.trim() && text.length <= 36000 && acceptable(text)) {
+          send({ done: true, text })
+        } else {
+          const replayed = await replay()
+          if (replayed) send({ done: true, text: replayed })
+          else send({ error: 'server' })
+        }
+      } catch {
+        if (!upstreamAbort.signal.aborted) {
+          try { send({ error: 'server' }) } catch { /* the client is already gone */ }
+        }
+      } finally {
+        request.signal.removeEventListener('abort', onClientGone)
+        try { controller.close() } catch { /* already closed */ }
+      }
+    },
+    cancel() {
+      upstreamAbort.abort()
+      request.signal.removeEventListener('abort', onClientGone)
+      void reader.cancel().catch(() => undefined)
+    },
+  })
+  return new Response(out, { status: 200, headers: sseHeaders(origin) })
 }
 
 // Retry transient inference failures, but quota exhaustion is terminal and must not
@@ -1040,7 +1153,7 @@ const serveBook = async (request: Request, env: Env, origin: string): Promise<Re
   })
 }
 
-export default {
+const workerEntry = {
   async fetch(request: Request, env: Env): Promise<Response> {
     const origin = request.headers.get('Origin') ?? ''
     const allowedOrigins = (env.APP_ORIGINS ?? DEFAULT_APP_ORIGINS)
@@ -1129,12 +1242,16 @@ export default {
     if (body.device_id !== undefined && (typeof body.device_id !== 'string' || !DEVICE_ID_PATTERN.test(body.device_id))) {
       return json({ error: 'device_id must be an opaque identifier.' }, 400, origin)
     }
-    if (typeof body.device_id === 'string' && !(await bumpDaily('device', body.device_id, dailyLimit(env.ASSISTANT_DAILY_DEVICE_LIMIT, DAILY_DEVICE_LIMIT)))) {
+    if (body.stream !== undefined && (body.stream !== true && body.stream !== false)) {
+      return json({ error: 'stream must be true or false.' }, 400, origin)
+    }
+    const isReplay = internalReplays.has(request)
+    if (!isReplay && typeof body.device_id === 'string' && !(await bumpDaily('device', body.device_id, dailyLimit(env.ASSISTANT_DAILY_DEVICE_LIMIT, DAILY_DEVICE_LIMIT)))) {
       const limited = json({ code: 'daily_limit', error: 'وصلت لحد الرسائل بتاع النهارده. جرّب تاني بكرة.' }, 429, origin)
       limited.headers.set('retry-after', '3600')
       return limited
     }
-    if (!(await bumpDaily('ip', clientAddress, dailyLimit(env.ASSISTANT_DAILY_IP_LIMIT, DAILY_IP_LIMIT)))) {
+    if (!isReplay && !(await bumpDaily('ip', clientAddress, dailyLimit(env.ASSISTANT_DAILY_IP_LIMIT, DAILY_IP_LIMIT)))) {
       const limited = json({ code: 'daily_limit', error: 'وصلت لحد الرسائل بتاع النهارده. جرّب تاني بكرة.' }, 429, origin)
       limited.headers.set('retry-after', '3600')
       return limited
@@ -1511,6 +1628,24 @@ export default {
           const systemCharacters = generationInput.messages.filter(item => item.role === 'system').reduce((total, item) => total + item.content.length, 0)
           console.log(JSON.stringify({ event: 'chat_prompt_size', prompt_characters: promptCharacters, system_characters: systemCharacters, page_text_characters: pageContextCharacters, baccalaureate_rules_included: includeBaccalaureateFacts }))
         }
+        // Streaming covers the plain answer. A turn about the project is reshaped after the model
+        // writes it, so it keeps the single-answer path and the app reads it as ordinary JSON.
+        const streamProvider = activeProvider(env)
+        const projectLikeTurn = projectMention || projectDetailsInRecentChat
+          || /(?:اللي عندنا موثق عن مشروع البكالوريا|مشروعك في أنهي مادة|موضوع المشروع بتاعك إيه|وأنت واقف في أنهي مرحلة)/.test(messages.slice(0, -1).filter(item => item.role === 'assistant').map(item => item.content).join('\n'))
+        if (body.stream === true && streamProvider !== 'workers-ai' && !projectLikeTurn && !internalReplays.has(request)) {
+          const replay = async (): Promise<string | null> => {
+            const { stream: _stream, ...plain } = body
+            void _stream
+            const again = new Request(request.url, { method: 'POST', headers: request.headers, body: JSON.stringify(plain) })
+            internalReplays.add(again)
+            const result = await workerEntry.fetch(again, env)
+            if (!result.ok) return null
+            const payload = await result.json().catch(() => null) as { response?: unknown } | null
+            return payload && typeof payload.response === 'string' && payload.response.trim() ? payload.response : null
+          }
+          return streamAnswer(env, streamProvider, generationInput, request, origin, replay, text => !(isArabicText(latestText) && needsArabicRepair(text)))
+        }
         const outcome = await runModelWithRetry(env, generationInput)
         if (outcome.lastReason === 'quota_exhausted' || outcome.lastReason === 'busy') return unavailableResponse(outcome.lastReason, origin)
         // Once the brief has been given, the thread is about his project: his one-word answer to
@@ -1682,3 +1817,5 @@ export default {
     }
   },
 }
+
+export default workerEntry
