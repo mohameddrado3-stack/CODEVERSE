@@ -117,7 +117,7 @@ test('health endpoint returns the configured model without calling AI', async ()
   const { env, calls } = makeEnv()
   const response = await worker.fetch(makeRequest('/health', { method: 'GET' }), env)
   assert.equal(response.status, 200)
-  assert.deepEqual(await response.json(), { ok: true, provider: 'workers-ai', model: env.AI_MODEL })
+  assert.deepEqual(await response.json(), { ok: true, model: env.AI_MODEL })
   assert.equal(calls.limits.length, 0)
   assert.equal(calls.ai.length, 0)
 })
@@ -1424,97 +1424,4 @@ test('keeps rejecting origins outside the allowlist and private ranges', async (
     const response = await worker.fetch(makeRequest('/health', { method: 'GET', origin }), env)
     assert.equal(response.status, 403, origin)
   }
-})
-
-// --- Gemini provider ------------------------------------------------------
-// The Gemini branch is reached through global fetch, so each test swaps it for the
-// length of one request and restores it in a finally block.
-
-function geminiEnv(options = {}) {
-  const built = makeEnv(options)
-  built.env.AI_PROVIDER = 'gemini'
-  built.env.GEMINI_API_KEY = 'test-gemini-key'
-  return built
-}
-
-test('gemini provider answers /chat through fetch and leaves the Workers AI binding idle', async () => {
-  const { env, calls } = geminiEnv()
-  const seen = []
-  const original = globalThis.fetch
-  globalThis.fetch = async (url, init) => {
-    seen.push({ url: String(url), init })
-    return new Response(JSON.stringify({ choices: [{ message: { role: 'assistant', content: 'إجابة من جيميناي.' } }] }), {
-      status: 200,
-      headers: { 'content-type': 'application/json' },
-    })
-  }
-  try {
-    const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
-    const body = await response.json()
-    assert.equal(response.status, 200)
-    assert.equal(body.response, 'إجابة من جيميناي.')
-    assert.equal(calls.ai.length, 0)
-    assert.equal(seen.length, 1)
-    assert.equal(seen[0].url, 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions')
-    assert.equal(seen[0].init.headers.authorization, 'Bearer test-gemini-key')
-    const sent = JSON.parse(seen[0].init.body)
-    assert.equal(sent.model, 'gemma-4-26b-a4b-it')
-    assert.equal(sent.reasoning_effort, 'minimal')
-    assert.equal(sent.response_format, undefined)
-    assert.equal(typeof sent.max_tokens, 'number')
-    assert.ok(sent.messages.some((message) => message.role === 'system'))
-    assert.ok(sent.messages.some((message) => message.content.includes('قانون مور')))
-  } finally {
-    globalThis.fetch = original
-  }
-})
-
-test('gemini 429 returns the quota notice once, with no retries', async () => {
-  const { env, calls } = geminiEnv()
-  const seen = []
-  const original = globalThis.fetch
-  globalThis.fetch = async (url, init) => {
-    seen.push({ url: String(url), init })
-    return new Response(JSON.stringify({ error: { code: 429, status: 'RESOURCE_EXHAUSTED', message: 'Quota exceeded for per-day limit.' } }), {
-      status: 429,
-      headers: { 'content-type': 'application/json' },
-    })
-  }
-  try {
-    const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
-    const body = await response.json()
-    assert.equal(response.status, 503)
-    assert.equal(body.code, 'ai_quota_exhausted')
-    assert.equal(seen.length, 1)
-    assert.equal(calls.ai.length, 0)
-  } finally {
-    globalThis.fetch = original
-  }
-})
-
-test('gemini without a key fails once and never calls the provider', async () => {
-  const { env } = geminiEnv()
-  delete env.GEMINI_API_KEY
-  const seen = []
-  const original = globalThis.fetch
-  globalThis.fetch = async (url) => {
-    seen.push(String(url))
-    return new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } })
-  }
-  try {
-    const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
-    assert.equal(response.status, 502)
-    assert.equal(seen.length, 0)
-  } finally {
-    globalThis.fetch = original
-  }
-})
-
-test('health reports the gemini provider and its model', async () => {
-  const { env, calls } = geminiEnv()
-  env.GEMINI_MODEL = 'gemini-3.5-flash-lite'
-  const response = await worker.fetch(makeRequest('/health', { method: 'GET' }), env)
-  assert.equal(response.status, 200)
-  assert.deepEqual(await response.json(), { ok: true, provider: 'gemini', model: 'gemini-3.5-flash-lite' })
-  assert.equal(calls.ai.length, 0)
 })
