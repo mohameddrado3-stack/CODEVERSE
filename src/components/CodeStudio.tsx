@@ -12,7 +12,7 @@ import { exportFile } from '../lib/share-file'
 import { exportProjectZip, explainExportFailure, type StudioExportFile } from '../lib/studio-export'
 import { evaluateLessonTask, lessonRunnable, type StudioCheck } from '../lib/studio-task'
 import { checkCssRuleTask } from '../lib/studio-css-task'
-import { deriveDomExpectation, withAssertion } from '../lib/studio-dom-check'
+import { buildAssertionScript, deriveDomExpectation } from '../lib/studio-dom-check'
 import { runJavaScript } from '../lib/js-runner'
 import { lessonKey, noteStudioTaskPassed } from '../data/completion-store'
 
@@ -142,6 +142,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
   const [editorExtension, setEditorExtension] = useState<Extension | null>(null)
   const [output, setOutput] = useState('المخرجات ستظهر هنا بعد تشغيل JavaScript أو معاينة HTML.')
   const [previewDocument, setPreviewDocument] = useState('')
+  const [previewAssertion, setPreviewAssertion] = useState('')
   const [activeTab, setActiveTab] = useState<'console' | 'preview'>('console')
   const [notice, setNotice] = useState('')
   // Deleting a project or a file throws away real work, so it asks first and the
@@ -274,6 +275,25 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
       setNotice('تعذر فتح مثال الدرس في المحرر.')
     }
   }, [])
+
+  // The preview frame is a same-origin host page with its own sealed policy (public/preview-host.html).
+  // The composed document is handed to it by postMessage; the frame keeps sandbox="allow-scripts"
+  // with no allow-same-origin, so the learner's page runs with an opaque origin.
+  const postPreview = (documentHtml: string, assertion = '') => {
+    const frame = frameRef.current?.contentWindow
+    if (!frame) return
+    frame.postMessage({ type: 'codeverse-preview', html: documentHtml, assertion }, '*')
+  }
+  // The host writes the document once and is then replaced by it, so every preview is a fresh frame:
+  // a change bumps the key, the frame reloads, and onLoad hands over the final document and its
+  // assertion in one message. Posting on every state change delivered the document first and the
+  // assertion second, and the host had already been replaced by the time the second arrived.
+  const [previewKey, setPreviewKey] = useState(0)
+  const previewRef = useRef({ html: '', assertion: '' })
+  useEffect(() => {
+    previewRef.current = { html: previewDocument, assertion: previewAssertion }
+    setPreviewKey(key => key + 1)
+  }, [previewDocument, previewAssertion])
 
   useEffect(() => {
     const listener = (event: MessageEvent) => {
@@ -791,7 +811,8 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
                 setTaskChecks(null)
                 setPageCheckRunning(true)
                 setActiveTab('preview')
-                setPreviewDocument(withAssertion(documentHtml, expectation))
+                setPreviewDocument(documentHtml)
+    setPreviewAssertion('<script>' + buildAssertionScript(expectation) + '</' + 'script>')
                 setNotice('بيفحص الصفحة داخل المعاينة المعزولة...')
                 window.setTimeout(() => setPageCheckRunning(running => { if (running) setNotice('الفحص ماردّش. تأكد إن الصفحة فيها سكربت شغال وجرب تاني.'); return false }), 6000)
               }}><Check size={14} /> {pageCheckRunning ? 'بيفحص...' : 'افحص الصفحة'}</button>}
@@ -829,7 +850,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
             </section>}
             <div className="studio-diagnostics" role="status"><div className="studio-diagnostics-head"><strong>فحص الكود المبدئي</strong><span className={diagnostics.some(item => item.severity === 'error') ? 'has-errors' : diagnostics.some(item => item.severity === 'warning') ? 'has-warnings' : diagnostics.some(item => item.severity === 'info') ? 'has-info' : 'is-clean'}>{diagnostics.some(item => item.severity === 'error') ? 'يوجد خطأ' : diagnostics.some(item => item.severity === 'warning') ? 'يحتاج مراجعة' : diagnostics.some(item => item.severity === 'info') ? 'فحص محدود' : 'لا توجد أخطاء ظاهرة'}</span></div>{diagnostics.map((item, index) => <p className={'studio-diagnostic-item ' + item.severity} key={index}>{item.message}{item.detail ? <bdi className="studio-diagnostic-detail">{item.detail}</bdi> : null}</p>)}<small>الفحص المبدئي لا يغني عن تشغيل البرنامج أو المترجم الحقيقي.</small></div>
             <div className="studio-output"><div className="studio-output-head"><div><Code2 size={16} /><strong>منطقة التشغيل</strong><span className="studio-output-state">Sandbox</span>{previewTime !== null && <span className="studio-render-time">العارض: {previewTime} ms</span>}</div><div className="studio-output-tabs"><button type="button" className={activeTab === 'console' ? 'active' : ''} onClick={() => setActiveTab('console')}>Console</button><button type="button" className={activeTab === 'preview' ? 'active' : ''} onClick={() => setActiveTab('preview')}>Preview</button><button type="button" onClick={() => { setOutput('تم مسح المخرجات.'); setPreviewDocument('') }}><Trash2 size={12} /></button></div></div>
-              {activeTab === 'console' && <pre className="studio-console" dir="ltr">{output}</pre>}<iframe ref={frameRef} className="studio-preview" style={{ display: activeTab === 'preview' ? undefined : 'none' }} title="معاينة المشروع داخل بيئة معزولة" sandbox="allow-scripts" referrerPolicy="no-referrer" onLoad={() => { if (previewStartedAt.current !== null) { setPreviewTime(Math.max(0, Math.round(performance.now() - previewStartedAt.current))); previewStartedAt.current = null } }} srcDoc={previewDocument || '<!doctype html><html><body style="background:#0b1725;color:#dcece8;font:14px system-ui;padding:20px">اضغط تشغيل / معاينة لعرض مشروعك.</body></html>'} />
+              {activeTab === 'console' && <pre className="studio-console" dir="ltr">{output}</pre>}<iframe ref={frameRef} className="studio-preview" style={{ display: activeTab === 'preview' ? undefined : 'none' }} title="معاينة المشروع داخل بيئة معزولة" sandbox="allow-scripts" referrerPolicy="no-referrer" key={'frame-' + previewKey} src={'/preview-host.html?v=' + previewKey} onLoad={() => { postPreview(previewRef.current.html, previewRef.current.assertion); if (previewStartedAt.current !== null) { setPreviewTime(Math.max(0, Math.round(performance.now() - previewStartedAt.current))); previewStartedAt.current = null } }} />
             </div>
           </>}
         </div>

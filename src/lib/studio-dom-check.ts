@@ -42,20 +42,25 @@ export const buildAssertionScript = (expectation: DomExpectation): string => {
   var expectation = ${payload}
   var send = function (result) { parent.postMessage({ type: 'codeverse-assert', result: result }, '*') }
   try {
+    // The learner's own code runs before this check. If it threw, say so with their error rather
+    // than blaming the page for a missing element.
+    var errors = window.__codeverseErrors || []
+    if (errors.length) { send({ ok: false, kind: 'learner-error', detail: 'كودك عمل خطأ: ' + String(errors[0]).slice(0, 200) }); return }
     var element = document.querySelector(expectation.selector)
-    if (!element) { send({ ok: false, detail: 'مفيش عنصر ' + expectation.selector + ' في الصفحة' }); return }
+    if (!element) { send({ ok: false, kind: 'missing-element', detail: 'مفيش عنصر ' + expectation.selector + ' في الصفحة' }); return }
     if (!expectation.property) { send({ ok: true, detail: 'العنصر ' + expectation.selector + ' موجود في الصفحة' }); return }
     var applied = getComputedStyle(element).getPropertyValue(expectation.property).trim()
     var wanted = String(expectation.value).trim()
     var same = applied === wanted || applied.replace(/px$/, '') === wanted.replace(/px$/, '')
     send({
       ok: same,
+      kind: same ? 'ok' : 'rule-differs',
       detail: same
         ? 'العنصر ' + expectation.selector + ' موجود و' + expectation.property + ' = ' + wanted
         : 'العنصر ' + expectation.selector + ' موجود، لكن ' + expectation.property + ' = ' + (applied || '∅') + ' مش ' + wanted,
     })
   } catch (error) {
-    send({ ok: false, detail: 'تعذر فحص الصفحة: ' + String(error) })
+    send({ ok: false, kind: 'check-error', detail: 'تعذر فحص الصفحة: ' + String(error) })
   }
 })()`
 }
