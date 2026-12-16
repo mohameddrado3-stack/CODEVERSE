@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import type { LanguageCourse } from './data/language-curriculum'
 import type { CourseLibraryEntry } from './data/course-library'
@@ -356,6 +356,63 @@ function App() {
     if (page !== 'studio') setLessonReturn(null)
     window.scrollTo({ top: 0, behavior: 'auto' })
   }
+
+  // One back handler for the whole app. Android's back button, and the browser's,
+  // must close the layer on top instead of leaving CODEVERSE: a reader, the
+  // assistant, the menu, a lesson, a track or a running exam each count as one
+  // layer, and every layer the app opens pushes one history entry so the WebView
+  // can go back at all. Without this the back button quits the app from anywhere.
+  const closeTopLayer = (): boolean => {
+    if (profileDialogOpen && Capacitor.isNativePlatform()) { setProfileDialogOpen(false); return true }
+    if (menuOpen) { setMenuOpen(false); return true }
+    if (assistantOpen) { setAssistantOpen(false); return true }
+    if (bookPage !== null) { setBookPage(null); return true }
+    if (lessonOpen) { setLessonOpen(false); setLessonAnswer(null); return true }
+    if (selectedTrack) { setSelectedTrack(null); setActiveLessonId(null); return true }
+    if (activePage !== 'home') { navigate('home'); return true }
+    return false
+  }
+  const closeTopLayerRef = useRef(closeTopLayer)
+  closeTopLayerRef.current = closeTopLayer
+  const layerDepth =
+    (activePage !== 'home' ? 1 : 0) +
+    (selectedTrack ? 1 : 0) +
+    (lessonOpen ? 1 : 0) +
+    (bookPage !== null ? 1 : 0) +
+    (assistantOpen ? 1 : 0) +
+    (menuOpen ? 1 : 0) +
+    (profileDialogOpen && Capacitor.isNativePlatform() ? 1 : 0)
+  const depthRef = useRef(0)
+  const suppressedPopRef = useRef(0)
+
+  // A layer opening pushes an entry; a layer closed by its own button consumes it.
+  // The depth is derived from what is actually open, so the two can never drift.
+  useEffect(() => {
+    const previous = depthRef.current
+    if (layerDepth === previous) return
+    if (layerDepth > previous) {
+      let pushed = 0
+      for (let depth = previous; depth < layerDepth; depth += 1) {
+        try { window.history.pushState({ codeverseDepth: depth + 1 }, ''); pushed += 1 } catch { /* History is unavailable: back keeps its platform behaviour. */ }
+      }
+      depthRef.current = previous + pushed
+      return
+    }
+    const drop = previous - layerDepth
+    depthRef.current = layerDepth
+    suppressedPopRef.current += drop
+    try { window.history.go(-drop) } catch { suppressedPopRef.current -= drop }
+  }, [layerDepth])
+
+  useEffect(() => {
+    const onPopState = () => {
+      if (suppressedPopRef.current > 0) { suppressedPopRef.current -= 1; return }
+      if (depthRef.current > 0) depthRef.current -= 1
+      closeTopLayerRef.current()
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
 
   const returnToLesson = () => {
     if (!lessonReturn) return
