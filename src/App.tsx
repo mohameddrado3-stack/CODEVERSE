@@ -1,6 +1,8 @@
 import DueToday from './components/DueToday'
 import SectionError from './components/SectionError'
 import PrivacyScreen from './components/PrivacyScreen'
+import UnsupportedWebView from './components/UnsupportedWebView'
+import { isWebViewTooOld } from './lib/webview-check'
 import { readExamWindow, selectExamQuestions, writeExamWindow } from './lib/exam-selection'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
@@ -635,6 +637,11 @@ function App() {
 
   const score = answers.reduce((total, answer, index) => total + (answer === questions[index]?.answer ? 1 : 0), 0)
   const quizFinished = questionIndex >= questions.length
+
+  // The phone's own WebView draws every screen. If it is older than the stylesheet needs, say so
+  // once, in words, instead of shipping a layout that half-renders.
+  const userAgent = typeof navigator === 'undefined' ? '' : navigator.userAgent
+  if (isWebViewTooOld(userAgent)) return <UnsupportedWebView userAgent={userAgent} />
 
   return (
     <div className="app-shell">
