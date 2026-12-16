@@ -131,6 +131,8 @@ function App() {
   const [activePage, setActivePage] = useState<PageId>('home')
   const [navDirection, setNavDirection] = useState<'fwd' | 'back'>('fwd')
   const [assistantOpen, setAssistantOpen] = useState(false)
+  // Text the editor hands to the assistant: it fills the box, it is never sent on its own.
+  const [assistantDraftRequest, setAssistantDraftRequest] = useState<{ text: string; at: number } | undefined>(undefined)
   const [languageCourses, setLanguageCourses] = useState<LanguageCourse[]>([])
   const [courseOptions, setCourseOptions] = useState<Array<{ id: string; name: string }>>([])
   const [courseOptionsReady, setCourseOptionsReady] = useState(false)
@@ -920,7 +922,7 @@ function App() {
             </section>
           )}
 
-          {activePage === 'studio' && <Suspense fallback={<RouteLoading />}><CodeStudio onBackToLesson={lessonReturn ? returnToLesson : undefined} /></Suspense>}
+          {activePage === 'studio' && <Suspense fallback={<RouteLoading />}><CodeStudio onBackToLesson={lessonReturn ? returnToLesson : undefined} onAskAssistant={(text) => { setAssistantDraftRequest({ text, at: Date.now() }); setAssistantOpen(true) }} /></Suspense>}
 
           {activePage === 'cards' && <Suspense fallback={<RouteLoading />}><Flashcards /></Suspense>}
 
@@ -1020,7 +1022,7 @@ function App() {
         />
       </Suspense>}
       <Suspense fallback={null}>
-        <AIAssistantDock open={assistantOpen} onOpenChange={setAssistantOpen} workspaceContext={assistantWorkspaceContext} />
+        <AIAssistantDock open={assistantOpen} onOpenChange={setAssistantOpen} draftRequest={assistantDraftRequest} workspaceContext={assistantWorkspaceContext} />
       </Suspense>
     </div>
   )
