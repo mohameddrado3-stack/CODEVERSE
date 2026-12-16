@@ -11,6 +11,8 @@ import { appStorage } from '../lib/appStorage'
 import { exportFile } from '../lib/share-file'
 import { exportProjectZip, explainExportFailure, type StudioExportFile } from '../lib/studio-export'
 import { evaluateLessonTask, lessonRunnable, type StudioCheck } from '../lib/studio-task'
+import { checkCssRuleTask } from '../lib/studio-css-task'
+import { deriveDomExpectation, withAssertion } from '../lib/studio-dom-check'
 import { runJavaScript } from '../lib/js-runner'
 import { lessonKey, noteStudioTaskPassed } from '../data/completion-store'
 
@@ -164,6 +166,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
   const [taskExpected, setTaskExpected] = useState<string | null>(null)
   const [taskActual, setTaskActual] = useState<string | null>(null)
   const [taskRunning, setTaskRunning] = useState(false)
+  const [pageCheckRunning, setPageCheckRunning] = useState(false)
   const importRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -172,6 +175,16 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
   }, [activeProjectId])
 
   const activeProject = projects.find(project => project.id === activeProjectId) ?? null
+  // Which kind of task this lesson can actually have: a page to render, a stylesheet rule, a script
+  // that prints, or none at all.
+  const lessonKind: 'page' | 'css' | 'script' | 'none' = (() => {
+    const code = activeProject?.lessonCode ?? ''
+    if (!code) return 'none'
+    if (code.includes('<')) return 'page'
+    if (/^\s*[.#a-z*:\[][^\n{]*\{[^}]*\}/im.test(code) && !/\b(function|const|let|console\.|=>)\b/.test(code)) return 'css'
+    if (lessonRunnable(code)) return 'script'
+    return 'none'
+  })()
   const visibleFiles = useMemo(() => activeProject?.files.filter(file => (activeFolder === '*' || (file.folder ?? '') === activeFolder) && (!fileSearch.trim() || (file.name + ' ' + file.content).toLowerCase().includes(fileSearch.trim().toLowerCase()))) ?? [], [activeProject?.files, activeFolder, fileSearch])
   const activeFile = visibleFiles.find(file => file.id === activeProject?.activeFileId) ?? visibleFiles[0] ?? null
   const diagnostics = useMemo(() => inspectSource(activeFile), [activeFile?.id, activeFile?.content, activeFile?.language])
@@ -265,6 +278,14 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
   useEffect(() => {
     const listener = (event: MessageEvent) => {
       if (event.source !== frameRef.current?.contentWindow) return
+      if (event.data && event.data.type === 'codeverse-assert') {
+        const result = (event.data.result ?? {}) as { ok?: boolean; detail?: string }
+        const check: StudioCheck = { id: 'render', label: String(result.detail ?? 'فحص الصفحة'), ok: Boolean(result.ok) }
+        setTaskChecks([check])
+        setPageCheckRunning(false)
+        setNotice(check.ok ? 'الفحص نجح: الصفحة فيها اللي الدرس بيطلبه.' : 'الفحص مطلوبش: ' + check.label)
+        return
+      }
       if (!event.data || event.data.type !== 'codeverse-console') return
       setOutput(current => (current.startsWith('جاري التنفيذ داخل إطار معزول') ? '' : current) + '\n' + String(event.data.value).slice(0, 4000))
     }
@@ -754,14 +775,42 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
                 {symbols.map(symbol => <button type="button" key={symbol.label} onClick={() => insertAtCursor(symbol.insert)}>{symbol.label}</button>)}
               </div>
             </div>}
-            {activeProject?.lessonId && activeProject.lessonCode && lessonRunnable(activeProject.lessonCode) && <section className="studio-task" aria-label="مهمة الدرس">
-              <div className="studio-task-head"><strong>مهمة الدرس</strong><small>نفّذ تمرين الدرس. المهمة تنجح لما الكود يشتغل من غير خطأ ويطلع نفس مخرجات مثال الدرس، من غير TODO ولا اسم ناقص.</small></div>
+            {activeProject?.lessonId && activeProject.lessonCode && <section className="studio-task" aria-label="مهمة الدرس">
+              <div className="studio-task-head"><strong>مهمة الدرس</strong><small>{lessonKind === 'page'
+                ? 'افحص الصفحة: العنصر اللي الدرس بيطلبه لازم يكون موجود، والقاعدة اللي بيعلمها لازم تكون متطبقة.'
+                : lessonKind === 'css'
+                  ? 'افحص الستايل: القاعدة اللي الدرس بيعلمها لازم تكون لسه في ملفك بالقيمة اللي بيقولها.'
+                  : 'نفّذ تمرين الدرس: الكود لازم يشتغل من غير خطأ ويطلع نفس مخرجات مثال الدرس.'}</small></div>
               {taskChecks ? <ul className="studio-task-checks">{taskChecks.map(check => <li key={check.id} className={check.ok ? 'ok' : 'no'}>{check.ok ? <Check size={14} /> : <X size={14} />}{check.label}</li>)}</ul> : null}
               {taskExpected !== null && taskActual !== null && taskExpected !== taskActual && <div className="studio-task-diff"><div><small>مخرجات مثال الدرس</small><pre dir="ltr">{taskExpected || '∅'}</pre></div><div><small>مخرجات كودك</small><pre dir="ltr">{taskActual || '∅'}</pre></div></div>}
-              <button type="button" className="studio-run-button" disabled={taskRunning} onClick={async () => {
+              {lessonKind === 'page' && <button type="button" className="studio-run-button" disabled={pageCheckRunning} onClick={() => {
+                const expectation = deriveDomExpectation(activeProject.lessonCode ?? '', '')
+                if (!expectation) { setNotice('مثال الدرس مافيهوش عنصر يتفحص.'); return }
+                const documentHtml = composeWebDocument(activeProject)
+                if (!documentHtml) { setNotice('محتاج ملف HTML في المشروع علشان الصفحة تتفحص.'); return }
+                setTaskChecks(null)
+                setPageCheckRunning(true)
+                setActiveTab('preview')
+                setPreviewDocument(withAssertion(documentHtml, expectation))
+                setNotice('بيفحص الصفحة داخل المعاينة المعزولة...')
+                window.setTimeout(() => setPageCheckRunning(running => { if (running) setNotice('الفحص ماردّش. تأكد إن الصفحة فيها سكربت شغال وجرب تاني.'); return false }), 6000)
+              }}><Check size={14} /> {pageCheckRunning ? 'بيفحص...' : 'افحص الصفحة'}</button>}
+              {lessonKind === 'css' && <button type="button" className="studio-run-button" disabled={pageCheckRunning} onClick={() => {
+                const checks = checkCssRuleTask(activeProject.lessonCode ?? '', activeProject.files)
+                setTaskChecks(checks)
+                const passed = checks.every(check => check.ok)
+                if (passed) {
+                  noteStudioTaskPassed(lessonKey.academy(activeProject.lessonId as string))
+                  setNotice('مهمة الدرس نجحت، والدرس اتسجل كمكتمل.')
+                } else {
+                  setNotice('لسه فيه نقط محتاجة تتظبط. شوف القائمة فوق.')
+                }
+              }}><Check size={14} /> افحص الستايل</button>}
+              {lessonKind === 'none' && <p className="studio-task-none">الدرس ده مش بيتقيّم في المحرر: مثال الدرس مش بيشتغل جوه التطبيق، فمفيش فحص تلقائي. الكتابة في المحرر لسه مفيدة، بس الدرس مش متسجل عليها.</p>}
+  {lessonKind === 'script' && <button type="button" className="studio-run-button" disabled={taskRunning} onClick={async () => {
                 if (!activeProject?.lessonId || taskRunning) return
                 setTaskRunning(true)
-                setNotice('بتم التحقق: الكود بيشتغل والمخرجات بتتقارن بمثال الدرس...')
+                setNotice('بيتحقق: الكود بيشتغل والمخرجات بتتقارن بمثال الدرس...')
                 try {
                   const outcome = await evaluateLessonTask(activeProject.lessonCode ?? '', activeProject.files, code => runJavaScript(code, { timeoutMs: 4000 }))
                   setTaskChecks(outcome.checks)
@@ -776,7 +825,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
                 } finally {
                   setTaskRunning(false)
                 }
-              }}><Check size={14} /> {taskRunning ? 'بيتحقق...' : 'تحقق من المهمة'}</button>
+              }}><Check size={14} /> {taskRunning ? 'بيتحقق...' : 'تحقق من المهمة'}</button>}
             </section>}
             <div className="studio-diagnostics" role="status"><div className="studio-diagnostics-head"><strong>فحص الكود المبدئي</strong><span className={diagnostics.some(item => item.severity === 'error') ? 'has-errors' : diagnostics.some(item => item.severity === 'warning') ? 'has-warnings' : diagnostics.some(item => item.severity === 'info') ? 'has-info' : 'is-clean'}>{diagnostics.some(item => item.severity === 'error') ? 'يوجد خطأ' : diagnostics.some(item => item.severity === 'warning') ? 'يحتاج مراجعة' : diagnostics.some(item => item.severity === 'info') ? 'فحص محدود' : 'لا توجد أخطاء ظاهرة'}</span></div>{diagnostics.map((item, index) => <p className={'studio-diagnostic-item ' + item.severity} key={index}>{item.message}{item.detail ? <bdi className="studio-diagnostic-detail">{item.detail}</bdi> : null}</p>)}<small>الفحص المبدئي لا يغني عن تشغيل البرنامج أو المترجم الحقيقي.</small></div>
             <div className="studio-output"><div className="studio-output-head"><div><Code2 size={16} /><strong>منطقة التشغيل</strong><span className="studio-output-state">Sandbox</span>{previewTime !== null && <span className="studio-render-time">العارض: {previewTime} ms</span>}</div><div className="studio-output-tabs"><button type="button" className={activeTab === 'console' ? 'active' : ''} onClick={() => setActiveTab('console')}>Console</button><button type="button" className={activeTab === 'preview' ? 'active' : ''} onClick={() => setActiveTab('preview')}>Preview</button><button type="button" onClick={() => { setOutput('تم مسح المخرجات.'); setPreviewDocument('') }}><Trash2 size={12} /></button></div></div>
