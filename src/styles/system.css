@@ -1289,3 +1289,21 @@ textarea:focus {
    by the panel edge. The panel scrolls instead of clipping. */
 .assistant-dock-panel .ai-page { overflow-y: auto; overscroll-behavior: contain; }
 .assistant-dock-panel .ai-error, .assistant-dock-panel .ai-setup-note { flex: 0 0 auto; margin-bottom: max(10px, env(safe-area-inset-bottom)); }
+
+/* An answer from the model is markdown, so the bubble has to render blocks rather than
+   one run of text. Spacing stays inside the bubble's own rhythm. */
+.ai-md { display: grid; gap: 7px; }
+.ai-md > p { margin: 0; }
+.ai-md .ai-md-list { margin: 0; padding-inline-start: 20px; display: grid; gap: 4px; }
+.ai-md .ai-md-list li { font-size: var(--fs-sm); line-height: 1.8; color: var(--text); }
+.ai-md .ai-md-code {
+  padding: 1px 5px; border-radius: 6px; background: var(--surface-sunken);
+  border: 1px solid var(--line); font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  font-size: .92em; unicode-bidi: isolate;
+}
+.ai-md .ai-md-pre {
+  margin: 0; padding: 10px 12px; overflow-x: auto; border-radius: 10px;
+  background: var(--surface-sunken); border: 1px solid var(--line); direction: ltr; text-align: start;
+}
+.ai-md .ai-md-pre code { font-family: ui-monospace, 'SFMono-Regular', Menlo, 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', monospace; font-size: 12.5px; line-height: 1.7; color: var(--text); white-space: pre; unicode-bidi: isolate; }
+.ai-md .ai-md-line { display: block; unicode-bidi: plaintext; }
