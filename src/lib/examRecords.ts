@@ -1,3 +1,4 @@
+import { appStorage } from './appStorage'
 // Exam records live on the device, one key, and every read is defended: a corrupted
 // or half-written list must come back as no records rather than break the screen.
 
@@ -104,7 +105,7 @@ const readRecord = (value: unknown): ExamRecord | null => {
 
 export const readExamRecords = (): ExamRecord[] => {
   try {
-    const raw: unknown = JSON.parse(localStorage.getItem(EXAM_RECORDS_KEY) ?? '[]')
+    const raw: unknown = JSON.parse(appStorage.getItem(EXAM_RECORDS_KEY) ?? '[]')
     if (!Array.isArray(raw)) return []
     return raw
       .map(readRecord)
@@ -118,7 +119,7 @@ export const readExamRecords = (): ExamRecord[] => {
 
 const writeExamRecords = (records: ExamRecord[]) => {
   try {
-    localStorage.setItem(EXAM_RECORDS_KEY, JSON.stringify(records.slice(0, EXAM_RECORDS_LIMIT)))
+    appStorage.setItem(EXAM_RECORDS_KEY, JSON.stringify(records.slice(0, EXAM_RECORDS_LIMIT)))
   } catch {
     // A full or blocked store must not take the exam screen down with it.
   }

@@ -1,4 +1,5 @@
 import '../styles/study-board.css'
+import DueToday from './DueToday'
 import { useMemo, useState } from 'react'
 import { CalendarDays, CheckCircle2, CircleDashed, Info, Share2, Target } from 'lucide-react'
 import { type CompletionReport, type LessonProgress } from '../data/completion-store'
@@ -42,6 +43,7 @@ function CompletionDetail({ report }: { report: CompletionReport }) {
   const untouched = report.lessons.filter(lesson => !lesson.opened).length
 
   return <>
+    <DueToday />
     <section className="study-hero" aria-labelledby="study-overall-title">
       <div className="study-ring" style={{ ['--p' as string]: report.overall.percent }} role="img" aria-label={'نسبة الإنجاز ' + report.overall.percent + ' بالمئة'}>
         <strong>{report.overall.percent}<span>%</span></strong>

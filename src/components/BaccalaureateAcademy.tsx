@@ -13,6 +13,7 @@ import { gradeAbortController, gradeExam } from '../lib/examGrading'
 import { readResumeState, saveResumeEntry } from '../data/resume-state'
 import { lessonKey, noteLessonOpened, noteLessonQuestionAnswered } from '../data/completion-store'
 import { EXAMS_SERVICE_DOWN, serviceFailure } from '../lib/service-errors'
+import { appStorage } from '../lib/appStorage'
 
 const LocalBookViewer = lazy(() => import('./LocalBookViewer'))
 
@@ -50,7 +51,7 @@ const isSameExamQuestion = (left: string, right: string): boolean => {
 // reclaims the WebView, and that is exactly the case this has to survive.
 function readExamDraft(): ExamDraft | null {
   try {
-    const value = JSON.parse(localStorage.getItem(EXAM_DRAFT_KEY) ?? 'null') as Partial<ExamDraft> | null
+    const value = JSON.parse(appStorage.getItem(EXAM_DRAFT_KEY) ?? 'null') as Partial<ExamDraft> | null
     if (!value || typeof value !== 'object' || !value.exam || !Array.isArray(value.exam.questions) || !value.exam.questions.length) return null
     const isNumberMap = (item: unknown) => !!item && typeof item === 'object' && !Array.isArray(item) && Object.values(item as Record<string, unknown>).every(entry => typeof entry === 'number')
     const isTextMap = (item: unknown) => !!item && typeof item === 'object' && !Array.isArray(item) && Object.values(item as Record<string, unknown>).every(entry => typeof entry === 'string')
@@ -164,8 +165,8 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
 
   useEffect(() => {
     try {
-      if (!exam) { localStorage.removeItem(EXAM_DRAFT_KEY); return }
-      localStorage.setItem(EXAM_DRAFT_KEY, JSON.stringify({ exam, answers, essayDrafts, submitted, count, selected }))
+      if (!exam) { appStorage.removeItem(EXAM_DRAFT_KEY); return }
+      appStorage.setItem(EXAM_DRAFT_KEY, JSON.stringify({ exam, answers, essayDrafts, submitted, count, selected }))
     } catch { /* storage can be full or blocked; the exam still works without it */ }
   }, [exam, answers, essayDrafts, submitted, count, selected])
 

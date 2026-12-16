@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Check, Layers3, RotateCcw, X } from 'lucide-react'
 import { baccalaureateLessons, schoolChapters } from '../data/baccalaureate-curriculum'
 import { enrichBaccalaureateLessons } from '../data/baccalaureate-curriculum-extensions'
+import { appStorage } from '../lib/appStorage'
 
 const STORAGE_KEY = 'codeverse-flashcards-v1'
 const POSITION_KEY = 'codeverse-flashcards-position-v1'
@@ -14,7 +15,7 @@ type Position = { lessonId?: string; index?: number; queue?: string[] | null }
 
 const readPosition = (): Position | null => {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(POSITION_KEY) ?? 'null')
+    const value: unknown = JSON.parse(appStorage.getItem(POSITION_KEY) ?? 'null')
     if (!value || typeof value !== 'object' || Array.isArray(value)) return null
     const stored = value as Position
     return {
@@ -27,7 +28,7 @@ const readPosition = (): Position | null => {
 
 const readMarks = (): Marks => {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')
+    const value: unknown = JSON.parse(appStorage.getItem(STORAGE_KEY) ?? '{}')
     if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
     const marks: Marks = {}
     for (const [lessonId, deck] of Object.entries(value as Record<string, unknown>)) {
@@ -54,13 +55,13 @@ export default function Flashcards() {
   const [confirmReset, setConfirmReset] = useState(false)
 
   useEffect(() => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(marks)) } catch { /* Marks are a convenience. */ }
+    try { appStorage.setItem(STORAGE_KEY, JSON.stringify(marks)) } catch { /* Marks are a convenience. */ }
   }, [marks])
 
   // The deck he is in the middle of survives leaving the screen, so coming back
   // continues where he stopped instead of starting the cards again.
   useEffect(() => {
-    try { localStorage.setItem(POSITION_KEY, JSON.stringify({ lessonId, index, queue })) } catch { /* Position is a convenience. */ }
+    try { appStorage.setItem(POSITION_KEY, JSON.stringify({ lessonId, index, queue })) } catch { /* Position is a convenience. */ }
   }, [lessonId, index, queue])
 
   const lesson = useMemo(() => lessons.find(item => item.id === lessonId) ?? lessons[0], [lessonId])

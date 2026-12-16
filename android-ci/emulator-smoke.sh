@@ -25,6 +25,40 @@ foreground() {
   adb shell dumpsys window windows 2>/dev/null | grep -i "mCurrentFocus" | head -1
 }
 
+# Waiting on a fixed sleep is a guess about how fast the image is. These helpers wait for the app's
+# own state instead: the screen has stopped changing, or the app's window is the one that is focused.
+
+# Two screencaps a second apart that match: the screen has settled. Falls back to one last capture
+# when the timeout passes, so a moving screen is still photographed rather than skipped.
+settle_screen() { # $1 seconds, $2 output file
+  local deadline=$(( $(date +%s) + ${1:-20} ))
+  local first=/tmp/smoke-settle-a.png second=/tmp/smoke-settle-b.png
+  while [ "$(date +%s)" -lt "$deadline" ]; do
+    adb exec-out screencap -p > "$first" 2>/dev/null || true
+    sleep 1
+    adb exec-out screencap -p > "$second" 2>/dev/null || true
+    if [ -s "$first" ] && [ -s "$second" ] && cmp -s "$first" "$second"; then
+      cp "$second" "$2"
+      return 0
+    fi
+  done
+  adb exec-out screencap -p > "$2" 2>/dev/null || true
+  return 1
+}
+
+# True while the app is the focused window. Android names it differently by version, so this asks
+# the same sources as foreground().
+app_focused() {
+  # Not `foreground | grep -q`: with pipefail, grep -q closing the pipe early makes the pipeline
+  # status the 141 from adb, so a focused app would read as unfocused.
+  local f
+  f="$(foreground 2>/dev/null || true)"
+  case "$f" in
+    *"$PACKAGE"*) return 0 ;;
+  esac
+  return 1
+}
+
 echo "== waiting for the device"
 adb wait-for-device
 for _ in $(seq 1 60); do
@@ -42,9 +76,29 @@ adb install -r -t "$APK" || fail "install failed on API $API"
 
 echo "== launching"
 adb shell am start -W -n "$ACTIVITY" >/dev/null || fail "activity did not start on API $API"
-sleep 12
+# The app is ready when its window is focused and its first screen has stopped painting. A fixed
+# 12 seconds was a guess that the slower images sometimes lost, so this waits for the app instead.
+# It gives a cold-booted image 90 seconds, and when that runs out it says so with a screenshot
+# rather than exiting quietly.
+echo "== waiting for the app's first screen"
+launch_deadline=$(( $(date +%s) + 90 ))
+app_up=0
+while [ "$(date +%s)" -lt "$launch_deadline" ]; do
+  if app_focused; then
+    app_up=1
+    settle_screen 20 /tmp/smoke-launch.png || true
+    break
+  fi
+  sleep 2
+done
+if [ "$app_up" = "0" ]; then
+  echo "focus after 90s: $(foreground || true)"
+  adb exec-out screencap -p > "$OUT/api-$API-0-not-foreground.png" 2>/dev/null || true
+  adb logcat -d -b crash > "crash-$API.txt" || true
+  fail "the app did not come to the foreground within 90 seconds on API $API"
+fi
 
-pid="$(adb shell pidof "$PACKAGE" | tr -d '\r')"
+pid="$(adb shell pidof "$PACKAGE" 2>/dev/null | tr -d '\r' || true)"
 [ -n "$pid" ] || fail "the app process is not running on API $API"
 
 focus="$(foreground || true)"
@@ -78,10 +132,10 @@ adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
 if adb shell cat /sdcard/ui.xml 2>/dev/null | grep -q "LOCAL MOBILE PROFILE"; then
   echo "closing the first-run profile dialog"
   adb shell input tap $((width * 14 / 100)) $((height * 11 / 100)) || true
-  sleep 3
+  settle_screen 20 "$OUT/api-$API-0-profile-closed.png" || true
 fi
 
-adb exec-out screencap -p > "$OUT/api-$API-1-home.png"
+settle_screen 20 "$OUT/api-$API-1-home.png" || true
 
 echo "== opening an internal screen through the bottom tab bar"
 # The tab bar sits at the bottom; the second tab is the first real destination.
@@ -90,8 +144,7 @@ echo "== opening an internal screen through the bottom tab bar"
 reached_internal=0
 for offset in 120 160 200 240; do
   adb shell input tap $((width * 30 / 100)) $((height - offset)) || true
-  sleep 4
-  adb exec-out screencap -p > "$OUT/api-$API-2-internal.png"
+  settle_screen 20 "$OUT/api-$API-2-internal.png" || true
   if ! cmp -s "$OUT/api-$API-1-home.png" "$OUT/api-$API-2-internal.png"; then
     echo "internal screen reached with a tap at height-$offset"
     reached_internal=1
@@ -104,8 +157,17 @@ fi
 
 echo "== back button"
 if [ "$reached_internal" = "1" ]; then
+  before_back="$(sha1sum "$OUT/api-$API-2-internal.png" | cut -d" " -f1)"
   adb shell input keyevent 4
-  sleep 3
+  # Back is allowed to take a moment on a slow image; wait until the screen has settled after it
+  # rather than deciding 3 seconds later.
+  back_deadline=$(( $(date +%s) + 20 ))
+  while [ "$(date +%s)" -lt "$back_deadline" ]; do
+    settle_screen 10 "$OUT/api-$API-3-back.png" || true
+    after_back="$(sha1sum "$OUT/api-$API-3-back.png" | cut -d" " -f1)"
+    [ "$after_back" != "$before_back" ] && break
+    sleep 1
+  done
 fi
 focus="$(foreground || true)"
 echo "focus after back: $focus"
@@ -114,11 +176,9 @@ case "$focus" in
   *) adb exec-out screencap -p > "$OUT/api-$API-3-back-left-the-app.png"
      fail "the back button left the app from an internal screen on API $API" ;;
 esac
-adb exec-out screencap -p > "$OUT/api-$API-3-back.png"
 
 echo "== second back (home screen: leaving is allowed here)"
 adb shell input keyevent 4
-sleep 2
-adb exec-out screencap -p > "$OUT/api-$API-4-second-back.png"
+settle_screen 15 "$OUT/api-$API-4-second-back.png" || true
 
 echo "PASS: API $API installed, launched, no crash, back stayed inside the app"

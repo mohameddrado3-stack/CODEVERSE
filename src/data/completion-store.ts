@@ -1,3 +1,4 @@
+import { appStorage } from '../lib/appStorage'
 // What he has actually worked through, not what he has scrolled past.
 //
 // A lesson counts when he opened it AND finished something inside it: its
@@ -75,7 +76,7 @@ export const COMPLETION_CHANGED_EVENT = 'codeverse:completion-changed'
 
 const readSignals = (): CompletionSignals => {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(SIGNALS_KEY) ?? '{}')
+    const value: unknown = JSON.parse(appStorage.getItem(SIGNALS_KEY) ?? '{}')
     if (!value || typeof value !== 'object' || Array.isArray(value)) return { opened: {}, answers: {} }
     const raw = value as Record<string, unknown>
     const opened: Record<string, number> = {}
@@ -100,7 +101,7 @@ const readSignals = (): CompletionSignals => {
 
 const writeSignals = (signals: CompletionSignals) => {
   try {
-    localStorage.setItem(SIGNALS_KEY, JSON.stringify(signals))
+    appStorage.setItem(SIGNALS_KEY, JSON.stringify(signals))
   } catch {
     /* A full or blocked store must never break a lesson. */
   }
@@ -144,7 +145,7 @@ export const readCompletionSignals = readSignals
 // The flashcard marks the flashcards screen already keeps: lesson id -> term -> mark.
 export function readFlashcardMarks(): Record<string, Record<string, 'known' | 'review'>> {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(FLASHCARDS_KEY) ?? '{}')
+    const value: unknown = JSON.parse(appStorage.getItem(FLASHCARDS_KEY) ?? '{}')
     if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
     const marks: Record<string, Record<string, 'known' | 'review'>> = {}
     for (const [lessonId, deck] of Object.entries(value as Record<string, unknown>)) {
@@ -165,7 +166,7 @@ export function readFlashcardMarks(): Record<string, Record<string, 'known' | 'r
 // answered its question correctly, so the list is already "opened and finished".
 export function readCompletedAcademyLessons(): string[] {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(ACADEMY_PROGRESS_KEY) ?? '[]')
+    const value: unknown = JSON.parse(appStorage.getItem(ACADEMY_PROGRESS_KEY) ?? '[]')
     return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string' && id.length > 0) : []
   } catch {
     return []

@@ -5,6 +5,7 @@
 // the paper, the answers and the question he reached.
 
 import type { AssessmentQuestion } from './assessment-bank'
+import { appStorage } from '../lib/appStorage'
 
 export type ExamSession = {
   courseId: string
@@ -32,7 +33,7 @@ const isQuestion = (item: unknown): item is AssessmentQuestion => {
 
 export function readExamSession(): ExamSession | null {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(KEY) ?? 'null')
+    const value: unknown = JSON.parse(appStorage.getItem(KEY) ?? 'null')
     if (!value || typeof value !== 'object' || Array.isArray(value)) return null
     const session = value as Record<string, unknown>
     if (!Array.isArray(session.questions) || !session.questions.length || session.questions.length > MAX_QUESTIONS) return null
@@ -58,7 +59,7 @@ export function readExamSession(): ExamSession | null {
 
 export function saveExamSession(session: ExamSession): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ ...session, savedAt: Date.now() }))
+    appStorage.setItem(KEY, JSON.stringify({ ...session, savedAt: Date.now() }))
   } catch {
     /* The exam still runs; only the resume across restarts is lost. */
   }
@@ -66,7 +67,7 @@ export function saveExamSession(session: ExamSession): void {
 
 export function clearExamSession(): void {
   try {
-    localStorage.removeItem(KEY)
+    appStorage.removeItem(KEY)
   } catch {
     /* Nothing to clear. */
   }

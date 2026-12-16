@@ -11,10 +11,11 @@
 // paper is completed from the oldest exam first, so a repeat is as far back as it
 // can be, and the caller is told that it happened.
 //
-// Nothing here touches the DOM or localStorage: the app passes the window in and
-// stores it back (see readExamWindow / writeExamWindow for the stored shape).
+// Nothing here touches the DOM: the app passes the window in and stores it back through the app's
+// storage layer (see readExamWindow / writeExamWindow for the stored shape).
 
 import type { AssessmentQuestion } from '../data/assessment-bank'
+import { appStorage } from './appStorage'
 
 export type Difficulty = 'easy' | 'medium' | 'hard'
 
@@ -199,7 +200,7 @@ const isWindow = (value: unknown): value is ExamWindow =>
 
 export function readExamWindow(): ExamWindow {
   try {
-    const stored: unknown = JSON.parse(localStorage.getItem(WINDOW_KEY) ?? '[]')
+    const stored: unknown = JSON.parse(appStorage.getItem(WINDOW_KEY) ?? '[]')
     return isWindow(stored) ? stored.slice(0, EXAM_WINDOW_SIZE) : []
   } catch {
     return []
@@ -208,7 +209,7 @@ export function readExamWindow(): ExamWindow {
 
 export function writeExamWindow(window: ExamWindow): void {
   try {
-    localStorage.setItem(WINDOW_KEY, JSON.stringify(window.slice(0, EXAM_WINDOW_SIZE)))
+    appStorage.setItem(WINDOW_KEY, JSON.stringify(window.slice(0, EXAM_WINDOW_SIZE)))
   } catch {
     /* The exam still runs; only the repeat guard across restarts is lost. */
   }

@@ -15,6 +15,8 @@ import './styles/progress.css'
 import './styles/system.css'
 
 import { initNativeShell, isNative } from './lib/native'
+import { hydrateStorage, requestPersistence } from './lib/appStorage'
+import { refreshNotifications } from './lib/notifications-refresh'
 
 // The service worker is a web/PWA feature: in the native app every file is already inside the
 // APK, so registering one only adds a second cache to keep in step with the build. It stays on
@@ -27,8 +29,19 @@ if (import.meta.env.PROD && !isNative() && 'serviceWorker' in navigator && /^htt
 
 void initNativeShell()
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-)
+// Everything the learner has done is loaded into memory before the first screen, so every screen
+// still reads it synchronously and nothing flashes as empty. If loading fails the app starts on the
+// old storage untouched.
+const start = async () => {
+  try { await hydrateStorage() } catch { /* the old storage stays in use */ }
+  ReactDOM.createRoot(document.getElementById('root')!).render(
+    <React.StrictMode>
+      <App />
+    </React.StrictMode>,
+  )
+  void requestPersistence()
+  void refreshNotifications()
+  // Plans are recomputed whenever he leaves the app, from what he has done by then.
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') void refreshNotifications() })
+}
+void start()

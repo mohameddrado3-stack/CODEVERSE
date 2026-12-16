@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 11 and below (fullBackupContent). Only the WebView's Local Storage is backed up,
-     because that is where the learner's progress lives. Everything else stays on the device:
-     the service worker cache, the Pyodide and CodeMirror caches in CacheStorage, and the
-     IndexedDB the assistant conversations are moving to. Listing includes means the rest is
-     excluded. -->
+<!-- Android 11 and below (fullBackupContent). The learner's work lives in the WebView's IndexedDB
+     (progress, exam history, spaced repetition, drafts) and, for the theme, Local Storage. Both are
+     backed up. Everything else stays on the device: the service worker cache and the Pyodide and
+     CodeMirror caches in CacheStorage. Android backs up by directory and every IndexedDB database of
+     the app shares one directory, so the assistant conversations ride along with the progress. The
+     learner can delete them in the app and they are then gone from the backup too. -->
 <full-backup-content>
     <include domain="root" path="app_webview/Local Storage/" />
     <include domain="root" path="app_webview/Default/Local Storage/" />
+    <include domain="root" path="app_webview/IndexedDB/" />
+    <include domain="root" path="app_webview/Default/IndexedDB/" />
 </full-backup-content>

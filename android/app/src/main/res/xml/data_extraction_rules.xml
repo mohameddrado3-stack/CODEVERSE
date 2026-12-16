@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12+ (dataExtractionRules): the same decision as backup_rules.xml, in the newer
-     format. Cloud backup and device-to-device transfer both carry progress and nothing else. -->
+<!-- Android 12+ (dataExtractionRules): the same decision as backup_rules.xml. Cloud backup and device-to-device transfer carry the WebView's IndexedDB and Local Storage, which is where progress lives. -->
 <data-extraction-rules>
     <cloud-backup>
         <include domain="root" path="app_webview/Local Storage/" />
         <include domain="root" path="app_webview/Default/Local Storage/" />
+        <include domain="root" path="app_webview/IndexedDB/" />
+        <include domain="root" path="app_webview/Default/IndexedDB/" />
     </cloud-backup>
     <device-transfer>
         <include domain="root" path="app_webview/Local Storage/" />
         <include domain="root" path="app_webview/Default/Local Storage/" />
+        <include domain="root" path="app_webview/IndexedDB/" />
+        <include domain="root" path="app_webview/Default/IndexedDB/" />
     </device-transfer>
 </data-extraction-rules>

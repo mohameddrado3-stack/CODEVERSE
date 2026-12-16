@@ -1,3 +1,11 @@
+import StorageStatus from './StorageStatus'
+import { computeStreak, weeklySummary } from '../lib/streak'
+import { dayKey, normaliseCards } from '../lib/spaced-repetition'
+import { dueTodayCount } from '../data/review-cards'
+import { appStorage } from '../lib/appStorage'
+import { readMistakes } from '../data/mistakes-store'
+import BackupPanel from './BackupPanel'
+import NotificationSettings from './NotificationSettings'
 import '../styles/progress.css'
 import { Award, Flame, Gauge, GraduationCap, Trophy } from 'lucide-react'
 import { bestAccuracyPercentage } from '../lib/exam-accuracy'
@@ -21,6 +29,8 @@ type ProgressCenterProps = {
   progress: ExamProgress
 }
 
+const readCards = () => { try { return normaliseCards(JSON.parse(appStorage.getItem('codeverse-spaced-repetition-v1') ?? '{}')) } catch { return {} } }
+
 const getCairoToday = () => {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Africa/Cairo',
@@ -32,20 +42,17 @@ const getCairoToday = () => {
   return values.year + '-' + values.month + '-' + values.day
 }
 
-const shiftDay = (key: string, amount: number) => {
-  const [year, month, day] = key.split('-').map(Number)
-  return new Date(Date.UTC(year, month - 1, day + amount)).toISOString().slice(0, 10)
-}
-
 export default function ProgressCenter({ completedLessons, examHistory, activityDays, progress }: ProgressCenterProps) {
   const today = getCairoToday()
-  const activeDays = new Set(activityDays)
-  let cursor = activeDays.has(today) ? today : shiftDay(today, -1)
-  let streak = 0
-  while (activeDays.has(cursor) && streak < 365) {
-    streak += 1
-    cursor = shiftDay(cursor, -1)
-  }
+  const streakInfo = computeStreak(activityDays, today)
+  const streak = streakInfo.current
+  const week = weeklySummary({
+    today, activityDays, dayOf: at => dayKey(at, 'Africa/Cairo'),
+    exams: examHistory, lessonsCompletedThisWeek: 0, dueReviews: dueTodayCount(), mistakesFixed: 0,
+  })
+  const cards = Object.values(readCards())
+  const steadyCards = cards.filter(card => card.interval >= 3 && card.lapses < card.reviews).length
+  const hadMistakes = examHistory.some(attempt => (attempt.wrongQuestionIds?.length ?? 0) > 0)
 
   // XP comes from what is actually marked: the multiple-choice half as it stands, plus
   // the essay half when it was graded or self-marked (a self-mark at half weight). A
@@ -60,6 +67,8 @@ export default function ProgressCenter({ completedLessons, examHistory, activity
     { title: 'عشرة دروس', description: 'أكمل 10 دروس', earned: completedLessons >= 10, icon: Award },
     { title: 'استمرارية', description: 'حافظ على نشاط 3 أيام متتالية', earned: streak >= 3, icon: Flame },
     { title: 'محترف الاختبارات', description: 'أكمل 5 اختبارات', earned: progress.finishedPapers >= 5, icon: Trophy },
+    { title: 'حلّيت كل أخطائك', description: 'مفيش أخطاء متبقية في «أخطائي» بعد ما كان فيه', earned: hadMistakes && readMistakes().length === 0, icon: Award },
+    { title: 'ثبّتّ خمس بطاقات', description: 'خمس بطاقات مراجعة بقت فترتها 3 أيام أو أكتر', earned: steadyCards >= 5, icon: GraduationCap },
     { title: 'دقة عالية', description: 'احصل على 90% في اختبار', earned: bestPercentage >= 90, icon: Gauge },
   ]
 
@@ -76,6 +85,11 @@ export default function ProgressCenter({ completedLessons, examHistory, activity
         {progress.submittedPapers > 0 && <div><Trophy size={17} /><strong>{progress.submittedPapers}</strong><span>متسلّم، لسه مش مكتمل</span></div>}
         <div><Flame size={17} /><strong>{streak}</strong><span>أيام متتالية</span></div>
       </div>
+      <section className="weekly-summary" aria-label="ملخص الأسبوع">
+        <strong>أسبوعك</strong>
+        <p>اشتغلت {week.days} من 7 أيام{week.examsTaken ? '، وحلّيت ' + week.examsTaken + (week.examsTaken === 1 ? ' اختبار' : ' اختبارات') + (week.averagePercent !== null ? ' بمتوسط ' + week.averagePercent + '%' : '') : ''}{week.dueReviews ? '، وعندك ' + week.dueReviews + ' بطاقات مراجعة مستحقة' : ''}.</p>
+        <small>{streakInfo.freezeAvailable ? 'معاك يوم إعفاء واحد: لو فاتك يوم من غير ما تذاكر، الاستمرارية مش هتتكسر.' : 'استخدمت يوم الإعفاء. هيرجعلك بعد 7 أيام مذاكرة متتالية.'}</small>
+      </section>
       <div className="progress-badges">
         {badges.map(({ title, description, earned, icon: Icon }) => (
           <article className={'progress-badge' + (earned ? ' earned' : '')} key={title}>
@@ -83,6 +97,9 @@ export default function ProgressCenter({ completedLessons, examHistory, activity
           </article>
         ))}
       </div>
+      <NotificationSettings />
+      <BackupPanel />
+      <StorageStatus />
     </section>
   )
 }
