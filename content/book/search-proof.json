@@ -1,0 +1,85 @@
+{
+  "note": "The terms the book search proof uses: twenty words from the ministry book and the page each one is on. Searched as written, with harakat, with a tatweel, and with alef, taa marbuta and yaa spelled the other way, by src/lib/__tests__/book-search.test.ts and scripts/check-book-search.mjs.",
+  "terms": [
+    {
+      "term": "البرمجة",
+      "page": 1
+    },
+    {
+      "term": "الحوسبة السحابية",
+      "page": 6
+    },
+    {
+      "term": "جدار الحماية",
+      "page": 39
+    },
+    {
+      "term": "التشفير",
+      "page": 4
+    },
+    {
+      "term": "الذكاء الاصطناعي",
+      "page": 1
+    },
+    {
+      "term": "قانون مور",
+      "page": 6
+    },
+    {
+      "term": "الواقع المعزز",
+      "page": 6
+    },
+    {
+      "term": "الدفع غير النقدي",
+      "page": 6
+    },
+    {
+      "term": "الترانزستورات",
+      "page": 7
+    },
+    {
+      "term": "الشبكات",
+      "page": 4
+    },
+    {
+      "term": "الذاكرة",
+      "page": 17
+    },
+    {
+      "term": "المعالج",
+      "page": 7
+    },
+    {
+      "term": "الإنترنت",
+      "page": 73
+    },
+    {
+      "term": "الخصوصية",
+      "page": 3
+    },
+    {
+      "term": "المصادقة",
+      "page": 4
+    },
+    {
+      "term": "الخادم",
+      "page": 33
+    },
+    {
+      "term": "التحقق",
+      "page": 3
+    },
+    {
+      "term": "الملفات",
+      "page": 46
+    },
+    {
+      "term": "الموقع",
+      "page": 33
+    },
+    {
+      "term": "السحابة",
+      "page": 7
+    }
+  ]
+}

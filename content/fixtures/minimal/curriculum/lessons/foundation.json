@@ -1,0 +1,47 @@
+{
+  "html": [
+    {
+      "id": "html-01",
+      "title": "هيكل مستند HTML الصحيح",
+      "duration": "20 دقيقة",
+      "objective": "إنشاء صفحة HTML5 صحيحة.",
+      "explanation": [
+        "HTML تصف بنية المحتوى.",
+        "يحدد DOCTYPE معيار المستند."
+      ],
+      "code": "<!doctype html>\n<html lang=\"ar\"><head><title>صفحة</title></head><body></body></html>",
+      "codeLabel": "HTML",
+      "keyPoints": [
+        "DOCTYPE يحدد المعيار",
+        "lang يحدد اللغة"
+      ],
+      "exercise": "اكتب صفحة فيها عنوان وفقرة.",
+      "quiz": {
+        "question": "ما وظيفة عنصر head؟",
+        "options": [
+          "معلومات المستند",
+          "المحتوى الظاهر",
+          "التنسيق"
+        ],
+        "answer": 0,
+        "explanation": "head للبيانات الوصفية، وbody للمحتوى الظاهر."
+      },
+      "moduleId": "html-basics",
+      "stage": "تأسيس",
+      "practiceTasks": [
+        {
+          "title": "صفحة تعريفية",
+          "brief": "اكتب صفحة فيها عنوان وفقرة وقائمة.",
+          "acceptance": [
+            "DOCTYPE موجود",
+            "lang=ar موجود"
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "نسيان lang",
+        "وضع المحتوى داخل head"
+      ]
+    }
+  ]
+}

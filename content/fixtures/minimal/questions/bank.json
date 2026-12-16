@@ -1,0 +1,76 @@
+[
+  {
+    "id": "html-q1",
+    "courseId": "html",
+    "difficulty": "easy",
+    "topic": "html-basics",
+    "skill": "html",
+    "lessonIds": [],
+    "origin": "base",
+    "question": "أي عنصر يحتوي المحتوى الظاهر؟",
+    "options": [
+      "head",
+      "body",
+      "title"
+    ],
+    "answer": 1,
+    "explanation": "body يحتوي المحتوى الظاهر."
+  },
+  {
+    "id": "html-lesson-html-01-1",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html-basics",
+    "skill": "html",
+    "lessonIds": [
+      "html-01"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما وظيفة عنصر head؟",
+    "options": [
+      "معلومات المستند",
+      "المحتوى الظاهر",
+      "التنسيق"
+    ],
+    "answer": 0,
+    "explanation": "head للبيانات الوصفية، وbody للمحتوى الظاهر."
+  },
+  {
+    "id": "bac-1-1-m1",
+    "courseId": "baccalaureate",
+    "difficulty": "medium",
+    "topic": "chapter-1",
+    "skill": "baccalaureate",
+    "lessonIds": [
+      "1-1"
+    ],
+    "origin": "baccalaureate-quiz",
+    "question": "ما الوصف الأدق لقانون مور؟",
+    "options": [
+      "قانون فيزيائي",
+      "ملاحظة تاريخية",
+      "قاعدة سعرية"
+    ],
+    "answer": 1,
+    "explanation": "هو ملاحظة عن عدد الترانزستورات."
+  },
+  {
+    "id": "cyber-cia",
+    "courseId": "cyber",
+    "difficulty": "medium",
+    "topic": "foundations",
+    "skill": "cyber",
+    "lessonIds": [
+      "cia"
+    ],
+    "origin": "cyber-quiz",
+    "question": "أي عنصر يعني سلامة البيانات؟",
+    "options": [
+      "السرية",
+      "السلامة",
+      "التوافر"
+    ],
+    "answer": 1,
+    "explanation": "السلامة تعني عدم التغيير غير المصرح."
+  }
+]

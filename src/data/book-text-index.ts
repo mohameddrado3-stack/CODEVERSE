@@ -1,13 +1,21 @@
-// The book's searchable text ships with the app (public/book-text.json), produced
-// by the same pass that rendered the 95 page images. No PDF is parsed at runtime.
-// This module turns that index into the two things the study layer needs: a
-// search that returns the matching line, and normalisation that survives the
-// Arabic presentation forms the extractor left in some pages.
+// The book's searchable text ships with the app. Two files come out of the build
+// (scripts/build-search-index.mjs): public/book-text.json, the page text with the
+// Arabic presentation forms and the invisible characters cleaned out of it, and
+// public/book-search-index.json, the same lines already folded for matching.
+//
+// Search used to build its index the first time it was asked to, which meant the
+// book tab had to be opened before searching anything. The index is a build
+// artefact now: the first search fetches it and nothing has to be opened first.
 
-export type BookLine = { page: number; text: string }
+import { normalizeArabic, normalizeForSearch, normalizeWithMap } from '../lib/arabic-normalize'
+
+export { normalizeForSearch } from '../lib/arabic-normalize'
+
+export type BookLine = { page: number; text: string; normalized: string }
 export type BookSnippet = { page: number; line: string; before: string; match: string; after: string }
 export type BookIndexStatus = 'idle' | 'indexing' | 'ready' | 'unavailable'
 
+const SEARCH_INDEX_URL = '/book-search-index.json'
 const BOOK_TEXT_URL = '/book-text.json'
 
 let lines: BookLine[] | null = null
@@ -19,18 +27,48 @@ const splitLines = (text: string): string[] => text
   .map(line => line.replace(/\s+/g, ' ').trim())
   .filter(line => line.length >= 2)
 
+type PrebuiltIndex = {
+  pages?: Array<{ page?: unknown; lines?: Array<{ t?: unknown; n?: unknown }> }>
+}
+
+const fromPrebuilt = (data: PrebuiltIndex): BookLine[] => {
+  const collected: BookLine[] = []
+  for (const page of data.pages ?? []) {
+    if (typeof page?.page !== 'number') continue
+    for (const line of page.lines ?? []) {
+      if (typeof line?.t !== 'string' || typeof line?.n !== 'string') continue
+      if (!line.n) continue
+      collected.push({ page: page.page, text: line.t, normalized: line.n })
+    }
+  }
+  return collected
+}
+
+// The fallback keeps search working against an older cached bundle that has the
+// page text but not the index. It costs what the old first-open path cost.
+const fromPageText = (data: unknown): BookLine[] => {
+  if (!Array.isArray(data)) return []
+  const collected: BookLine[] = []
+  for (const item of data as Array<{ page?: unknown; text?: unknown }>) {
+    if (typeof item?.page !== 'number' || typeof item?.text !== 'string') continue
+    for (const line of splitLines(item.text)) {
+      const normalized = normalizeForSearch(line)
+      if (normalized) collected.push({ page: item.page, text: line, normalized })
+    }
+  }
+  return collected
+}
+
 async function buildIndex(): Promise<BookLine[]> {
   try {
-    const response = await fetch(BOOK_TEXT_URL, { cache: 'force-cache' })
-    if (!response.ok) return []
-    const data: unknown = await response.json()
-    if (!Array.isArray(data)) return []
-    const collected: BookLine[] = []
-    for (const item of data as Array<{ page?: unknown; text?: unknown }>) {
-      if (typeof item?.page !== 'number' || typeof item?.text !== 'string') continue
-      for (const line of splitLines(item.text)) collected.push({ page: item.page, text: line })
+    const response = await fetch(SEARCH_INDEX_URL, { cache: 'force-cache' })
+    if (response.ok) {
+      const built = fromPrebuilt(await response.json() as PrebuiltIndex)
+      if (built.length) return built
     }
-    return collected
+    const fallback = await fetch(BOOK_TEXT_URL, { cache: 'force-cache' })
+    if (!fallback.ok) return []
+    return fromPageText(await fallback.json())
   } catch {
     return []
   }
@@ -62,48 +100,18 @@ export async function ensureBookIndex(): Promise<BookLine[]> {
   return pending
 }
 
-// Some pages carry Arabic presentation forms (U+FB50–U+FEFF) and the extractor
-// left words joined. NFKC folds the forms back to base letters, and spaces are
-// dropped from the matching copy so "تكنولوجيا المعلومات" still finds a line
-// that lost its space.
-const normalizeChar = (char: string): string => {
-  const folded = char.normalize('NFKC')
-  if (/[\u064B-\u065F\u0670\u0640\u200C\u200D\u200E\u200F]/.test(folded)) return ''
-  if (/\s/.test(folded)) return ''
-  let output = ''
-  for (const part of folded) {
-    if (part === 'أ' || part === 'إ' || part === 'آ') output += 'ا'
-    else if (part === 'ى') output += 'ي'
-    else if (part === 'ة') output += 'ه'
-    else output += part.toLocaleLowerCase('ar')
-  }
-  return output
-}
-
-const normalizeWithMap = (value: string): { normalized: string; positions: number[] } => {
-  let normalized = ''
-  const positions: number[] = []
-  for (let index = 0; index < value.length; index += 1) {
-    const mapped = normalizeChar(value[index])
-    for (const part of mapped) {
-      normalized += part
-      positions.push(index)
-    }
-  }
-  return { normalized, positions }
-}
-
-export const normalizeForSearch = (value: string): string => normalizeWithMap(value).normalized
-
 const stopWords = new Set([
   'من', 'في', 'على', 'الى', 'عن', 'هو', 'هي', 'هذا', 'هذه', 'ذلك', 'التي', 'الذي',
   'ما', 'هل', 'ثم', 'او', 'مع', 'بين', 'كان', 'كل', 'اي', 'و', 'لا',
 ])
 
+// The query is folded before it is split, so a word typed with harakat or a
+// tatweel is still one word: splitting first left «الْبَرْمَجَة» in pieces and the
+// search found nothing.
 const queryTerms = (query: string): string[] => {
-  const words = query.split(/[^\p{L}\p{N}]+/u).map(word => normalizeWithMap(word).normalized).filter(Boolean)
+  const words = normalizeArabic(query).split(/[^\p{L}\p{N}]+/u).filter(Boolean)
   const unique = Array.from(new Set(words.filter(word => word.length >= 2 && !stopWords.has(word))))
-  return unique.length ? unique : Array.from(new Set(words))
+  return unique.length ? Array.from(new Set(words)) : []
 }
 
 const snippetFor = (line: string, terms: string[]): { before: string; match: string; after: string } | null => {
@@ -143,10 +151,9 @@ export async function searchBookLines(query: string, limit = 8): Promise<BookSni
   const scored: Array<{ snippet: BookSnippet; score: number; order: number }> = []
   for (let order = 0; order < indexed.length; order += 1) {
     const entry = indexed[order]
-    const { normalized } = normalizeWithMap(entry.text)
-    if (!normalized) continue
+    if (!entry.normalized) continue
     let score = 0
-    for (const term of terms) if (normalized.includes(term)) score += 1
+    for (const term of terms) if (entry.normalized.includes(term)) score += 1
     if (!score) continue
     const snippet = snippetFor(entry.text, terms)
     if (!snippet) continue

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codeverse.app/schema/course.schema.json",
+  "title": "Curriculum courses",
+  "description": "content/curriculum/courses.json: one entry per course. The lessons themselves are content/curriculum/lessons/*.json.",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "name", "category", "level", "description", "prerequisites", "roadmap"],
+    "properties": {
+      "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+      "name": { "type": "string", "minLength": 1 },
+      "category": { "type": "string", "minLength": 1 },
+      "level": { "type": "string", "minLength": 1 },
+      "description": { "type": "string", "minLength": 1 },
+      "prerequisites": { "type": "string", "minLength": 1 },
+      "roadmap": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+    }
+  }
+}

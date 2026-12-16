@@ -1,0 +1,25 @@
+[
+  {
+    "courseId": "html",
+    "references": [
+      {
+        "title": "Structuring content with HTML",
+        "publisher": "MDN",
+        "url": "https://developer.mozilla.org/",
+        "role": "المصدر الأساسي."
+      }
+    ],
+    "modules": [
+      {
+        "id": "html-basics",
+        "title": "هيكل المستند",
+        "objective": "بناء مستند صحيح.",
+        "topics": [
+          "DOCTYPE",
+          "head",
+          "body"
+        ]
+      }
+    ]
+  }
+]
