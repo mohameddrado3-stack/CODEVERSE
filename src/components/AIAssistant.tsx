@@ -3,6 +3,7 @@ import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react'
 import { BookOpen, Bot, Check, CircleAlert, Copy, GraduationCap, ListChecks, LoaderCircle, Minus, Plus, Repeat2, RotateCcw, Send, X } from 'lucide-react'
 import { citedBookPages, openBookAt } from '../data/book-link'
 import RichMessage from './RichMessage'
+import { networkIsUp } from '../lib/native'
 
 export type ChatMode = 'tutor' | 'mentor' | 'creative' | 'code-review' | 'code-review-beginner' | 'code-review-professional' | 'debug' | 'study' | 'architect' | 'file-analysis' | 'quiz'
 type Message = { role: 'user' | 'assistant'; content: string; at: number; bookPages?: number[] }
@@ -278,7 +279,7 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
       if (requestId !== requestIdRef.current) return
       const raw = cause instanceof Error ? cause.message : ''
       const failureState = (cause as { healthState?: HealthState } | null)?.healthState
-      const networkGone = /failed to fetch|networkerror|load failed/i.test(raw) || navigator.onLine === false
+      const networkGone = /failed to fetch|networkerror|load failed/i.test(raw) || !networkIsUp()
       const message = controller.signal.aborted
         ? 'انتهت مهلة انتظار رد المساعد. احتفظنا بسؤالك؛ تقدر تعيد إرساله.'
         : networkGone

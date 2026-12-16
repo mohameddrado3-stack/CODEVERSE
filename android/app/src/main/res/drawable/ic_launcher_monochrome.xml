@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 13+ themed icons use this layer: the system tints it, so it is a single-colour
+     silhouette of the mark and nothing else. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,14L88,34L88,74L54,94L20,74L20,34Z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M54,24L79,38L79,70L54,84L29,70L29,38Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M46,44L54,40L62,44L62,54L54,58L46,54Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,60L60,63L60,69L54,72L48,69L48,63Z" />
+</vector>

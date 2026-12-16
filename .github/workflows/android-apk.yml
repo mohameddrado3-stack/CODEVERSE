@@ -1,24 +1,38 @@
 name: CODEVERSE Android APK
 
+# Builds the signed release APK and then proves it on real Android images.
+#
+# The Android project is committed (android/), so this workflow no longer generates it: it syncs
+# the web build into it and builds the release variant. Distribution is a download link, not a
+# store, so there is no AAB and no store artefact here - only the APK and its evidence.
+
 on:
   workflow_dispatch:
   push:
-    branches: [main, agent/codeverse-reliability-fixes]
+    branches: [main]
     paths:
       - 'src/**'
       - 'public/**'
+      - 'index.html'
       - 'package.json'
+      - 'package-lock.json'
       - 'capacitor.config.ts'
       - 'vite.config.ts'
+      - 'android/**'
+      - 'android-ci/**'
       - '.github/workflows/android-apk.yml'
   pull_request:
     branches: [main]
     paths:
       - 'src/**'
       - 'public/**'
+      - 'index.html'
       - 'package.json'
+      - 'package-lock.json'
       - 'capacitor.config.ts'
       - 'vite.config.ts'
+      - 'android/**'
+      - 'android-ci/**'
       - '.github/workflows/android-apk.yml'
 
 permissions:
@@ -26,9 +40,9 @@ permissions:
 
 jobs:
   build-apk:
-    name: Build debug APK
+    name: Build signed release APK
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 40
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -50,66 +64,13 @@ jobs:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Build web application
         run: npm run build
 
-      - name: Generate Android project
-        run: npx cap add android
-
-      - name: Apply CODEVERSE launcher icon
-        run: |
-          mkdir -p android/app/src/main/res/drawable
-          mkdir -p android/app/src/main/res/mipmap-anydpi
-          mkdir -p android/app/src/main/res/mipmap-anydpi-v26
-          mkdir -p android/app/src/main/res/values
-          cat > android/app/src/main/res/drawable/codeverse_launcher_foreground.xml <<'EOF'
-          <vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="108dp"
-              android:height="108dp"
-              android:viewportWidth="108"
-              android:viewportHeight="108">
-              <path android:fillColor="#10263A" android:pathData="M54,8L94,31L94,77L54,100L14,77L14,31Z" />
-              <path android:fillColor="#17394B" android:strokeColor="#56E0CE" android:strokeWidth="3" android:pathData="M54,17L85,35L85,73L54,91L23,73L23,35Z" />
-              <path android:fillColor="#244C5D" android:strokeColor="#C8FFF4" android:strokeWidth="2.2" android:pathData="M54,17L85,35L54,53L23,35Z" />
-              <path android:fillColor="#102D3E" android:strokeColor="#56E0CE" android:strokeWidth="2.2" android:pathData="M23,35L54,53L54,91L23,73Z" />
-              <path android:fillColor="#16384A" android:strokeColor="#56E0CE" android:strokeWidth="2.2" android:pathData="M85,35L54,53L54,91L85,73Z" />
-              <path android:fillColor="#091725" android:strokeColor="#F4C77E" android:strokeWidth="2.5" android:pathData="M54,37L68,45L68,61L54,69L40,61L40,45Z" />
-              <path android:fillColor="@android:color/transparent" android:strokeColor="#E9FFF9" android:strokeWidth="2" android:pathData="M47,48L54,44L61,48L61,57L54,61L47,57Z" />
-          </vector>
-          EOF
-          cat > android/app/src/main/res/values/codeverse_icon_colors.xml <<'EOF'
-          <resources>
-              <color name="codeverse_launcher_background">#09131F</color>
-          </resources>
-          EOF
-          cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
-          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@color/codeverse_launcher_background" />
-              <foreground android:drawable="@drawable/codeverse_launcher_foreground" />
-          </adaptive-icon>
-          EOF
-          cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml <<'EOF'
-          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@color/codeverse_launcher_background" />
-              <foreground android:drawable="@drawable/codeverse_launcher_foreground" />
-          </adaptive-icon>
-          EOF
-          cat > android/app/src/main/res/mipmap-anydpi/ic_launcher.xml <<'EOF'
-          <vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="48dp"
-              android:height="48dp"
-              android:viewportWidth="108"
-              android:viewportHeight="108">
-              <path android:fillColor="#09131F" android:pathData="M0,0h108v108h-108z" />
-              <path android:fillColor="#172b3b" android:pathData="M18,18h72v72h-72z" />
-              <path android:strokeColor="#56D7C6" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="@android:color/transparent" android:pathData="M43,35L29,54L43,73M65,35L79,54L65,73" />
-              <path android:strokeColor="#F0B86D" android:strokeWidth="4.5" android:strokeLineCap="round" android:fillColor="@android:color/transparent" android:pathData="M54,29L54,79M44,54L64,54" />
-              <path android:fillColor="#F0B86D" android:pathData="M54,19L58,28L67,32L58,36L54,45L50,36L41,32L50,28Z" />
-          </vector>
-          EOF
-          cp android/app/src/main/res/mipmap-anydpi/ic_launcher.xml android/app/src/main/res/mipmap-anydpi/ic_launcher_round.xml
+      - name: Sync web assets into the committed Android project
+        run: npx cap sync android
 
       - name: Decode the signing key
         env:
@@ -122,21 +83,20 @@ jobs:
       - name: Pin the signing key and the build number
         env:
           RUN_NUMBER: ${{ github.run_number }}
+        run: python3 android-ci/pin-android-build.py
+
+      - name: Build the release APK
+        working-directory: android
+        env:
+          CODEVERSE_KEYSTORE_FILE: debug.keystore
           ANDROID_STORE_PASS: ${{ secrets.ANDROID_STORE_PASS }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
-        run: python3 android-ci/pin-android-build.py
-
-      - name: Sync web assets to Android
-        run: npx cap sync android
-
-      - name: Build debug APK
-        working-directory: android
         run: |
           chmod +x ./gradlew
           for attempt in 1 2 3; do
             echo "Gradle build attempt $attempt/3"
-            if ./gradlew assembleDebug --no-daemon --max-workers=2 --console=plain; then
+            if ./gradlew assembleRelease --no-daemon --max-workers=2 --console=plain; then
               exit 0
             fi
             if [ "$attempt" -lt 3 ]; then
@@ -146,10 +106,110 @@ jobs:
           done
           exit 1
 
-      - name: Upload debug APK
+      - name: Check the certificate is the one already on his phone
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          keytool -printcert -jarfile "$APK" > cert.txt
+          cat cert.txt
+          grep -q "76:A0:8A:72:42:07:61:8C:85:FF:EF:10:00:5A:70:BC:C6:D7:7E:7F:C2:23:F8:34:CC:D8:9D:03:DD:25:34:95" cert.txt \
+            || { echo "The release APK is not signed with the certificate already installed on his phone."; exit 1; }
+
+      - name: Fail if the artifact is debuggable
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          AAPT2="$ANDROID_SDK_ROOT/build-tools/35.0.0/aapt2"
+          "$AAPT2" dump badging "$APK" > badging.txt || true
+          grep -i "application-debuggable" badging.txt && { echo "debuggable=true in the release artifact"; exit 1; }
+          "$AAPT2" dump xmltree --file AndroidManifest.xml "$APK" > manifest-tree.txt
+          if grep -i "debuggable" manifest-tree.txt; then echo "debuggable attribute present in the manifest"; exit 1; fi
+          echo "not debuggable: OK"
+          grep -E "package: name|versionCode|versionName|sdkVersion|targetSdkVersion" badging.txt || true
+
+      - name: Fail if a key or secret is inside the APK
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          rm -rf apk-contents && mkdir apk-contents
+          unzip -q "$APK" -d apk-contents
+          echo "scanning $(find apk-contents -type f | wc -l) files"
+          # Provider keys, private keys, and the CI secret names themselves. A base64 PKCS12
+          # keystore would show up as a long MII... blob, so that is checked too.
+          if grep -rIl -E "sk-or-v1-|sk-proj-|AIza[0-9A-Za-z_-]{35}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ANDROID_STORE_PASS|ANDROID_KEY_PASS|AI_API_KEY=|xoxb-" apk-contents; then
+            echo "a key or secret pattern was found inside the APK"; exit 1
+          fi
+          if grep -rIl -E "MII[A-Za-z0-9+/]{60,}" apk-contents; then
+            echo "a base64 keystore blob was found inside the APK"; exit 1
+          fi
+          if find apk-contents -name "*.keystore" -o -name "*.jks" -o -name ".env" -o -name ".env.*" | grep -q .; then
+            echo "key material or an env file was packaged into the APK"; exit 1
+          fi
+          echo "no key material in the APK: OK"
+
+      - name: Upload the release APK
         uses: actions/upload-artifact@v4
         with:
-          name: CODEVERSE-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: CODEVERSE-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+          retention-days: 14
+
+  verify-release:
+    name: Run on Android ${{ matrix.api }}
+    needs: build-apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api: 23
+            target: default
+            arch: x86
+          - api: 29
+            target: google_apis
+            arch: x86_64
+          - api: 34
+            target: google_apis
+            arch: x86_64
+          - api: 35
+            target: google_apis
+            arch: x86_64
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download the release APK
+        uses: actions/download-artifact@v4
+        with:
+          name: CODEVERSE-release-apk
+          path: artifact
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install the APK and run it on Android ${{ matrix.api }}
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          API_LEVEL: ${{ matrix.api }}
+          SCREENSHOT_DIR: screenshots
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -camera-back none -gpu swiftshader_indirect
+          script: bash android-ci/emulator-smoke.sh artifact/app-release.apk
+
+      - name: Upload the screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ matrix.api }}-evidence
+          path: |
+            screenshots/
+            crash-${{ matrix.api }}.txt
+            fatal-${{ matrix.api }}.txt
+          if-no-files-found: warn
           retention-days: 14

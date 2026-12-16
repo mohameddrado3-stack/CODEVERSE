@@ -33,6 +33,7 @@ import {
   Home, LockKeyhole, Menu, RotateCcw, Search,
   ShieldCheck, Sparkles, Terminal, Trophy, X, Moon, Sun, UserRound,
 } from 'lucide-react'
+import { isNative, readSetting, setStatusBarTheme, writeSetting } from './lib/native'
 
 function RouteLoading() {
   return <div className="route-skeleton" role="status" aria-live="polite" aria-busy="true">
@@ -276,7 +277,20 @@ function App() {
     const themeColor = document.querySelector('meta[name="theme-color"]')
     themeColor?.setAttribute('content', theme === 'dark' ? '#0b111a' : '#f2f6f8')
     try { localStorage.setItem('codeverse-theme-v1', theme) } catch { /* Theme remains available for this session. */ }
+    // The durable copy for the native app, where clearing WebView storage would otherwise take
+    // the setting with it, and the status bar has to follow the theme.
+    void writeSetting('codeverse-theme-v1', theme)
+    void setStatusBarTheme(theme)
   }, [theme])
+
+  // Preferences outranks localStorage on the native app: if the WebView's storage was cleared,
+  // the theme the learner chose is still there.
+  useEffect(() => {
+    if (!isNative()) return
+    void readSetting('codeverse-theme-v1').then(stored => {
+      if (stored === 'light' || stored === 'dark') setTheme(current => (current === stored ? current : stored))
+    })
+  }, [])
 
   const saveLocalProfile = (nextProfile: LocalProfile): string | null => {
     const { profile, error } = writeLocalProfile(nextProfile)
