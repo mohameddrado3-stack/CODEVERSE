@@ -672,7 +672,8 @@ test('rejects duplicate terms rather than passing a partial revision list', asyn
 })
 
 test('answers a broad Baccalaureate project overview from the facts instead of refusing', async () => {
-  const { env, calls } = makeEnv({ aiResult: { response: 'المشروع بيبدأ ٨ ديسمبر وله ست جلسات.' } })
+  const complete = 'المشروع بيبدأ 8 ديسمبر 2026 وله ست جلسات وآخر موعد 29 مارس 2027، ووزنه 15% من المادة وداخل شرط الـ60%، ومراحله: تحديد المشكلة، جمع المعلومات، الخطة، التنفيذ، تحليل النتائج، التوثيق، العرض.'
+  const { env, calls } = makeEnv({ aiResult: { response: complete } })
   const response = await worker.fetch(makeRequest('/chat', {
     body: JSON.stringify({ messages: [{ role: 'user', content: 'اشرحلي فكرة مشروع البكالوريا.' }] }),
   }), env)
@@ -683,7 +684,7 @@ test('answers a broad Baccalaureate project overview from the facts instead of r
   assert.match(prompt, /8 ديسمبر|٨ ديسمبر/, 'the project session dates travel with the question')
   assert.doesNotMatch(prompt, /مش معايا دليل رسمي/)
   const reply = (await response.json()).response
-  assert.ok(reply.startsWith('المشروع بيبدأ ٨ ديسمبر وله ست جلسات.'), 'the model answer stays the answer')
+  assert.ok(reply.startsWith(complete), 'the model answer stays the answer')
   assert.match(reply, /مشروعك في أنهي مادة؟/, 'then one short question about his own project')
 })
 
@@ -700,6 +701,42 @@ test('an Arabic answer that cites the sourced numbers is not mistaken for Latin'
   const reply = (await response.json()).response
   assert.ok(reply.startsWith(answer), 'the sourced numbers survive the guard')
   assert.match(reply, /مشروعك في أنهي مادة؟/)
+})
+
+test('keeps the project overview prompt to the facts and skips lesson retrieval', async () => {
+  // The prompt for this question was 20,503 characters: the retrieved corpus sections and the
+  // retrieved lesson passages, neither of which says anything the facts block does not. It is
+  // now the facts block alone, with a short generation budget.
+  const { env, calls } = makeEnv()
+  const response = await worker.fetch(makeRequest('/chat', {
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'انا طالب في البكالوريا المصرية. فكر مشروع البكالوريا بيشتغل إزاي، وإيه مراحله؟' }] }),
+  }), env)
+  assert.equal(response.status, 200)
+  const messages = calls.ai[0].input.messages
+  const total = messages.reduce((sum, item) => sum + item.content.length, 0)
+  assert.ok(total < 12000, 'prompt stays small: ' + total)
+  assert.ok(!messages.some(item => item.role === 'system' && item.content.startsWith('Relevant app-authored')), 'no lesson passages')
+  const prompt = messages.map(item => item.content).join('\n')
+  assert.match(prompt, /## المشروع البحثي/)
+  assert.match(prompt, /تحديد المشكلة/, 'the stages still travel with the question')
+  assert.ok(calls.ai[0].input.max_completion_tokens <= 420, 'and the answer is short')
+})
+
+test('replaces a project answer that dropped the sourced facts', async () => {
+  // Fast and wrong is worse than slow and right. An overview that came back without the facts
+  // is replaced by the sourced brief, which carries all of them plus the one question.
+  const { env } = makeEnv({ aiResult: { response: 'المشروع مهم جدًا ومفيد.' } })
+  const response = await worker.fetch(makeRequest('/chat', {
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'فكر مشروع البكالوريا بيشتغل إزاي، وإيه مراحله؟' }] }),
+  }), env)
+  assert.equal(response.status, 200)
+  const reply = (await response.json()).response
+  assert.match(reply, /15%/)
+  assert.match(reply, /60%/)
+  assert.match(reply, /8 ديسمبر 2026/)
+  assert.match(reply, /تحديد المشكلة/)
+  assert.match(reply, /مشروعك في أنهي مادة؟/)
+  assert.doesNotMatch(reply, /المشروع مهم جدًا ومفيد/)
 })
 
 test('does not pay for a repair call when the project answer is correct and cites the sourced numbers', async () => {
@@ -855,7 +892,8 @@ test('routes curriculum rule questions through the assistant even when they are 
 })
 
 test('answers a Ministry project-rules question from the sourced facts, not from a refusal', async () => {
-  const { env, calls } = makeEnv({ aiResult: { response: 'أيوه، فيه قواعد رسمية للمشروع في المرجع.' } })
+  const complete = 'أيوه، فيه قواعد رسمية: المشروع وزنه 15% من المادة وداخل شرط الـ60%، وجلساته تبدأ 8 ديسمبر 2026 وتنتهي بالعرض 29 مارس 2027، ومراحله تبدأ بتحديد المشكلة.'
+  const { env, calls } = makeEnv({ aiResult: { response: complete } })
   const response = await worker.fetch(makeRequest('/chat', {
     body: JSON.stringify({ messages: [{ role: 'user', content: 'هل توجد خطوات رسمية من الوزارة لمشروع البكالوريا؟' }] }),
   }), env)
@@ -864,7 +902,7 @@ test('answers a Ministry project-rules question from the sourced facts, not from
   const prompt = calls.ai[0].input.messages.map(item => item.content).join('\n')
   assert.match(prompt, /\[رسمي/, 'the sourced rules reach the model with their confidence labels')
   assert.match(prompt, /150\/2026/)
-  assert.ok((await response.json()).response.startsWith('أيوه، فيه قواعد رسمية للمشروع في المرجع.'))
+  assert.ok((await response.json()).response.startsWith(complete))
 })
 
 test('uses recent project context for an in-scope next-step question', async () => {
