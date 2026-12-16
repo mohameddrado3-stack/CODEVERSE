@@ -16,6 +16,15 @@ mkdir -p "$OUT"
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
+# Which activity is on top? Android has moved this around: API 23 to 28 print mResumedActivity
+# under `dumpsys activity activities`, API 29+ added topResumedActivity, and newer releases
+# dropped mCurrentFocus from `dumpsys window windows`. Ask all of them and take the first answer.
+foreground() {
+  adb shell dumpsys activity activities 2>/dev/null | grep -iE "mResumedActivity|topResumedActivity|ResumedActivity" | head -1
+  adb shell dumpsys window 2>/dev/null | grep -i "mCurrentFocus" | head -1
+  adb shell dumpsys window windows 2>/dev/null | grep -i "mCurrentFocus" | head -1
+}
+
 echo "== waiting for the device"
 adb wait-for-device
 for _ in $(seq 1 60); do
@@ -38,11 +47,12 @@ sleep 12
 pid="$(adb shell pidof "$PACKAGE" | tr -d '\r')"
 [ -n "$pid" ] || fail "the app process is not running on API $API"
 
-focus="$(adb shell dumpsys window windows 2>/dev/null | grep -i mCurrentFocus || true)"
+focus="$(foreground || true)"
 echo "focus: $focus"
 case "$focus" in
   *"$PACKAGE"*) ;;
-  *) fail "the app is not the focused window on API $API" ;;
+  *) adb exec-out screencap -p > "$OUT/api-$API-0-not-foreground.png"
+     fail "the app is not the foreground activity on API $API" ;;
 esac
 
 echo "== crash check"
@@ -64,17 +74,29 @@ size="$(adb shell wm size | tr -d '\r' | awk -F' ' '{print $NF}')"
 width="${size%x*}"; height="${size#*x}"
 echo "screen: ${width}x${height}"
 # The tab bar sits at the bottom; the second tab is the first real destination.
-adb shell input tap $((width * 30 / 100)) $((height - 60)) || true
-sleep 5
-adb exec-out screencap -p > "$OUT/api-$API-2-internal.png"
-if cmp -s "$OUT/api-$API-1-home.png" "$OUT/api-$API-2-internal.png"; then
-  echo "WARN: the tap did not change the screen on API $API (the back-button check below is then about the home screen)"
+# The tab bar sits above the system navigation bar, whose height differs by version and by
+# gesture/button setting, so try a few offsets and keep the first one that changes the screen.
+reached_internal=0
+for offset in 120 160 200 240; do
+  adb shell input tap $((width * 30 / 100)) $((height - offset)) || true
+  sleep 4
+  adb exec-out screencap -p > "$OUT/api-$API-2-internal.png"
+  if ! cmp -s "$OUT/api-$API-1-home.png" "$OUT/api-$API-2-internal.png"; then
+    echo "internal screen reached with a tap at height-$offset"
+    reached_internal=1
+    break
+  fi
+done
+if [ "$reached_internal" = "0" ]; then
+  echo "WARN: no tap changed the screen on API $API, so the back-button check below is about the home screen"
 fi
 
 echo "== back button"
-adb shell input keyevent 4
-sleep 3
-focus="$(adb shell dumpsys window windows 2>/dev/null | grep -i mCurrentFocus || true)"
+if [ "$reached_internal" = "1" ]; then
+  adb shell input keyevent 4
+  sleep 3
+fi
+focus="$(foreground || true)"
 echo "focus after back: $focus"
 case "$focus" in
   *"$PACKAGE"*) ;;
