@@ -1,12 +1,15 @@
 import '../styles/code-studio.css'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
-import CodeMirror from '@uiw/react-codemirror'
+import CodeMirror, { type ReactCodeMirrorRef } from '@uiw/react-codemirror'
+import { redo, undo } from '@codemirror/commands'
 import { oneDark } from '@codemirror/theme-one-dark'
 import { LanguageDescription } from '@codemirror/language'
 import { languages } from '@codemirror/language-data'
 import type { Extension } from '@codemirror/state'
-import { ArrowRight, Check, Code2, Download, FilePlus2, FolderPlus, History, Play, Plus, Square, Trash2, Upload, X } from 'lucide-react'
+import { ArrowRight, Check, Code2, Download, FilePlus2, FolderPlus, History, Maximize2, Minus, Play, Plus, Redo2, Square, Trash2, Undo2, Upload, X } from 'lucide-react'
 import { appStorage } from '../lib/appStorage'
+import { exportFile } from '../lib/share-file'
+import { exportProjectZip, explainExportFailure, type StudioExportFile } from '../lib/studio-export'
 
 type StudioFile = { id: string; name: string; language: string; content: string; folder?: string }
 type StudioProject = { id: string; name: string; language: string; files: StudioFile[]; folders?: string[]; activeFileId: string; updatedAt: number; lessonId?: string }
@@ -150,6 +153,10 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
   const [newFolderName, setNewFolderName] = useState('')
   const frameRef = useRef<HTMLIFrameElement>(null)
   const pythonWorkerRef = useRef<Worker | null>(null)
+  const editorRef = useRef<ReactCodeMirrorRef | null>(null)
+  const jsWorkerRef = useRef<Worker | null>(null)
+  const [editorFontSize, setEditorFontSize] = useState(14)
+  const [fullScreen, setFullScreen] = useState(false)
   const importRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -260,7 +267,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
     return () => window.removeEventListener('message', listener)
   }, [])
 
-  useEffect(() => () => { pythonWorkerRef.current?.terminate() }, [])
+  useEffect(() => () => { pythonWorkerRef.current?.terminate(); jsWorkerRef.current?.terminate() }, [])
 
   const updateProject = (updater: (project: StudioProject) => StudioProject) => {
     setProjects(current => current.map(project => project.id === activeProjectId ? updater({ ...project, updatedAt: Date.now() }) : project))
@@ -370,8 +377,13 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
     setOutput('تم إيقاف تنفيذ Python.')
   }
 
+  // JavaScript runs in a Worker on the app's own page, not inside the preview frame. A sandboxed
+  // frame has an opaque origin, and Chrome refuses to start a blob Worker from one, so the old
+  // version produced no output at all and an endless loop simply kept the console saying «جاري
+  // التنفيذ». The preview frame stays sandbox="allow-scripts" for the project's HTML; code runs in
+  // a worker that has no DOM, and it is terminated when the time limit or the stop button says so.
   const runJavaScriptSandbox = (sourceCode: string, label: string) => {
-    const policyMeta = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none';">`
+    jsWorkerRef.current?.terminate()
     const workerSource = [
       'const format = value => { try { return typeof value === "string" ? value : JSON.stringify(value) ?? String(value) } catch { return String(value) } };',
       'const emit = (level, values) => self.postMessage({ type: "log", value: level + values.map(format).join(" ") });',
@@ -382,26 +394,94 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
       'self.postMessage({ type: "done" });',
       '} catch (error) { self.postMessage({ type: "error", value: error && error.name ? error.name + ": " + error.message : String(error) }); } })();',
     ].join(String.fromCharCode(10))
-    const safeWorkerSource = JSON.stringify(workerSource).replace(/</g, String.fromCharCode(92) + 'u003c')
-    const runnerScript =
-      'const out=document.getElementById("output");' +
-      'const send=(value)=>parent.postMessage({type:"codeverse-console",value:String(value)},"*");' +
-      'const blob=new Blob([' + safeWorkerSource + '],{type:"text/javascript"});' +
-      'const workerUrl=URL.createObjectURL(blob);' +
-      'const worker=new Worker(workerUrl);' +
-      'let stopped=false;let settleTimer=0;' +
-      'const finish=()=>{if(stopped)return;stopped=true;clearTimeout(hardTimeout);clearTimeout(settleTimer);worker.terminate();URL.revokeObjectURL(workerUrl);};' +
-      'const hardTimeout=setTimeout(()=>{finish();out.textContent="Execution stopped after the 2.5 second safety limit.";send("Execution stopped after the 2.5 second safety limit.");},2500);' +
-      'worker.onmessage=(event)=>{const data=event.data||{};if(data.type==="log"){send(data.value);}else if(data.type==="done"){out.textContent="Execution finished. Short asynchronous tasks may still complete.";settleTimer=setTimeout(finish,700);}else if(data.type==="error"){out.textContent=String(data.value||"Execution error.");send(data.value||"Execution error.");finish();}};' +
-      'worker.onerror=(event)=>{out.textContent="Worker error: "+event.message;send("Worker error: "+event.message);finish();};'
-    const documentHtml = '<!doctype html><html><head><meta charset="UTF-8">' + policyMeta + '</head><body style="margin:0;padding:16px;background:#081320;color:#dcece8;font:14px monospace"><pre id="output">Running in a timed worker...</pre><script>' +
-      runnerScript + '<' + '/script></body></html>'
-    setOutput(label === 'TypeScript' ? 'يتم تشغيل TypeScript بعد تحويله محليًا. فحص الأنواع الكامل غير مشمول في هذا التشغيل.' : 'جاري تنفيذ JavaScript داخل Worker بمهلة أمان...')
-    previewStartedAt.current = performance.now()
-    setPreviewTime(null)
-    setPreviewDocument(documentHtml)
+    let worker: Worker
+    try {
+      const url = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }))
+      worker = new Worker(url)
+      URL.revokeObjectURL(url)
+    } catch (error) {
+      setOutput('تعذر تشغيل الكود داخل عامل معزول: ' + (error instanceof Error ? error.message : 'خطأ غير معروف'))
+      return
+    }
+    jsWorkerRef.current = worker
     setActiveTab('console')
+    setOutput(label === 'TypeScript'
+      ? 'يتم تشغيل TypeScript بعد تحويله محليًا. فحص الأنواع الكامل غير مشمول في هذا التشغيل.'
+      : 'جاري التنفيذ داخل عامل معزول...')
+    let finished = false
+    let printed = 0
+    const OUTPUT_LIMIT = 60000
+    const finish = (message: string, terminate = true) => {
+      if (finished) return
+      finished = true
+      window.clearTimeout(timer)
+      if (terminate) {
+        worker.terminate()
+        if (jsWorkerRef.current === worker) jsWorkerRef.current = null
+      }
+      if (message) setOutput(current => current + (current ? '\n' : '') + message)
+    }
+    // Four seconds: the plan asks for an endless loop to stop within about five without freezing.
+    const timer = window.setTimeout(() => finish('تم إيقاف التنفيذ تلقائيًا بعد 4 ثوانٍ لحماية التطبيق من الحلقات اللانهائية.'), 4000)
+    worker.onmessage = event => {
+      const data = (event.data ?? {}) as { type?: string; value?: string }
+      if (data.type === 'log' || data.type === 'error') {
+        const text = String(data.value ?? '').slice(0, 4000)
+        printed += text.length
+        if (printed > OUTPUT_LIMIT) {
+          finish('تم إيقاف التنفيذ: المخرجات تجاوزت الحد المسموح.', true)
+          return
+        }
+        setOutput(current => (current ? current + '\n' : '') + text)
+        return
+      }
+      if (data.type === 'done') finish('انتهى التنفيذ.')
+    }
+    worker.onerror = event => finish('خطأ في العامل: ' + (event.message || 'خطأ غير معروف'))
   }
+
+  // The on-screen keyboard shrinks the visible area without changing the layout viewport, so the
+  // editor follows visualViewport instead of assuming the full height is usable.
+  useEffect(() => {
+    const viewport = window.visualViewport
+    if (!viewport) return
+    const apply = () => document.documentElement.style.setProperty('--studio-viewport', Math.round(viewport.height) + 'px')
+    apply()
+    viewport.addEventListener('resize', apply)
+    viewport.addEventListener('scroll', apply)
+    return () => {
+      viewport.removeEventListener('resize', apply)
+      viewport.removeEventListener('scroll', apply)
+      document.documentElement.style.removeProperty('--studio-viewport')
+    }
+  }, [])
+
+  // Typing on a phone keyboard: the characters this curriculum needs most, one tap each, and the
+  // editor itself stays left-to-right even inside an Arabic interface.
+  const insertAtCursor = (text: string) => {
+    const view = editorRef.current?.view
+    if (!view) return
+    view.dispatch(view.state.replaceSelection(text))
+    view.focus()
+  }
+  const historyStep = (direction: 'undo' | 'redo') => {
+    const view = editorRef.current?.view
+    if (!view) return
+    if (direction === 'undo') undo(view)
+    else redo(view)
+    view.focus()
+  }
+  const symbols: { label: string; insert: string }[] = [
+    { label: '\u21e5', insert: '  ' },
+    { label: '{', insert: '{' }, { label: '}', insert: '}' },
+    { label: '(', insert: '(' }, { label: ')', insert: ')' },
+    { label: '[', insert: '[' }, { label: ']', insert: ']' },
+    { label: '"', insert: '"' }, { label: "'", insert: "'" },
+    { label: ';', insert: ';' }, { label: ':', insert: ':' },
+    { label: '=', insert: '=' }, { label: '===', insert: '===' },
+    { label: '<', insert: '<' }, { label: '>', insert: '>' },
+    { label: '/', insert: '/' }, { label: '\u21b5', insert: '\n' },
+  ]
 
   const runCode = () => {
     if (!activeProject || !activeFile) return
@@ -440,7 +520,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
         }
         if (data.type === 'running') {
           window.clearTimeout(startupTimer)
-          executionTimer = window.setTimeout(() => finish('تم إيقاف التنفيذ تلقائيًا بعد 8 ثوانٍ لحماية التطبيق من المهام الطويلة.', true), 8000)
+          executionTimer = window.setTimeout(() => finish('تم إيقاف التنفيذ تلقائيًا بعد 4.5 ثانية لحماية التطبيق من الحلقات اللانهائية.', true), 4500)
           setOutput('جاري تنفيذ الكود داخل Web Worker...')
           return
         }
@@ -522,20 +602,29 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
     setNotice('محرر ' + activeFile.language + ' جاهز، لكن بيئة تشغيل هذه اللغة لم تُربط بعد. لن أعرض نتيجة وهمية.')
   }
 
-  const exportProject = () => {
+  // JSON moves a project between installs; ZIP is the project's real files, for an editor on a
+  // computer. Both go through the app's filesystem and share sheet, never a download link.
+  const projectFileName = (extension: string) => {
+    const safeName = (activeProject?.name ?? 'codeverse-project').replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '')
+    return (safeName || 'codeverse-project') + extension
+  }
+  const exportProject = async (format: 'json' | 'zip') => {
     if (!activeProject) return
-    const blob = new Blob([JSON.stringify({ format: 'CODEVERSE_STUDIO_PROJECT', version: 2, project: activeProject, revisions: revisions.filter(item => activeProject.files.some(file => file.id === item.fileId)) }, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const anchor = document.createElement('a')
-    anchor.href = url
-    // Keep Arabic letters: stripping them left a file named '----------.json'.
-    const safeName = activeProject.name.replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '')
-    anchor.download = (safeName || 'codeverse-project') + '.json'
-    document.body.appendChild(anchor)
-    anchor.click()
-    anchor.remove()
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-    setNotice('تم تصدير المشروع وملفاته.')
+    setNotice(format === 'zip' ? 'يتم تجهيز ملفات المشروع...' : 'يتم تجهيز ملف المشروع...')
+    if (format === 'zip') {
+      const files: StudioExportFile[] = activeProject.files.map(file => ({
+        path: (file.folder ? file.folder + '/' : '') + file.name,
+        content: file.content,
+      }))
+      const result = await exportProjectZip(activeProject.name, files)
+      setNotice(result.message)
+      return
+    }
+    const payload = JSON.stringify({ format: 'CODEVERSE_STUDIO_PROJECT', version: 2, project: activeProject, revisions: revisions.filter(item => activeProject.files.some(file => file.id === item.fileId)) }, null, 2)
+    const outcome = await exportFile(payload, projectFileName('.json'))
+    setNotice(outcome === 'shared' || outcome === 'saved'
+      ? 'تم تجهيز ملف المشروع.'
+      : outcome === 'cancelled' ? 'تم إلغاء المشاركة، ولم يُحفظ الملف.' : explainExportFailure())
   }
   const importProject = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
@@ -623,7 +712,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
         </aside>
         <div className="studio-workbench">
           {!activeProject ? <div className="studio-welcome"><div className="studio-welcome-icon"><Code2 size={32} /></div><button type="button" className="primary-button" onClick={() => setShowNewProject(true)}><FolderPlus size={16} /> إنشاء مشروع</button></div> : <>
-            <div className="studio-toolbar"><div className="studio-project-title"><span className="studio-live-dot" /><div><strong>{activeProject.name}</strong><small>{activeProject.language} · {activeProject.files.length} ملفات</small></div></div><div className="studio-toolbar-actions"><button type="button" className="studio-tool-button" onClick={exportProject}><Download size={14} /> تصدير</button><button type="button" className="studio-tool-button" onClick={() => setShowHistory(true)}><History size={14} /> سجل النسخ</button>{pythonBusy && <button type="button" className="studio-stop-button" onClick={stopPython}><Square size={13} fill="currentColor" /> إيقاف التنفيذ</button>}<button type="button" className="studio-run-button" onClick={runCode}><Play size={14} fill="currentColor" /> تشغيل / معاينة</button></div></div>
+            <div className="studio-toolbar"><div className="studio-project-title"><span className="studio-live-dot" /><div><strong>{activeProject.name}</strong><small>{activeProject.language} · {activeProject.files.length} ملفات</small></div></div><div className="studio-toolbar-actions"><button type="button" className="studio-tool-button" onClick={() => void exportProject('zip')}><Download size={14} /> تصدير ZIP</button><button type="button" className="studio-tool-button" onClick={() => void exportProject('json')}><Download size={14} /> نسخة JSON</button><button type="button" className="studio-tool-button" onClick={() => setShowHistory(true)}><History size={14} /> سجل النسخ</button>{pythonBusy && <button type="button" className="studio-stop-button" onClick={stopPython}><Square size={13} fill="currentColor" /> إيقاف التنفيذ</button>}<button type="button" className="studio-run-button" onClick={runCode}><Play size={14} fill="currentColor" /> تشغيل / معاينة</button></div></div>
             <div className="studio-folderbar"><button type="button" className={activeFolder === '*' ? 'active' : ''} onClick={() => selectFolder('*')}>كل الملفات</button><button type="button" className={activeFolder === '' ? 'active' : ''} onClick={() => selectFolder('')}>الجذر</button>{(activeProject.folders ?? []).map(folder => <button type="button" key={folder} className={activeFolder === folder ? 'active' : ''} onClick={() => selectFolder(folder)}>{folder}</button>)}<button type="button" className="studio-folder-create" onClick={() => setShowFolderForm(true)}><FolderPlus size={13}/> مجلد جديد</button><input type="search" value={fileSearch} onChange={event => setFileSearch(event.target.value)} placeholder="بحث داخل أسماء ومحتوى الملفات..." aria-label="بحث عن ملف داخل المشروع" /></div><div className="studio-filebar"><div className="studio-tabs">{visibleFiles.map(file => <button type="button" key={file.id} className={'studio-file-tab ' + (file.id === activeFile?.id ? 'active' : '')} onClick={() => selectFile(file.id)}><span className="studio-file-dot" /><span className="studio-file-name" dir="ltr">{file.name}</span>{activeProject.files.length > 1 && <span className="studio-file-remove" role="button" aria-label={'حذف ' + file.name} onClick={event => { event.stopPropagation(); setPendingDelete({ kind: 'file', id: file.id }) }}><X size={11} /></span>}</button>)}{visibleFiles.length === 0 && <small className="studio-no-files">لا توجد ملفات في هذا العرض.</small>}</div><button type="button" className="studio-add-file" onClick={() => setShowFileForm(true)}><FilePlus2 size={14} /> ملف</button></div>
             {pendingDelete?.kind === 'file' && activeProject && (() => {
               const target = activeProject.files.find(file => file.id === pendingDelete.id)
@@ -645,8 +734,21 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
                 </div>
               </section>)}
             </div>}
-            {activeFile && visibleFiles.some(file => file.id === activeFile.id) && webLanguageFiles.length < 2 && <div className="studio-editor-wrap" dir="ltr"><CodeMirror value={activeFile.content} height="clamp(220px, 42vh, 430px)" theme={oneDark} extensions={editorExtensions} onChange={updateActiveFile} basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true, highlightActiveLineGutter: true, autocompletion: true, bracketMatching: true, closeBrackets: true }} /> </div>}
+            {activeFile && visibleFiles.some(file => file.id === activeFile.id) && webLanguageFiles.length < 2 && <div className={'studio-editor-wrap' + (fullScreen ? ' studio-editor-full' : '')} dir="ltr" style={{ fontSize: editorFontSize + 'px' }}><CodeMirror ref={editorRef} value={activeFile.content} height={fullScreen ? 'calc(var(--studio-viewport, 100vh) - 190px)' : 'clamp(220px, 42vh, 430px)'} theme={oneDark} extensions={editorExtensions} onChange={updateActiveFile} basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true, highlightActiveLineGutter: true, autocompletion: true, bracketMatching: true, closeBrackets: true }} /> </div>}
             {!(activeFile && visibleFiles.some(file => file.id === activeFile.id)) && <div className="studio-no-files-state">لا توجد ملفات تطابق المجلد أو البحث الحالي. أضف ملفًا أو غيّر التصفية.</div>}
+
+            {activeFile && visibleFiles.some(file => file.id === activeFile.id) && <div className="studio-mobile-bar">
+              <div className="studio-mobile-group" role="group" aria-label="تراجع وإعادة">
+                <button type="button" onClick={() => historyStep('undo')} aria-label="تراجع"><Undo2 size={16} /></button>
+                <button type="button" onClick={() => historyStep('redo')} aria-label="إعادة"><Redo2 size={16} /></button>
+                <button type="button" onClick={() => setEditorFontSize(size => Math.max(11, size - 1))} aria-label="تصغير الخط"><Minus size={16} /></button>
+                <button type="button" onClick={() => setEditorFontSize(size => Math.min(22, size + 1))} aria-label="تكبير الخط"><Plus size={16} /></button>
+                <button type="button" className={fullScreen ? 'is-on' : ''} onClick={() => setFullScreen(value => !value)} aria-label={fullScreen ? 'إنهاء ملء الشاشة' : 'ملء الشاشة'}><Maximize2 size={16} /></button>
+              </div>
+              <div className="studio-symbols" dir="ltr" role="group" aria-label="رموز سريعة">
+                {symbols.map(symbol => <button type="button" key={symbol.label} onClick={() => insertAtCursor(symbol.insert)}>{symbol.label}</button>)}
+              </div>
+            </div>}
             <div className="studio-diagnostics" role="status"><div className="studio-diagnostics-head"><strong>فحص الكود المبدئي</strong><span className={diagnostics.some(item => item.severity === 'error') ? 'has-errors' : diagnostics.some(item => item.severity === 'warning') ? 'has-warnings' : diagnostics.some(item => item.severity === 'info') ? 'has-info' : 'is-clean'}>{diagnostics.some(item => item.severity === 'error') ? 'يوجد خطأ' : diagnostics.some(item => item.severity === 'warning') ? 'يحتاج مراجعة' : diagnostics.some(item => item.severity === 'info') ? 'فحص محدود' : 'لا توجد أخطاء ظاهرة'}</span></div>{diagnostics.map((item, index) => <p className={'studio-diagnostic-item ' + item.severity} key={index}>{item.message}{item.detail ? <bdi className="studio-diagnostic-detail">{item.detail}</bdi> : null}</p>)}<small>الفحص المبدئي لا يغني عن تشغيل البرنامج أو المترجم الحقيقي.</small></div>
             <div className="studio-output"><div className="studio-output-head"><div><Code2 size={16} /><strong>منطقة التشغيل</strong><span className="studio-output-state">Sandbox</span>{previewTime !== null && <span className="studio-render-time">العارض: {previewTime} ms</span>}</div><div className="studio-output-tabs"><button type="button" className={activeTab === 'console' ? 'active' : ''} onClick={() => setActiveTab('console')}>Console</button><button type="button" className={activeTab === 'preview' ? 'active' : ''} onClick={() => setActiveTab('preview')}>Preview</button><button type="button" onClick={() => { setOutput('تم مسح المخرجات.'); setPreviewDocument('') }}><Trash2 size={12} /></button></div></div>
               {activeTab === 'console' && <pre className="studio-console" dir="ltr">{output}</pre>}<iframe ref={frameRef} className="studio-preview" style={{ display: activeTab === 'preview' ? undefined : 'none' }} title="معاينة المشروع داخل بيئة معزولة" sandbox="allow-scripts" referrerPolicy="no-referrer" onLoad={() => { if (previewStartedAt.current !== null) { setPreviewTime(Math.max(0, Math.round(performance.now() - previewStartedAt.current))); previewStartedAt.current = null } }} srcDoc={previewDocument || '<!doctype html><html><body style="background:#0b1725;color:#dcece8;font:14px system-ui;padding:20px">اضغط تشغيل / معاينة لعرض مشروعك.</body></html>'} />
