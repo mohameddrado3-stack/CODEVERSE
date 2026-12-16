@@ -51,6 +51,17 @@ jobs:
       - name: Build web application
         run: npm run build
 
+      # The emulator matrix ran for two phases while every inline script in the preview frame was
+      # blocked by the app's CSP, because nothing asserted that a script in the preview ran. This does:
+      # it serves the built app, opens the editor on a lesson project, and fails if the learner's
+      # script did not run or the page check does not report on what the browser rendered.
+      - name: Preview frame runs the learner's script
+        run: |
+          npm install --no-save --no-audit --no-fund puppeteer-core
+          npx vite preview --port 4173 --strictPort &
+          sleep 5
+          node scripts/verify-preview-frame.mjs
+
   verify-ai-worker:
     name: Typecheck and dry-run AI Worker
     runs-on: ubuntu-latest

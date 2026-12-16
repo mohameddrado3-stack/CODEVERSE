@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!--
+  The preview host. It runs the learner's page in a frame that the app loads with
+  sandbox="allow-scripts" and no allow-same-origin, so this document has an opaque origin and its
+  own policy: inline script and inline style, and nothing else. No remote image, font, script or
+  network call can reach it, so a lesson example cannot change what the learner sees or send
+  anything out. Offline app, offline preview.
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'; child-src 'none'; worker-src 'none'">
+<style>
+  html, body { margin: 0; height: 100%; background: #0b1725; color: #dcece8; font: 14px system-ui, sans-serif; }
+  #codeverse-preview-empty { padding: 20px; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div id="codeverse-preview-empty">اضغط تشغيل / معاينة لعرض مشروعك.</div>
+<script>
+  // The app sends one message with the composed document. This host writes it into itself, which
+  // keeps this document's policy (document.open reuses the policy container), so the learner's
+  // inline script runs here and nowhere else. Errors from the learner's code are recorded first so
+  // the assertion can report the learner's own error instead of "element not found".
+  (function () {
+    var captured = false
+    function capture(errors) {
+      window.__codeverseErrors = errors
+      captured = true
+    }
+    window.addEventListener('message', function (event) {
+      var data = event.data || {}
+      if (data.type !== 'codeverse-preview' || captured) return
+      var html = typeof data.html === 'string' ? data.html : ''
+      if (!html) return
+      var assertion = typeof data.assertion === 'string' ? data.assertion : ''
+      capture([])
+      var recorder = '<script>window.__codeverseErrors=[];' +
+        'window.addEventListener("error",function(e){try{window.__codeverseErrors.push(String(e.message))}catch(_){}});' +
+        'window.addEventListener("unhandledrejection",function(e){try{window.__codeverseErrors.push("Unhandled rejection: "+String(e.reason))}catch(_){}});' +
+        '<\/script>'
+      var withRecorder = /<head[^>]*>/i.test(html)
+        ? html.replace(/<head[^>]*>/i, function (match) { return match + recorder })
+        : recorder + html
+      var full = assertion ? (/<\/body>/i.test(withRecorder) ? withRecorder.replace(/<\/body>/i, assertion + '</body>') : withRecorder + assertion) : withRecorder
+      document.open()
+      document.write(full)
+      document.close()
+    })
+  })()
+</script>
+</body>
+</html>

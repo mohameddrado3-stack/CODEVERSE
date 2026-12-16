@@ -10,9 +10,14 @@ import { ArrowRight, Check, Code2, Download, FilePlus2, FolderPlus, History, Max
 import { appStorage } from '../lib/appStorage'
 import { exportFile } from '../lib/share-file'
 import { exportProjectZip, explainExportFailure, type StudioExportFile } from '../lib/studio-export'
+import { evaluateLessonTask, lessonRunnable, type StudioCheck } from '../lib/studio-task'
+import { checkCssRuleTask } from '../lib/studio-css-task'
+import { buildAssertionScript, deriveDomExpectation } from '../lib/studio-dom-check'
+import { runJavaScript } from '../lib/js-runner'
+import { lessonKey, noteStudioTaskPassed } from '../data/completion-store'
 
 type StudioFile = { id: string; name: string; language: string; content: string; folder?: string }
-type StudioProject = { id: string; name: string; language: string; files: StudioFile[]; folders?: string[]; activeFileId: string; updatedAt: number; lessonId?: string }
+type StudioProject = { id: string; name: string; language: string; files: StudioFile[]; folders?: string[]; activeFileId: string; updatedAt: number; lessonId?: string; lessonCode?: string }
 type StudioRevision = { id: string; fileId: string; content: string; createdAt: number }
 const STORAGE_KEY = 'codeverse-studio-projects-v1'
 const LAST_PROJECT_KEY = 'codeverse-studio-active-project-v1'
@@ -137,6 +142,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
   const [editorExtension, setEditorExtension] = useState<Extension | null>(null)
   const [output, setOutput] = useState('المخرجات ستظهر هنا بعد تشغيل JavaScript أو معاينة HTML.')
   const [previewDocument, setPreviewDocument] = useState('')
+  const [previewAssertion, setPreviewAssertion] = useState('')
   const [activeTab, setActiveTab] = useState<'console' | 'preview'>('console')
   const [notice, setNotice] = useState('')
   // Deleting a project or a file throws away real work, so it asks first and the
@@ -157,6 +163,15 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
   const jsWorkerRef = useRef<Worker | null>(null)
   const [editorFontSize, setEditorFontSize] = useState(14)
   const [fullScreen, setFullScreen] = useState(false)
+  const [taskChecks, setTaskChecks] = useState<StudioCheck[] | null>(null)
+  const [taskExpected, setTaskExpected] = useState<string | null>(null)
+  const [taskActual, setTaskActual] = useState<string | null>(null)
+  const [taskRunning, setTaskRunning] = useState(false)
+  const [pageCheckRunning, setPageCheckRunning] = useState(false)
+  // One check, one answer: the page check awaits the frame's reply instead of relying on a state
+  // update from a message listener, and gives up with a sentence when nothing comes back.
+  const assertWaiter = useRef<((result: { ok?: boolean; kind?: string; detail?: string }) => void) | null>(null)
+  const assertRequestId = useRef(0)
   const importRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -165,6 +180,16 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
   }, [activeProjectId])
 
   const activeProject = projects.find(project => project.id === activeProjectId) ?? null
+  // Which kind of task this lesson can actually have: a page to render, a stylesheet rule, a script
+  // that prints, or none at all.
+  const lessonKind: 'page' | 'css' | 'script' | 'none' = (() => {
+    const code = activeProject?.lessonCode ?? ''
+    if (!code) return 'none'
+    if (code.includes('<')) return 'page'
+    if (/^\s*[.#a-z*:\[][^\n{]*\{[^}]*\}/im.test(code) && !/\b(function|const|let|console\.|=>)\b/.test(code)) return 'css'
+    if (lessonRunnable(code)) return 'script'
+    return 'none'
+  })()
   const visibleFiles = useMemo(() => activeProject?.files.filter(file => (activeFolder === '*' || (file.folder ?? '') === activeFolder) && (!fileSearch.trim() || (file.name + ' ' + file.content).toLowerCase().includes(fileSearch.trim().toLowerCase()))) ?? [], [activeProject?.files, activeFolder, fileSearch])
   const activeFile = visibleFiles.find(file => file.id === activeProject?.activeFileId) ?? visibleFiles[0] ?? null
   const diagnostics = useMemo(() => inspectSource(activeFile), [activeFile?.id, activeFile?.content, activeFile?.language])
@@ -215,11 +240,9 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
       const existing = lessonId ? projects.find(project => project.lessonId === lessonId) : undefined
       if (existing) {
         const file: StudioFile = { id: makeId(), name: data.fileName.slice(0, 100), language: data.language, content: data.code }
-        if (existing.files.length === 0) {
-          setProjects(current => current.map(project => project.id === existing.id
-            ? { ...project, files: [file], activeFileId: file.id, updatedAt: Date.now() }
-            : project))
-        }
+        setProjects(current => current.map(project => project.id === existing.id
+          ? { ...project, files: project.files.length === 0 ? [file] : project.files, activeFileId: project.files.length === 0 ? file.id : project.activeFileId, lessonCode: project.lessonCode ?? data.code, updatedAt: Date.now() }
+          : project))
         setActiveProjectId(existing.id)
         setActiveFolder('*')
         setFileSearch('')
@@ -242,7 +265,7 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
         folders: [],
         activeFileId: file.id,
         updatedAt: Date.now(),
-        ...(lessonId ? { lessonId } : {}),
+        ...(lessonId ? { lessonId, lessonCode: data.code } : {}),
       }
       setProjects(current => [project, ...current].slice(0, 100))
       setActiveProjectId(project.id)
@@ -257,9 +280,42 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
     }
   }, [])
 
+  // The preview frame is a same-origin host page with its own sealed policy (public/preview-host.html).
+  // The composed document is handed to it by postMessage; the frame keeps sandbox="allow-scripts"
+  // with no allow-same-origin, so the learner's page runs with an opaque origin.
+  const postPreview = (documentHtml: string, assertion = '') => {
+    const frame = frameRef.current?.contentWindow
+    if (!frame) return
+    frame.postMessage({ type: 'codeverse-preview', html: documentHtml, assertion }, '*')
+  }
+  // The host writes the document once and is then replaced by it, so every preview is a fresh frame:
+  // a change bumps the key, the frame reloads, and onLoad hands over the final document and its
+  // assertion in one message. Posting on every state change delivered the document first and the
+  // assertion second, and the host had already been replaced by the time the second arrived.
+  const [previewKey, setPreviewKey] = useState(0)
+  const previewRef = useRef({ html: '', assertion: '' })
+  useEffect(() => {
+    previewRef.current = { html: previewDocument, assertion: previewAssertion }
+    setPreviewKey(key => key + 1)
+  }, [previewDocument, previewAssertion])
+
   useEffect(() => {
     const listener = (event: MessageEvent) => {
       if (event.source !== frameRef.current?.contentWindow) return
+      if (event.data && event.data.type === 'codeverse-assert') {
+        // An answer to an older request is not this check's answer.
+        if (Number(event.data.requestId ?? 0) !== assertRequestId.current) return
+        const incoming = (event.data.result ?? {}) as { ok?: boolean; kind?: string; detail?: string }
+        const waiter = assertWaiter.current
+        assertWaiter.current = null
+        waiter?.(incoming)
+        const result = incoming
+        const check: StudioCheck = { id: 'render', label: String(result.detail ?? 'فحص الصفحة'), ok: Boolean(result.ok) }
+        setTaskChecks([check])
+        setPageCheckRunning(false)
+        setNotice(check.ok ? 'الفحص نجح: الصفحة فيها اللي الدرس بيطلبه.' : 'الفحص مطلوبش: ' + check.label)
+        return
+      }
       if (!event.data || event.data.type !== 'codeverse-console') return
       setOutput(current => (current.startsWith('جاري التنفيذ داخل إطار معزول') ? '' : current) + '\n' + String(event.data.value).slice(0, 4000))
     }
@@ -749,9 +805,82 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
                 {symbols.map(symbol => <button type="button" key={symbol.label} onClick={() => insertAtCursor(symbol.insert)}>{symbol.label}</button>)}
               </div>
             </div>}
+            {activeProject?.lessonId && activeProject.lessonCode && <section className="studio-task" aria-label="مهمة الدرس">
+              <div className="studio-task-head"><strong>مهمة الدرس</strong><small>{lessonKind === 'page'
+                ? 'افحص الصفحة: العنصر اللي الدرس بيطلبه لازم يكون موجود، والقاعدة اللي بيعلمها لازم تكون متطبقة.'
+                : lessonKind === 'css'
+                  ? 'افحص الستايل: القاعدة اللي الدرس بيعلمها لازم تكون لسه في ملفك بالقيمة اللي بيقولها.'
+                  : 'نفّذ تمرين الدرس: الكود لازم يشتغل من غير خطأ ويطلع نفس مخرجات مثال الدرس.'}</small></div>
+              {taskChecks ? <ul className="studio-task-checks">{taskChecks.map(check => <li key={check.id} className={check.ok ? 'ok' : 'no'}>{check.ok ? <Check size={14} /> : <X size={14} />}{check.label}</li>)}</ul> : null}
+              {taskExpected !== null && taskActual !== null && taskExpected !== taskActual && <div className="studio-task-diff"><div><small>مخرجات مثال الدرس</small><pre dir="ltr">{taskExpected || '∅'}</pre></div><div><small>مخرجات كودك</small><pre dir="ltr">{taskActual || '∅'}</pre></div></div>}
+              {lessonKind === 'page' && <button type="button" className="studio-run-button" disabled={pageCheckRunning} onClick={async () => {
+    if (!activeProject || pageCheckRunning) return
+    const expectation = deriveDomExpectation(activeProject.lessonCode ?? '', '')
+    if (!expectation) { setNotice('مثال الدرس مافيهوش عنصر يتفحص.'); return }
+    const documentHtml = composeWebDocument(activeProject)
+    if (!documentHtml) { setNotice('محتاج ملف HTML في المشروع علشان الصفحة تتفحص.'); return }
+    setTaskChecks(null)
+    setPageCheckRunning(true)
+    setActiveTab('preview')
+    assertRequestId.current += 1
+    const answer = new Promise<{ ok?: boolean; kind?: string; detail?: string } | null>(resolve => {
+      assertWaiter.current = resolve
+      window.setTimeout(() => { if (assertWaiter.current === resolve) { assertWaiter.current = null; resolve(null) } }, 8000)
+    })
+    setPreviewDocument(documentHtml)
+    setPreviewAssertion('<script>' + buildAssertionScript(expectation, assertRequestId.current) + '</' + 'script>')
+    setNotice('بيفحص الصفحة داخل المعاينة المعزولة...')
+    const result = await answer
+    setPageCheckRunning(false)
+    if (!result) {
+      setTaskChecks([{ id: 'render', label: 'الفحص ماردّش في الوقت المسموح. جرّب تاني، ولو اتكرر بلّغ.', ok: false }])
+      setNotice('الفحص ماردّش في الوقت المسموح.')
+      return
+    }
+    const check: StudioCheck = { id: 'render', label: String(result.detail ?? 'فحص الصفحة'), ok: Boolean(result.ok) }
+    setTaskChecks([check])
+    if (check.ok) {
+      if (activeProject.lessonId) noteStudioTaskPassed(lessonKey.academy(activeProject.lessonId))
+      setNotice('الفحص نجح: الصفحة فيها اللي الدرس بيطلبه.')
+    } else {
+      setNotice('الفحص مطلوبش: ' + check.label)
+    }
+  }}><Check size={14} /> {pageCheckRunning ? 'بيفحص...' : 'افحص الصفحة'}</button>}
+  {lessonKind === 'css' && <button type="button" className="studio-run-button" disabled={pageCheckRunning} onClick={() => {
+                const checks = checkCssRuleTask(activeProject.lessonCode ?? '', activeProject.files)
+                setTaskChecks(checks)
+                const passed = checks.every(check => check.ok)
+                if (passed) {
+                  noteStudioTaskPassed(lessonKey.academy(activeProject.lessonId as string))
+                  setNotice('مهمة الدرس نجحت، والدرس اتسجل كمكتمل.')
+                } else {
+                  setNotice('لسه فيه نقط محتاجة تتظبط. شوف القائمة فوق.')
+                }
+              }}><Check size={14} /> افحص الستايل</button>}
+              {lessonKind === 'none' && <p className="studio-task-none">الدرس ده مش بيتقيّم في المحرر: مثال الدرس مش بيشتغل جوه التطبيق، فمفيش فحص تلقائي. الكتابة في المحرر لسه مفيدة، بس الدرس مش متسجل عليها.</p>}
+  {lessonKind === 'script' && <button type="button" className="studio-run-button" disabled={taskRunning} onClick={async () => {
+                if (!activeProject?.lessonId || taskRunning) return
+                setTaskRunning(true)
+                setNotice('بيتحقق: الكود بيشتغل والمخرجات بتتقارن بمثال الدرس...')
+                try {
+                  const outcome = await evaluateLessonTask(activeProject.lessonCode ?? '', activeProject.files, code => runJavaScript(code, { timeoutMs: 4000 }))
+                  setTaskChecks(outcome.checks)
+                  setTaskExpected(outcome.expected)
+                  setTaskActual(outcome.actual)
+                  if (outcome.passed) {
+                    noteStudioTaskPassed(lessonKey.academy(activeProject.lessonId as string))
+                    setNotice('مهمة الدرس نجحت، والدرس اتسجل كمكتمل.')
+                  } else {
+                    setNotice('لسه فيه نقط محتاجة تتظبط. شوف القائمة فوق.')
+                  }
+                } finally {
+                  setTaskRunning(false)
+                }
+              }}><Check size={14} /> {taskRunning ? 'بيتحقق...' : 'تحقق من المهمة'}</button>}
+            </section>}
             <div className="studio-diagnostics" role="status"><div className="studio-diagnostics-head"><strong>فحص الكود المبدئي</strong><span className={diagnostics.some(item => item.severity === 'error') ? 'has-errors' : diagnostics.some(item => item.severity === 'warning') ? 'has-warnings' : diagnostics.some(item => item.severity === 'info') ? 'has-info' : 'is-clean'}>{diagnostics.some(item => item.severity === 'error') ? 'يوجد خطأ' : diagnostics.some(item => item.severity === 'warning') ? 'يحتاج مراجعة' : diagnostics.some(item => item.severity === 'info') ? 'فحص محدود' : 'لا توجد أخطاء ظاهرة'}</span></div>{diagnostics.map((item, index) => <p className={'studio-diagnostic-item ' + item.severity} key={index}>{item.message}{item.detail ? <bdi className="studio-diagnostic-detail">{item.detail}</bdi> : null}</p>)}<small>الفحص المبدئي لا يغني عن تشغيل البرنامج أو المترجم الحقيقي.</small></div>
             <div className="studio-output"><div className="studio-output-head"><div><Code2 size={16} /><strong>منطقة التشغيل</strong><span className="studio-output-state">Sandbox</span>{previewTime !== null && <span className="studio-render-time">العارض: {previewTime} ms</span>}</div><div className="studio-output-tabs"><button type="button" className={activeTab === 'console' ? 'active' : ''} onClick={() => setActiveTab('console')}>Console</button><button type="button" className={activeTab === 'preview' ? 'active' : ''} onClick={() => setActiveTab('preview')}>Preview</button><button type="button" onClick={() => { setOutput('تم مسح المخرجات.'); setPreviewDocument('') }}><Trash2 size={12} /></button></div></div>
-              {activeTab === 'console' && <pre className="studio-console" dir="ltr">{output}</pre>}<iframe ref={frameRef} className="studio-preview" style={{ display: activeTab === 'preview' ? undefined : 'none' }} title="معاينة المشروع داخل بيئة معزولة" sandbox="allow-scripts" referrerPolicy="no-referrer" onLoad={() => { if (previewStartedAt.current !== null) { setPreviewTime(Math.max(0, Math.round(performance.now() - previewStartedAt.current))); previewStartedAt.current = null } }} srcDoc={previewDocument || '<!doctype html><html><body style="background:#0b1725;color:#dcece8;font:14px system-ui;padding:20px">اضغط تشغيل / معاينة لعرض مشروعك.</body></html>'} />
+              {activeTab === 'console' && <pre className="studio-console" dir="ltr">{output}</pre>}<iframe ref={frameRef} className="studio-preview" style={{ display: activeTab === 'preview' ? undefined : 'none' }} title="معاينة المشروع داخل بيئة معزولة" sandbox="allow-scripts" referrerPolicy="no-referrer" key={'frame-' + previewKey} src={'/preview-host.html?v=' + previewKey} onLoad={() => { postPreview(previewRef.current.html, previewRef.current.assertion); if (previewStartedAt.current !== null) { setPreviewTime(Math.max(0, Math.round(performance.now() - previewStartedAt.current))); previewStartedAt.current = null } }} />
             </div>
           </>}
         </div>

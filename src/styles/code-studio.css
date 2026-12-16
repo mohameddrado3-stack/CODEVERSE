@@ -261,3 +261,17 @@
 .studio-symbols button { flex: 0 0 auto; }
 .studio-editor-wrap.studio-editor-full { position: fixed; inset: 0; z-index: 60; background: #0b1725; padding: 8px; overflow: auto; }
 @media (min-width: 900px) { .studio-mobile-bar { display: none; } }
+
+.studio-task { border: 1px solid var(--studio-border, #2c4256); border-radius: 12px; padding: 10px 12px; margin: 8px 0; }
+.studio-task-head { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.studio-task-head small { opacity: .75; line-height: 1.5; }
+.studio-task-checks { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
+.studio-task-checks li { display: flex; align-items: center; gap: 8px; line-height: 1.5; }
+.studio-task-checks li.ok { color: #57d3a4; }
+.studio-task-checks li.no { color: #f2a06a; }
+.studio-task .studio-run-button { min-height: 48px; }
+.studio-task-diff { display: grid; gap: 8px; margin: 0 0 8px; }
+.studio-task-diff pre { margin: 2px 0 0; padding: 8px; border-radius: 8px; background: #0b1725; overflow-x: auto; font-size: 12px; }
+.studio-task-diff small { opacity: .7; }
+
+.studio-task-none { margin: 0; line-height: 1.6; opacity: .8; }

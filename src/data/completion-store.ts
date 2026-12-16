@@ -64,10 +64,12 @@ export type CompletionReport = {
 export type CompletionSignals = {
   opened: Record<string, number>
   answers: Record<string, string[]>
+  // A lesson's editor task, when it passed: same weight as its cards and its questions.
+  studio: Record<string, number>
 }
 
 export const COMPLETION_RULE =
-  'الدرس بيتحسب لما تفتحه وتخلّص اللي جواه: كل بطاقات مصطلحاته معلّمة، أو كل أسئلته الاختيارية متحلّة. فتح الدرس لوحده مش إنجاز.'
+  'الدرس بيتحسب لما تفتحه وتخلّص اللي جواه: كل بطاقات مصطلحاته معلّمة، أو كل أسئلته الاختيارية متحلّة، أو مهمة المحرر بتاعته نجحت. فتح الدرس لوحده مش إنجاز.'
 
 const SIGNALS_KEY = 'codeverse-completion-signals-v1'
 const FLASHCARDS_KEY = 'codeverse-flashcards-v1'
@@ -77,7 +79,7 @@ export const COMPLETION_CHANGED_EVENT = 'codeverse:completion-changed'
 const readSignals = (): CompletionSignals => {
   try {
     const value: unknown = JSON.parse(appStorage.getItem(SIGNALS_KEY) ?? '{}')
-    if (!value || typeof value !== 'object' || Array.isArray(value)) return { opened: {}, answers: {} }
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return { opened: {}, answers: {}, studio: {} }
     const raw = value as Record<string, unknown>
     const opened: Record<string, number> = {}
     const answers: Record<string, string[]> = {}
@@ -93,9 +95,15 @@ const readSignals = (): CompletionSignals => {
         if (clean.length) answers[key] = clean.slice(-400)
       }
     }
-    return { opened, answers }
+    const studio: Record<string, number> = {}
+    if (raw.studio && typeof raw.studio === 'object' && !Array.isArray(raw.studio)) {
+      for (const [key, at] of Object.entries(raw.studio as Record<string, unknown>)) {
+        if (typeof at === 'number' && Number.isFinite(at) && at > 0) studio[key] = at
+      }
+    }
+    return { opened, answers, studio }
   } catch {
-    return { opened: {}, answers: {} }
+    return { opened: {}, answers: {}, studio: {} }
   }
 }
 
@@ -126,6 +134,15 @@ export function noteLessonOpened(key: string, at = Date.now()): void {
   const signals = readSignals()
   if (signals.opened[key]) return
   signals.opened[key] = at
+  writeSignals(signals)
+  announce()
+}
+
+// The lesson's editor task passed: its automatic checks all agree. Recorded once.
+export function noteStudioTaskPassed(key: string, at = Date.now()): void {
+  const signals = readSignals()
+  if (signals.studio[key]) return
+  signals.studio[key] = at
   writeSignals(signals)
   announce()
 }
@@ -242,7 +259,7 @@ export function buildCompletionReport(input: CompletionBuildInput): CompletionRe
       flashcardKnown: known,
       flashcardReview: review,
       flashcardTotal,
-      completed: opened && (flashcardsDone || quizDone),
+      completed: opened && (flashcardsDone || quizDone || Boolean(input.signals.studio[key])),
       reason: baccalaureateReason({ opened, flashcardsDone, quizDone, flashcardTotal, flashcardKnown: known, flashcardReview: review, quizTotal, quizAnswered }),
     })
   }
@@ -268,8 +285,8 @@ export function buildCompletionReport(input: CompletionBuildInput): CompletionRe
         flashcardKnown: 0,
         flashcardReview: 0,
         flashcardTotal: 0,
-        completed: finished,
-        reason: finished ? 'حلّيت سؤاله وسجّلته كمكتمل' : opened ? 'فتحته ولسه ما حلّيتش سؤاله' : 'لسه ما فتحتوش',
+        completed: finished || Boolean(input.signals.studio[key]),
+        reason: finished ? 'حلّيت سؤاله وسجّلته كمكتمل' : input.signals.studio[key] ? 'مهمة المحرر بتاعته نجحت' : opened ? 'فتحته ولسه ما حلّيتش سؤاله' : 'لسه ما فتحتوش',
       })
     }
   }
