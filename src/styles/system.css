@@ -765,7 +765,18 @@ textarea:focus {
     text-transform: none;
   }
 
-  .tab-item span { font-size: var(--fs-label); line-height: 1.2; letter-spacing: 0; text-transform: none; }
+  /* The bar is five fixed columns. At the largest system text size the section names
+     grow wider than their column and collide, so the label stops growing at 15px and
+     wraps rather than running into its neighbour. */
+  .tab-item span {
+    font-size: min(var(--fs-label), 15px);
+    line-height: 1.15;
+    letter-spacing: 0;
+    text-transform: none;
+    text-align: center;
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
   .tab-item.active { color: var(--accent); font-weight: var(--fw-bold); background: transparent; }
   .tab-item svg { transition: transform var(--dur-base) var(--ease-spring); }
   .tab-item.active svg { transform: translateY(-1px) scale(1.08); }
