@@ -72,3 +72,21 @@
 .exam-record-retry-button { padding: 8px 12px; border: 1px solid var(--accent-line); border-radius: var(--r-control); background: var(--accent-soft); color: var(--text); font-size: var(--fs-xs); }
 .exam-record-retry-button:disabled { opacity: .7; }
 .exam-record-retry-note { color: var(--text-muted); font-size: var(--fs-label); line-height: 1.9; }
+
+/* A self-mark is not a grade: it gets its own colour, its own words, and it never
+   borrows the mark styling. */
+.exam-record-flag.is-self { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
+.exam-record-self { margin-top: 10px; padding: 11px 12px; border: 1px solid var(--accent-line); border-radius: 12px; background: var(--accent-soft); }
+.exam-record-self-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.exam-record-self-head strong { color: var(--text); font-size: var(--fs-sm); }
+.exam-record-self-head span { color: var(--accent); font: 700 var(--fs-sm) 'Space Grotesk', sans-serif; }
+.exam-record-self-note { margin: 0 0 8px; color: var(--text-muted); font-size: var(--fs-xs); line-height: 1.8; }
+.exam-record-self ul { display: grid; gap: 6px; margin: 0 0 10px; padding: 0; list-style: none; }
+.exam-record-criterion { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: 10px; color: var(--text-muted); background: var(--surface); font-size: var(--fs-xs); text-align: start; }
+.exam-record-criterion span { flex: 0 0 auto; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 5px; border: 1px solid var(--border-strong); font-size: 11px; }
+.exam-record-criterion b { margin-inline-start: auto; color: var(--accent); }
+.exam-record-criterion.on { border-color: var(--accent-line); color: var(--text); background: var(--accent-soft); }
+.exam-record-criterion.on span { border-color: var(--accent); color: var(--accent); }
+.exam-record-criterion:disabled { opacity: .45; }
+.exam-record-self-save { min-height: 44px; padding: 0 14px; border: 1px solid var(--accent-line); border-radius: 10px; color: var(--on-accent); background: var(--accent); font-size: var(--fs-sm); }
+.exam-record-self-save:disabled { opacity: .5; }

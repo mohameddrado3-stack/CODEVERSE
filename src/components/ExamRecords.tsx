@@ -19,6 +19,8 @@ export default function ExamRecords({ refreshKey = 0 }: { refreshKey?: number })
   const [openId, setOpenId] = useState<string | null>(null)
   const [confirmId, setConfirmId] = useState<string | null>(null)
   const [retrying, setRetrying] = useState(false)
+  // Criterion indexes ticked per question, before the self-mark is saved.
+  const [ticks, setTicks] = useState<Record<string, number[]>>({})
   const [retryNote, setRetryNote] = useState('')
 
   useEffect(() => {
@@ -90,6 +92,7 @@ export default function ExamRecords({ refreshKey = 0 }: { refreshKey?: number })
           <strong>{opened.score} من {opened.total}</strong>
           {opened.incomplete && <span className="exam-record-flag">ناقص</span>}
           {opened.ungraded && <span className="exam-record-flag">المقالي مش مصحح</span>}
+          {opened.questions.some(question => question.selfMarked) && <span className="exam-record-flag is-self">مصحح بنفسك</span>}
         </div>
         {opened.incomplete && <p className="exam-record-note">الامتحان ده متسلّم ناقص. اللي سيبته فاضي خد صفر ومحسبش رسوب.</p>}
         {opened.ungraded && <p className="exam-record-note">التصحيح مرجعش وقت التسليم، فالدرجة دي للاختيار من متعدد بس. المقالي لسه محتاج تصحيح.</p>}
@@ -99,12 +102,55 @@ export default function ExamRecords({ refreshKey = 0 }: { refreshKey?: number })
               <div className="exam-record-question-head">
                 <span>{index + 1}</span>
                 <small>{question.type === 'essay' ? 'مقالي' : 'اختيار من متعدد'}</small>
-                <b>{question.graded ? question.marks + ' من ' + question.maxMarks : 'مش مصحح'}</b>
+                <b>{question.graded
+                  ? question.marks + ' من ' + question.maxMarks
+                  : question.selfMarked ? 'مصحح بنفسك: ' + (question.selfMarks ?? 0) + ' من ' + question.maxMarks : 'مش مصحح'}</b>
               </div>
               <p className="exam-record-prompt">{question.prompt}</p>
               <p className="exam-record-answer">إجابتك: {answerLabel(question.answer)}</p>
               {question.feedback.trim() && <p className="exam-record-feedback">{question.feedback}</p>}
               {question.why.trim() && <p className="exam-record-why">{question.why}</p>}
+              {question.type === 'essay' && !question.graded && question.rubric && question.rubric.length > 0 && (() => {
+                const picked = ticks[question.id] ?? []
+                const total = picked.reduce((sum, index) => sum + (question.rubric?.[index]?.marks ?? 0), 0)
+                const full = picked.length === question.rubric!.length && total >= question.maxMarks
+                return <div className="exam-record-self">
+                  <div className="exam-record-self-head">
+                    <strong>صحّح بنفسك</strong>
+                    <span>{total} من {question.maxMarks}</span>
+                  </div>
+                  <p className="exam-record-self-note">علّم على كل عنصر تحقّق في إجابتك. العلامة دي بتتحفظ كتصحيح شخصي، ومش بتتحسب كتصحيح من المساعد.</p>
+                  <ul>
+                    {question.rubric!.map((point, index) => {
+                      const on = picked.includes(index)
+                      const wouldExceed = !on && total + point.marks > question.maxMarks
+                      return <li key={index}>
+                        <button type="button" className={'exam-record-criterion' + (on ? ' on' : '')} aria-pressed={on} disabled={wouldExceed}
+                          onClick={() => setTicks(current => {
+                            const list = current[question.id] ?? []
+                            return { ...current, [question.id]: on ? list.filter(item => item !== index) : [...list, index] }
+                          })}>
+                          <span>{on ? '✓' : '+'}</span>{point.criterion}<b>{point.marks}</b>
+                        </button>
+                      </li>
+                    })}
+                  </ul>
+                  <button type="button" className="exam-record-self-save" disabled={!picked.length}
+                    onClick={() => {
+                      setRecords(updateExamRecord({
+                        ...opened,
+                        questions: opened.questions.map(item => item.id === question.id
+                          ? { ...item, selfMarked: true, selfMarks: total, rubric: question.rubric }
+                          : item),
+                      }))
+                      setTicks(current => ({ ...current, [question.id]: [] }))
+                      setRetryNote('اتحفظت علامتك الشخصية: ' + total + ' من ' + question.maxMarks + '. دي مش علامة من المساعد.')
+                    }}>
+                    {question.selfMarked ? 'حدّث علامتي الشخصية' : 'احفظ علامتي الشخصية'}
+                  </button>
+                  {full && <p className="exam-record-self-note">دي أعلى درجة ممكنة للسؤال ده.</p>}
+                </div>
+              })()}
             </li>
           ))}
         </ul>
@@ -142,6 +188,7 @@ export default function ExamRecords({ refreshKey = 0 }: { refreshKey?: number })
                 <span className="exam-record-score">{record.score} من {record.total}</span>
                 {record.incomplete && <span className="exam-record-flag">ناقص</span>}
                 {record.ungraded && <span className="exam-record-flag">المقالي مش مصحح</span>}
+                {record.questions.some(question => question.selfMarked) && <span className="exam-record-flag is-self">مصحح بنفسك</span>}
               </button>
               <button type="button" className="exam-record-delete" onClick={() => setConfirmId(record.id)} aria-label={'حذف ' + record.title}><Trash2 size={14} /></button>
               {confirmId === record.id && confirmRow(record.id)}
