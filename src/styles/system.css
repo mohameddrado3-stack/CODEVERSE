@@ -1327,3 +1327,19 @@ textarea:focus {
 .ai-page .ai-messages > * {
   flex: 0 0 auto;
 }
+
+/* Long result and question lists: the browser skips layout and paint for the rows that are off
+   screen instead of doing it for all of them on every keystroke. `contain-intrinsic-size` gives
+   the skipped rows an estimated height so the scrollbar does not jump. This is engine-level
+   virtualization (content-visibility), not a JavaScript window: the nodes exist, their rendering
+   work does not. It is what keeps a 900-page book search responsive on a weak phone. */
+.search-hit,
+.bac-generated-question {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 72px;
+}
+
+.search-group,
+.bac-generated-exam {
+  contain: layout paint;
+}
