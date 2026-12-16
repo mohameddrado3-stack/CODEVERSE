@@ -23,6 +23,9 @@ interface Env {
       response_format?: { type: 'json_object' | 'json_schema'; json_schema?: Record<string, unknown> }
     }): Promise<unknown>
   }
+  AI_PROVIDER?: string
+  GEMINI_API_KEY?: string
+  GEMINI_MODEL?: string
   APP_ORIGINS?: string
   AI_MODEL?: string
   AI_FALLBACK_MODEL?: string
@@ -49,6 +52,14 @@ type ExamQuestion = {
 }
 
 const MODEL = '@cf/google/gemma-4-26b-a4b-it'
+const GEMINI_CHAT_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
+const GEMINI_DEFAULT_MODEL = 'gemma-4-26b-a4b-it'
+// Which inference provider serves this deployment. Unset or any other value keeps the
+// Workers AI binding, which stays configured either way, so switching back is one line.
+const usesGemini = (env: Env): boolean => (env.AI_PROVIDER ?? '').trim().toLowerCase() === 'gemini'
+const activeModelName = (env: Env): string => usesGemini(env)
+  ? ((env.GEMINI_MODEL ?? '').trim() || GEMINI_DEFAULT_MODEL)
+  : (env.AI_MODEL || MODEL)
 const WORKERS_AI_JSON_MODE_MODELS = new Set([
   '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
   '@cf/meta/llama-3-8b-instruct',
@@ -455,6 +466,50 @@ const fitConversationToModelContext = (messages: ChatMessage[], reservedContextC
   return result
 }
 
+// Carries the provider's own error code so the retry loop can tell a transient failure
+// from a terminal one without parsing message text.
+class ProviderError extends Error {
+  code: string
+  constructor(message: string, code: string) {
+    super(message)
+    this.name = 'ProviderError'
+    this.code = code
+  }
+}
+
+// The Gemini route speaks the OpenAI chat-completions shape, so the request is the same
+// one the Workers AI binding takes apart from a few field names, and the response needs
+// no adapter: getModelResponse already reads choices[0].message.content.
+const runGeminiInference = async (env: Env, input: ModelInput): Promise<unknown> => {
+  const apiKey = (env.GEMINI_API_KEY ?? '').trim()
+  if (!apiKey) throw new ProviderError('GEMINI_API_KEY is not set.', 'missing_key')
+  const body: Record<string, unknown> = {
+    model: activeModelName(env),
+    messages: input.messages,
+    temperature: input.temperature,
+    // Gemma 4 thinks unless told not to, and thinking is paid for in seconds the chat
+    // route does not have: the Workers AI route answers in about fifteen.
+    reasoning_effort: 'minimal',
+  }
+  const maxTokens = input.max_completion_tokens ?? input.max_tokens
+  if (typeof maxTokens === 'number' && maxTokens > 0) body.max_tokens = maxTokens
+  // response_format is not forwarded on purpose. This Worker only ever sets the Workers AI
+  // json_schema shape, which the OpenAI-compatible endpoint rejects, and the grading and
+  // terms routes already parse and validate JSON out of plain text.
+  const response = await fetch(GEMINI_CHAT_URL, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: 'Bearer ' + apiKey },
+    body: JSON.stringify(body),
+  })
+  if (!response.ok) {
+    const raw = await response.text().catch(() => '')
+    // 429 covers both the per-minute and the per-day ceiling. Neither is worth retrying
+    // with a 250ms backoff, and to the app both mean the same thing: not right now.
+    throw new ProviderError('gemini ' + response.status + ' ' + raw.slice(0, 300), response.status === 429 ? 'gemini_quota' : 'gemini_' + response.status)
+  }
+  return await response.json()
+}
+
 // Retry transient inference failures, but quota exhaustion is terminal and must not
 // be retried or sent to a fallback model.
 const runModelWithRetry = async (
@@ -470,7 +525,8 @@ const runModelWithRetry = async (
     if (attempt > 1) await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS * (attempt - 1)))
     const model = attempt === 2 && fallback ? fallback : primary
     try {
-      const text = getModelResponse(await env.AI.run(model, input))
+      const result = usesGemini(env) ? await runGeminiInference(env, input) : await env.AI.run(model, input)
+      const text = getModelResponse(result)
       if (text.trim()) return { text, attempts: attempt, lastReason: '', errorCode: null }
       lastReason = 'empty response'
       lastErrorCode = null
@@ -481,10 +537,14 @@ const runModelWithRetry = async (
       const errorCode = (typeof details.code === 'string' || typeof details.code === 'number' ? details.code : null)
         ?? /^\s*(\d{3,5})\s*:/.exec(errorMessage)?.[1]
         ?? null
-      console.error(JSON.stringify({ event: 'workers_ai_inference_error', model, attempt, name: errorName, code: errorCode, message: errorMessage.slice(0, 1000) }))
+      console.error(JSON.stringify({ event: 'workers_ai_inference_error', provider: usesGemini(env) ? 'gemini' : 'workers-ai', model, attempt, name: errorName, code: errorCode, message: errorMessage.slice(0, 1000) }))
       lastReason = 'model error'
       lastErrorCode = errorCode
-      if (String(errorCode) === '4006') return { text: '', attempts: attempt, lastReason: 'quota_exhausted', errorCode: '4006' }
+      // 4006 is the Workers AI daily-neuron refusal; gemini_quota is the Gemini 429 that
+      // means the same thing. Both are terminal, and so is a missing key: retrying spends
+      // quota we do not have, or repeats a configuration error three times.
+      if (String(errorCode) === '4006' || String(errorCode) === 'gemini_quota') return { text: '', attempts: attempt, lastReason: 'quota_exhausted', errorCode: String(errorCode) }
+      if (String(errorCode) === 'missing_key') return { text: '', attempts: attempt, lastReason: 'missing_key', errorCode }
     }
   }
   return { text: '', attempts, lastReason, errorCode: lastErrorCode }
@@ -742,7 +802,7 @@ export default {
 
     const url = new URL(request.url)
     if (request.method === 'GET' && url.pathname === '/health') {
-      return json({ ok: true, model: env.AI_MODEL || MODEL }, 200, origin)
+      return json({ ok: true, provider: usesGemini(env) ? 'gemini' : 'workers-ai', model: activeModelName(env) }, 200, origin)
     }
     if (url.pathname === '/book') {
       if (env.DISABLE_BOOK_ROUTE === 'true') return json({ error: 'Not found.' }, 404, origin)

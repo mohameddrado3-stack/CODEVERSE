@@ -7,6 +7,12 @@ compatibility_date = "2026-12-10"
 binding = "AI"
 
 [vars]
+# Which provider serves inference. "gemini" calls Google's Gemini API with
+# GEMINI_API_KEY (a secret: wrangler secret put GEMINI_API_KEY) and the model in
+# GEMINI_MODEL. Anything else, or leaving AI_PROVIDER out, uses the AI binding above
+# with AI_MODEL, so switching back is this one line.
+AI_PROVIDER = "gemini"
+GEMINI_MODEL = "gemma-4-26b-a4b-it"
 AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"
 # Optional second model for the retry when the primary returns an empty
 # completion. Uncomment once a second model is confirmed available in this
