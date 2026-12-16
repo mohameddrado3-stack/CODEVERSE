@@ -409,15 +409,51 @@
   box-sizing: border-box;
 }
 
-/* At 200% the head, the composer notes and the error card can take the whole dock, leaving the
-   conversation a sliver. The message list keeps a floor and the composer may scroll instead. */
+/* The conversation is the only part that scrolls. The error sits at the end of it, above the
+   composer, so a long error scrolls with the messages instead of growing the composer past the
+   dock or being clipped by it. */
 .ai-page .ai-chat-shell > .ai-messages {
   flex: 1 1 auto;
-  min-height: 140px;
+  min-height: 0;
 }
 
 .ai-page .ai-chat-shell > .ai-composer {
   flex: 0 0 auto;
-  max-height: 62vh;
-  overflow-y: auto;
+}
+
+.ai-messages > .ai-error {
+  margin-top: 4px;
+}
+
+/* A native select keeps its default height whatever the text size, so at 200% its own label is
+   taller than its box and gets clipped. Let it size to its text. */
+.ai-page .ai-mode-select {
+  height: auto;
+  min-height: 2.4em;
+  padding-block: 0.3em;
+  line-height: 1.7;
+  overflow: visible;
+}
+
+/* The message list is bottom-anchored when the conversation is short, but `align-content: end`
+   in a scroller puts the overflow above the scroll origin: the top of a long conversation became
+   unreachable and the list reported no scrollable height. `safe end` keeps the anchor and falls
+   back to the start edge once the content is taller than the box, so it scrolls. */
+.ai-page .ai-messages {
+  align-content: safe end;
+  min-height: 0;
+}
+
+/* A scroller must be able to report its overflow. As a grid with a bottom anchor the list never
+   did: the bubbles were squeezed into the box instead of scrolling. Flex column, no shrink, and a
+   safe bottom anchor that gives way to the start edge when the conversation is taller than it. */
+.ai-page .ai-messages {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe flex-end;
+  align-content: normal;
+}
+
+.ai-page .ai-messages > * {
+  flex: 0 0 auto;
 }

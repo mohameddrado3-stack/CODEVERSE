@@ -75,6 +75,49 @@ try {
           seen.push({ theme, page: 'tab-bar', order: named.map(t => t.label) })
         }
       }
+      if (entry.id === 'assistant') {
+        // Layout, not content: the four things the assistant rebuild is supposed to guarantee. A
+        // long unbroken string is injected into a bubble so the overflow case is exercised on the
+        // real stylesheet, then removed. The offline proof script photographs a real long message.
+        const layout = await page.evaluate(() => {
+          const q = selector => document.querySelector(selector)
+          const box = element => element.getBoundingClientRect()
+          const shell = q('.ai-chat-shell'), head = q('.ai-chat-head'), msgs = q('.ai-messages')
+          const title = q('.ai-head-title'), controls = q('.ai-head-controls'), composer = q('.ai-composer')
+          if (!shell || !head || !msgs || !title || !controls || !composer) return { missing: true }
+          const bubble = q('.ai-msg-bubble')
+          const probe = document.createElement('p')
+          probe.textContent = 'X'.repeat(160) + ' ' + 'كلمة '.repeat(80)
+          if (bubble) bubble.appendChild(probe)
+          const shellBox = box(shell)
+          const bubbles = [...document.querySelectorAll('.ai-msg-bubble')].map(box)
+          const result = {
+            missing: false,
+            overlapHeadMsgs: box(head).bottom > box(msgs).top + 1,
+            overlapTitleControls: box(controls).top < box(title).bottom - 1,
+            composerVisible: box(composer).bottom <= window.innerHeight + 1,
+            newestAboveComposer: box(msgs).bottom <= box(composer).top + 1,
+            wideBubbles: bubbles.filter(b => b.left < shellBox.left - 1 || b.right > shellBox.right + 1).length,
+            pageWide: document.documentElement.scrollWidth > window.innerWidth + 1,
+          }
+          probe.remove()
+          return result
+        })
+        const bad = layout.missing
+          ? ['assistant shell is not on the page']
+          : Object.entries(layout).filter(([key, value]) => key !== 'missing' && key !== 'wideBubbles' && value === true && key !== 'composerVisible' && key !== 'newestAboveComposer')
+            .map(([key]) => key)
+            .concat(layout.composerVisible ? [] : ['composer not visible in the viewport'])
+            .concat(layout.newestAboveComposer ? [] : ['newest message is not above the composer'])
+            .concat(layout.wideBubbles > 0 ? [layout.wideBubbles + ' bubbles outside the shell'] : [])
+            .concat(layout.pageWide ? ['page scrolls sideways'] : [])
+        if (bad.length) {
+          failed = true
+          findings.push({ theme, page: 'assistant-layout', problems: bad, layout })
+        } else {
+          seen.push({ theme, page: 'assistant-layout', layout })
+        }
+      }
       const violations = await runAxe(page)
       const blocking = violations.filter(violation => violation.impact === 'serious' || violation.impact === 'critical')
       if (blocking.length) {

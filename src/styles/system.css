@@ -1194,7 +1194,7 @@ textarea:focus {
 .ai-page .ai-composer-foot { display: grid; grid-template-columns: minmax(0,1fr); align-items: center; gap: 6px; padding: var(--sp-2) var(--sp-3) 0; min-width: 0; }
 .ai-page .ai-composer-foot > * { min-width: 0; max-width: 100%; }
 .ai-page .ai-mode-select {
-  max-width: 60%; padding: 2px var(--sp-1); border: 0; border-radius: var(--r-control);
+  max-width: 100%; padding: 2px var(--sp-1); border: 0; border-radius: var(--r-control);
   background: transparent; color: var(--text-dim); font-size: var(--fs-label); text-overflow: ellipsis;
 }
 .ai-page .ai-composer-note { color: var(--text-dim); font-size: var(--fs-label); text-align: end; }
@@ -1254,13 +1254,14 @@ textarea:focus {
 
 /* The composer footer is one line: the mode picker is a small control, not a 48px field */.ai-page .ai-composer-foot { align-items: center; padding: var(--sp-2) var(--sp-3) var(--sp-1); }
 .ai-page .ai-mode-select {
-  height: 26px;
-  min-height: 0;
-  padding: 0 var(--sp-1);
+  height: auto;
+  min-height: 2.6em;
+  padding: 0.35em var(--sp-2);
   border-radius: var(--r-pill, 999px);
   background: var(--surface-inset);
   font-size: var(--fs-label);
-  line-height: 1;
+  line-height: 1.7;
+  overflow: visible;
 }
 
 /* Learning tabs: six tools, all visible. A scroller hid three of them behind a cut edge. */.learning-suite-tabs { flex-wrap: wrap; overflow-x: visible; row-gap: 6px; }
@@ -1310,3 +1311,19 @@ textarea:focus {
 }
 .ai-md .ai-md-pre code { font-family: ui-monospace, 'SFMono-Regular', Menlo, 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', monospace; font-size: 12.5px; line-height: 1.7; color: var(--text); white-space: pre; unicode-bidi: isolate; }
 .ai-md .ai-md-line { display: block; unicode-bidi: plaintext; }
+
+/* A scroller must report its overflow. As a grid with a bottom anchor the assistant's message
+   list never did: the bubbles were squeezed into the box instead of scrolling. Flex column, no
+   shrink, and a safe bottom anchor that gives way to the start edge when the conversation is
+   taller than the box. (This file loads last, so the rule has to live here.) */
+.ai-page .ai-messages {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe flex-end;
+  align-content: normal;
+  min-height: 0;
+}
+
+.ai-page .ai-messages > * {
+  flex: 0 0 auto;
+}

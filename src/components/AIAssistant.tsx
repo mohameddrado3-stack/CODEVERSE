@@ -613,6 +613,7 @@ export default function AIAssistant({ draftRequest, initialMode = 'tutor', headi
           </div>}
           {busy && streamingText && <article className="ai-msg assistant" data-streaming="true"><span className="ai-msg-avatar" aria-hidden="true"><Bot size={15} /></span><div className="ai-msg-bubble"><span className="ai-msg-name">CODEVERSE BOT</span><RichMessage text={streamingText} /></div></article>}
           {busy && !streamingText && <article className="ai-msg assistant"><span className="ai-msg-avatar" aria-hidden="true"><Bot size={15} /></span><div className="ai-msg-bubble ai-thinking"><LoaderCircle size={14} className="ai-spin" /> يكتب…</div></article>}
+          {error && <div className="ai-error" role="alert" data-kind={failureKind ?? undefined}><CircleAlert size={17} /><span>{error}</span>{failedMessages && <button type="button" className="ai-retry-button" onClick={() => void retryLastMessage()} disabled={busy}><RotateCcw size={14} /> إعادة إرسال</button>}</div>}
           <div ref={bottomRef} />
         </div>
         {quiz.status === 'idle' && <form className="ai-composer" onSubmit={sendMessage}>
@@ -688,7 +689,6 @@ export default function AIAssistant({ draftRequest, initialMode = 'tutor', headi
           </div>
         })()}
       </section>}
-      {error && <div className="ai-error" role="alert" data-kind={failureKind ?? undefined}><CircleAlert size={17} /><span>{error}</span>{failedMessages && <button type="button" className="ai-retry-button" onClick={() => void retryLastMessage()} disabled={busy}><RotateCcw size={14} /> إعادة إرسال</button>}</div>}
       {health === 'unconfigured' && <div className="ai-setup-note"><CircleAlert size={18} /><div><strong>المساعد غير متاح الآن</strong><p>أعد المحاولة بعد قليل.</p></div></div>}
     </section>
   )
