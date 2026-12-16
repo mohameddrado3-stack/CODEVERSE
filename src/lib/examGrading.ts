@@ -5,6 +5,16 @@ const proxyUrl = ((import.meta as ImportMeta & { env: Record<string, string | un
 
 export const EXAM_GRADE_PATH = '/chat'
 
+// A grade that never comes back is worse than a grade that failed: the paper stays
+// open and can be sent again, so the wait is bounded here and nowhere else.
+export const GRADE_TIMEOUT_MS = 60000
+
+export const gradeAbortController = () => {
+  const controller = new AbortController()
+  const timer = window.setTimeout(() => controller.abort(), GRADE_TIMEOUT_MS)
+  return { controller, clear: () => window.clearTimeout(timer) }
+}
+
 export type GradeItem = {
   question: string
   maxMarks: number
@@ -76,6 +86,7 @@ export const gradeExam = async (lessonTitle: string, lessonText: string, items: 
     const graded = readGraded(body, items.length)
     return graded ?? { status: 'failed', reason: 'التصحيح رجع ناقص أو مش مطابق للأسئلة.' }
   } catch {
+    if (signal?.aborted) return { status: 'failed', reason: 'التصحيح خد وقت أطول من دقيقة. ورقتك زي ما هي، جرّب التسليم تاني.' }
     return { status: 'failed', reason: 'مقدرناش نوصل لخدمة التصحيح.' }
   }
 }

@@ -2,7 +2,7 @@ import '../styles/exam-records.css'
 import { useEffect, useState } from 'react'
 import { ChevronRight, ListChecks, Trash2 } from 'lucide-react'
 import { deleteExamRecord, readExamRecords, updateExamRecord, type ExamRecord } from '../lib/examRecords'
-import { gradeExam } from '../lib/examGrading'
+import { gradeAbortController, gradeExam } from '../lib/examGrading'
 
 const dayFormat = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'long' })
 const timeFormat = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: '2-digit' })
@@ -34,11 +34,13 @@ export default function ExamRecords({ refreshKey = 0 }: { refreshKey?: number })
     if (retrying) return
     setRetrying(true)
     setRetryNote('')
+    const attempt = gradeAbortController()
     const outcome = await gradeExam(
       record.title,
       record.lessonText,
       record.questions.map(question => ({ question: question.prompt, maxMarks: question.maxMarks, studentAnswer: question.answer })),
-    )
+      attempt.controller.signal,
+    ).finally(attempt.clear)
     setRetrying(false)
     if (outcome.status === 'failed') {
       setRetryNote(outcome.reason)
