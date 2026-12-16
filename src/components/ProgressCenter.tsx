@@ -1,4 +1,5 @@
 import StorageStatus from './StorageStatus'
+import BackupPanel from './BackupPanel'
 import '../styles/progress.css'
 import { Award, Flame, Gauge, GraduationCap, Trophy } from 'lucide-react'
 import { bestAccuracyPercentage } from '../lib/exam-accuracy'
@@ -84,6 +85,7 @@ export default function ProgressCenter({ completedLessons, examHistory, activity
           </article>
         ))}
       </div>
+      <BackupPanel />
       <StorageStatus />
     </section>
   )

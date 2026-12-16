@@ -4,6 +4,7 @@ import { BookOpen, Bot, Check, CircleAlert, Copy, GraduationCap, ListChecks, Loa
 import { citedBookPages, openBookAt } from '../data/book-link'
 import RichMessage from './RichMessage'
 import { networkIsUp } from '../lib/native'
+import { exportFile } from '../lib/share-file'
 import { proxyUrl as getProxyUrl } from '../lib/assistantConfig'
 import { AssistantFailure, FAILURE_COPY, askAssistant, type FailureKind } from '../lib/assistantClient'
 import { deleteAllThreads, deleteThread, deviceId, exportThreads, getConsent, loadThread, saveThread, setConsent, storageUsage, type Consent } from '../lib/assistantStore'
@@ -35,29 +36,6 @@ const dayLabel = (at: number) => {
 // coming back keeps the conversation without it riding the app backup.
 const WELCOME = 'أهلًا! اسألني في البرمجة والذكاء الاصطناعي أو منهج البكالوريا.'
 
-// Hand the learner's export to the phone: the share sheet where the WebView has one, a download otherwise.
-const exportFile = async (json: string, fileName: string): Promise<'shared' | 'saved' | 'cancelled' | 'failed'> => {
-  const file = new File([json], fileName, { type: 'application/json' })
-  try {
-    if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] }) && typeof navigator.share === 'function') {
-      await navigator.share({ files: [file] })
-      return 'shared'
-    }
-  } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') return 'cancelled'
-  }
-  try {
-    const url = URL.createObjectURL(file)
-    const anchor = document.createElement('a')
-    anchor.href = url
-    anchor.download = fileName
-    document.body.appendChild(anchor)
-    anchor.click()
-    anchor.remove()
-    window.setTimeout(() => URL.revokeObjectURL(url), 4000)
-    return 'saved'
-  } catch { return 'failed' }
-}
 const formatSize = (bytes: number) => bytes < 1024 * 1024 ? Math.max(1, Math.round(bytes / 1024)) + ' ك.ب' : (bytes / 1024 / 1024).toFixed(1) + ' م.ب'
 
 // The most recent complete turns, oldest first: a turn is a learner message and the reply it got.
