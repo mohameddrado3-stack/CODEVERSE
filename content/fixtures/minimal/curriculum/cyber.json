@@ -1,0 +1,52 @@
+{
+  "tracks": [
+    {
+      "id": "foundations",
+      "title": "مدخل الأمن السيبراني",
+      "description": "مفاهيم أساسية.",
+      "level": "مبتدئ",
+      "lessons": [
+        {
+          "id": "cia",
+          "title": "مثلث CIA",
+          "minutes": 12,
+          "summary": "السرية والسلامة والتوافر.",
+          "diagram": "cia",
+          "sections": [
+            {
+              "heading": "المفاهيم",
+              "body": "السرية تحمي الاطلاع غير المصرح."
+            }
+          ],
+          "example": {
+            "label": "مثال",
+            "code": "صلاحيات القراءة على ملف.",
+            "note": "السرية تتحقق بالتحكم في الوصول."
+          },
+          "keyPoints": [
+            "السرية",
+            "السلامة",
+            "التوافر"
+          ],
+          "quiz": {
+            "question": "أي عنصر يعني سلامة البيانات؟",
+            "options": [
+              "السرية",
+              "السلامة",
+              "التوافر"
+            ],
+            "answer": 1,
+            "explanation": "السلامة تعني عدم التغيير غير المصرح."
+          }
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "NIST CSF",
+      "url": "https://www.nist.gov/cyberframework",
+      "description": "إطار حوكمة."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "page": 1,
+      "lessons": [
+        "1-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 2,
+      "lessons": [],
+      "source": "unmapped"
+    }
+  ]
+}

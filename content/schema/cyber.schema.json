@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codeverse.app/schema/cyber.schema.json",
+  "title": "Cyber academy",
+  "description": "content/curriculum/cyber.json: the defensive cyber tracks, their lessons and the references they cite.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tracks", "references"],
+  "properties": {
+    "tracks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "description", "level", "lessons"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "description": { "type": "string", "minLength": 1 },
+          "level": { "enum": ["مبتدئ", "متوسط"] },
+          "lessons": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/lesson" } }
+        }
+      }
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "url", "description"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1 },
+          "url": { "type": "string", "pattern": "^https?://" },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "lesson": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "minutes", "summary", "diagram", "sections", "example", "keyPoints", "quiz"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "minutes": { "type": "number", "exclusiveMinimum": 0 },
+        "summary": { "type": "string", "minLength": 1 },
+        "diagram": { "enum": ["cia", "risk", "network", "identity", "web", "session", "logs", "incident", "evidence", "secure-build"] },
+        "sections": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["heading", "body"],
+            "properties": {
+              "heading": { "type": "string", "minLength": 1 },
+              "body": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "example": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label", "code", "note"],
+          "properties": {
+            "label": { "type": "string", "minLength": 1 },
+            "code": { "type": "string", "minLength": 1 },
+            "note": { "type": "string", "minLength": 1 }
+          }
+        },
+        "keyPoints": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "quiz": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["question", "options", "answer", "explanation"],
+          "properties": {
+            "question": { "type": "string", "minLength": 1 },
+            "options": { "type": "array", "minItems": 2, "maxItems": 4, "items": { "type": "string", "minLength": 1 } },
+            "answer": { "type": "integer", "minimum": 0, "maximum": 3 },
+            "explanation": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    }
+  }
+}

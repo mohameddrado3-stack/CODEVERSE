@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codeverse.app/schema/lesson.schema.json",
+  "title": "Language course lessons",
+  "description": "One file per lesson pack under content/curriculum/lessons/: an object keyed by course id, each value a list of lessons.",
+  "type": "object",
+  "minProperties": 1,
+  "additionalProperties": {
+    "type": "array",
+    "items": { "$ref": "#/$defs/lesson" }
+  },
+  "$defs": {
+    "quiz": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["question", "options", "answer", "explanation"],
+      "properties": {
+        "question": { "type": "string", "minLength": 1 },
+        "options": { "type": "array", "minItems": 2, "maxItems": 4, "items": { "type": "string", "minLength": 1 } },
+        "answer": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "explanation": { "type": "string", "minLength": 1 }
+      }
+    },
+    "practiceTask": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "brief", "acceptance"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "brief": { "type": "string", "minLength": 1 },
+        "acceptance": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "lesson": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "duration", "objective", "explanation", "code", "codeLabel", "keyPoints", "exercise", "quiz"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "title": { "type": "string", "minLength": 1 },
+        "duration": { "type": "string", "minLength": 1 },
+        "objective": { "type": "string", "minLength": 1 },
+        "explanation": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "code": { "type": "string", "minLength": 1 },
+        "codeLabel": { "type": "string", "minLength": 1 },
+        "keyPoints": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "exercise": { "type": "string", "minLength": 1 },
+        "quiz": { "$ref": "#/$defs/quiz" },
+        "moduleId": { "type": "string", "minLength": 1 },
+        "stage": { "enum": ["تأسيس", "تطبيق", "متقدم", "مشروع"] },
+        "practiceTasks": { "type": "array", "items": { "$ref": "#/$defs/practiceTask" } },
+        "commonMistakes": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    }
+  }
+}

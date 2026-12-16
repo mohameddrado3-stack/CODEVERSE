@@ -1,3 +1,5 @@
+import { pagesForLesson } from '../data/page-lesson-map'
+import { openBookAt } from '../data/book-link'
 import { proxyUrl as getProxyUrl } from '../lib/assistantConfig'
 import '../styles/academy.css'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
@@ -406,6 +408,7 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
       <article className="bac-lesson-content">
         <button type="button" className="bac-lesson-back" onClick={() => setLessonListOpen(true)}><ChevronDown size={17} className="bac-back-icon"/> كل الدروس</button>
         <div className="bac-lesson-heading"><span className="section-kicker">LESSON {lesson.id}</span><h2>{lesson.title}</h2><p>ادرس المحاور بالترتيب، وحاول شرح كل فكرة بلغتك قبل حل الأسئلة.</p></div>
+        {pagesForLesson(lesson.id).length > 0 && <div className="bac-book-pages"><span>الدرس ده في كتاب الوزارة:</span>{pagesForLesson(lesson.id).slice(0, 4).map(page => <button type="button" key={page} onClick={() => openBookAt(page)}>اقرأ صفحة {page}</button>)}</div>}
         <section className="bac-panel"><h3>أهداف التعلم</h3><ul className="bac-objectives">{lesson.objectives.map((item, i) => <li key={i}><CheckCircle2 size={16}/>{item}</li>)}</ul></section>
         <div className="bac-sections">{lesson.sections.map((section, i) => <section className="bac-explain-card" key={i}><div className="bac-explain-index">{String(i + 1).padStart(2, '0')}</div><div><h3>{section.title}</h3><p>{section.explanation}</p><div className="bac-example"><strong>مثال توضيحي</strong><p>{section.example}</p></div></div></section>)}</div>
         <section className="bac-panel"><h3>أمثلة محلولة خطوة بخطوة</h3>{lesson.workedExamples.map((item, i) => <div className="bac-worked-example" key={i}><h4>{i + 1}. {item.title}</h4><p><strong>الموقف:</strong> {item.case}</p><ol>{item.reasoning.map((step, j) => <li key={j}>{step}</li>)}</ol><div className="bac-conclusion"><strong>الاستنتاج:</strong> {item.conclusion}</div></div>)}</section>

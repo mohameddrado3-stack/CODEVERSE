@@ -234,3 +234,6 @@
   .bac-section-toggle > svg, .bac-spin { transition: none; animation: none; }
 }
 .bac-exam-restored { margin: 0; color: var(--accent); font-size: var(--fs-xs); line-height: 1.8; }
+
+.bac-book-pages { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.bac-book-pages button { min-height: 44px; padding: 0 14px; }

@@ -20,13 +20,16 @@ export default defineConfig({
           if (path.includes('/node_modules/react/') || path.includes('/node_modules/react-dom/') || path.includes('/node_modules/scheduler/')) return 'react'
           if (path.includes('/node_modules/pdfjs-dist/')) return 'pdf-engine'
           if (path.includes('/node_modules/lucide-react/')) return 'icon-library'
+          // The data itself is JSON under content/; the module paths in src/data are
+          // the loaders, so both sides of each pair go to the same chunk.
           const phases = ['one', 'two', 'three', 'four', 'five', 'six', 'seven']
-          const phase = phases.find(name => path.endsWith('/src/data/curriculum-phase-' + name + '.ts'))
+          const phase = phases.find(name => path.endsWith('/src/data/curriculum-phase-' + name + '.ts') || path.endsWith('/content/curriculum/lessons/phase-' + name + '.json'))
           if (phase) return 'curriculum-' + phase
-          if (['/src/data/language-curriculum.ts', '/src/data/lesson-packs.ts', '/src/data/advanced-lesson-packs.ts'].some(suffix => path.endsWith(suffix))) return 'curriculum-foundation'
-          if (['/src/data/assessment-bank.ts', '/src/data/full-assessment-bank.ts'].some(suffix => path.endsWith(suffix))) return 'assessment-data'
-          if (path.endsWith('/src/data/course-library.ts')) return 'course-map'
-          if (path.endsWith('/src/data/baccalaureate-curriculum.ts') || path.endsWith('/src/data/baccalaureate-curriculum-extensions.ts')) return 'baccalaureate-data'
+          if (['/src/data/language-curriculum.ts', '/src/data/lesson-packs.ts', '/src/data/advanced-lesson-packs.ts', '/content/curriculum/courses.json', '/content/curriculum/lessons/foundation.json', '/content/curriculum/lessons/packs.json', '/content/curriculum/lessons/advanced-packs.json'].some(suffix => path.endsWith(suffix))) return 'curriculum-foundation'
+          if (['/src/data/assessment-bank.ts', '/src/data/full-assessment-bank.ts', '/content/questions/bank.json'].some(suffix => path.endsWith(suffix))) return 'assessment-data'
+          if (path.endsWith('/src/data/course-library.ts') || path.endsWith('/content/curriculum/library.json')) return 'course-map'
+          if (['/src/data/baccalaureate-curriculum.ts', '/src/data/baccalaureate-curriculum-extensions.ts', '/content/curriculum/baccalaureate/'].some(suffix => path.includes(suffix))) return 'baccalaureate-data'
+          if (path.endsWith('/src/data/cyber-academy-curriculum.ts') || path.endsWith('/content/curriculum/cyber.json')) return 'cyber-data'
         },
       },
     },

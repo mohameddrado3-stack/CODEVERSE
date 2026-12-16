@@ -1,0 +1,756 @@
+{
+  "version": 1,
+  "source": "derived from public/book-text.json and content/curriculum/baccalaureate/lessons.json",
+  "method": "rare-keyword overlap between each page and each lesson title, terms, objectives and section titles; pages below the score threshold stay unmapped",
+  "threshold": 6,
+  "pages": [
+    {
+      "page": 1,
+      "lessons": [],
+      "source": "unmapped"
+    },
+    {
+      "page": 2,
+      "lessons": [],
+      "source": "unmapped"
+    },
+    {
+      "page": 3,
+      "lessons": [
+        "1-1"
+      ],
+      "confidence": 0.9,
+      "source": "keywords"
+    },
+    {
+      "page": 4,
+      "lessons": [
+        "1-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 5,
+      "lessons": [
+        "1-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 6,
+      "lessons": [
+        "1-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 7,
+      "lessons": [
+        "1-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 8,
+      "lessons": [
+        "1-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 9,
+      "lessons": [
+        "1-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 10,
+      "lessons": [
+        "1-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 11,
+      "lessons": [
+        "1-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 12,
+      "lessons": [
+        "1-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 13,
+      "lessons": [
+        "1-2"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 14,
+      "lessons": [
+        "1-2"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 15,
+      "lessons": [
+        "1-2"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 16,
+      "lessons": [
+        "1-2"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 17,
+      "lessons": [
+        "1-2"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 18,
+      "lessons": [
+        "1-2"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 19,
+      "lessons": [
+        "1-3"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 20,
+      "lessons": [
+        "1-3"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 21,
+      "lessons": [
+        "1-3"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 22,
+      "lessons": [
+        "1-3"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 23,
+      "lessons": [
+        "1-3"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 24,
+      "lessons": [
+        "1-3"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 25,
+      "lessons": [
+        "1-4"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 26,
+      "lessons": [
+        "1-4"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 27,
+      "lessons": [
+        "1-4"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 28,
+      "lessons": [
+        "1-4"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 29,
+      "lessons": [
+        "1-4"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 30,
+      "lessons": [
+        "1-4"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 31,
+      "lessons": [
+        "1-4"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 32,
+      "lessons": [
+        "2-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 33,
+      "lessons": [
+        "2-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 34,
+      "lessons": [
+        "2-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 35,
+      "lessons": [
+        "2-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 36,
+      "lessons": [
+        "2-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 37,
+      "lessons": [
+        "2-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 38,
+      "lessons": [
+        "2-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 39,
+      "lessons": [
+        "2-2"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 40,
+      "lessons": [
+        "2-2"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 41,
+      "lessons": [
+        "2-2"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 42,
+      "lessons": [
+        "2-2"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 43,
+      "lessons": [
+        "2-2"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 44,
+      "lessons": [
+        "2-2"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 45,
+      "lessons": [
+        "2-3"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 46,
+      "lessons": [
+        "2-3"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 47,
+      "lessons": [
+        "2-3"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 48,
+      "lessons": [
+        "2-3"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 49,
+      "lessons": [
+        "2-3"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 50,
+      "lessons": [
+        "2-3"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 51,
+      "lessons": [
+        "3-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 52,
+      "lessons": [
+        "3-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 53,
+      "lessons": [
+        "3-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 54,
+      "lessons": [
+        "3-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 55,
+      "lessons": [
+        "3-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 56,
+      "lessons": [
+        "3-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 57,
+      "lessons": [
+        "3-2"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 58,
+      "lessons": [
+        "3-2"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 59,
+      "lessons": [
+        "3-2"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 60,
+      "lessons": [
+        "3-2"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 61,
+      "lessons": [
+        "3-2"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 62,
+      "lessons": [
+        "3-2"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 63,
+      "lessons": [
+        "3-3"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 64,
+      "lessons": [
+        "3-3"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 65,
+      "lessons": [
+        "3-3"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 66,
+      "lessons": [
+        "3-3"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 67,
+      "lessons": [
+        "3-3"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 68,
+      "lessons": [
+        "3-3"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 69,
+      "lessons": [
+        "4-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 70,
+      "lessons": [
+        "4-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 71,
+      "lessons": [
+        "4-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 72,
+      "lessons": [
+        "4-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 73,
+      "lessons": [
+        "4-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 74,
+      "lessons": [
+        "4-1"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 75,
+      "lessons": [
+        "4-2"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 76,
+      "lessons": [
+        "4-2"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 77,
+      "lessons": [
+        "4-2"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 78,
+      "lessons": [
+        "4-2"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 79,
+      "lessons": [
+        "4-2"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 80,
+      "lessons": [
+        "4-2"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 81,
+      "lessons": [
+        "4-2"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 82,
+      "lessons": [
+        "4-3"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 83,
+      "lessons": [
+        "4-3"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 84,
+      "lessons": [
+        "4-3"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 85,
+      "lessons": [
+        "4-3"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 86,
+      "lessons": [
+        "4-3"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 87,
+      "lessons": [
+        "4-3"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 88,
+      "lessons": [
+        "4-4"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 89,
+      "lessons": [
+        "4-4"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 90,
+      "lessons": [
+        "4-4"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 91,
+      "lessons": [
+        "4-4"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 92,
+      "lessons": [
+        "4-4"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 93,
+      "lessons": [
+        "4-4"
+      ],
+      "confidence": 1,
+      "source": "header"
+    },
+    {
+      "page": 94,
+      "lessons": [],
+      "source": "unmapped"
+    },
+    {
+      "page": 95,
+      "lessons": [],
+      "source": "unmapped"
+    }
+  ]
+}

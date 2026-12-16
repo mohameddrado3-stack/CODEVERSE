@@ -1,0 +1,224 @@
+[
+  {
+    "id": "html",
+    "name": "HTML",
+    "category": "Web",
+    "level": "مبتدئ",
+    "description": "لغة توصيف لبناء هيكل صفحات الويب ومحتواها الدلالي.",
+    "prerequisites": "لا تحتاج إلى خبرة سابقة. تحتاج فقط إلى متصفح ومحرر نصوص.",
+    "roadmap": [
+      "هيكل المستند والعناصر الدلالية",
+      "النصوص والروابط والصور",
+      "القوائم والجداول",
+      "النماذج وإتاحة الوصول",
+      "مشروع صفحة متكاملة"
+    ]
+  },
+  {
+    "id": "css",
+    "name": "CSS",
+    "category": "Web",
+    "level": "مبتدئ",
+    "description": "تنسيق صفحات الويب والتحكم في الألوان والتخطيط والاستجابة للشاشات.",
+    "prerequisites": "معرفة بسيطة بعناصر HTML مفيدة.",
+    "roadmap": [
+      "Selectors وCascade",
+      "الألوان والخطوط والوحدات",
+      "Box Model",
+      "Flexbox وGrid",
+      "Responsive Design والحركات"
+    ]
+  },
+  {
+    "id": "javascript",
+    "name": "JavaScript",
+    "category": "Web",
+    "level": "مبتدئ",
+    "description": "إضافة المنطق والتفاعل إلى صفحات الويب وبناء تطبيقات تعمل في المتصفح والخادم.",
+    "prerequisites": "أساسيات استخدام المتصفح ومحرر النصوص.",
+    "roadmap": [
+      "المتغيرات والأنواع والتحويل",
+      "الشروط والحلقات",
+      "الدوال والنطاق",
+      "المصفوفات والكائنات",
+      "DOM والأحداث",
+      "Promises وFetch وModules"
+    ]
+  },
+  {
+    "id": "typescript",
+    "name": "TypeScript",
+    "category": "Web",
+    "level": "متوسط",
+    "description": "JavaScript مع نظام أنواع ساكن يساعد على اكتشاف أخطاء كثيرة أثناء التطوير.",
+    "prerequisites": "يفضل فهم المتغيرات والدوال والكائنات في JavaScript.",
+    "roadmap": [
+      "الأنواع الأساسية والاستدلال",
+      "Union وLiteral Types",
+      "الواجهات وType Aliases",
+      "Generics",
+      "Narrowing وUtility Types",
+      "إعداد مشروع TypeScript"
+    ]
+  },
+  {
+    "id": "python",
+    "name": "Python",
+    "category": "General",
+    "level": "مبتدئ",
+    "description": "لغة واضحة الاستخدام في الأتمتة وتحليل البيانات والويب والذكاء الاصطناعي.",
+    "prerequisites": "لا تحتاج إلى خبرة برمجية سابقة.",
+    "roadmap": [
+      "المتغيرات وأنواع البيانات",
+      "الشروط والحلقات",
+      "الدوال والوحدات",
+      "القوائم والقواميس والمجموعات",
+      "الملفات والاستثناءات",
+      "البرمجة الكائنية ومشاريع تطبيقية"
+    ]
+  },
+  {
+    "id": "java",
+    "name": "Java",
+    "category": "General",
+    "level": "مبتدئ",
+    "description": "لغة قوية واسعة الاستخدام في الأنظمة المؤسسية وتطبيقات Android التقليدية.",
+    "prerequisites": "لا تحتاج إلى خبرة سابقة؛ معرفة أساسيات البرمجة تساعد.",
+    "roadmap": [
+      "بنية البرنامج وJVM",
+      "الأنواع والمتغيرات والعوامل",
+      "الشروط والحلقات",
+      "الدوال والمصفوفات",
+      "Classes وObjects",
+      "Collections والاستثناءات"
+    ]
+  },
+  {
+    "id": "kotlin",
+    "name": "Kotlin",
+    "category": "Mobile",
+    "level": "مبتدئ",
+    "description": "لغة حديثة موجزة وآمنة الأنواع، معتمدة لتطوير Android.",
+    "prerequisites": "لا تحتاج إلى خبرة سابقة. فهم بسيط للمتغيرات مفيد.",
+    "roadmap": [
+      "val وvar والأنواع",
+      "Null Safety",
+      "الشروط والتكرار",
+      "الدوال وLambdas",
+      "Classes وData Classes",
+      "Coroutines وأساسيات Android"
+    ]
+  },
+  {
+    "id": "cpp",
+    "name": "C++",
+    "category": "Systems",
+    "level": "متوسط",
+    "description": "لغة عالية الأداء تستخدم في الأنظمة والألعاب والبرمجيات القريبة من العتاد.",
+    "prerequisites": "معرفة أساسيات المنطق البرمجي مفيدة.",
+    "roadmap": [
+      "بنية البرنامج وأنواع البيانات",
+      "الشروط والحلقات",
+      "الدوال والمراجع",
+      "Pointers وMemory",
+      "Classes وOOP",
+      "STL وTemplates"
+    ]
+  },
+  {
+    "id": "csharp",
+    "name": "C#",
+    "category": "General",
+    "level": "مبتدئ",
+    "description": "لغة حديثة ضمن منصة .NET لتطبيقات سطح المكتب والويب والألعاب والخدمات.",
+    "prerequisites": "لا تحتاج إلى خبرة سابقة.",
+    "roadmap": [
+      "الأنواع والمتغيرات",
+      "الشروط والحلقات",
+      "الدوال وMethods",
+      "Classes وRecords",
+      "Collections وLINQ",
+      "Async و.NET"
+    ]
+  },
+  {
+    "id": "sql",
+    "name": "SQL",
+    "category": "Data",
+    "level": "مبتدئ",
+    "description": "لغة للاستعلام عن البيانات وإضافتها وتعديلها وإدارة بنيتها في قواعد البيانات العلائقية.",
+    "prerequisites": "لا تحتاج إلى خبرة سابقة؛ فهم الجداول والصفوف مفيد.",
+    "roadmap": [
+      "SELECT وWHERE",
+      "ORDER BY وLIMIT",
+      "INSERT وUPDATE وDELETE",
+      "JOIN والعلاقات",
+      "GROUP BY والدوال التجميعية",
+      "الفهارس والمعاملات"
+    ]
+  },
+  {
+    "id": "php",
+    "name": "PHP",
+    "category": "Web",
+    "level": "مبتدئ",
+    "description": "لغة خادم شائعة لتطوير الويب ومعالجة الطلبات والتعامل مع قواعد البيانات.",
+    "prerequisites": "معرفة أساسية بـ HTML مفيدة.",
+    "roadmap": [
+      "بنية PHP والمتغيرات",
+      "الشروط والحلقات",
+      "الدوال والمصفوفات",
+      "HTTP والنماذج",
+      "PDO وقواعد البيانات",
+      "الأمان والجلسات"
+    ]
+  },
+  {
+    "id": "go",
+    "name": "Go",
+    "category": "Systems",
+    "level": "متوسط",
+    "description": "لغة بسيطة نسبيًا لبناء الخدمات والشبكات والبرامج المتزامنة.",
+    "prerequisites": "معرفة أساسيات المتغيرات والدوال تساعد.",
+    "roadmap": [
+      "الحزم وmain والمتغيرات",
+      "الدوال والقيم المتعددة",
+      "Structs وMethods",
+      "Interfaces",
+      "Goroutines وChannels",
+      "الأخطاء والاختبارات"
+    ]
+  },
+  {
+    "id": "rust",
+    "name": "Rust",
+    "category": "Systems",
+    "level": "متوسط",
+    "description": "لغة أنظمة تركز على سلامة الذاكرة والأداء من خلال نظام الملكية والاستعارة.",
+    "prerequisites": "يفضل فهم المتغيرات والدوال، لكن يمكن البدء من الصفر.",
+    "roadmap": [
+      "المتغيرات وMutability",
+      "Ownership وBorrowing",
+      "References وSlices",
+      "Enums وPattern Matching",
+      "Structs وTraits",
+      "Result وOption وCargo"
+    ]
+  },
+  {
+    "id": "bash",
+    "name": "Bash",
+    "category": "Systems",
+    "level": "مبتدئ",
+    "description": "لغة أوامر وسكربتات لأتمتة المهام وإدارة بيئات Linux وUnix.",
+    "prerequisites": "معرفة بسيطة بالطرفية والملفات مفيدة.",
+    "roadmap": [
+      "الأوامر والمسارات",
+      "المتغيرات والاقتباس",
+      "الشروط والحلقات",
+      "الدوال والوسائط",
+      "Streams وPipes",
+      "كتابة سكربتات آمنة"
+    ]
+  }
+]
