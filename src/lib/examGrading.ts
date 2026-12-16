@@ -1,6 +1,8 @@
 // Grading happens on the Worker: the paper goes up, marks and feedback come back.
 // The route and the field names live here, and nowhere else in the app.
 
+import { serviceFailure } from './service-errors'
+
 const proxyUrl = ((import.meta as ImportMeta & { env: Record<string, string | undefined> }).env.VITE_AI_PROXY_URL ?? 'https://codeverse-ai-proxy.mohameddrado3.workers.dev').trim().replace(/\/+$/, '')
 
 export const EXAM_GRADE_PATH = '/chat'
@@ -75,7 +77,7 @@ export const gradeExam = async (lessonTitle: string, lessonText: string, items: 
     let payload: unknown = null
     try { payload = raw ? JSON.parse(raw) : null } catch { payload = null }
     if (!response.ok && (!payload || typeof payload !== 'object')) {
-      return { status: 'failed', reason: 'خدمة التصحيح ردت بـ HTTP ' + response.status + '.' }
+      return { status: 'failed', reason: serviceFailure(response.status, undefined, 'خدمة التصحيح مش بترد دلوقتي. المشكلة عندنا مش في النت عندك. جرّب تاني بعد شويّة.') }
     }
     if (payload === null) return { status: 'failed', reason: 'استجابة التصحيح غير مفهومة.' }
     if (!payload || typeof payload !== 'object') return { status: 'failed', reason: 'استجابة التصحيح غير مفهومة.' }

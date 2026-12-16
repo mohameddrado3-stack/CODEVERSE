@@ -9,6 +9,7 @@ import { addExamRecord, createExamRecordId } from '../lib/examRecords'
 import { gradeAbortController, gradeExam } from '../lib/examGrading'
 import { readResumeState, saveResumeEntry } from '../data/resume-state'
 import { lessonKey, noteLessonOpened, noteLessonQuestionAnswered } from '../data/completion-store'
+import { EXAMS_SERVICE_DOWN, serviceFailure } from '../lib/service-errors'
 
 const LocalBookViewer = lazy(() => import('./LocalBookViewer'))
 
@@ -199,12 +200,10 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
       let data: { exam?: GeneratedExam; error?: string } = {}
       try { data = raw ? JSON.parse(raw) as { exam?: GeneratedExam; error?: string } : {} }
       catch { throw new Error('خدمة الامتحانات أرسلت استجابة غير مفهومة. لم يتم إنشاء امتحان ناقص.') }
-      if (!response.ok) {
-        if (response.status === 404) throw new Error('مسار الامتحان غير منشور على خادم CODEVERSE بعد. يلزم تحديث Worker.')
-        if (response.status === 429) throw new Error('وصلت إلى حد الطلبات المؤقت. انتظر دقيقة ثم أعد المحاولة.')
-        if (response.status === 503) throw new Error('خدمة الامتحانات غير مكتملة الإعداد. تحقق من ربط خدمة تحديد الطلبات على Worker.')
-        throw new Error(data.error || 'تعذر إنشاء الامتحان (HTTP ' + response.status + ').')
-      }
+      // A status code is not something a learner can act on. 503 in particular used to
+      // tell him to check a rate-limiter binding, which reads as a broken app. The service
+      // now says, in the same words the assistant uses, that it is us and not his phone.
+      if (!response.ok) throw new Error(serviceFailure(response.status, data.error, EXAMS_SERVICE_DOWN))
       if (!data.exam || !Array.isArray(data.exam.questions)) throw new Error('الخادم لم يرسل امتحانًا.')
       return data.exam.questions.filter(question => question.type === type)
     } catch (cause) {
