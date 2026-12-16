@@ -1,0 +1,20 @@
+/* The share screen: pick what to send, see the card, copy the text.
+   The card itself is drawn on a canvas at 1080x1350; here it is only shown. */
+
+.share-screen { display: grid; gap: var(--sp-4); }
+.share-picker { display: grid; gap: 10px; padding: 15px; border: 1px solid var(--border); border-radius: var(--r-card); background: var(--surface); }
+.share-picker h2 { margin: 0; color: var(--text); font-size: var(--fs-sm); }
+.share-kinds { display: flex; gap: 6px; padding: 4px; border: 1px solid var(--border); border-radius: var(--r-control); background: var(--surface-inset); }
+.share-kinds button { flex: 1 1 0; padding: 9px 6px; border: 1px solid transparent; border-radius: var(--r-xs); background: none; color: var(--text-muted); font: inherit; font-size: var(--fs-xs); cursor: pointer; }
+.share-kinds button.active { border-color: var(--accent-line); background: var(--accent-soft); color: var(--text); }
+.share-field { display: grid; gap: 6px; color: var(--text-muted); font-size: var(--fs-xs); }
+.share-field select { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: var(--r-control); background: var(--surface-raised); color: var(--text); font: inherit; font-size: var(--fs-xs); }
+.share-preview { display: grid; justify-items: center; padding: 10px; border: 1px solid var(--border); border-radius: var(--r-card); background: var(--surface-sunken); }
+.share-preview img { display: block; width: 100%; max-width: 420px; height: auto; border-radius: var(--r-xs); box-shadow: var(--e-2); }
+.share-actions { display: grid; gap: 9px; }
+.share-actions .primary-button, .share-actions .secondary-button { width: 100%; justify-content: center; }
+.share-hint { margin: 0; color: var(--text-dim); font-size: var(--fs-xs); line-height: 1.8; }
+.share-status { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--success); font-size: var(--fs-xs); }
+.share-text { display: grid; gap: 7px; padding: 14px; border: 1px dashed var(--border); border-radius: var(--r-control); background: var(--surface); }
+.share-text pre { margin: 0; color: var(--text); font: inherit; font-size: var(--fs-xs); line-height: 1.9; white-space: pre-wrap; word-break: break-word; }
+.share-empty { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 0; padding: 16px; border: 1px dashed var(--border); border-radius: var(--r-control); color: var(--text-muted); font-size: var(--fs-xs); line-height: 1.8; text-align: center; }

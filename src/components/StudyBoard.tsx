@@ -1,36 +1,19 @@
 import '../styles/study-board.css'
-import { useEffect, useMemo, useState } from 'react'
-import { CheckCircle2, CircleDashed, Info, Target } from 'lucide-react'
-import { COMPLETION_CHANGED_EVENT, loadCompletionReport, type CompletionReport, type LessonProgress } from '../data/completion-store'
+import { useMemo, useState } from 'react'
+import { CheckCircle2, CircleDashed, Info, Share2, Target } from 'lucide-react'
+import { type CompletionReport, type LessonProgress } from '../data/completion-store'
+import { useCompletionReport } from '../lib/use-completion-report'
+import ShareScreen from './ShareScreen'
 
 // One board for the study figures. The completion tab is the honest percentage;
-// the other tabs are added feature by feature on top of the same report.
+// the share tab turns what he finished into something he can send.
 
-type StudyTab = 'completion'
+type StudyTab = 'completion' | 'share'
 
 const tabs: Array<{ id: StudyTab; title: string; icon: typeof Target }> = [
   { id: 'completion', title: 'نسبة الإنجاز', icon: Target },
+  { id: 'share', title: 'مشاركة', icon: Share2 },
 ]
-
-const useCompletionReport = () => {
-  const [report, setReport] = useState<CompletionReport | null>(null)
-  const [failed, setFailed] = useState(false)
-  useEffect(() => {
-    let live = true
-    const load = () => {
-      loadCompletionReport()
-        .then(next => { if (live) { setReport(next); setFailed(false) } })
-        .catch(() => { if (live) setFailed(true) })
-    }
-    load()
-    window.addEventListener(COMPLETION_CHANGED_EVENT, load)
-    return () => {
-      live = false
-      window.removeEventListener(COMPLETION_CHANGED_EVENT, load)
-    }
-  }, [])
-  return { report, failed }
-}
 
 const badge = (lesson: LessonProgress) => {
   if (lesson.completed) return { className: 'study-badge done', label: 'مكتمل', Icon: CheckCircle2 }
@@ -127,5 +110,7 @@ export default function StudyBoard({ initialTab = 'completion' }: { initialTab?:
     {tab === 'completion' && (!report
       ? <div className="study-empty">{failed ? 'تعذر حساب النسبة من البيانات المحفوظة. أعد فتح الصفحة.' : 'بنحسب نسبتك من البيانات المحفوظة على جهازك…'}</div>
       : <CompletionDetail report={report} />)}
+
+    {tab === 'share' && <ShareScreen />}
   </section>
 }
