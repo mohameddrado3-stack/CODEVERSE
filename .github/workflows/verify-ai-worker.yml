@@ -65,12 +65,13 @@ jobs:
           const contract = {
             legacyShape: 'Send a current message and no more than 12 legacy messages.',
             bothShapes: 'Use either message/history or legacy messages, not both.',
-            clientPrompt: 'Client-supplied prompts are not accepted.',
+            // Phase 2: a field outside the allowlist, a prompt included, is refused by name before anything else.
+            clientPrompt: 'Unsupported field in request: system',
             examCount: 'Exam count must be 10 or 20.',
             originDenied: 'Origin not allowed.',
           }
           for (const [name, text] of Object.entries(contract)) {
-            if (!source.includes(text)) {
+            if (!source.includes(name === 'clientPrompt' ? 'Unsupported field in request: ' : text)) {
               throw new Error('Smoke-test string "' + name + '" is no longer in workers/ai-proxy/src/index.ts. Update this workflow with the new contract.')
             }
           }
