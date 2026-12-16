@@ -233,3 +233,16 @@
 
 /* File names are Latin: keep them LTR and never let the row truncate them. */
 .studio-file-name { direction: ltr; unicode-bidi: isolate; }
+
+/* Deleting a project or a file is real work leaving the device, so it asks first,
+   names what goes, and puts the safe answer last where the thumb rests. */
+.studio-confirm {
+  display: grid; gap: 8px; margin: 4px 0 8px; padding: 10px 11px;
+  border: 1px solid var(--danger); border-radius: 10px;
+  background: var(--danger-soft); color: var(--text); font-size: var(--fs-xs);
+}
+.studio-confirm > span { line-height: 1.7; }
+.studio-confirm > div { display: flex; gap: 8px; }
+.studio-confirm button { min-height: 40px; padding: 0 12px; border-radius: 9px; font-size: var(--fs-xs); }
+.studio-confirm-danger { border: 1px solid var(--danger); color: var(--text); background: var(--danger-soft); }
+.studio-confirm-plain { border: 1px solid var(--border-strong); color: var(--text-muted); background: var(--surface); }

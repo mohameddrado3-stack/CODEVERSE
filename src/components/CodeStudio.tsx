@@ -1,5 +1,5 @@
 import '../styles/code-studio.css'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import CodeMirror from '@uiw/react-codemirror'
 import { oneDark } from '@codemirror/theme-one-dark'
 import { LanguageDescription } from '@codemirror/language'
@@ -135,6 +135,9 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
   const [previewDocument, setPreviewDocument] = useState('')
   const [activeTab, setActiveTab] = useState<'console' | 'preview'>('console')
   const [notice, setNotice] = useState('')
+  // Deleting a project or a file throws away real work, so it asks first and the
+  // question names what goes. A mis-tap on a phone used to be unrecoverable.
+  const [pendingDelete, setPendingDelete] = useState<{ kind: 'project' | 'file'; id: string } | null>(null)
   const [previewTime, setPreviewTime] = useState<number | null>(null)
   const [pythonBusy, setPythonBusy] = useState(false)
   const previewStartedAt = useRef<number | null>(null)
@@ -600,10 +603,19 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
           <div className="studio-rail-head"><div><strong>مشاريعي</strong><small>{projects.length} مشروع محفوظ</small></div><button type="button" className="studio-square-button" onClick={() => setShowNewProject(true)} aria-label="مشروع جديد"><Plus size={17} /></button></div>
           <button type="button" className="studio-create-button" onClick={() => setShowNewProject(true)}><FolderPlus size={16} /> مشروع جديد</button>
           <div className="studio-project-list">
-            {projects.map(project => <div className={'studio-project-item ' + (project.id === activeProjectId ? 'active' : '')} key={project.id}>
+            {projects.map(project => <Fragment key={project.id}>
+              <div className={'studio-project-item ' + (project.id === activeProjectId ? 'active' : '')}>
               <button type="button" onClick={() => { setActiveProjectId(project.id); setActiveFolder('*'); setFileSearch('') }}><Code2 size={15} /><span>{project.name}</span><small>{project.files.length}</small></button>
-              <button type="button" className="studio-delete-project" onClick={() => deleteProject(project.id)} aria-label={'حذف ' + project.name}><Trash2 size={13} /></button>
-            </div>)}
+              <button type="button" className="studio-delete-project" onClick={() => setPendingDelete({ kind: 'project', id: project.id })} aria-label={'حذف ' + project.name}><Trash2 size={13} /></button>
+            </div>
+              {pendingDelete?.kind === 'project' && pendingDelete.id === project.id && <div className="studio-confirm" role="alertdialog" aria-label={'تأكيد حذف ' + project.name}>
+                <span>«{project.name}» وكل ملفاته هيتحذفوا من الجهاز، ومش هيرجعوا.</span>
+                <div>
+                  <button type="button" className="studio-confirm-danger" onClick={() => { deleteProject(project.id); setPendingDelete(null) }}>أيوة، احذفه</button>
+                  <button type="button" className="studio-confirm-plain" onClick={() => setPendingDelete(null)}>لا، سيبه</button>
+                </div>
+              </div>}
+            </Fragment>)}
             {projects.length === 0 && <p className="studio-empty-mini">لا توجد مشاريع بعد. أنشئ مشروعك الأول.</p>}
           </div>
           <div className="studio-rail-foot"><span>تخزين محلي</span><button type="button" onClick={() => importRef.current?.click()}><Upload size={13} /> استيراد مشروع</button><input ref={importRef} type="file" accept="application/json,.json" hidden onChange={importProject} /></div>
@@ -611,7 +623,18 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
         <div className="studio-workbench">
           {!activeProject ? <div className="studio-welcome"><div className="studio-welcome-icon"><Code2 size={32} /></div><button type="button" className="primary-button" onClick={() => setShowNewProject(true)}><FolderPlus size={16} /> إنشاء مشروع</button></div> : <>
             <div className="studio-toolbar"><div className="studio-project-title"><span className="studio-live-dot" /><div><strong>{activeProject.name}</strong><small>{activeProject.language} · {activeProject.files.length} ملفات</small></div></div><div className="studio-toolbar-actions"><button type="button" className="studio-tool-button" onClick={exportProject}><Download size={14} /> تصدير</button><button type="button" className="studio-tool-button" onClick={() => setShowHistory(true)}><History size={14} /> سجل النسخ</button>{pythonBusy && <button type="button" className="studio-stop-button" onClick={stopPython}><Square size={13} fill="currentColor" /> إيقاف التنفيذ</button>}<button type="button" className="studio-run-button" onClick={runCode}><Play size={14} fill="currentColor" /> تشغيل / معاينة</button></div></div>
-            <div className="studio-folderbar"><button type="button" className={activeFolder === '*' ? 'active' : ''} onClick={() => selectFolder('*')}>كل الملفات</button><button type="button" className={activeFolder === '' ? 'active' : ''} onClick={() => selectFolder('')}>الجذر</button>{(activeProject.folders ?? []).map(folder => <button type="button" key={folder} className={activeFolder === folder ? 'active' : ''} onClick={() => selectFolder(folder)}>{folder}</button>)}<button type="button" className="studio-folder-create" onClick={() => setShowFolderForm(true)}><FolderPlus size={13}/> مجلد جديد</button><input type="search" value={fileSearch} onChange={event => setFileSearch(event.target.value)} placeholder="بحث داخل أسماء ومحتوى الملفات..." aria-label="بحث عن ملف داخل المشروع" /></div><div className="studio-filebar"><div className="studio-tabs">{visibleFiles.map(file => <button type="button" key={file.id} className={'studio-file-tab ' + (file.id === activeFile?.id ? 'active' : '')} onClick={() => selectFile(file.id)}><span className="studio-file-dot" /><span className="studio-file-name" dir="ltr">{file.name}</span>{activeProject.files.length > 1 && <span className="studio-file-remove" role="button" aria-label={'حذف ' + file.name} onClick={event => { event.stopPropagation(); deleteFile(file.id) }}><X size={11} /></span>}</button>)}{visibleFiles.length === 0 && <small className="studio-no-files">لا توجد ملفات في هذا العرض.</small>}</div><button type="button" className="studio-add-file" onClick={() => setShowFileForm(true)}><FilePlus2 size={14} /> ملف</button></div>
+            <div className="studio-folderbar"><button type="button" className={activeFolder === '*' ? 'active' : ''} onClick={() => selectFolder('*')}>كل الملفات</button><button type="button" className={activeFolder === '' ? 'active' : ''} onClick={() => selectFolder('')}>الجذر</button>{(activeProject.folders ?? []).map(folder => <button type="button" key={folder} className={activeFolder === folder ? 'active' : ''} onClick={() => selectFolder(folder)}>{folder}</button>)}<button type="button" className="studio-folder-create" onClick={() => setShowFolderForm(true)}><FolderPlus size={13}/> مجلد جديد</button><input type="search" value={fileSearch} onChange={event => setFileSearch(event.target.value)} placeholder="بحث داخل أسماء ومحتوى الملفات..." aria-label="بحث عن ملف داخل المشروع" /></div><div className="studio-filebar"><div className="studio-tabs">{visibleFiles.map(file => <button type="button" key={file.id} className={'studio-file-tab ' + (file.id === activeFile?.id ? 'active' : '')} onClick={() => selectFile(file.id)}><span className="studio-file-dot" /><span className="studio-file-name" dir="ltr">{file.name}</span>{activeProject.files.length > 1 && <span className="studio-file-remove" role="button" aria-label={'حذف ' + file.name} onClick={event => { event.stopPropagation(); setPendingDelete({ kind: 'file', id: file.id }) }}><X size={11} /></span>}</button>)}{visibleFiles.length === 0 && <small className="studio-no-files">لا توجد ملفات في هذا العرض.</small>}</div><button type="button" className="studio-add-file" onClick={() => setShowFileForm(true)}><FilePlus2 size={14} /> ملف</button></div>
+            {pendingDelete?.kind === 'file' && activeProject && (() => {
+              const target = activeProject.files.find(file => file.id === pendingDelete.id)
+              if (!target) return null
+              return <div className="studio-confirm" role="alertdialog" aria-label={'تأكيد حذف ' + target.name}>
+                <span>«{target.name}» هيتحذف من المشروع، ومش هيرجع.</span>
+                <div>
+                  <button type="button" className="studio-confirm-danger" onClick={() => { deleteFile(target.id); setPendingDelete(null) }}>أيوة، احذفه</button>
+                  <button type="button" className="studio-confirm-plain" onClick={() => setPendingDelete(null)}>لا، سيبه</button>
+                </div>
+              </div>
+            })()}
             {webLanguageFiles.length > 1 && <div className="studio-web-panes" role="group" aria-label="لوحات المشروع">
               <div className="studio-panes-head"><strong>ملفات المشروع</strong><span>ثلاث لوحات، والمعاينة تتحدث أثناء الكتابة</span><button type="button" className="studio-pane studio-pane-preview" onClick={() => { setActiveTab('preview'); document.querySelector('.studio-output')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>معاينة مباشرة</button></div>
               {webLanguageFiles.map(file => <section className={'studio-web-pane' + (file.id === activeFile?.id ? ' active' : '')} key={file.id} onFocusCapture={() => selectFile(file.id)}>
