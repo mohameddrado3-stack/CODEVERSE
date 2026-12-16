@@ -673,7 +673,7 @@ function App() {
         <header className="topbar">
           <div className="topbar-start">
             <button type="button" className="icon-button mobile-menu" onClick={() => setMenuOpen(true)} aria-label="فتح القائمة" aria-expanded={menuOpen} aria-controls="primary-sidebar"><Menu size={21} /></button>
-            <div className="breadcrumb">CODEVERSE <ChevronLeft size={14} /> <span>{activeTitle}</span></div>
+            <div className="breadcrumb"><span className="breadcrumb-brand">CODEVERSE</span> <ChevronLeft size={14} className="breadcrumb-separator" /> <span className="breadcrumb-page">{activeTitle}</span></div>
           </div>
           <div className="topbar-actions">
             <button

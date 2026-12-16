@@ -1823,7 +1823,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
    layout built around the default size: a heading kept to one line with an ellipsis, a badge
    that only just fits, a row whose height was measured for 14px. src/lib/font-scale.ts adds
    .fs-large to <html> from 140% up, and only those sizes get the looser rules. */
-.fs-large .breadcrumb span {
+.fs-large .breadcrumb-page {
   max-width: 58vw;
   white-space: normal;
   overflow: visible;
@@ -1915,4 +1915,22 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 
 .fs-large .quick-stats > * {
   min-width: 0;
+}
+
+/* On a narrow phone the header holds three icon buttons and the page name. The brand word was taking
+   the room the name needed, and the name was cut to two letters («الرئ…»). The name is what tells a
+   learner where he is, so the brand steps aside below 400px and at large text. */
+@media (max-width: 400px) {
+  .breadcrumb-brand,
+  .breadcrumb-separator {
+    display: none;
+  }
+  .breadcrumb-page {
+    max-width: 46vw;
+  }
+}
+
+.fs-large .breadcrumb-brand,
+.fs-large .breadcrumb-separator {
+  display: none;
 }
