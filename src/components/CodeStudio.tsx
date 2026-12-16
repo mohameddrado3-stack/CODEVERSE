@@ -168,6 +168,10 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
   const [taskActual, setTaskActual] = useState<string | null>(null)
   const [taskRunning, setTaskRunning] = useState(false)
   const [pageCheckRunning, setPageCheckRunning] = useState(false)
+  // One check, one answer: the page check awaits the frame's reply instead of relying on a state
+  // update from a message listener, and gives up with a sentence when nothing comes back.
+  const assertWaiter = useRef<((result: { ok?: boolean; kind?: string; detail?: string }) => void) | null>(null)
+  const assertRequestId = useRef(0)
   const importRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -299,7 +303,13 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
     const listener = (event: MessageEvent) => {
       if (event.source !== frameRef.current?.contentWindow) return
       if (event.data && event.data.type === 'codeverse-assert') {
-        const result = (event.data.result ?? {}) as { ok?: boolean; detail?: string }
+        // An answer to an older request is not this check's answer.
+        if (Number(event.data.requestId ?? 0) !== assertRequestId.current) return
+        const incoming = (event.data.result ?? {}) as { ok?: boolean; kind?: string; detail?: string }
+        const waiter = assertWaiter.current
+        assertWaiter.current = null
+        waiter?.(incoming)
+        const result = incoming
         const check: StudioCheck = { id: 'render', label: String(result.detail ?? 'فحص الصفحة'), ok: Boolean(result.ok) }
         setTaskChecks([check])
         setPageCheckRunning(false)
@@ -803,20 +813,40 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
                   : 'نفّذ تمرين الدرس: الكود لازم يشتغل من غير خطأ ويطلع نفس مخرجات مثال الدرس.'}</small></div>
               {taskChecks ? <ul className="studio-task-checks">{taskChecks.map(check => <li key={check.id} className={check.ok ? 'ok' : 'no'}>{check.ok ? <Check size={14} /> : <X size={14} />}{check.label}</li>)}</ul> : null}
               {taskExpected !== null && taskActual !== null && taskExpected !== taskActual && <div className="studio-task-diff"><div><small>مخرجات مثال الدرس</small><pre dir="ltr">{taskExpected || '∅'}</pre></div><div><small>مخرجات كودك</small><pre dir="ltr">{taskActual || '∅'}</pre></div></div>}
-              {lessonKind === 'page' && <button type="button" className="studio-run-button" disabled={pageCheckRunning} onClick={() => {
-                const expectation = deriveDomExpectation(activeProject.lessonCode ?? '', '')
-                if (!expectation) { setNotice('مثال الدرس مافيهوش عنصر يتفحص.'); return }
-                const documentHtml = composeWebDocument(activeProject)
-                if (!documentHtml) { setNotice('محتاج ملف HTML في المشروع علشان الصفحة تتفحص.'); return }
-                setTaskChecks(null)
-                setPageCheckRunning(true)
-                setActiveTab('preview')
-                setPreviewDocument(documentHtml)
-    setPreviewAssertion('<script>' + buildAssertionScript(expectation) + '</' + 'script>')
-                setNotice('بيفحص الصفحة داخل المعاينة المعزولة...')
-                window.setTimeout(() => setPageCheckRunning(running => { if (running) setNotice('الفحص ماردّش. تأكد إن الصفحة فيها سكربت شغال وجرب تاني.'); return false }), 6000)
-              }}><Check size={14} /> {pageCheckRunning ? 'بيفحص...' : 'افحص الصفحة'}</button>}
-              {lessonKind === 'css' && <button type="button" className="studio-run-button" disabled={pageCheckRunning} onClick={() => {
+              {lessonKind === 'page' && <button type="button" className="studio-run-button" disabled={pageCheckRunning} onClick={async () => {
+    if (!activeProject || pageCheckRunning) return
+    const expectation = deriveDomExpectation(activeProject.lessonCode ?? '', '')
+    if (!expectation) { setNotice('مثال الدرس مافيهوش عنصر يتفحص.'); return }
+    const documentHtml = composeWebDocument(activeProject)
+    if (!documentHtml) { setNotice('محتاج ملف HTML في المشروع علشان الصفحة تتفحص.'); return }
+    setTaskChecks(null)
+    setPageCheckRunning(true)
+    setActiveTab('preview')
+    assertRequestId.current += 1
+    const answer = new Promise<{ ok?: boolean; kind?: string; detail?: string } | null>(resolve => {
+      assertWaiter.current = resolve
+      window.setTimeout(() => { if (assertWaiter.current === resolve) { assertWaiter.current = null; resolve(null) } }, 8000)
+    })
+    setPreviewDocument(documentHtml)
+    setPreviewAssertion('<script>' + buildAssertionScript(expectation, assertRequestId.current) + '</' + 'script>')
+    setNotice('بيفحص الصفحة داخل المعاينة المعزولة...')
+    const result = await answer
+    setPageCheckRunning(false)
+    if (!result) {
+      setTaskChecks([{ id: 'render', label: 'الفحص ماردّش في الوقت المسموح. جرّب تاني، ولو اتكرر بلّغ.', ok: false }])
+      setNotice('الفحص ماردّش في الوقت المسموح.')
+      return
+    }
+    const check: StudioCheck = { id: 'render', label: String(result.detail ?? 'فحص الصفحة'), ok: Boolean(result.ok) }
+    setTaskChecks([check])
+    if (check.ok) {
+      if (activeProject.lessonId) noteStudioTaskPassed(lessonKey.academy(activeProject.lessonId))
+      setNotice('الفحص نجح: الصفحة فيها اللي الدرس بيطلبه.')
+    } else {
+      setNotice('الفحص مطلوبش: ' + check.label)
+    }
+  }}><Check size={14} /> {pageCheckRunning ? 'بيفحص...' : 'افحص الصفحة'}</button>}
+  {lessonKind === 'css' && <button type="button" className="studio-run-button" disabled={pageCheckRunning} onClick={() => {
                 const checks = checkCssRuleTask(activeProject.lessonCode ?? '', activeProject.files)
                 setTaskChecks(checks)
                 const passed = checks.every(check => check.ok)

@@ -28,7 +28,7 @@ const project = html => ({
 
 // One case per page load: the preview host replaces itself when it writes, so each case starts from
 // a fresh app session. (Repeating the check inside one session is a known open bug.)
-const runCase = async (html, profile) => {
+const runCase = async (html, profile, checkTwice = false) => {
   // A fresh profile per case: the app keeps projects in IndexedDB, so clearing localStorage is not
   // enough to start a case from nothing.
   const browser = await puppeteer.launch({ executablePath: chromePath, headless: 'new', userDataDir: profile, args: ['--no-sandbox', '--disable-dev-shm-usage'] })
@@ -61,21 +61,36 @@ const runCase = async (html, profile) => {
   })
   await sleep(4000)
   const checks = await page.evaluate(() => [...document.querySelectorAll('.studio-task-checks li')].map(item => ({ text: item.textContent?.trim() ?? '', ok: item.classList.contains('ok') })))
+  let secondChecks = null
+  if (checkTwice) {
+    await page.evaluate(() => { document.querySelector('.cm-content')?.focus() })
+    await page.keyboard.down('Control'); await page.keyboard.press('KeyA'); await page.keyboard.up('Control')
+    await page.evaluate(() => document.execCommand('insertText', false, '<!doctype html><html><body><p>مفيش العنصر</p></body></html>'))
+    await sleep(900)
+    await page.evaluate(() => {
+      const button = [...document.querySelectorAll('.studio-task button')].find(item => /افحص/.test(item.textContent || ''))
+      button?.click()
+    })
+    await sleep(4000)
+    secondChecks = await page.evaluate(() => [...document.querySelectorAll('.studio-task-checks li')].map(item => ({ text: item.textContent?.trim() ?? '', ok: item.classList.contains('ok') })))
+  }
   await browser.close()
-  return { checks, consoleLines }
+  return { checks, secondChecks, consoleLines }
 }
 
 try {
-  const good = await runCase('<!doctype html><html lang="ar" dir="rtl"><body><div id="app"><h1>مرحبا</h1></div><script>console.log("PREVIEW-SCRIPT-RAN")</script></body></html>', '/tmp/codeverse-preview-good')
+  const good = await runCase('<!doctype html><html lang="ar" dir="rtl"><body><div id="app"><h1>مرحبا</h1></div><script>console.log("PREVIEW-SCRIPT-RAN")</script></body></html>', '/tmp/codeverse-preview-good', true)
   if (!good.checks.length) fail('the page check reported nothing on a page that has the element')
   if (good.checks.length && !good.checks.some(check => check.ok)) fail('the page check did not pass on a page that has the element: ' + JSON.stringify(good.checks))
   if (!good.consoleLines.some(line => line.includes('PREVIEW-SCRIPT-RAN'))) fail("the learner's own script did not run inside the preview frame")
+  if (!good.secondChecks || !good.secondChecks.length) fail('the second check in the same session reported nothing')
+  if (good.secondChecks && good.secondChecks.some(check => check.ok)) fail('the second check in the same session still passed after the element was removed: ' + JSON.stringify(good.secondChecks))
 
   const broken = await runCase('<!doctype html><html><body><p>مفيش العنصر</p></body></html>', '/tmp/codeverse-preview-broken')
   if (!broken.checks.length) fail('the page check reported nothing after the element was removed')
   if (broken.checks.some(check => check.ok)) fail('the page check passed after the element was removed')
 
-  console.log(JSON.stringify({ good: good.checks, broken: broken.checks, previewScriptRan: good.consoleLines.some(line => line.includes('PREVIEW-SCRIPT-RAN')) }, null, 1))
+  console.log(JSON.stringify({ good: good.checks, secondCheckSameSession: good.secondChecks, broken: broken.checks, previewScriptRan: good.consoleLines.some(line => line.includes('PREVIEW-SCRIPT-RAN')) }, null, 1))
 } catch (error) {
   fail('the check threw: ' + String(error).slice(0, 300))
 }

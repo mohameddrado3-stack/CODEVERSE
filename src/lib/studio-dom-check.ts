@@ -36,11 +36,11 @@ export const deriveDomExpectation = (html: string, css: string): DomExpectation 
 }
 
 // Runs inside the frame. Reads the rendered page only, then posts one message; nothing else.
-export const buildAssertionScript = (expectation: DomExpectation): string => {
-  const payload = JSON.stringify(expectation).replace(/</g, '\\u003c')
+export const buildAssertionScript = (expectation: DomExpectation, requestId = 0): string => {
+  const payload = JSON.stringify({ ...expectation, requestId }).replace(/</g, '\\u003c')
   return `(function () {
   var expectation = ${payload}
-  var send = function (result) { parent.postMessage({ type: 'codeverse-assert', result: result }, '*') }
+  var send = function (result) { parent.postMessage({ type: 'codeverse-assert', requestId: expectation.requestId, result: result }, '*') }
   try {
     // The learner's own code runs before this check. If it threw, say so with their error rather
     // than blaming the page for a missing element.
