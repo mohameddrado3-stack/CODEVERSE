@@ -1934,3 +1934,18 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .fs-large .breadcrumb-separator {
   display: none;
 }
+
+/* ---- privacy screen ------------------------------------------------------------------------- */
+.privacy-page { max-width: 760px; }
+.privacy-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.privacy-badge { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border: 1px solid var(--accent-line); border-radius: 999px; background: var(--accent-soft); color: var(--mint); font-size: var(--fs-label); }
+.privacy-switch { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-sunken); }
+.privacy-switch button { padding: 6px 14px; border: 0; border-radius: 999px; background: transparent; color: var(--text-dim); font: 700 var(--fs-label)/1.2 'Cairo', sans-serif; cursor: pointer; }
+.privacy-switch button.is-on { background: var(--accent-soft); color: var(--warning); }
+.privacy-body h1 { margin: 0 0 6px; font-size: var(--fs-xl); line-height: 1.35; }
+.privacy-body h1 span { color: var(--mint); }
+.privacy-body h2 { margin: 22px 0 6px; font-size: var(--fs-md); color: var(--text); }
+.privacy-body p { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); line-height: 2; }
+.privacy-lead { color: var(--text-dim); font-size: var(--fs-label); }
+
+.fs-large .privacy-switch button { padding: 8px 16px; }

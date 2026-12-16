@@ -1,5 +1,6 @@
 import DueToday from './components/DueToday'
 import SectionError from './components/SectionError'
+import PrivacyScreen from './components/PrivacyScreen'
 import { readExamWindow, selectExamQuestions, writeExamWindow } from './lib/exam-selection'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
@@ -52,7 +53,7 @@ function RouteLoading() {
   </div>
 }
 
-type PageId = 'home' | 'academy' | 'learning' | 'cards' | 'baccalaureate' | 'cyber' | 'studio' | 'ai' | 'challenges' | 'study'
+type PageId = 'home' | 'academy' | 'learning' | 'cards' | 'baccalaureate' | 'cyber' | 'studio' | 'ai' | 'challenges' | 'study' | 'privacy'
 const readExamHistory = (): ExamAttempt[] => {
   try {
     const value: unknown = JSON.parse(appStorage.getItem('codeverse-exam-history-v1') ?? '[]')
@@ -91,6 +92,7 @@ const navigation: { id: PageId; title: string; icon: typeof Compass }[] = [
   { id: 'ai', title: 'مساعد الذكاء الاصطناعي', icon: Bot },
   { id: 'challenges', title: 'التحديات والمسابقات', icon: Trophy },
   { id: 'study', title: 'دراستي', icon: Activity },
+  { id: 'privacy', title: 'الخصوصية', icon: ShieldCheck },
 ]
 
 // Phone navigation: the four screens a learner opens all day, plus the rest of
@@ -931,6 +933,7 @@ function App() {
           {activePage === 'cards' && <Suspense fallback={<RouteLoading />}><Flashcards /></Suspense>}
 
           {activePage === 'study' && <Suspense fallback={<RouteLoading />}><StudyBoard /></Suspense>}
+          {activePage === 'privacy' && <Suspense fallback={<RouteLoading />}><PrivacyScreen /></Suspense>}
 
           {activePage === 'challenges' && (
             <section className="content-page">
