@@ -62,6 +62,15 @@ jobs:
           sleep 5
           node scripts/verify-preview-frame.mjs
 
+      # axe on the built app in both themes. The plan asks for an axe or Lighthouse pass; this is the
+      # part a machine can do, and it fails the job on serious or critical violations.
+      - name: Accessibility (axe, both themes)
+        run: |
+          npm install --no-save --no-audit --no-fund puppeteer-core axe-core
+          npx vite preview --port 4173 --strictPort &
+          sleep 5
+          node scripts/verify-a11y.mjs
+
   verify-ai-worker:
     name: Typecheck and dry-run AI Worker
     runs-on: ubuntu-latest

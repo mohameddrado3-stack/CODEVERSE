@@ -148,6 +148,18 @@ jobs:
           fi
           echo "no key material in the APK: OK"
 
+      # The owner's decision is a fully offline app distributed as an APK from a GitHub release, so the
+      # 15 MB AAB target does not apply. The budget that does apply is the APK itself: if a change pushes
+      # it past 60 MB the job fails and the change gets looked at, instead of the download quietly growing.
+      - name: The release APK stays under the 60 MB budget
+        run: |
+          size=$(stat -c%s android/app/build/outputs/apk/release/app-release.apk)
+          mb=$(awk "BEGIN { printf \"%.1f\", $size/1048576 }")
+          echo "release APK: $mb MB ($size bytes), budget 60 MB"
+          if [ "$size" -gt 62914560 ]; then
+            echo "the release APK is $mb MB, over the 60 MB budget"; exit 1
+          fi
+
       - name: Upload the release APK
         uses: actions/upload-artifact@v4
         with:
