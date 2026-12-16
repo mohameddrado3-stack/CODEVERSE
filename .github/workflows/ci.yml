@@ -34,6 +34,9 @@ jobs:
           npm audit --json > npm-audit.json || true
           node -e "const report = require('./npm-audit.json'); const items = Object.entries(report.vulnerabilities || {}); const counts = report.metadata?.vulnerabilities || {}; console.log('Vulnerability totals:', JSON.stringify(counts)); for (const [name, item] of items) console.log(name + ' | ' + item.severity + ' | ' + (item.isDirect ? 'direct' : 'transitive') + ' | range=' + item.range + ' | fix=' + JSON.stringify(item.fixAvailable) + ' | via=' + JSON.stringify(item.via) + ' | effects=' + JSON.stringify(item.effects) + ' | nodes=' + JSON.stringify(item.nodes)); if ((counts.high || 0) > 0 || (counts.critical || 0) > 0) { console.error('High or critical dependency vulnerabilities must be fixed.'); process.exit(1); }"
 
+      - name: Secret scan
+        run: node scripts/scan-secrets.mjs
+
       - name: Validate content
         run: npm run content:validate
 

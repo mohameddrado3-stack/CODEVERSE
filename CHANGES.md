@@ -66,3 +66,21 @@ disagree, and that the difference is recorded here. Each phase appends its own s
   (`public/book-search-index.json`) rather than generated into `dist` only, so the dev
   server and the tests read the same index the app ships, and CI can prove the committed
   copy matches the book text.
+
+## Phase 7 and 8 — release gate and version
+
+### The version name came from nowhere the docstring admitted
+
+`android-ci/pin-android-build.py` says in its own docstring that the app's semver comes from
+`package.json` and the build number is the patch position. The code hardcoded `0.1.<run>`, so the
+first release would have shipped as 0.1.NNN no matter what `package.json` said. The script now
+reads `package.json` and writes `<major>.<minor>.<run>`, and `package.json` is 1.0.0 for this
+release. `versionCode` is still the CI run number, so it keeps increasing on its own.
+
+### The credential scan is in CI
+
+`scripts/scan-secrets.mjs` scans every tracked file for GitHub, OpenAI, Google, AWS, Slack, Stripe
+and private-key patterns and fails the build on a hit. It reports the file, the line and the kind,
+never the value. It is a working-tree scan, not a history scan, and it says nothing about the
+runtime configuration of the deployed Worker.
+

@@ -37,8 +37,16 @@ if not keystore.exists():
 shutil.copyfile(keystore, root / "android" / "app" / "debug.keystore")
 source = gradle.read_text(encoding="utf-8")
 
+# The major.minor comes from package.json, the CI run number is the patch position. The
+# docstring above always said this; the code hardcoded 0.1 and drifted from it.
+import json
+
+app_version = json.loads((root / "package.json").read_text(encoding="utf-8")).get("version", "0.1.0")
+major_minor = ".".join(app_version.split(".")[:2]) or "0.1"
+release_name = "%s.%s" % (major_minor, run)
+
 source, code_hits = re.subn(r"versionCode\s+\d+", "versionCode %s" % run, source, count=1)
-source, name_hits = re.subn(r'versionName\s+"[^"]*"', 'versionName "0.1.%s"' % run, source, count=1)
+source, name_hits = re.subn(r'versionName\s+"[^"]*"', 'versionName "%s"' % release_name, source, count=1)
 if code_hits != 1 or name_hits != 1:
     sys.exit("could not find versionCode and versionName in android/app/build.gradle")
 
@@ -47,4 +55,4 @@ gradle.write_text(source, encoding="utf-8")
 for line in source.splitlines():
     if any(token in line for token in ("versionCode", "versionName", "signingConfig", "storeFile", "keyAlias")):
         print(line.strip())
-print("keystore copied, versionCode %s, versionName 0.1.%s" % (run, run))
+print("keystore copied, versionCode %s, versionName %s" % (run, release_name))

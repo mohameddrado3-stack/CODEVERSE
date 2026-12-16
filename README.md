@@ -18,8 +18,8 @@ CODEVERSE is an Arabic-first, local-first developer learning and workspace appli
 - A multi-file Code Studio powered by CodeMirror, with language-aware editing, local autosave, project import/export, file tabs, and isolated HTML/CSS/JavaScript preview. Other language editors are available, but their execution runtimes are not connected yet.
 - Versioned JSON backup export/import for notes, snippets, projects, completed lessons, exam history, and activity days, with compatibility for backup versions 1–5.
 - Original geometric CODEVERSE SVG browser/app brand mark, plus native Android adaptive launcher icon generated during the APK workflow.
-- GitHub Actions checks for TypeScript and the web production build.
-- A separate GitHub Actions workflow that generates and uploads a debug Android APK.
+- A GitHub Actions gate on every push: content validation, TypeScript, the unit suite, the production build, the preview frame actually running the learner's script, axe in both themes, a dependency audit that fails on high or critical findings, a credential-pattern scan of every tracked file, and a dry-run of the AI Worker.
+- A second workflow that builds the signed release APK and installs it on four emulators (Android 23, 29, 34, 35) before uploading it.
 
 ## Important scope notes
 
@@ -27,10 +27,9 @@ CODEVERSE is an Arabic-first, local-first developer learning and workspace appli
 - The academy currently contains seventeen authored lessons per listed language/technology: one foundation lesson, one additional lesson, one advanced lesson, two phase-one lessons, two phase-two lessons, two phase-three lessons, two phase-four lessons, two phase-five lessons, two phase-six lessons, and two phase-seven lessons. The expanded module maps and references define the larger intended scope, but are not substitutes for the remaining authored lessons, worked examples, exercises, and assessments. The next curriculum batches must expand each track toward the 25-lesson minimum, with module coverage and practical assessments reviewed before release.
 - The review branch adds four local-only defensive cybersecurity scenarios using synthetic training data (login-event triage, input validation, session hardening, and incident response). These scenarios do not scan external targets or run attacks.
 - Workspace notes, snippets, projects, and Code Studio projects are stored on the current device/browser only. Manual JSON export/import is available, but there is no remote database, account system, cloud sync, or automatic backup. Keep exported backup files somewhere safe.
-- The Android workflow produces a debug APK for testing. It is not a signed release build for store distribution.
+- The Android workflow produces a signed release APK, not a debug build. It is signed with the same certificate as the build already installed on the phone, so it installs over it. The signing key and its passwords live only in repository secrets; no key material is committed.
 - The review branch adds a progressive web app manifest and a bounded service-worker cache for previously loaded app resources and offline navigation fallback. First-use offline availability is not guaranteed; visit the app online before relying on offline access.
 - The review branch adds a lesson-derived skill roadmap, XP/levels, activity streaks, badges, a step-by-step sorting visualizer, and local Regex, Base64/UTF-8, and UUID utilities.
-- These review-branch additions are not part of `main` until the pull request is reviewed and merged.
 
 ## Development
 
@@ -43,14 +42,23 @@ npm run dev
 
 ```bash
 npm run typecheck
+npm test
 npm run build
+npm run content:validate
+node scripts/scan-secrets.mjs
+node scripts/verify-a11y.mjs http://localhost:4173/   # needs a running preview server
 ```
+
+All of these run in CI. The Android side is proven by the APK workflow, which installs the built
+APK on four emulator images and asserts, on the device, that no tappable control lacks a name.
 
 ## Android APK
 
 The Android project is generated in GitHub Actions so the Android SDK and Gradle build do not need to run on the development phone.
 
-The workflow is located at `.github/workflows/android-apk.yml`. It runs when relevant application files are pushed to `main`, or can be started manually from the GitHub Actions tab. After a successful run, download the `CODEVERSE-debug-apk` artifact from that run.
+The workflow is located at `.github/workflows/android-apk.yml`. It runs when relevant application files are pushed to `main`, or can be started manually from the GitHub Actions tab. After a successful run, download the `CODEVERSE-release-apk` artifact from that run: it contains `app-release.apk`, signed and ready to install.
+
+The build number is the CI run number, and the version name is `<major>.<minor>.<run number>`, with the major and minor read from `package.json`. Two builds can never share a version code.
 
 ## Project direction
 
@@ -79,3 +87,16 @@ The AI tutor interface and server-side Cloudflare Worker are deployed. The appli
 The authored curriculum now contains 17 structured lessons per language track. Lesson entries are connected to the module map and include explanations, code samples, practical exercises, knowledge checks with explanations, practice tasks, acceptance criteria, and common pitfalls. The assessment pool draws from the lesson-level checks as well as the original question bank.
 
 The module maps and official references provide a broader route for further study. Language ecosystems evolve, so framework-specific paths, version updates, and specialist topics remain subject to continuing review.
+
+## What the checks prove, and what they do not
+
+The automated gate proves: the app builds, the unit suite passes, every screen passes axe at the
+WCAG A/AA tags in both themes, the assistant's layout holds at 100% and 200% system text size
+(no header/message overlap, no title/controls overlap, the composer visible with the newest
+message above it, bubbles inside the shell), the tab bar exposes its four names in right-to-left
+order, no tappable control on the emulators is nameless, the built APK is signed with the expected
+certificate and is not debuggable, and the release APK stays under the 60 MB budget.
+
+It does not prove the manual screen-reader pass. Walking five paths with TalkBack on a real phone
+(Home, the Baccalaureate section, the editor, the assistant, and a lesson) is an acceptance line
+that has to be done by hand on a device, and it is still open.
