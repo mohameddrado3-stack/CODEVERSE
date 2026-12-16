@@ -23,6 +23,9 @@ interface Env {
       response_format?: { type: 'json_object' | 'json_schema'; json_schema?: Record<string, unknown> }
     }): Promise<unknown>
   }
+  AI_PROVIDER?: string
+  AI_API_KEY?: string
+  AI_MODEL_REMOTE?: string
   APP_ORIGINS?: string
   AI_MODEL?: string
   AI_FALLBACK_MODEL?: string
@@ -49,6 +52,29 @@ type ExamQuestion = {
 }
 
 const MODEL = '@cf/google/gemma-4-26b-a4b-it'
+// Inference has three routes. Workers AI is the default and the fallback: the binding is
+// untouched, so an unset or unrecognised AI_PROVIDER means exactly today's behaviour.
+type RemoteProvider = 'gemini' | 'openrouter'
+type ActiveProvider = RemoteProvider | 'workers-ai'
+const REMOTE_PROVIDERS: Record<RemoteProvider, { url: string; model: string }> = {
+  gemini: {
+    url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+    model: 'gemma-4-26b-a4b-it',
+  },
+  openrouter: {
+    url: 'https://openrouter.ai/api/v1/chat/completions',
+    model: 'google/gemma-4-26b-a4b-it:free',
+  },
+}
+const activeProvider = (env: Env): ActiveProvider => {
+  const value = (env.AI_PROVIDER ?? '').trim().toLowerCase()
+  return value === 'gemini' || value === 'openrouter' ? value : 'workers-ai'
+}
+const activeModelName = (env: Env): string => {
+  const provider = activeProvider(env)
+  if (provider === 'workers-ai') return env.AI_MODEL || MODEL
+  return (env.AI_MODEL_REMOTE ?? '').trim() || REMOTE_PROVIDERS[provider].model
+}
 const WORKERS_AI_JSON_MODE_MODELS = new Set([
   '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
   '@cf/meta/llama-3-8b-instruct',
@@ -455,6 +481,60 @@ const fitConversationToModelContext = (messages: ChatMessage[], reservedContextC
   return result
 }
 
+// Carries the provider's own error code so the retry loop can tell a transient failure
+// from a terminal one without parsing message text.
+class ProviderError extends Error {
+  code: string
+  constructor(message: string, code: string) {
+    super(message)
+    this.name = 'ProviderError'
+    this.code = code
+  }
+}
+
+// Gemini and OpenRouter both speak the OpenAI chat-completions shape, so one request
+// builder serves them, and the response needs no adapter: getModelResponse already reads
+// choices[0].message.content.
+const runRemoteInference = async (env: Env, provider: RemoteProvider, input: ModelInput): Promise<unknown> => {
+  const apiKey = (env.AI_API_KEY ?? '').trim()
+  if (!apiKey) throw new ProviderError('AI_API_KEY is not set.', 'missing_key')
+  const target = REMOTE_PROVIDERS[provider]
+  const body: Record<string, unknown> = {
+    model: activeModelName(env),
+    messages: input.messages,
+    temperature: input.temperature,
+  }
+  // Gemma 4 thinks unless told not to, and thinking is paid for in seconds the chat route
+  // does not have. Gemini takes the OpenAI-shaped switch; OpenRouter leaves reasoning off
+  // for this model unless it is asked for, so nothing is sent there.
+  if (provider === 'gemini') body.reasoning_effort = 'minimal'
+  const maxTokens = input.max_completion_tokens ?? input.max_tokens
+  if (typeof maxTokens === 'number' && maxTokens > 0) body.max_tokens = maxTokens
+  // response_format is not forwarded on purpose. This Worker only ever sets the Workers AI
+  // json_schema shape, which these endpoints reject, and the grading and terms routes
+  // already parse and validate JSON out of plain text.
+  const headers: Record<string, string> = {
+    'content-type': 'application/json',
+    authorization: 'Bearer ' + apiKey,
+  }
+  // OpenRouter uses these only to attribute traffic; they change no behaviour.
+  if (provider === 'openrouter') {
+    headers['http-referer'] = 'https://github.com/mohameddrado3-stack/CODEVERSE'
+    headers['x-title'] = 'CODEVERSE'
+  }
+  const response = await fetch(target.url, { method: 'POST', headers, body: JSON.stringify(body) })
+  if (!response.ok) {
+    const raw = await response.text().catch(() => '')
+    // 429 covers the per-minute and the per-day ceiling on both providers. Neither is worth
+    // retrying behind a 250ms backoff, and to the app both mean the same thing: not now.
+    throw new ProviderError(
+      provider + ' ' + response.status + ' ' + raw.slice(0, 300),
+      response.status === 429 ? 'remote_quota' : provider + '_' + response.status,
+    )
+  }
+  return await response.json()
+}
+
 // Retry transient inference failures, but quota exhaustion is terminal and must not
 // be retried or sent to a fallback model.
 const runModelWithRetry = async (
@@ -470,7 +550,9 @@ const runModelWithRetry = async (
     if (attempt > 1) await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS * (attempt - 1)))
     const model = attempt === 2 && fallback ? fallback : primary
     try {
-      const text = getModelResponse(await env.AI.run(model, input))
+      const provider = activeProvider(env)
+      const result = provider === 'workers-ai' ? await env.AI.run(model, input) : await runRemoteInference(env, provider, input)
+      const text = getModelResponse(result)
       if (text.trim()) return { text, attempts: attempt, lastReason: '', errorCode: null }
       lastReason = 'empty response'
       lastErrorCode = null
@@ -481,10 +563,14 @@ const runModelWithRetry = async (
       const errorCode = (typeof details.code === 'string' || typeof details.code === 'number' ? details.code : null)
         ?? /^\s*(\d{3,5})\s*:/.exec(errorMessage)?.[1]
         ?? null
-      console.error(JSON.stringify({ event: 'workers_ai_inference_error', model, attempt, name: errorName, code: errorCode, message: errorMessage.slice(0, 1000) }))
+      console.error(JSON.stringify({ event: 'workers_ai_inference_error', provider: activeProvider(env), model, attempt, name: errorName, code: errorCode, message: errorMessage.slice(0, 1000) }))
       lastReason = 'model error'
       lastErrorCode = errorCode
-      if (String(errorCode) === '4006') return { text: '', attempts: attempt, lastReason: 'quota_exhausted', errorCode: '4006' }
+      // 4006 is the Workers AI daily-neuron refusal; remote_quota is the 429 either remote
+      // provider returns for the same thing. Both are terminal, and so is a missing key:
+      // retrying spends quota we do not have, or repeats a configuration error three times.
+      if (String(errorCode) === '4006' || String(errorCode) === 'remote_quota') return { text: '', attempts: attempt, lastReason: 'quota_exhausted', errorCode: String(errorCode) }
+      if (String(errorCode) === 'missing_key') return { text: '', attempts: attempt, lastReason: 'missing_key', errorCode }
     }
   }
   return { text: '', attempts, lastReason, errorCode: lastErrorCode }
@@ -742,7 +828,7 @@ export default {
 
     const url = new URL(request.url)
     if (request.method === 'GET' && url.pathname === '/health') {
-      return json({ ok: true, model: env.AI_MODEL || MODEL }, 200, origin)
+      return json({ ok: true, provider: activeProvider(env), model: activeModelName(env) }, 200, origin)
     }
     if (url.pathname === '/book') {
       if (env.DISABLE_BOOK_ROUTE === 'true') return json({ error: 'Not found.' }, 404, origin)

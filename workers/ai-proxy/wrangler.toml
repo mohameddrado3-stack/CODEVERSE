@@ -7,6 +7,14 @@ compatibility_date = "2026-12-10"
 binding = "AI"
 
 [vars]
+# Which route serves inference: "workers-ai" (the AI binding above, the default),
+# "gemini", or "openrouter". The two remote routes both read the AI_API_KEY secret
+# (wrangler secret put AI_API_KEY); the binding is never removed, so switching back to
+# workers-ai is this one line.
+AI_PROVIDER = "workers-ai"
+# Optional override for the remote model. Left unset, gemini uses gemma-4-26b-a4b-it and
+# openrouter uses google/gemma-4-26b-a4b-it:free.
+# AI_MODEL_REMOTE = ""
 AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"
 # Optional second model for the retry when the primary returns an empty
 # completion. Uncomment once a second model is confirmed available in this

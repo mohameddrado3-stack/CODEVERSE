@@ -117,7 +117,7 @@ test('health endpoint returns the configured model without calling AI', async ()
   const { env, calls } = makeEnv()
   const response = await worker.fetch(makeRequest('/health', { method: 'GET' }), env)
   assert.equal(response.status, 200)
-  assert.deepEqual(await response.json(), { ok: true, model: env.AI_MODEL })
+  assert.deepEqual(await response.json(), { ok: true, provider: 'workers-ai', model: env.AI_MODEL })
   assert.equal(calls.limits.length, 0)
   assert.equal(calls.ai.length, 0)
 })
@@ -1423,5 +1423,144 @@ test('keeps rejecting origins outside the allowlist and private ranges', async (
   ]) {
     const response = await worker.fetch(makeRequest('/health', { method: 'GET', origin }), env)
     assert.equal(response.status, 403, origin)
+  }
+})
+
+// --- Remote inference providers -------------------------------------------
+// Gemini and OpenRouter are reached through global fetch, so each test swaps it for the
+// length of one request and restores it in a finally block.
+
+function remoteEnv(provider, options = {}) {
+  const built = makeEnv(options)
+  built.env.AI_PROVIDER = provider
+  built.env.AI_API_KEY = 'test-remote-key'
+  return built
+}
+
+function stubFetch(respond) {
+  const seen = []
+  const original = globalThis.fetch
+  globalThis.fetch = async (url, init) => {
+    seen.push({ url: String(url), init })
+    return respond(seen.length)
+  }
+  return { seen, restore: () => { globalThis.fetch = original } }
+}
+
+const answer = (text) => new Response(JSON.stringify({ choices: [{ message: { role: 'assistant', content: text } }] }), {
+  status: 200,
+  headers: { 'content-type': 'application/json' },
+})
+
+test('gemini provider answers /chat through its own endpoint and leaves the binding idle', async () => {
+  const { env, calls } = remoteEnv('gemini')
+  const { seen, restore } = stubFetch(() => answer('إجابة من جيميناي.'))
+  try {
+    const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
+    const body = await response.json()
+    assert.equal(response.status, 200)
+    assert.equal(body.response, 'إجابة من جيميناي.')
+    assert.equal(calls.ai.length, 0)
+    assert.equal(seen.length, 1)
+    assert.equal(seen[0].url, 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions')
+    assert.equal(seen[0].init.headers.authorization, 'Bearer test-remote-key')
+    const sent = JSON.parse(seen[0].init.body)
+    assert.equal(sent.model, 'gemma-4-26b-a4b-it')
+    assert.equal(sent.reasoning_effort, 'minimal')
+    assert.equal(sent.response_format, undefined)
+    assert.equal(typeof sent.max_tokens, 'number')
+    assert.ok(sent.messages.some((message) => message.role === 'system'))
+    assert.ok(sent.messages.some((message) => message.content.includes('قانون مور')))
+  } finally {
+    restore()
+  }
+})
+
+test('openrouter provider uses the free gemma route with no reasoning switch', async () => {
+  const { env, calls } = remoteEnv('openrouter')
+  const { seen, restore } = stubFetch(() => answer('إجابة من OpenRouter.'))
+  try {
+    const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
+    const body = await response.json()
+    assert.equal(response.status, 200)
+    assert.equal(body.response, 'إجابة من OpenRouter.')
+    assert.equal(calls.ai.length, 0)
+    assert.equal(seen.length, 1)
+    assert.equal(seen[0].url, 'https://openrouter.ai/api/v1/chat/completions')
+    assert.equal(seen[0].init.headers.authorization, 'Bearer test-remote-key')
+    assert.equal(seen[0].init.headers['x-title'], 'CODEVERSE')
+    const sent = JSON.parse(seen[0].init.body)
+    assert.equal(sent.model, 'google/gemma-4-26b-a4b-it:free')
+    assert.equal(sent.reasoning_effort, undefined)
+    assert.equal(typeof sent.max_tokens, 'number')
+  } finally {
+    restore()
+  }
+})
+
+test('a 429 from either remote provider returns the quota notice once, with no retries', async () => {
+  for (const provider of ['gemini', 'openrouter']) {
+    const { env, calls } = remoteEnv(provider)
+    const { seen, restore } = stubFetch(() => new Response(
+      JSON.stringify({ error: { code: 429, status: 'RESOURCE_EXHAUSTED', message: 'Quota exceeded for per-day limit.' } }),
+      { status: 429, headers: { 'content-type': 'application/json' } },
+    ))
+    try {
+      const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
+      const body = await response.json()
+      assert.equal(response.status, 503, provider)
+      assert.equal(body.code, 'ai_quota_exhausted', provider)
+      assert.equal(seen.length, 1, provider)
+      assert.equal(calls.ai.length, 0, provider)
+    } finally {
+      restore()
+    }
+  }
+})
+
+test('a remote provider with no key fails once and never calls the provider', async () => {
+  for (const provider of ['gemini', 'openrouter']) {
+    const { env } = remoteEnv(provider)
+    delete env.AI_API_KEY
+    const { seen, restore } = stubFetch(() => answer('should never be reached'))
+    try {
+      const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
+      assert.equal(response.status, 502, provider)
+      assert.equal(seen.length, 0, provider)
+    } finally {
+      restore()
+    }
+  }
+})
+
+test('health reports whichever provider and model is actually in use', async () => {
+  const cases = [
+    { provider: undefined, model: '@cf/google/gemma-4-26b-a4b-it' },
+    { provider: 'gemini', model: 'gemma-4-26b-a4b-it' },
+    { provider: 'openrouter', model: 'google/gemma-4-26b-a4b-it:free' },
+    { provider: 'something-else', model: '@cf/google/gemma-4-26b-a4b-it' },
+  ]
+  for (const item of cases) {
+    const { env, calls } = makeEnv()
+    if (item.provider === undefined) delete env.AI_PROVIDER
+    else env.AI_PROVIDER = item.provider
+    const expectedProvider = item.provider === 'gemini' || item.provider === 'openrouter' ? item.provider : 'workers-ai'
+    const response = await worker.fetch(makeRequest('/health', { method: 'GET' }), env)
+    assert.equal(response.status, 200)
+    assert.deepEqual(await response.json(), { ok: true, provider: expectedProvider, model: item.model })
+    assert.equal(calls.ai.length, 0)
+  }
+})
+
+test('AI_MODEL_REMOTE overrides the default remote model without touching the binding', async () => {
+  const { env } = remoteEnv('openrouter')
+  env.AI_MODEL_REMOTE = 'google/gemma-4-31b-it:free'
+  const { seen, restore } = stubFetch(() => answer('إجابة.'))
+  try {
+    const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
+    assert.equal(response.status, 200)
+    assert.equal(JSON.parse(seen[0].init.body).model, 'google/gemma-4-31b-it:free')
+  } finally {
+    restore()
   }
 })
