@@ -5,7 +5,10 @@ import { citedBookPages, openBookAt } from '../data/book-link'
 
 export type ChatMode = 'tutor' | 'mentor' | 'creative' | 'code-review' | 'code-review-beginner' | 'code-review-professional' | 'debug' | 'study' | 'architect' | 'file-analysis' | 'quiz'
 type Message = { role: 'user' | 'assistant'; content: string; at: number; bookPages?: number[] }
-type HealthState = 'checking' | 'connected' | 'offline' | 'unavailable' | 'unconfigured'
+// 'unknown' is the honest state before anything has been observed: /health answers ok
+// even while every inference fails, so reachability is not evidence that the assistant
+// works. Only a real reply proves available, and only a real failure proves busy.
+type HealthState = 'unknown' | 'connected' | 'offline' | 'unavailable' | 'unconfigured'
 
 // Times and day labels follow the Arabic thread convention: Egyptian Arabic wording, Latin digits.
 const clockFormat = (() => {
@@ -101,7 +104,7 @@ const explainStatus = (status: number, detail?: string): { message: string; stat
 }
 
 const HEALTH_LABEL: Record<HealthState, string> = {
-  checking: 'جارٍ الاتصال',
+  unknown: '',
   connected: 'متصل',
   offline: 'مفيش اتصال',
   unavailable: 'الخدمة مشغولة',
@@ -158,7 +161,7 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [failedMessages, setFailedMessages] = useState<Message[] | null>(null)
-  const [health, setHealth] = useState<HealthState>(proxyUrl ? 'checking' : 'unconfigured')
+  const [health, setHealth] = useState<HealthState>(proxyUrl ? 'unknown' : 'unconfigured')
   const bottomRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const chatControllerRef = useRef<AbortController | null>(null)
@@ -166,49 +169,16 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
   const requestIdRef = useRef(0)
   const quizRef = useRef<HTMLElement | null>(null)
 
-  const checkService = async () => {
-    if (!proxyUrl) {
-      setHealth('unconfigured')
-      return
-    }
-    healthControllerRef.current?.abort()
-    const controller = new AbortController()
-    healthControllerRef.current = controller
-    const timer = window.setTimeout(() => controller.abort(), 8000)
-    setHealth('checking')
-    try {
-      const response = await fetch(proxyUrl + '/health', {
-        method: 'GET',
-        headers: { Accept: 'application/json' },
-        cache: 'no-store',
-        signal: controller.signal,
-      })
-      const data = await parseResponse(response)
-      if (!response.ok) throw new Error(explainStatus(response.status, data.error).message)
-      if (data.ok !== true) throw new Error('الخادم استجاب، لكن نتيجة فحص الصحة غير صالحة.')
-      setHealth('connected')
-    } catch (cause) {
-      if (controller.signal.aborted) {
-        setHealth('unavailable')
-      } else {
-        setHealth(navigator.onLine === false ? 'offline' : 'unavailable')
-      }
-    } finally {
-      window.clearTimeout(timer)
-      if (healthControllerRef.current === controller) healthControllerRef.current = null
-    }
-  }
-
   useEffect(() => {
-    void checkService()
-    // A phone loses and regains a connection all day. Re-check when it comes back
-    // and when the app returns to the foreground, instead of staying wrong.
-    const recheck = () => { void checkService() }
-    const onVisible = () => { if (document.visibilityState === 'visible') recheck() }
-    window.addEventListener('online', recheck)
+    // A phone loses and regains a connection all day. When it comes back, forget
+    // what we knew rather than announcing the assistant is fine: the next real
+    // reply is what tells us.
+    const forget = () => { setHealth(proxyUrl ? 'unknown' : 'unconfigured') }
+    const onVisible = () => { if (document.visibilityState === 'visible') forget() }
+    window.addEventListener('online', forget)
     document.addEventListener('visibilitychange', onVisible)
     return () => {
-      window.removeEventListener('online', recheck)
+      window.removeEventListener('online', forget)
       document.removeEventListener('visibilitychange', onVisible)
       requestIdRef.current += 1
       chatControllerRef.current?.abort()
@@ -486,14 +456,14 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
       <div className="ai-chat-shell">
         <div className="ai-chat-head">
           <strong>CODEVERSE BOT</strong>
-          <span className="ai-head-state" data-state={health}>{HEALTH_LABEL[health]}</span>
-          {health !== 'connected' && <button type="button" className="ai-head-retry" onClick={() => void checkService()} disabled={health === 'checking'}>إعادة المحاولة</button>}
+          {health !== 'unknown' && <span className="ai-head-state" data-state={health}>{HEALTH_LABEL[health]}</span>}
+          {(health === 'offline' || health === 'unavailable') && <button type="button" className="ai-head-retry" onClick={() => { setError(''); setHealth('unknown') }}>مسح الرسالة والمحاولة</button>}
           <button type="button" className="ai-reset-button" onClick={resetChat} disabled={busy} aria-label="محادثة جديدة"><RotateCcw size={15} /></button>
           <button
             type="button"
             className="ai-quiz-button"
             onClick={() => void startQuiz()}
-            disabled={busy || health !== 'connected' || !bookPage || quiz.status === 'loading'}
+            disabled={busy || health === 'offline' || health === 'unavailable' || !bookPage || quiz.status === 'loading'}
             aria-label="اختبرني في اللي قريته"
             title={bookPage ? 'اختبرني في الصفحة ' + bookPage.pageNumber : 'افتح صفحة من الكتاب الأول'}
           ><GraduationCap size={15} /></button>
@@ -501,7 +471,7 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
             type="button"
             className="ai-page-button"
             onClick={() => void askAboutPage()}
-            disabled={busy || health !== 'connected' || !bookPage}
+            disabled={busy || health === 'offline' || health === 'unavailable' || !bookPage}
             aria-label="اسأل عن الصفحة دي"
             title={bookPage ? 'اسأل عن الصفحة ' + bookPage.pageNumber : 'افتح صفحة من الكتاب الأول'}
           ><BookOpen size={15} /></button>
@@ -509,7 +479,7 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
             type="button"
             className="ai-summary-button"
             onClick={() => void sendTurn('لخّص الدرس اللي خلصته في خمس نقاط قصيرة.')}
-            disabled={busy || health !== 'connected'}
+            disabled={busy || health === 'offline' || health === 'unavailable'}
             aria-label="لخّص الدرس في خمس نقاط"
             title="لخّص الدرس في خمس نقاط"
           ><ListChecks size={15} /></button>
@@ -534,13 +504,13 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
                           {copiedIndex === index ? <Check size={12} /> : <Copy size={12} />}
                           <span>{copiedIndex === index ? 'تم النسخ' : 'نسخ'}</span>
                         </button>
-                        <button type="button" className="ai-msg-action" onClick={() => void askAgain(index)} disabled={busy || health !== 'connected'} aria-label="اسأل تاني">
+                        <button type="button" className="ai-msg-action" onClick={() => void askAgain(index)} disabled={busy || health === 'offline' || health === 'unavailable'} aria-label="اسأل تاني">
                           <Repeat2 size={12} /><span>اسأل تاني</span>
                         </button>
-                        <button type="button" className="ai-msg-action" onClick={() => void explainAt(index, 'simpler')} disabled={busy || health !== 'connected'} aria-label="اشرح أبسط">
+                        <button type="button" className="ai-msg-action" onClick={() => void explainAt(index, 'simpler')} disabled={busy || health === 'offline' || health === 'unavailable'} aria-label="اشرح أبسط">
                           <Minus size={12} /><span>أبسط</span>
                         </button>
-                        <button type="button" className="ai-msg-action" onClick={() => void explainAt(index, 'deeper')} disabled={busy || health !== 'connected'} aria-label="اشرح أعمق">
+                        <button type="button" className="ai-msg-action" onClick={() => void explainAt(index, 'deeper')} disabled={busy || health === 'offline' || health === 'unavailable'} aria-label="اشرح أعمق">
                           <Plus size={12} /><span>أعمق</span>
                         </button>
                       </span>}
