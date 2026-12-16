@@ -1,3 +1,4 @@
+import DueToday from './components/DueToday'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import type { LanguageCourse } from './data/language-curriculum'
@@ -770,6 +771,7 @@ function App() {
                   <div><strong>{completedLessons.length}</strong><span>درس مكتمل</span></div>
                   <small>تقدمك محفوظ</small>
                 </article>
+                <DueToday onOpen={() => setActivePage('learning')} />
                 <article className="stat-card">
                   <span className="stat-icon orange"><Trophy size={18} /></span>
                   <div><strong>{examProgress.finishedPapers}</strong><span>اختبار مكتمل</span></div>
