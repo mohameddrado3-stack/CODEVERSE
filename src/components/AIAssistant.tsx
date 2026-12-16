@@ -5,7 +5,7 @@ import { citedBookPages, openBookAt } from '../data/book-link'
 
 export type ChatMode = 'tutor' | 'mentor' | 'creative' | 'code-review' | 'code-review-beginner' | 'code-review-professional' | 'debug' | 'study' | 'architect' | 'file-analysis' | 'quiz'
 type Message = { role: 'user' | 'assistant'; content: string; at: number; bookPages?: number[] }
-type HealthState = 'checking' | 'connected' | 'offline' | 'unconfigured'
+type HealthState = 'checking' | 'connected' | 'offline' | 'unavailable' | 'unconfigured'
 
 // Times and day labels follow the Arabic thread convention: Egyptian Arabic wording, Latin digits.
 const clockFormat = (() => {
@@ -86,12 +86,26 @@ const parseResponse = async (response: Response): Promise<{ response?: string; e
 
 // Every failure reads the same to the learner. The status, the reason and anything
 // technical go to the console for us, never to the screen.
-const ASSISTANT_UNAVAILABLE = 'المساعد مش قادر يرد دلوقتي. جرّب تاني بعد شويّة.'
+const ASSISTANT_UNAVAILABLE = 'خدمة المساعد مش بترد دلوقتي. المشكلة عندنا مش في النت عندك. جرّب تاني بعد شويّة.'
+const ASSISTANT_OFFLINE = 'تعذر الوصول للمساعد. اتأكد من الاتصال بالإنترنت ثم أعد المحاولة.'
 
-const explainStatus = (status: number, detail?: string) => {
+// A failed request has two very different causes and he needs to tell them apart:
+// the service is down (nothing he can do but wait) or his connection is gone (he
+// can do something about it). Saying "غير متصل" for a dead model sends him to
+// check his data for nothing.
+const explainStatus = (status: number, detail?: string): { message: string; state: HealthState } => {
   console.warn('[assistant] request failed', status, detail ?? '')
-  if (status === 413) return 'الرسالة أو الملفات أكبر من الحد المسموح. قلل عدد الملفات أو اختصر محتواها.'
-  return ASSISTANT_UNAVAILABLE
+  if (status === 413) return { message: 'الرسالة أو الملفات أكبر من الحد المسموح. قلل عدد الملفات أو اختصر محتواها.', state: 'connected' }
+  if (status === 429) return { message: 'المساعد مشغول دلوقتي. استنى دقيقة وجرّب تاني.', state: 'unavailable' }
+  return { message: ASSISTANT_UNAVAILABLE, state: 'unavailable' }
+}
+
+const HEALTH_LABEL: Record<HealthState, string> = {
+  checking: 'جارٍ الاتصال',
+  connected: 'متصل',
+  offline: 'مفيش اتصال',
+  unavailable: 'الخدمة مشغولة',
+  unconfigured: 'غير مهيأ',
 }
 
 // workspaceContext is still passed by the screens but is not sent: the turn the Worker sees is
@@ -170,14 +184,14 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
         signal: controller.signal,
       })
       const data = await parseResponse(response)
-      if (!response.ok) throw new Error(explainStatus(response.status, data.error))
+      if (!response.ok) throw new Error(explainStatus(response.status, data.error).message)
       if (data.ok !== true) throw new Error('الخادم استجاب، لكن نتيجة فحص الصحة غير صالحة.')
       setHealth('connected')
     } catch (cause) {
       if (controller.signal.aborted) {
-        setHealth('offline')
+        setHealth('unavailable')
       } else {
-        setHealth('offline')
+        setHealth(navigator.onLine === false ? 'offline' : 'unavailable')
       }
     } finally {
       window.clearTimeout(timer)
@@ -187,7 +201,15 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
 
   useEffect(() => {
     void checkService()
+    // A phone loses and regains a connection all day. Re-check when it comes back
+    // and when the app returns to the foreground, instead of staying wrong.
+    const recheck = () => { void checkService() }
+    const onVisible = () => { if (document.visibilityState === 'visible') recheck() }
+    window.addEventListener('online', recheck)
+    document.addEventListener('visibilitychange', onVisible)
     return () => {
+      window.removeEventListener('online', recheck)
+      document.removeEventListener('visibilitychange', onVisible)
       requestIdRef.current += 1
       chatControllerRef.current?.abort()
       healthControllerRef.current?.abort()
@@ -266,7 +288,12 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
         response = fallback.reply
         data = fallback.payload
       }
-      if (!response.ok) throw new Error(explainStatus(response.status, data.error))
+      if (!response.ok) {
+        const failure = explainStatus(response.status, data.error)
+        const failed = new Error(failure.message) as Error & { healthState?: HealthState }
+        failed.healthState = failure.state
+        throw failed
+      }
       if (typeof data.response !== 'string' || !data.response.trim()) {
         throw new Error('وصل رد من الخادم لكنه لا يحتوي على إجابة. جرّب مرة أخرى.')
       }
@@ -279,14 +306,16 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
     } catch (cause) {
       if (requestId !== requestIdRef.current) return
       const raw = cause instanceof Error ? cause.message : ''
+      const failureState = (cause as { healthState?: HealthState } | null)?.healthState
+      const networkGone = /failed to fetch|networkerror|load failed/i.test(raw) || navigator.onLine === false
       const message = controller.signal.aborted
         ? 'انتهت مهلة انتظار رد المساعد. احتفظنا بسؤالك؛ تقدر تعيد إرساله.'
-        : /failed to fetch|networkerror|load failed/i.test(raw)
-          ? 'تعذر الوصول للمساعد. اتأكد من الاتصال بالإنترنت ثم أعد المحاولة.'
+        : networkGone
+          ? ASSISTANT_OFFLINE
           : raw || 'حدث خطأ غير معروف أثناء إرسال السؤال.'
       setError(message)
       setFailedMessages(conversation.slice(-12))
-      setHealth('offline')
+      setHealth(failureState ?? (networkGone ? 'offline' : 'unavailable'))
     } finally {
       window.clearTimeout(timer)
       if (requestId === requestIdRef.current) {
@@ -457,7 +486,7 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
       <div className="ai-chat-shell">
         <div className="ai-chat-head">
           <strong>CODEVERSE BOT</strong>
-          <span className="ai-head-state" data-state={health}>{health === 'connected' ? 'متصل' : health === 'checking' ? 'جارٍ الاتصال' : 'غير متصل'}</span>
+          <span className="ai-head-state" data-state={health}>{HEALTH_LABEL[health]}</span>
           {health !== 'connected' && <button type="button" className="ai-head-retry" onClick={() => void checkService()} disabled={health === 'checking'}>إعادة المحاولة</button>}
           <button type="button" className="ai-reset-button" onClick={resetChat} disabled={busy} aria-label="محادثة جديدة"><RotateCcw size={15} /></button>
           <button

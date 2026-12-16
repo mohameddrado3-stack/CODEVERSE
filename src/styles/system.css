@@ -1250,3 +1250,24 @@ textarea:focus {
 @media (max-width: 760px) {
   .page-wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* A dead service is not a dead connection: the dot and the label say which. */
+.ai-page .ai-head-state[data-state='unavailable']::before { background: var(--warning); }
+
+/* Phone: the header controls wrap onto their own row instead of squeezing the
+   title into two lines, and every control is a real 44px tap target. */
+@media (max-width: 480px) {
+  .ai-chat-head { flex-wrap: wrap; row-gap: 8px; column-gap: 8px; }
+  .ai-chat-head strong { flex: 1 1 auto; white-space: nowrap; }
+  .ai-page .ai-head-state { margin-right: auto; }
+  .ai-page .ai-reset-button, .ai-page .ai-quiz-button, .ai-page .ai-page-button,
+  .ai-page .ai-summary-button, .ai-page .ai-head-close {
+    min-width: 44px; min-height: 44px; display: inline-grid; place-items: center;
+  }
+  .ai-page .ai-head-retry { min-height: 44px; display: inline-flex; align-items: center; }
+}
+
+/* The failure banner lives at the bottom of the drawer and used to be cut in half
+   by the panel edge. The panel scrolls instead of clipping. */
+.assistant-dock-panel .ai-page { overflow-y: auto; overscroll-behavior: contain; }
+.assistant-dock-panel .ai-error, .assistant-dock-panel .ai-setup-note { flex: 0 0 auto; margin-bottom: max(10px, env(safe-area-inset-bottom)); }
