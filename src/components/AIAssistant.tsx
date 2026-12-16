@@ -518,8 +518,11 @@ export default function AIAssistant({ draftRequest, initialMode = 'tutor', headi
       <div className="page-heading"><span className="section-kicker">CODEVERSE AI TUTOR</span><h1>{heading}<span>.</span></h1><p>{description}</p></div>
       <div className="ai-chat-shell">
         <div className="ai-chat-head">
-          <strong>CODEVERSE BOT</strong>
-          {health !== 'unknown' && <span className="ai-head-state" data-state={health}>{HEALTH_LABEL[health]}</span>}
+          <div className="ai-head-title">
+            <strong>CODEVERSE BOT</strong>
+            {health !== 'unknown' && <span className="ai-head-state" data-state={health}>{HEALTH_LABEL[health]}</span>}
+          </div>
+          <div className="ai-head-controls">
           {(health === 'offline' || health === 'unavailable') && <button type="button" className="ai-head-retry" onClick={() => { setError(''); setHealth('unknown') }}>مسح الرسالة والمحاولة</button>}
           <button type="button" className="ai-privacy-button" onClick={() => void openSettings()} aria-label="إعدادات الخصوصية والمحادثات" aria-expanded={settingsOpen}><ShieldCheck size={15} /></button>
           <button type="button" className="ai-reset-button" onClick={resetChat} disabled={busy} aria-label="محادثة جديدة" title="محادثة جديدة، وبتمسح القديمة من الجهاز"><RotateCcw size={15} /></button>
@@ -548,6 +551,7 @@ export default function AIAssistant({ draftRequest, initialMode = 'tutor', headi
             title="لخّص الدرس في خمس نقاط"
           ><ListChecks size={15} /></button>
           {onClose && <button type="button" className="ai-head-close" onClick={onClose} aria-label="إغلاق المساعد"><X size={16} /></button>}
+          </div>
         </div>
         {settingsOpen && <section className="ai-privacy-panel" aria-label="الخصوصية والمحادثات">
           <label className="ai-consent-toggle"><input type="checkbox" checked={consent?.pageText ?? consentPageText} onChange={event => void changePageText(event.target.checked)} /><span>ابعت نص الصفحة اللي بقراها مع سؤالي</span></label>
@@ -628,10 +632,10 @@ export default function AIAssistant({ draftRequest, initialMode = 'tutor', headi
               : <button type="submit" className="ai-send" disabled={!loaded || !draft.trim()} aria-label="إرسال"><Send size={18} /></button>}
           </div>
           <div className="ai-composer-foot">
+            <span className="ai-composer-note">لا ترسل كلمات مرور أو بيانات شخصية.</span>
             <select className="ai-mode-select" aria-label="نمط المساعدة" value={mode} onChange={event => setMode(event.target.value as ChatMode)} disabled={busy}>
               {modeOptions.map(option => <option value={option.id} key={option.id}>{option.label}</option>)}
             </select>
-            <span className="ai-composer-note">لا ترسل كلمات مرور أو بيانات شخصية.</span>
           </div>
         </form>}
       </div>

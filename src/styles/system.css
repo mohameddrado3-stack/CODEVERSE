@@ -1085,8 +1085,10 @@ textarea:focus {
 .ai-page .ai-composer-row textarea, .ai-page .ai-input-row textarea { resize: none; }
 /* ---- Assistant panel: a plain chat. One header, plain text bubbles, one composer ---- */.ai-page .ai-chat-shell { background: transparent; border: 0; box-shadow: none; padding: 0; }
 .ai-page .ai-chat-head {
-  display: flex;
-  align-items: center;
+  /* Two rows: the name, then the controls. A single row put the controls on top of the name at large
+     text sizes, which is what the rebuild fixed. */
+  display: grid;
+  align-content: start;
   gap: var(--sp-2);
   padding: 0 0 var(--sp-2);
   border-bottom: 1px solid var(--border-subtle);
@@ -1189,7 +1191,8 @@ textarea:focus {
   border: 0; border-radius: var(--r-pill, 999px); background: var(--accent); color: var(--on-accent);
 }
 .ai-page .ai-send:disabled { opacity: .45; }
-.ai-page .ai-composer-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3) 0; min-width: 0; }
+.ai-page .ai-composer-foot { display: grid; grid-template-columns: minmax(0,1fr); align-items: center; gap: 6px; padding: var(--sp-2) var(--sp-3) 0; min-width: 0; }
+.ai-page .ai-composer-foot > * { min-width: 0; max-width: 100%; }
 .ai-page .ai-mode-select {
   max-width: 60%; padding: 2px var(--sp-1); border: 0; border-radius: var(--r-control);
   background: transparent; color: var(--text-dim); font-size: var(--fs-label); text-overflow: ellipsis;
