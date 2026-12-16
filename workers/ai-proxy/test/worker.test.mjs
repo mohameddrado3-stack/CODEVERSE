@@ -702,6 +702,31 @@ test('an Arabic answer that cites the sourced numbers is not mistaken for Latin'
   assert.match(reply, /مشروعك في أنهي مادة؟/)
 })
 
+test('does not pay for a repair call when the project answer is correct and cites the sourced numbers', async () => {
+  // The project question took about 32 seconds against 5 to 11 for an ordinary one. The cause
+  // was this: the first answer was measured against the learner's question alone, so quoting
+  // 15% and 60% from the supplied facts looked invented and bought a second model call.
+  const answer = 'مشروع البكالوريا البحثي مشروع واحد لكل مادة، ووزنه 15% من تقييم المادة وداخل شرط الـ60%. المراحل بالترتيب: تحديد المشكلة، جمع المعلومات، الخطة البحثية وتوزيع الأدوار، التطبيق العملي، تحليل النتائج، المسودة والتوثيق، ثم العرض. الجلسات تبدأ 8 ديسمبر 2026 وتنتهي بالعرض النهائي 29 مارس 2027. [رسمي — 150/2026 م.8]'
+  const { env, calls } = makeEnv({ aiResult: { response: answer } })
+  const response = await worker.fetch(makeRequest('/chat', {
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'انا طالب في البكالوريا المصرية. فكر مشروع البكالوريا بيشتغل إزاي، وإيه مراحله؟' }] }),
+  }), env)
+  assert.equal(response.status, 200)
+  assert.equal(calls.ai.length, 1, 'one model call, not two')
+  assert.ok((await response.json()).response.startsWith(answer))
+})
+
+test('tells the model to label each claim separately', async () => {
+  const { env, calls } = makeEnv()
+  const response = await worker.fetch(makeRequest('/chat', {
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'هل مسموح أستخدم الذكاء الاصطناعي في مشروع البكالوريا؟' }] }),
+  }), env)
+  assert.equal(response.status, 200)
+  const prompt = calls.ai[0].input.messages.map(item => item.content).join('\n')
+  assert.match(prompt, /LABEL EACH CLAIM SEPARATELY/)
+  assert.match(prompt, /press-reported/)
+})
+
 test('a Latin-only answer is still repaired or replaced', async () => {
   const english = 'The project starts on 8 December 2026 and has six sessions, and it carries fifteen marks per subject.'
   const { env } = makeEnv({ aiResult: { response: english } })
