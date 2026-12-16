@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { CalendarDays, Check, Clock3, Sparkles } from 'lucide-react'
 import { readMistakes } from '../data/mistakes-store'
 import { readFlashcardMarks } from '../data/completion-store'
-import { buildReviewPlan, cairoToday, shiftDay, type ReviewTask } from '../lib/review-plan'
+import { buildReviewPlan, cairoToday, dayLabel, shiftDay, weekdayName, type ReviewTask } from '../lib/review-plan'
 import { useCompletionReport } from '../lib/use-completion-report'
 
 const STORE_KEY = 'codeverse-review-plan-v1'
@@ -69,6 +69,8 @@ export default function ReviewPlanScreen() {
     <section className="plan-controls" aria-label="إعدادات الخطة">
       <label className="plan-field">التاريخ
         <input type="date" value={targetDate} min={today} onChange={event => { if (event.target.value) { setTargetDate(event.target.value); setDone([]) } }} />
+        {/* The picker speaks the device's locale; the plan always reads in his. */}
+        <small className="plan-date-echo">{weekdayName(targetDate)} · {dayLabel(targetDate)}</small>
       </label>
       <label className="plan-field">المادة
         <select value={subject} onChange={event => { setSubject(event.target.value); setDone([]) }}>

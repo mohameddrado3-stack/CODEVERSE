@@ -82,9 +82,9 @@ export const daysBetween = (from: string, to: string): number =>
 
 const atNoon = (key: string) => new Date(key + 'T12:00:00Z')
 
-const weekdayName = (key: string): string => new Intl.DateTimeFormat('ar-EG', { weekday: 'long', timeZone: 'UTC' }).format(atNoon(key))
+export const weekdayName = (key: string): string => new Intl.DateTimeFormat('ar-EG', { weekday: 'long', timeZone: 'UTC' }).format(atNoon(key))
 
-const dayLabel = (key: string): string =>
+export const dayLabel = (key: string): string =>
   new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(atNoon(key))
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
@@ -267,14 +267,27 @@ export function buildReviewPlan(input: ReviewPlanInput): ReviewPlan {
   const days: ReviewDay[] = dates.map((date, index) => {
     const tasks = buckets[index]
     const minutes = tasks.reduce((total, task) => total + task.minutes, 0)
-    const kinds = new Set(tasks.map(task => task.kind))
+    // A day is named for what it mostly is, and says so only when one kind owns
+    // most of the time: a day that mixes cards, a lesson and questions is not an
+    // "errors" day, it is a mixed day.
+    const minutesByKind = new Map<ReviewTaskKind, number>()
+    for (const task of tasks) minutesByKind.set(task.kind, (minutesByKind.get(task.kind) ?? 0) + task.minutes)
+    const dominant = [...minutesByKind.entries()].sort((left, right) => right[1] - left[1])[0]
+    const kindLabel: Record<ReviewTaskKind, string> = {
+      mistakes: 'أخطاء سابقة',
+      flashcards: 'بطاقات المراجعة',
+      lesson: 'دروس ناقصة',
+      sweep: 'مراجعة سريعة',
+    }
     const focus = tasks.length === 0
       ? 'يوم راحة أو مراجعة حرة'
       : index === 0
         ? 'بداية خفيفة'
         : index === daysAvailable - 1
           ? 'آخر يوم قبل ' + dayLabel(targetDate)
-          : kinds.has('mistakes') ? 'أخطاء سابقة' : kinds.has('flashcards') ? 'بطاقات المراجعة' : 'دروس ناقصة'
+          : dominant && minutes > 0 && dominant[1] / minutes >= 0.6
+            ? kindLabel[dominant[0]]
+            : 'يوم منوّع'
     return {
       date,
       weekday: weekdayName(date),
