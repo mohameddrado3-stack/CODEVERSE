@@ -52,9 +52,11 @@ type ExamQuestion = {
 }
 
 const MODEL = '@cf/google/gemma-4-26b-a4b-it'
-// Inference has three routes. Workers AI is the default and the fallback: the binding is
-// untouched, so an unset or unrecognised AI_PROVIDER means exactly today's behaviour.
-type RemoteProvider = 'gemini' | 'openrouter'
+// Inference has four routes. Workers AI is the default and the fallback: the binding is
+// untouched, so an unset or unrecognised AI_PROVIDER means exactly today's behaviour. The
+// remote routes all read the one AI_API_KEY secret, so switching provider is the var plus the
+// key, nothing else.
+type RemoteProvider = 'gemini' | 'openrouter' | 'zai'
 type ActiveProvider = RemoteProvider | 'workers-ai'
 const REMOTE_PROVIDERS: Record<RemoteProvider, { url: string; model: string }> = {
   gemini: {
@@ -65,10 +67,16 @@ const REMOTE_PROVIDERS: Record<RemoteProvider, { url: string; model: string }> =
     url: 'https://openrouter.ai/api/v1/chat/completions',
     model: 'google/gemma-4-26b-a4b-it:free',
   },
+  // Z.ai's OpenAI-compatible endpoint. Their API terms allow integration into applications with
+  // end users and state they do not train on API content.
+  zai: {
+    url: 'https://api.z.ai/api/paas/v4/chat/completions',
+    model: 'glm-4.7-flash',
+  },
 }
 const activeProvider = (env: Env): ActiveProvider => {
   const value = (env.AI_PROVIDER ?? '').trim().toLowerCase()
-  return value === 'gemini' || value === 'openrouter' ? value : 'workers-ai'
+  return value === 'gemini' || value === 'openrouter' || value === 'zai' ? value : 'workers-ai'
 }
 const activeModelName = (env: Env): string => {
   const provider = activeProvider(env)

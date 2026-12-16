@@ -7,11 +7,13 @@ compatibility_date = "2026-12-10"
 binding = "AI"
 
 [vars]
-# Which route serves inference: "openrouter" (what we deploy today), "gemini", or
-# "workers-ai" (the AI binding above, kept as the fallback). The two remote routes read
-# the AI_API_KEY secret (wrangler secret put AI_API_KEY); the binding is never removed, so
-# switching back to workers-ai is this one line. The value lives here rather than in the
-# dashboard so a deploy carries it and only the secret has to be set by hand.
+# Which route serves inference: "openrouter" (what we deploy today), "gemini", "zai", or
+# "workers-ai" (the AI binding above, kept as the fallback). Every remote route reads the one
+# AI_API_KEY secret (wrangler secret put AI_API_KEY), so switching provider is this line plus
+# the matching key, and nothing else. The binding is never removed, so switching back to
+# workers-ai is this one line. The value lives here rather than in the dashboard so a deploy
+# carries it and only the secret has to be set by hand.
+# zai: https://api.z.ai/api/paas/v4/chat/completions, model glm-4.7-flash.
 AI_PROVIDER = "openrouter"
 # The remote model, in the file rather than passed with --var at deploy time, so a plain
 # deploy cannot silently fall back to the gemma id. On OpenRouter's free pool gemma is

@@ -1722,6 +1722,27 @@ test('gemini provider answers /chat through its own endpoint and leaves the bind
   }
 })
 
+test('zai provider calls the glm model on its own endpoint', async () => {
+  const { env, calls } = remoteEnv('zai')
+  const { seen, restore } = stubFetch(() => answer('إجابة من GLM.'))
+  try {
+    const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
+    const body = await response.json()
+    assert.equal(response.status, 200)
+    assert.equal(body.response, 'إجابة من GLM.')
+    assert.equal(calls.ai.length, 0, 'the binding stays idle on a remote route')
+    assert.equal(seen.length, 1)
+    assert.equal(seen[0].url, 'https://api.z.ai/api/paas/v4/chat/completions')
+    assert.equal(seen[0].init.headers.authorization, 'Bearer test-remote-key')
+    const sent = JSON.parse(seen[0].init.body)
+    assert.equal(sent.model, 'glm-4.7-flash')
+    assert.equal(sent.reasoning, undefined, 'nothing is sent that the endpoint might reject')
+    assert.equal(typeof sent.max_tokens, 'number')
+  } finally {
+    restore()
+  }
+})
+
 test('openrouter provider asks for minimal reasoning so the answer gets the token budget', async () => {
   const { env, calls } = remoteEnv('openrouter')
   const { seen, restore } = stubFetch(() => answer('إجابة من OpenRouter.'))
@@ -1748,7 +1769,7 @@ test('openrouter provider asks for minimal reasoning so the answer gets the toke
 })
 
 test('a 429 from either remote provider returns the quota notice once, with no retries', async () => {
-  for (const provider of ['gemini', 'openrouter']) {
+  for (const provider of ['gemini', 'openrouter', 'zai']) {
     const { env, calls } = remoteEnv(provider)
     const { seen, restore } = stubFetch(() => new Response(
       JSON.stringify({ error: { code: 429, status: 'RESOURCE_EXHAUSTED', message: 'Quota exceeded for per-day limit.' } }),
@@ -1768,7 +1789,7 @@ test('a 429 from either remote provider returns the quota notice once, with no r
 })
 
 test('a remote provider with no key fails once and never calls the provider', async () => {
-  for (const provider of ['gemini', 'openrouter']) {
+  for (const provider of ['gemini', 'openrouter', 'zai']) {
     const { env } = remoteEnv(provider)
     delete env.AI_API_KEY
     const { seen, restore } = stubFetch(() => answer('should never be reached'))
@@ -1787,13 +1808,14 @@ test('health reports whichever provider and model is actually in use', async () 
     { provider: undefined, model: '@cf/google/gemma-4-26b-a4b-it' },
     { provider: 'gemini', model: 'gemma-4-26b-a4b-it' },
     { provider: 'openrouter', model: 'google/gemma-4-26b-a4b-it:free' },
+    { provider: 'zai', model: 'glm-4.7-flash' },
     { provider: 'something-else', model: '@cf/google/gemma-4-26b-a4b-it' },
   ]
   for (const item of cases) {
     const { env, calls } = makeEnv()
     if (item.provider === undefined) delete env.AI_PROVIDER
     else env.AI_PROVIDER = item.provider
-    const expectedProvider = item.provider === 'gemini' || item.provider === 'openrouter' ? item.provider : 'workers-ai'
+    const expectedProvider = item.provider === 'gemini' || item.provider === 'openrouter' || item.provider === 'zai' ? item.provider : 'workers-ai'
     const response = await worker.fetch(makeRequest('/health', { method: 'GET' }), env)
     assert.equal(response.status, 200)
     assert.deepEqual(await response.json(), { ok: true, provider: expectedProvider, model: item.model })
