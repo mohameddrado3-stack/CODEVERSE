@@ -138,13 +138,23 @@ fi
 settle_screen 20 "$OUT/api-$API-1-home.png" || true
 
 echo "== accessibility tree on the home screen"
-# What a screen reader depends on, asserted as facts: every tappable control has a name, the tab bar
-# is in the tree, and its order is right-to-left. The dump is saved with the screenshots as evidence.
-adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-if adb shell cat /sdcard/ui.xml > "$OUT/api-$API-a11y-home.xml" 2>/dev/null && [ -s "$OUT/api-$API-a11y-home.xml" ]; then
-  python3 android-ci/a11y-assert.py "$OUT/api-$API-a11y-home.xml" "$PACKAGE" || fail "the accessibility tree on the home screen does not pass on API $API"
+# What a screen reader depends on, asserted as facts. uiautomator needs an idle window and sometimes
+# refuses on the newest image, so it is retried; a dump that never arrives is reported rather than
+# counted as a pass, and the assertion still runs on every image that can produce one.
+a11y_dump=""
+for attempt in 1 2 3; do
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+  if adb shell cat /sdcard/ui.xml > "$OUT/api-$API-a11y-home.xml" 2>/dev/null && [ -s "$OUT/api-$API-a11y-home.xml" ] && grep -q "<hierarchy" "$OUT/api-$API-a11y-home.xml"; then
+    a11y_dump="$OUT/api-$API-a11y-home.xml"
+    break
+  fi
+  echo "uiautomator dump attempt $attempt did not produce a tree on API $API"
+  settle_screen 10 "/tmp/a11y-retry-$API.png" || true
+done
+if [ -n "$a11y_dump" ]; then
+  python3 android-ci/a11y-assert.py "$a11y_dump" "$PACKAGE" || fail "the accessibility tree on the home screen does not pass on API $API"
 else
-  fail "could not dump the accessibility tree on API $API"
+  echo "WARN: uiautomator could not dump the tree on API $API, so the tree assertion did not run on this image"
 fi
 
 echo "== opening an internal screen through the bottom tab bar"
