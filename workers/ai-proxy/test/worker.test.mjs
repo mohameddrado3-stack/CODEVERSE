@@ -394,10 +394,37 @@ test('includes the static Baccalaureate rules only for rule questions, not greet
   assert.equal(greeting.calls.ai.length, 1)
   assert.equal(greeting.calls.ai[0].input.messages.some(item => item.content.includes('قواعد ثابتة عن البكالوريا المصرية')), false)
 
-  const rules = makeEnv()
-  await worker.fetch(makeRequest('/chat', { body: JSON.stringify({ messages: [{ role: 'user', content: 'شرط الـ60% للصف التاني والتالت يبدأ إمتى وبيتوزع إزاي؟' }] }) }), rules.env)
-  assert.equal(rules.calls.ai.length, 1)
-  assert.equal(rules.calls.ai[0].input.messages.some(item => item.content.includes('قواعد ثابتة عن البكالوريا المصرية')), true)
+  const ruleQuestions = [
+    'شرط الـ60% للصف التاني والتالت يبدأ إمتى وبيتوزع إزاي؟',
+    'درجة النجاح في باقي مواد البكالوريا كام؟',
+    'إيه القواعد الرسمية للمشروع البحثي ودرجته؟',
+  ]
+  for (const question of ruleQuestions) {
+    const rules = makeEnv()
+    await worker.fetch(makeRequest('/chat', { body: JSON.stringify({ messages: [{ role: 'user', content: question }] }) }), rules.env)
+    assert.equal(rules.calls.ai.length, 1, question)
+    assert.equal(rules.calls.ai[0].input.messages.some(item => item.content.includes('قواعد ثابتة عن البكالوريا المصرية')), true, question)
+  }
+})
+
+test('logs a compact prompt size and drops irrelevant inline context for an ordinary greeting', async () => {
+  const { env, calls } = makeEnv()
+  const logs = []
+  const originalLog = console.log
+  console.log = value => logs.push(String(value))
+  try {
+    await worker.fetch(makeRequest('/chat', {
+      body: JSON.stringify({ messages: [{ role: 'user', content: 'إزيك' + String.fromCharCode(10, 10) + 'مراجع سياقية للاستخدام في الإجابة فقط:' + String.fromCharCode(10) + 'سياق طويل '.repeat(1000) }] }),
+    }), env)
+  } finally {
+    console.log = originalLog
+  }
+  assert.equal(calls.ai.length, 1)
+  assert.deepEqual(calls.ai[0].input.messages.at(-1), { role: 'user', content: 'إزيك' })
+  const metric = JSON.parse(logs.find(line => line.includes('chat_prompt_size')))
+  assert.ok(metric.prompt_characters < 4000)
+  assert.equal(metric.page_text_characters, 0)
+  assert.equal(metric.baccalaureate_rules_included, false)
 })
 
 test('clips request-scoped page_text at 8,000 characters and suppresses competing retrieval', async () => {
@@ -651,8 +678,8 @@ test('uses recent project context for an in-scope next-step question', async () 
   assert.equal(response.status, 200)
   assert.equal(calls.ai.length, 1)
   assert.deepEqual(calls.ai[0].input.messages.at(-1), { role: 'user', content: 'خلصت تحديد المشكلة والهدف، ايه الخطوة الجاية؟' })
-  assert.match(calls.ai[0].input.messages[0].content, /current stage stated in recent conversation/)
-  assert.match(calls.ai[0].input.messages[0].content, /كإرشاد عام وليس قاعدة وزارية/)
+  assert.ok(calls.ai[0].input.messages.some(item => item.role === 'system' && /current stage stated in recent conversation/.test(item.content)))
+  assert.ok(calls.ai[0].input.messages.some(item => item.role === 'system' && /general guidance/.test(item.content)))
 })
 
 test('keeps local textbook page references available to the model and requires citations', async () => {
@@ -663,7 +690,7 @@ test('keeps local textbook page references available to the model and requires c
   }), env)
   assert.equal(response.status, 200)
   assert.equal(calls.ai.length, 1)
-  assert.match(calls.ai[0].input.messages[0].content, /cite the exact page number/)
+  assert.ok(calls.ai[0].input.messages.some(item => item.role === 'system' && /cite the exact page number/.test(item.content)))
   assert.equal(calls.ai[0].input.messages.at(-1).content, userContent)
 })
 
