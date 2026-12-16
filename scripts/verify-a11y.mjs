@@ -62,6 +62,19 @@ try {
       }
       const heading = await page.evaluate(() => (document.querySelector('h1, h2')?.textContent ?? document.body.innerText.slice(0, 40)).trim().slice(0, 40))
       seen.push({ theme, page: entry.id, heading })
+      if (entry.id === 'home') {
+        const tabs = await page.evaluate(() => [...document.querySelectorAll('.tab-bar button')]
+          .map(button => ({ label: (button.getAttribute('aria-label') || button.textContent || '').trim(), x: button.getBoundingClientRect().left }))
+          .filter(tab => tab.label))
+        const named = tabs.filter(tab => ['الرئيسية', 'البكالوريا', 'المحرر', 'المساعد'].some(name => tab.label.startsWith(name)))
+        if (named.length < 2) { failed = true; findings.push({ theme, page: 'tab-bar', problem: 'tab bar not exposed with names', tabs }) }
+        else if (JSON.stringify(named.map(t => t.x)) !== JSON.stringify([...named.map(t => t.x)].sort((a, b) => b - a))) {
+          failed = true
+          findings.push({ theme, page: 'tab-bar', problem: 'tab order is not right-to-left', tabs: named })
+        } else {
+          seen.push({ theme, page: 'tab-bar', order: named.map(t => t.label) })
+        }
+      }
       const violations = await runAxe(page)
       const blocking = violations.filter(violation => violation.impact === 'serious' || violation.impact === 'critical')
       if (blocking.length) {
