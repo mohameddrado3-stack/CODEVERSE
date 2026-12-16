@@ -28,6 +28,8 @@ export default function CyberAcademy() {
   const [references, setReferences] = useState<{ title: string; url: string; description: string }[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
+  // Bumped by the retry button so the loader below runs again.
+  const [reloadNonce, setReloadNonce] = useState(0)
   const [activeTrackId, setActiveTrackId] = useState('')
   const [activeLessonId, setActiveLessonId] = useState('')
   const [completed, setCompleted] = useState<string[]>(readProgress)
@@ -48,11 +50,11 @@ export default function CyberAcademy() {
       })
       .catch(() => {
         if (!mounted) return
-        setLoadError('تعذر تحميل محتوى الأكاديمية. تحقق من اتصال التطبيق ثم أعد فتح القسم.')
+        setLoadError('تعذر تحميل محتوى الأكاديمية. تحقق من اتصال التطبيق.')
         setLoading(false)
       })
     return () => { mounted = false }
-  }, [])
+  }, [reloadNonce])
 
   useEffect(() => {
     try { appStorage.setItem(PROGRESS_KEY, JSON.stringify(completed)) } catch { return }
@@ -110,7 +112,10 @@ export default function CyberAcademy() {
   }
 
   if (loading) return <section className="cyber-academy-loading" role="status"><span className="cyber-academy-loader" /> جارٍ تحميل المنهج التخصصي...</section>
-  if (loadError) return <section className="cyber-academy-error" role="alert"><ShieldCheck size={22} /><strong>الأكاديمية غير متاحة حاليًا</strong><p>{loadError}</p></section>
+  if (loadError) return <section className="cyber-academy-error" role="alert">
+    <ShieldCheck size={22} /><strong>الأكاديمية غير متاحة حاليًا</strong><p>{loadError}</p>
+    <button type="button" className="secondary-button" onClick={() => { setLoadError(''); setLoading(true); setReloadNonce(value => value + 1) }}>حاول تاني</button>
+  </section>
 
   return <section className="cyber-academy" aria-label="أكاديمية الأمن السيبراني">
     <header className="cyber-academy-overview">

@@ -1,4 +1,5 @@
 import DueToday from './components/DueToday'
+import SectionError from './components/SectionError'
 import { readExamWindow, selectExamQuestions, writeExamWindow } from './lib/exam-selection'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
@@ -174,6 +175,8 @@ function App() {
   const [mistakes, setMistakes] = useState<MistakeEntry[]>(readMistakes)
   const [retryQuestions, setRetryQuestions] = useState<AssessmentQuestion[] | null>(null)
   const [examRestartPrompt, setExamRestartPrompt] = useState<string | null>(null)
+  // Bumped by the retry button in a section's error state: the loader below runs again.
+  const [reloadNonce, setReloadNonce] = useState(0)
   useEffect(() => {
     let active = true
     const load = async () => {
@@ -184,14 +187,14 @@ function App() {
         jobs.push(loadLanguageCourses().then(data => {
           if (active) { setLanguageCourses(data); setCourseDataReady(true) }
         }).catch(() => {
-          if (active) setDataLoadError('تعذر تحميل مسارات التعلم. تحقق من مساحة التخزين ثم أعد فتح القسم.')
+          if (active) setDataLoadError('تعذر تحميل مسارات التعلم. تحقق من مساحة التخزين.')
         }).finally(() => { if (active) setCourseDataLoading(false) }))
       }
       if (activePage === 'challenges' && !courseOptionsReady) {
         jobs.push(loadCourseDirectory().then(data => {
           if (active) { setCourseOptions(data); setCourseOptionsReady(true) }
         }).catch(() => {
-          if (active) setDataLoadError('تعذر تحميل قائمة المسارات. أعد فتح قسم الاختبارات.')
+          if (active) setDataLoadError('تعذر تحميل قائمة المسارات.')
         }))
       }
       if (activePage === 'academy' && !courseLibraryReady) {
@@ -226,14 +229,14 @@ function App() {
             setAssessmentReady(true)
           }
         }).catch(() => {
-          if (active) setDataLoadError('تعذر تحميل بنك الأسئلة. أعد فتح قسم الاختبارات.')
+          if (active) setDataLoadError('تعذر تحميل بنك الأسئلة.')
         }).finally(() => { if (active) setAssessmentLoading(false) }))
       }
       await Promise.all(jobs)
     }
     void load()
     return () => { active = false }
-  }, [activePage, courseDataReady, courseOptionsReady, courseLibraryReady, assessmentReady])
+  }, [activePage, courseDataReady, courseOptionsReady, courseLibraryReady, assessmentReady, reloadNonce])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -776,8 +779,8 @@ function App() {
           {activePage === 'academy' && (
             <section className="content-page">
               <div className="page-heading"><span className="section-kicker">MULTI-LANGUAGE ACADEMY</span><h1>أكاديمية البرمجة<span>.</span></h1><p>مناهج منظمة للغات وتقنيات مختلفة، مع شرح وأمثلة وتمارين واختبارات قصيرة. تقدمك يُحفظ محليًا على جهازك.</p></div>
-              {!courseDataReady && (courseDataLoading ? <RouteLoading /> : <div className="empty-state">تعذر تحميل المنهج. أعد فتح القسم.</div>)}
-              {dataLoadError && <div className="bac-exam-error" role="alert">{dataLoadError}</div>}
+              {!courseDataReady && (courseDataLoading ? <RouteLoading /> : <SectionError message="تعذر تحميل المنهج." onRetry={() => setReloadNonce(value => value + 1)} retrying={courseDataLoading} />)}
+              {dataLoadError && <SectionError message={dataLoadError} onRetry={() => setReloadNonce(value => value + 1)} />}
               {courseDataReady && <div className="academy-summary">
                 <div><strong>{languageCourses.length}</strong><span>مسارًا تقنيًا</span></div>
                 <div><strong>{languageCourses.reduce((total, course) => total + course.lessons.length, 0)}</strong><span>درسًا تفصيليًا متاحًا</span></div>
@@ -933,7 +936,7 @@ function App() {
             <section className="content-page">
               <div className="page-heading"><span className="section-kicker">ASSESSMENT CENTER</span><h1>الاختبارات والتحديات<span>.</span></h1><p>بنك أسئلة متعدد اللغات. اختر مسارًا أو اختبارًا شاملًا، وستُسحب الأسئلة عشوائيًا مع تفسير الإجابات.</p></div>
               {!assessmentReady && (assessmentLoading ? <RouteLoading /> : <div className="empty-state">تعذر تحميل بنك الأسئلة.</div>)}
-              {dataLoadError && <div className="bac-exam-error" role="alert">{dataLoadError}</div>}
+              {dataLoadError && <SectionError message={dataLoadError} onRetry={() => setReloadNonce(value => value + 1)} />}
               {examRestartPrompt !== null && <div className="exam-restart-confirm" role="alertdialog" aria-label="تأكيد بدء اختبار جديد">
                 <span>عندك اختبار شغّال فيه {answers.length} إجابة. لو بدأت واحد جديد، ده هيتلغى ويروح.</span>
                 <div>
