@@ -609,10 +609,12 @@ const runRemoteInference = async (env: Env, provider: RemoteProvider, input: Mod
     messages: input.messages,
     temperature: input.temperature,
   }
-  // Gemma 4 thinks unless told not to, and thinking is paid for in seconds the chat route
-  // does not have. Gemini takes the OpenAI-shaped switch; OpenRouter leaves reasoning off
-  // for this model unless it is asked for, so nothing is sent there.
+  // Thinking is paid for twice: in seconds the chat route does not have, and out of the same
+  // max_tokens budget as the answer. On Chat Completions a reasoning model that spends the
+  // whole budget thinking returns finish_reason "length" with empty content - which is the
+  // empty completion that used to come back as a 502. Both providers get told not to think.
   if (provider === 'gemini') body.reasoning_effort = 'minimal'
+  if (provider === 'openrouter') body.reasoning = { effort: 'minimal' }
   const maxTokens = input.max_completion_tokens ?? input.max_tokens
   if (typeof maxTokens === 'number' && maxTokens > 0) body.max_tokens = maxTokens
   // response_format is not forwarded on purpose. This Worker only ever sets the Workers AI
@@ -1341,13 +1343,18 @@ export default {
         }
         // The overview answers in a few lines, not in an essay: a long generation on a free
         // endpoint is where the rest of the 36 seconds went.
-        if (projectOverview) generationInput.max_completion_tokens = Math.min(generationInput.max_completion_tokens ?? 700, 420)
+        if (projectOverview) generationInput.max_completion_tokens = Math.min(generationInput.max_completion_tokens ?? 700, 900)
         if (latestQuery.trim() === 'إزيك') {
           const promptCharacters = generationInput.messages.reduce((total, item) => total + item.content.length, 0)
           const systemCharacters = generationInput.messages.filter(item => item.role === 'system').reduce((total, item) => total + item.content.length, 0)
           console.log(JSON.stringify({ event: 'chat_prompt_size', prompt_characters: promptCharacters, system_characters: systemCharacters, page_text_characters: pageContextCharacters, baccalaureate_rules_included: includeBaccalaureateFacts }))
         }
-        const outcome = await runModelWithRetry(env, generationInput)
+        let outcome = await runModelWithRetry(env, generationInput)
+        // An empty completion on the overview is almost always the reasoning budget eating the
+        // visible one. One retry with room, then the sourced brief answers instead of an error.
+        if (projectOverview && !outcome.text) {
+          outcome = await runModelWithRetry(env, { ...generationInput, max_completion_tokens: 1800 }, 1)
+        }
         if (outcome.lastReason === 'quota_exhausted') return quotaUnavailable(origin)
         const projectContext = projectMention || /(?:مشروعي|مشروعنا|my project|our project)/i.test(priorUserText)
         // The supplied facts are a source here too. Measuring the first answer against the
@@ -1400,6 +1407,10 @@ export default {
           if (projectOverview && !hasProjectOverviewFacts(outcome.text)) {
             outcome.text = shapeProjectAnswer(buildProjectFactsBrief(), projectConversationText, true)
           }
+        }
+        if (!outcome.text && projectContext) {
+          // A student gets an answer, not an error page, for a question the corpus can answer.
+          return json({ response: shapeProjectAnswer(buildProjectFactsBrief(), projectConversationText, true) }, 200, origin)
         }
         if (!outcome.text || outcome.text.length > 36000) {
           return json({

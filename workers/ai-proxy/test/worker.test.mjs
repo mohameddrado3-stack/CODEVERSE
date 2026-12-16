@@ -719,7 +719,25 @@ test('keeps the project overview prompt to the facts and skips lesson retrieval'
   const prompt = messages.map(item => item.content).join('\n')
   assert.match(prompt, /## المشروع البحثي/)
   assert.match(prompt, /تحديد المشكلة/, 'the stages still travel with the question')
-  assert.ok(calls.ai[0].input.max_completion_tokens <= 420, 'and the answer is short')
+  assert.ok(calls.ai[0].input.max_completion_tokens <= 900, 'and the answer is bounded')
+})
+
+test('answers with the sourced brief instead of an error page when the model returns nothing', async () => {
+  // An empty completion is what a reasoning model returns when it spent the whole budget
+  // thinking. The learner got HTTP 502 from it. A question the corpus can answer must not end
+  // in an error page, so the sourced brief answers it.
+  const { env, calls } = makeEnv({ aiResults: [{ response: ' ' }, { response: ' ' }, { response: ' ' }, { response: ' ' }] })
+  const response = await worker.fetch(makeRequest('/chat', {
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'فكر مشروع البكالوريا بيشتغل إزاي، وإيه مراحله؟' }] }),
+  }), env)
+  assert.equal(response.status, 200, 'not a 502')
+  const reply = (await response.json()).response
+  assert.match(reply, /15%/)
+  assert.match(reply, /60%/)
+  assert.match(reply, /8 ديسمبر 2026/)
+  assert.match(reply, /تحديد المشكلة/)
+  assert.match(reply, /مشروعك في أنهي مادة؟/)
+  assert.ok(calls.ai.length >= 3, 'the empty answer was still retried before the brief took over')
 })
 
 test('replaces a project answer that dropped the sourced facts', async () => {
@@ -1640,7 +1658,7 @@ test('gemini provider answers /chat through its own endpoint and leaves the bind
   }
 })
 
-test('openrouter provider uses the free gemma route with no reasoning switch', async () => {
+test('openrouter provider asks for minimal reasoning so the answer gets the token budget', async () => {
   const { env, calls } = remoteEnv('openrouter')
   const { seen, restore } = stubFetch(() => answer('إجابة من OpenRouter.'))
   try {
@@ -1655,7 +1673,10 @@ test('openrouter provider uses the free gemma route with no reasoning switch', a
     assert.equal(seen[0].init.headers['x-title'], 'CODEVERSE')
     const sent = JSON.parse(seen[0].init.body)
     assert.equal(sent.model, 'google/gemma-4-26b-a4b-it:free')
-    assert.equal(sent.reasoning_effort, undefined)
+    // Reasoning tokens are charged against max_tokens. A model that thinks through a small
+    // budget returns finish_reason "length" with empty content, which reached the learner as a
+    // 502. The route asks for minimal reasoning, as the Gemini route already did.
+    assert.deepEqual(sent.reasoning, { effort: 'minimal' })
     assert.equal(typeof sent.max_tokens, 'number')
   } finally {
     restore()
