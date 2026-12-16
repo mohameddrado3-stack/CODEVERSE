@@ -550,6 +550,81 @@ test('grades a partly abandoned paper with two blanks and a one-word answer', as
   assert.ok(serializedItems.includes('"student_answer":"الترانزستورات"'))
 })
 
+test('parses fenced grade JSON surrounded by prose and Arabic-Indic digits', async () => {
+  const modelText = [
+    'نتيجة التصحيح:',
+    '```json',
+    '{"results":[{"marks":٢,"feedback":"الإجابة صحيحة في الفكرة الأساسية.","why":"ربطت الإجابة الفكرة بالدرس."}],"total":٢,"max_total":٥}',
+    '```',
+    'تمت المراجعة.',
+  ].join('\n')
+  const { env, calls } = makeEnv({ aiResult: { response: modelText } })
+  const response = await worker.fetch(makeRequest('/chat', {
+    body: JSON.stringify({ mode: 'grade', lesson_title: 'درس تجريبي', lesson_text: 'نص درس عن البكالوريا.', items: [{ question: 'اشرح الفكرة.', max_marks: 5, student_answer: 'إجابة قصيرة.' }] }),
+  }), env)
+  assert.equal(response.status, 200)
+  assert.deepEqual(await response.json(), {
+    ok: true,
+    results: [{ marks: 2, feedback: 'الإجابة صحيحة في الفكرة الأساسية.', why: 'ربطت الإجابة الفكرة بالدرس.' }],
+    total: 2,
+    max_total: 5,
+  })
+  assert.equal(calls.ai.length, 1)
+  assert.equal(calls.ai[0].input.response_format, undefined)
+})
+
+test('refuses over-cap marks and inconsistent totals without returning a grade', async t => {
+  const checks = [
+    { name: 'mark exceeds the question cap', maxMarks: 2, output: { results: [{ marks: 3, feedback: 'الإجابة صحيحة.', why: 'الإجابة مرتبطة بالدرس.' }], total: 3, max_total: 2 }, reason: /درجة إحدى الإجابات/ },
+    { name: 'total differs from the per-question sum', maxMarks: 5, output: { results: [{ marks: 2, feedback: 'الإجابة صحيحة.', why: 'الإجابة مرتبطة بالدرس.' }], total: 3, max_total: 5 }, reason: /مجموع الدرجات/ },
+    { name: 'max_total differs from the supplied caps', maxMarks: 5, output: { results: [{ marks: 2, feedback: 'الإجابة صحيحة.', why: 'الإجابة مرتبطة بالدرس.' }], total: 2, max_total: 4 }, reason: /المجموع الأقصى/ },
+  ]
+  for (const check of checks) {
+    await t.test(check.name, async () => {
+      const { env, calls } = makeEnv({ aiResult: { response: JSON.stringify(check.output) } })
+      const response = await worker.fetch(makeRequest('/chat', {
+        body: JSON.stringify({ mode: 'grade', lesson_title: 'درس تجريبي', lesson_text: 'نص درس عن البكالوريا.', items: [{ question: 'اشرح الفكرة.', max_marks: check.maxMarks, student_answer: 'إجابة قصيرة.' }] }),
+      }), env)
+      assert.equal(response.status, 502)
+      const payload = await response.json()
+      assert.equal(payload.ok, false)
+      assert.match(payload.reason, check.reason)
+      assert.equal('total' in payload, false)
+      assert.equal('results' in payload, false)
+      assert.equal(calls.ai.length, 2)
+    })
+  }
+})
+
+test('refuses unreadable grading text with a clear reason and no invented total', async () => {
+  const { env, calls } = makeEnv({ aiResults: [
+    { response: 'مش قادر أقرأ الإجابات.' },
+    { response: 'لا توجد نتيجة منظمة.' },
+  ] })
+  const response = await worker.fetch(makeRequest('/chat', {
+    body: JSON.stringify({ mode: 'grade', lesson_title: 'درس تجريبي', lesson_text: 'نص درس عن البكالوريا.', items: [{ question: 'اشرح الفكرة.', max_marks: 5, student_answer: 'إجابة قصيرة.' }] }),
+  }), env)
+  assert.equal(response.status, 502)
+  const payload = await response.json()
+  assert.equal(payload.ok, false)
+  assert.match(payload.reason, /تعذر قراءة/)
+  assert.equal('total' in payload, false)
+  assert.equal('results' in payload, false)
+  assert.equal(calls.ai.length, 2)
+})
+
+test('uses Cloudflare JSON Mode only for models on its documented allowlist', async () => {
+  const grade = { results: [{ marks: 2, feedback: 'الإجابة صحيحة.', why: 'الإجابة مرتبطة بالدرس.' }], total: 2, max_total: 5 }
+  const { env, calls } = makeEnv({ aiResult: { response: JSON.stringify(grade) } })
+  env.AI_MODEL = '@cf/meta/llama-3.1-8b-instruct'
+  const response = await worker.fetch(makeRequest('/chat', {
+    body: JSON.stringify({ mode: 'grade', lesson_title: 'درس تجريبي', lesson_text: 'نص درس عن البكالوريا.', items: [{ question: 'اشرح الفكرة.', max_marks: 5, student_answer: 'إجابة قصيرة.' }] }),
+  }), env)
+  assert.equal(response.status, 200)
+  assert.equal(calls.ai[0].input.response_format.type, 'json_schema')
+  assert.equal(calls.ai[0].input.response_format.json_schema.properties.results.type, 'array')
+})
+
 test('rejects partial or out-of-range grading instead of returning a partial score', async () => {
   const { env } = makeEnv({ aiResult: { response: JSON.stringify({ results: [{ marks: 11, feedback: 'إجابة جيدة.', why: 'الإجابة كاملة.' }], total: 11, max_total: 10 }) } })
   const response = await worker.fetch(makeRequest('/chat', {
