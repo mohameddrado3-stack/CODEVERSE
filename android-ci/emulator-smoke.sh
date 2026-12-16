@@ -137,6 +137,16 @@ fi
 
 settle_screen 20 "$OUT/api-$API-1-home.png" || true
 
+echo "== accessibility tree on the home screen"
+# What a screen reader depends on, asserted as facts: every tappable control has a name, the tab bar
+# is in the tree, and its order is right-to-left. The dump is saved with the screenshots as evidence.
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+if adb shell cat /sdcard/ui.xml > "$OUT/api-$API-a11y-home.xml" 2>/dev/null && [ -s "$OUT/api-$API-a11y-home.xml" ]; then
+  python3 android-ci/a11y-assert.py "$OUT/api-$API-a11y-home.xml" "$PACKAGE" || fail "the accessibility tree on the home screen does not pass on API $API"
+else
+  fail "could not dump the accessibility tree on API $API"
+fi
+
 echo "== opening an internal screen through the bottom tab bar"
 # The tab bar sits at the bottom; the second tab is the first real destination.
 # The tab bar sits above the system navigation bar, whose height differs by version and by

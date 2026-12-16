@@ -70,3 +70,15 @@ describe('motion respects the system setting', () => {
     expect(orphans).toEqual([])
   })
 })
+
+describe('the exam result is announced', () => {
+  it('the result panel is a live region with a name, so a screen reader says the score', () => {
+    const source = readFileSync('src/App.tsx', 'utf8')
+    const index = source.indexOf('className="quiz-result"')
+    expect(index).toBeGreaterThan(-1)
+    const element = source.slice(index - 90, index + 220)
+    expect(element).toMatch(/role="status"/)
+    expect(element).toMatch(/aria-live="polite"/)
+    expect(element).toMatch(/aria-label=/)
+  })
+})
