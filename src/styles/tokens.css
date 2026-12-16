@@ -62,7 +62,7 @@
 
   --text: #f6f2ee;
   --text-muted: #a9a2ae;
-  --text-dim: #7b7482;
+  --text-dim: #8d8695;
   --text-inverse: #1a1206;
 
   --accent: var(--amber-400);
@@ -212,7 +212,7 @@
 
   --text: var(--paper-ink);
   --text-muted: #5d5560;
-  --text-dim: #857b85;
+  --text-dim: #716771;
   --text-inverse: #fffdf8;
 
   --accent: #b4530a;
