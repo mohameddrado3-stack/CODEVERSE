@@ -176,3 +176,9 @@
   .book-overlay { padding: 0; }
   .book-overlay .local-book-viewer { border-radius: 0; min-height: 100%; }
 }
+
+/* A wipe asks first, and the confirm sits where the button was, so the second tap
+   is a decision rather than a reflex. */
+.flash-confirm { display: grid; gap: 8px; width: 100%; padding: 10px 11px; border: 1px solid var(--danger); border-radius: 10px; background: var(--danger-soft); font-size: var(--fs-xs); }
+.flash-confirm > span { color: var(--text); line-height: 1.7; }
+.flash-confirm button { min-height: 40px; }

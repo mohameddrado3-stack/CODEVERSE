@@ -5,10 +5,25 @@ import { baccalaureateLessons, schoolChapters } from '../data/baccalaureate-curr
 import { enrichBaccalaureateLessons } from '../data/baccalaureate-curriculum-extensions'
 
 const STORAGE_KEY = 'codeverse-flashcards-v1'
+const POSITION_KEY = 'codeverse-flashcards-position-v1'
 const lessons = enrichBaccalaureateLessons(baccalaureateLessons)
 
 type Mark = 'known' | 'review'
 type Marks = Record<string, Record<string, Mark>>
+type Position = { lessonId?: string; index?: number; queue?: string[] | null }
+
+const readPosition = (): Position | null => {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(POSITION_KEY) ?? 'null')
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+    const stored = value as Position
+    return {
+      lessonId: typeof stored.lessonId === 'string' ? stored.lessonId : undefined,
+      index: typeof stored.index === 'number' && Number.isInteger(stored.index) && stored.index >= 0 ? stored.index : 0,
+      queue: Array.isArray(stored.queue) ? stored.queue.filter((item): item is string => typeof item === 'string') : null,
+    }
+  } catch { return null }
+}
 
 const readMarks = (): Marks => {
   try {
@@ -30,27 +45,39 @@ const readMarks = (): Marks => {
 }
 
 export default function Flashcards() {
-  const [lessonId, setLessonId] = useState(() => lessons[0]?.id ?? '1-1')
-  const [index, setIndex] = useState(0)
+  const saved = readPosition()
+  const [lessonId, setLessonId] = useState(() => (saved?.lessonId && lessons.some(item => item.id === saved.lessonId) ? saved.lessonId : lessons[0]?.id) ?? '1-1')
+  const [index, setIndex] = useState(() => (saved && saved.lessonId === lessonId && typeof saved.index === 'number' && saved.index > 0 ? saved.index : 0))
+  const [queue, setQueue] = useState<string[] | null>(() => (saved && saved.lessonId === lessonId && saved.queue ? saved.queue : null))
   const [flipped, setFlipped] = useState(false)
   const [marks, setMarks] = useState<Marks>(readMarks)
+  const [confirmReset, setConfirmReset] = useState(false)
 
   useEffect(() => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(marks)) } catch { /* Marks are a convenience. */ }
   }, [marks])
 
+  // The deck he is in the middle of survives leaving the screen, so coming back
+  // continues where he stopped instead of starting the cards again.
+  useEffect(() => {
+    try { localStorage.setItem(POSITION_KEY, JSON.stringify({ lessonId, index, queue })) } catch { /* Position is a convenience. */ }
+  }, [lessonId, index, queue])
+
   const lesson = useMemo(() => lessons.find(item => item.id === lessonId) ?? lessons[0], [lessonId])
-  const deck = lesson?.terms ?? []
+  const allTerms = lesson?.terms ?? []
+  const deck = queue ? allTerms.filter(term => queue.includes(term.term)) : allTerms
   const card = deck[index]
   const lessonMarks = marks[lessonId] ?? {}
-  const known = deck.filter(term => lessonMarks[term.term] === 'known').length
-  const review = deck.filter(term => lessonMarks[term.term] === 'review').length
+  const known = allTerms.filter(term => lessonMarks[term.term] === 'known').length
+  const review = allTerms.filter(term => lessonMarks[term.term] === 'review').length
   const chapter = schoolChapters.find(item => item.id === lesson?.chapter)
 
   const chooseLesson = (id: string) => {
     setLessonId(id)
     setIndex(0)
     setFlipped(false)
+    setQueue(null)
+    setConfirmReset(false)
   }
 
   const mark = (value: Mark) => {
@@ -60,16 +87,24 @@ export default function Flashcards() {
     setIndex(current => current + 1)
   }
 
+  // "Redo the review cards" now means only the cards marked for review, in the
+  // order they were in, instead of the whole deck again with the known cards in it.
   const restart = (onlyReview = false) => {
+    setConfirmReset(false)
+    setFlipped(false)
+    setIndex(0)
+    if (!onlyReview) {
+      setMarks(current => ({ ...current, [lessonId]: {} }))
+      setQueue(null)
+      return
+    }
+    const keep = allTerms.filter(term => lessonMarks[term.term] === 'review').map(term => term.term)
     setMarks(current => {
-      const deckMarks = current[lessonId] ?? {}
-      if (!onlyReview) return { ...current, [lessonId]: {} }
       const kept: Record<string, Mark> = {}
-      for (const term of deck) if (deckMarks[term.term] === 'review') kept[term.term] = 'review'
+      for (const term of allTerms) if ((current[lessonId] ?? {})[term.term] === 'review') kept[term.term] = 'review'
       return { ...current, [lessonId]: kept }
     })
-    setIndex(0)
-    setFlipped(false)
+    setQueue(keep.length ? keep : null)
   }
 
   const finished = index >= deck.length
@@ -123,11 +158,18 @@ export default function Flashcards() {
     </article>}
 
     {deck.length > 0 && finished && <article className="flash-done">
-      <strong>انتهت بطاقات هذا الدرس</strong>
-      <p>{known} مصطلح تعرفه · {review} يحتاج مراجعة{deck.length - known - review > 0 ? ' · ' + (deck.length - known - review) + ' لم تُقيّم' : ''}</p>
+      <strong>{queue ? 'خلصت بطاقات المراجعة' : 'انتهت بطاقات هذا الدرس'}</strong>
+      <p>{known} مصطلح تعرفه · {review} يحتاج مراجعة{allTerms.length - known - review > 0 ? ' · ' + (allTerms.length - known - review) + ' لم تُقيّم' : ''}</p>
       <div className="flash-actions">
-        {review > 0 && <button type="button" className="primary-button" onClick={() => restart(true)}><RotateCcw size={15} /> أعد بطاقات المراجعة</button>}
-        <button type="button" className="secondary-button" onClick={() => restart(false)}>ابدأ من جديد</button>
+        {review > 0 && !queue && <button type="button" className="primary-button" onClick={() => restart(true)}><RotateCcw size={15} /> أعد بطاقات المراجعة</button>}
+        {queue && review > 0 && <button type="button" className="primary-button" onClick={() => restart(true)}><RotateCcw size={15} /> راجع الباقي</button>}
+        {confirmReset
+          ? <div className="flash-confirm" role="alertdialog" aria-label="تأكيد مسح العلامات">
+            <span>كل علامات هذا الدرس هتتمسح. متأكد؟</span>
+            <button type="button" className="secondary-button" onClick={() => restart(false)}>أيوة، امسحها</button>
+            <button type="button" className="secondary-button" onClick={() => setConfirmReset(false)}>لا، سيبها</button>
+          </div>
+          : <button type="button" className="secondary-button" onClick={() => setConfirmReset(true)}>ابدأ من جديد</button>}
       </div>
     </article>}
   </section>
