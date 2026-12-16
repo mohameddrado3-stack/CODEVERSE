@@ -6,7 +6,8 @@
 export const BOOK_OPEN_EVENT = 'codeverse:open-book'
 export const BOOK_PAGE_EVENT = 'codeverse:book-page'
 export const BOOK_LAST_PAGE_KEY = 'codeverse-book-last-page-v1'
-const MAX_PAGE = 200
+// The ministry book ships 95 pages. A citation may not name a page that is not there.
+const MAX_PAGE = 95
 const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩'
 
 export const toLatinDigits = (value: string) => value.replace(/[٠-٩]/g, digit => String(ARABIC_DIGITS.indexOf(digit)))
