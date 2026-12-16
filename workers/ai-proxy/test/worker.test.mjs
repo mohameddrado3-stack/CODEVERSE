@@ -23,6 +23,8 @@ function makeEnv(options = {}) {
     AI: {
       async run(model, input) {
         calls.ai.push({ model, input })
+        const callError = Array.isArray(options.aiErrorsByCall) ? options.aiErrorsByCall[calls.ai.length - 1] : null
+        if (callError) throw callError
         if (options.aiError) throw options.aiError === true ? new Error('AI unavailable') : options.aiError
         if (options.aiResultsByType) {
           const prompt = input.messages?.[1]?.content ?? ''
@@ -727,6 +729,47 @@ test('logs upstream model error name, code, and message without exposing them to
   assert.equal(record.code, 3036)
   assert.equal(record.message, 'temporary provider denial')
   assert.doesNotMatch((await response.json()).error, /3036|temporary provider denial/)
+})
+
+test('returns a distinct quota notice and does not retry any AI mode after error 4006', async t => {
+  const lessonText = 'Lesson material for the Egyptian Baccalaureate. '.repeat(8)
+  const cases = [
+    { name: 'chat', path: '/chat', body: validBody, field: 'error' },
+    { name: 'quiz', path: '/chat', body: { mode: 'quiz', lesson_title: 'Lesson', lesson_text: lessonText }, field: 'reason' },
+    { name: 'grade', path: '/chat', body: { mode: 'grade', lesson_title: 'Lesson', lesson_text: lessonText, items: [{ question: 'Explain the concept.', max_marks: 2, student_answer: 'A short answer.' }] }, field: 'reason' },
+    { name: 'terms', path: '/chat', body: { mode: 'terms', lesson_title: 'Lesson', lesson_text: lessonText }, field: 'reason' },
+    { name: 'exam', path: '/exam', body: { ...makeExamBody(10), type: 'mcq' }, field: 'error' },
+  ]
+  for (const item of cases) {
+    await t.test(item.name, async () => {
+      const { env, calls } = makeEnv({ aiError: new Error('4006: daily free allocation exhausted') })
+      const response = await worker.fetch(makeRequest(item.path, { body: JSON.stringify(item.body) }), env)
+      assert.equal(response.status, 503)
+      const payload = await response.json()
+      assert.equal(payload.code, 'ai_quota_exhausted')
+      assert.match(payload[item.field], /لم تُنشأ إجابة/)
+      assert.equal('response' in payload, false)
+      assert.equal('quiz' in payload, false)
+      assert.equal('results' in payload, false)
+      assert.equal('exam' in payload, false)
+      assert.equal(calls.ai.length, 1)
+    })
+  }
+})
+
+test('does not return an unguarded draft if the Arabic repair call hits quota', async () => {
+  const quotaError = new Error('4006: daily free allocation exhausted')
+  const { env, calls } = makeEnv({
+    aiResults: [{ response: 'This answer is mostly in English.' }],
+    aiErrorsByCall: [null, quotaError],
+  })
+  const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
+  assert.equal(response.status, 503)
+  const payload = await response.json()
+  assert.equal(payload.code, 'ai_quota_exhausted')
+  assert.match(payload.error, /لم تُنشأ إجابة/)
+  assert.equal('response' in payload, false)
+  assert.equal(calls.ai.length, 2)
 })
 
 test('retries an empty completion and answers the request', async () => {

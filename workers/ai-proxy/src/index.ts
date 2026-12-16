@@ -245,6 +245,16 @@ const json = (body: unknown, status = 200, origin = '') => new Response(JSON.str
   },
 })
 
+const AI_QUOTA_CODE = 'ai_quota_exhausted'
+const AI_QUOTA_NOTICE = 'خدمة الذكاء الاصطناعي غير متاحة مؤقتًا بسبب حد الخدمة المجاني. لم تُنشأ إجابة. يمكنك إعادة المحاولة يدويًا لاحقًا.'
+const quotaUnavailable = (origin: string, field: 'error' | 'reason' = 'error') => json(
+  field === 'reason'
+    ? { ok: false, code: AI_QUOTA_CODE, reason: AI_QUOTA_NOTICE }
+    : { code: AI_QUOTA_CODE, error: AI_QUOTA_NOTICE },
+  503,
+  origin,
+)
+
 const parseRequestBody = (rawBody: string): Record<string, unknown> | Response => {
   let parsed: unknown
   try { parsed = JSON.parse(rawBody) as unknown } catch { return json({ error: 'Request body must contain valid JSON.' }, 400) }
@@ -352,25 +362,25 @@ const fitConversationToModelContext = (messages: ChatMessage[], reservedContextC
   return result
 }
 
-// The model intermittently returns an empty completion: on production, two of
-// three identical /chat requests came back empty. Retry a bounded number of
-// times with a short backoff, using the configured fallback model for the second
-// attempt when there is one, and report honestly when every attempt is empty.
+// Retry transient inference failures, but quota exhaustion is terminal and must not
+// be retried or sent to a fallback model.
 const runModelWithRetry = async (
   env: Env,
   input: ModelInput,
   attempts = 3,
-): Promise<{ text: string; attempts: number; lastReason: string }> => {
+): Promise<{ text: string; attempts: number; lastReason: string; errorCode: string | number | null }> => {
   const primary = env.AI_MODEL || MODEL
   const fallback = (env.AI_FALLBACK_MODEL ?? '').trim()
   let lastReason = 'empty response'
+  let lastErrorCode: string | number | null = null
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     if (attempt > 1) await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS * (attempt - 1)))
     const model = attempt === 2 && fallback ? fallback : primary
     try {
       const text = getModelResponse(await env.AI.run(model, input))
-      if (text.trim()) return { text, attempts: attempt, lastReason: '' }
+      if (text.trim()) return { text, attempts: attempt, lastReason: '', errorCode: null }
       lastReason = 'empty response'
+      lastErrorCode = null
     } catch (error) {
       const details = error && typeof error === 'object' ? error as Record<string, unknown> : {}
       const errorName = typeof details.name === 'string' ? details.name : error instanceof Error ? error.name : 'UnknownError'
@@ -380,9 +390,11 @@ const runModelWithRetry = async (
         ?? null
       console.error(JSON.stringify({ event: 'workers_ai_inference_error', model, attempt, name: errorName, code: errorCode, message: errorMessage.slice(0, 1000) }))
       lastReason = 'model error'
+      lastErrorCode = errorCode
+      if (String(errorCode) === '4006') return { text: '', attempts: attempt, lastReason: 'quota_exhausted', errorCode: '4006' }
     }
   }
-  return { text: '', attempts, lastReason }
+  return { text: '', attempts, lastReason, errorCode: lastErrorCode }
 }
 
 // Two questions count as the same when their word sets overlap this much, which
@@ -487,7 +499,7 @@ const createExamBatch = async (
   material: string,
   attemptLimit = 2,
   avoidPrompts: string[] = [],
-): Promise<ExamQuestion[] | null> => {
+): Promise<ExamQuestion[] | null | 'quota_exhausted'> => {
   const allowedLessonIds = new Set(lessons.map(lesson => lesson.id))
   const typeLabel = type === 'mcq' ? 'multiple-choice' : 'essay'
   const questionRules = type === 'mcq'
@@ -538,6 +550,7 @@ const createExamBatch = async (
         temperature: 0.12,
         chat_template_kwargs: { enable_thinking: false },
       }, 2)
+      if (outcome.lastReason === 'quota_exhausted') return 'quota_exhausted'
       const raw = outcome.text
       if (!raw.trim() || raw.length > 40000) {
         previousError = outcome.lastReason === 'model error' ? 'model inference failed' : 'empty or oversized response'
@@ -735,6 +748,7 @@ export default {
         let lastQuizFailure = 'تعذر التحقق من الاختبار.'
         for (let attempt = 0; attempt < 2; attempt += 1) {
           const outcome = await runModelWithRetry(env, quizInput, 2)
+          if (outcome.lastReason === 'quota_exhausted') return quotaUnavailable(origin, 'reason')
           if (!outcome.text || outcome.text.length > 18000) {
             lastQuizFailure = 'تعذر إنشاء اختبار صالح.'
             continue
@@ -798,6 +812,7 @@ export default {
         let failure = 'تعذر التحقق من التصحيح.'
         for (let attempt = 0; attempt < 2; attempt += 1) {
           const outcome = await runModelWithRetry(env, gradeInput, 2)
+          if (outcome.lastReason === 'quota_exhausted') return quotaUnavailable(origin, 'reason')
           let parsed: unknown
           try { parsed = JSON.parse(outcome.text.trim()) as unknown } catch {
             failure = 'تعذر قراءة نتيجة التصحيح.'
@@ -849,6 +864,7 @@ export default {
         let failure = 'تعذر التحقق من المصطلحات.'
         for (let attempt = 0; attempt < 2; attempt += 1) {
           const outcome = await runModelWithRetry(env, termsInput, 2)
+          if (outcome.lastReason === 'quota_exhausted') return quotaUnavailable(origin, 'reason')
           let parsed: unknown
           try { parsed = JSON.parse(outcome.text.trim()) as unknown } catch {
             failure = 'تعذر قراءة صيغة المصطلحات.'
@@ -1004,6 +1020,7 @@ export default {
           console.log(JSON.stringify({ event: 'chat_prompt_size', prompt_characters: promptCharacters, system_characters: systemCharacters, page_text_characters: pageContextCharacters, baccalaureate_rules_included: includeBaccalaureateFacts }))
         }
         const outcome = await runModelWithRetry(env, generationInput)
+        if (outcome.lastReason === 'quota_exhausted') return quotaUnavailable(origin)
         const projectContext = projectMention || /(?:مشروعي|مشروعنا|my project|our project)/i.test(priorUserText)
         const outputHasUnaskedProjectMetrics = projectContext && hasUnsourcedProjectMetrics(outcome.text, latestQuery)
         const outputIsPredominantlyLatin = needsArabicRepair(outcome.text)
@@ -1022,6 +1039,7 @@ export default {
             ],
             temperature: 0.15,
           }, 1)
+          if (corrected.lastReason === 'quota_exhausted') return quotaUnavailable(origin)
           const correctedHasUnaskedMetrics = projectContext && hasUnsourcedProjectMetrics(corrected.text, latestQuery)
           const correctedIsPredominantlyLatin = needsArabicRepair(corrected.text)
           if (env.DISABLE_BOOK_ROUTE === 'true') console.log(JSON.stringify({ event: 'chat_output_guard', phase: 'repair', raw_output: corrected.text, decision: !corrected.text || correctedIsPredominantlyLatin || correctedHasUnaskedMetrics ? 'fallback' : 'use_corrected', reason: !corrected.text ? 'empty_output' : correctedIsPredominantlyLatin ? 'predominantly_latin' : correctedHasUnaskedMetrics ? 'unsourced_project_metric' : 'passes_guard' }))
@@ -1100,6 +1118,7 @@ export default {
     if (requestedType === 'mcq' || requestedType === 'essay') {
       try {
         const batch = await createExamBatch(env, requestedType, batchSize, lessons, lessonMaterial, 2, avoidPrompts)
+        if (batch === 'quota_exhausted') return quotaUnavailable(origin)
         if (!batch) {
           const failedPart = requestedType === 'mcq' ? 'الاختيار من متعدد' : 'الأسئلة المقالية'
           return json({ error: 'تعذر إكمال ' + failedPart + ' بعد محاولات التحقق. لم يتم اعتماد امتحان ناقص؛ أعد المحاولة أو قلّل عدد الدروس.' }, 502, origin)
@@ -1121,6 +1140,7 @@ export default {
         createExamBatch(env, 'mcq', half, lessons, lessonMaterial),
         createExamBatch(env, 'essay', half, lessons, lessonMaterial),
       ])
+      if (mcqQuestions === 'quota_exhausted' || essayQuestions === 'quota_exhausted') return quotaUnavailable(origin)
       if (!mcqQuestions || !essayQuestions) {
         const failedParts = [!mcqQuestions ? 'الاختيار من متعدد' : '', !essayQuestions ? 'الأسئلة المقالية' : ''].filter(Boolean).join(' و')
         return json({ error: 'تعذر إكمال ' + failedParts + ' بعد محاولات التحقق. لم يتم اعتماد امتحان ناقص؛ أعد المحاولة أو قلّل عدد الدروس.' }, 502, origin)
