@@ -19,7 +19,9 @@ const KEYWORDS = new Set([
 // longest first so the distinctive ones win over `a` and `i`.
 export const anchorNames = (code: string, limit = 3): string[] => {
   const found = new Map<string, number>()
-  for (const match of code.matchAll(/\b[A-Za-z_$][\w$]{2,}\b/g)) {
+  // String contents are not names: a learner changing 'CODEVERSE' to their own word is doing the task.
+  const withoutStrings = code.replace(/'[^'\n]*'|"[^"\n]*"|`[^`]*`/g, "''")
+  for (const match of withoutStrings.matchAll(/\b[A-Za-z_$][\w$]{2,}\b/g)) {
     const name = match[0]
     if (KEYWORDS.has(name) || KEYWORDS.has(name.toLowerCase())) continue
     found.set(name, (found.get(name) ?? 0) + 1)
@@ -45,3 +47,48 @@ export const checkLessonTask = (lessonCode: string, files: StudioFileLike[]): St
 }
 
 export const taskPassed = (checks: StudioCheck[]): boolean => checks.length > 0 && checks.every(check => check.ok)
+
+// Output is compared after the whitespace a learner cannot see: trailing spaces, blank lines at the
+// ends, and the difference between a number printed and the same number as text.
+export const normalizeOutput = (value: string): string =>
+  value.replace(/\r\n/g, '\n').split('\n').map(line => line.trimEnd()).join('\n').trim()
+
+// A lesson that cannot be run has no editor task at all. That is deliberate: a text-change check
+// would let one character complete a lesson and make the progress numbers mean nothing.
+const NOT_RUNNABLE = /\b(document|window|alert|prompt|fetch|XMLHttpRequest|localStorage|setInterval)\b/
+
+export const lessonRunnable = (code: string): boolean => code.trim().length > 0 && !NOT_RUNNABLE.test(code)
+
+export type TaskOutcome = { checks: StudioCheck[]; passed: boolean; expected: string | null; actual: string | null }
+
+// The expected output is the lesson's own example, run. Not a value someone typed from memory: the
+// lesson declares its example, and the example's output is what the learner has to reproduce.
+export const evaluateLessonTask = async (
+  lessonCode: string,
+  files: StudioFileLike[],
+  run: (code: string) => Promise<{ stdout: string; error: string | null; timedOut: boolean }>,
+): Promise<TaskOutcome> => {
+  const checks = checkLessonTask(lessonCode, files)
+  if (!taskPassed(checks)) return { checks, passed: false, expected: null, actual: null }
+  if (!lessonRunnable(lessonCode)) return { checks, passed: false, expected: null, actual: null }
+
+  const expectedRun = await run(lessonCode)
+  const expected = expectedRun.error || expectedRun.timedOut ? null : normalizeOutput(expectedRun.stdout)
+  if (!expected) {
+    checks.push({ id: 'runnable', label: 'مثال الدرس نفسه مش بيطلع مخرجات، فمفيش مهمة تشغيل للدرس ده', ok: false })
+    return { checks, passed: false, expected: null, actual: null }
+  }
+  const learnerRun = await run(files.map(file => file.content).join('\n'))
+  const actual = normalizeOutput(learnerRun.stdout)
+  if (learnerRun.error) {
+    checks.push({ id: 'runs', label: 'الكود بيعمل خطأ: ' + learnerRun.error.slice(0, 200), ok: false })
+    return { checks, passed: false, expected, actual }
+  }
+  if (learnerRun.timedOut) {
+    checks.push({ id: 'runs', label: 'الكود ماخلصش في الوقت المسموح', ok: false })
+    return { checks, passed: false, expected, actual }
+  }
+  const same = actual === expected
+  checks.push({ id: 'output', label: same ? 'المخرجات زي مثال الدرس بالظبط' : 'المخرجات مختلفة عن مثال الدرس', ok: same })
+  return { checks, passed: same, expected, actual }
+}

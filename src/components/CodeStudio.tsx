@@ -10,7 +10,8 @@ import { ArrowRight, Check, Code2, Download, FilePlus2, FolderPlus, History, Max
 import { appStorage } from '../lib/appStorage'
 import { exportFile } from '../lib/share-file'
 import { exportProjectZip, explainExportFailure, type StudioExportFile } from '../lib/studio-export'
-import { checkLessonTask, taskPassed, type StudioCheck } from '../lib/studio-task'
+import { evaluateLessonTask, lessonRunnable, type StudioCheck } from '../lib/studio-task'
+import { runJavaScript } from '../lib/js-runner'
 import { lessonKey, noteStudioTaskPassed } from '../data/completion-store'
 
 type StudioFile = { id: string; name: string; language: string; content: string; folder?: string }
@@ -160,6 +161,9 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
   const [editorFontSize, setEditorFontSize] = useState(14)
   const [fullScreen, setFullScreen] = useState(false)
   const [taskChecks, setTaskChecks] = useState<StudioCheck[] | null>(null)
+  const [taskExpected, setTaskExpected] = useState<string | null>(null)
+  const [taskActual, setTaskActual] = useState<string | null>(null)
+  const [taskRunning, setTaskRunning] = useState(false)
   const importRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -750,19 +754,29 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
                 {symbols.map(symbol => <button type="button" key={symbol.label} onClick={() => insertAtCursor(symbol.insert)}>{symbol.label}</button>)}
               </div>
             </div>}
-            {activeProject?.lessonId && <section className="studio-task" aria-label="مهمة الدرس">
-              <div className="studio-task-head"><strong>مهمة الدرس</strong><small>فحص بسيط: الكود موجود، أسماء مثال الدرس لسه موجودة، وعدّلت عليه. مش تشغيل كامل.</small></div>
+            {activeProject?.lessonId && activeProject.lessonCode && lessonRunnable(activeProject.lessonCode) && <section className="studio-task" aria-label="مهمة الدرس">
+              <div className="studio-task-head"><strong>مهمة الدرس</strong><small>نفّذ تمرين الدرس. المهمة تنجح لما الكود يشتغل من غير خطأ ويطلع نفس مخرجات مثال الدرس، من غير TODO ولا اسم ناقص.</small></div>
               {taskChecks ? <ul className="studio-task-checks">{taskChecks.map(check => <li key={check.id} className={check.ok ? 'ok' : 'no'}>{check.ok ? <Check size={14} /> : <X size={14} />}{check.label}</li>)}</ul> : null}
-              <button type="button" className="studio-run-button" onClick={() => {
-                const checks = checkLessonTask(activeProject.lessonCode ?? '', activeProject.files)
-                setTaskChecks(checks)
-                if (taskPassed(checks)) {
-                  noteStudioTaskPassed(lessonKey.academy(activeProject.lessonId as string))
-                  setNotice('مهمة الدرس نجحت، والدرس اتسجل كمكتمل.')
-                } else {
-                  setNotice('لسه فيه نقط محتاجة تتظبط. شوف القائمة فوق.')
+              {taskExpected !== null && taskActual !== null && taskExpected !== taskActual && <div className="studio-task-diff"><div><small>مخرجات مثال الدرس</small><pre dir="ltr">{taskExpected || '∅'}</pre></div><div><small>مخرجات كودك</small><pre dir="ltr">{taskActual || '∅'}</pre></div></div>}
+              <button type="button" className="studio-run-button" disabled={taskRunning} onClick={async () => {
+                if (!activeProject?.lessonId || taskRunning) return
+                setTaskRunning(true)
+                setNotice('بتم التحقق: الكود بيشتغل والمخرجات بتتقارن بمثال الدرس...')
+                try {
+                  const outcome = await evaluateLessonTask(activeProject.lessonCode ?? '', activeProject.files, code => runJavaScript(code, { timeoutMs: 4000 }))
+                  setTaskChecks(outcome.checks)
+                  setTaskExpected(outcome.expected)
+                  setTaskActual(outcome.actual)
+                  if (outcome.passed) {
+                    noteStudioTaskPassed(lessonKey.academy(activeProject.lessonId as string))
+                    setNotice('مهمة الدرس نجحت، والدرس اتسجل كمكتمل.')
+                  } else {
+                    setNotice('لسه فيه نقط محتاجة تتظبط. شوف القائمة فوق.')
+                  }
+                } finally {
+                  setTaskRunning(false)
                 }
-              }}><Check size={14} /> تحقق من المهمة</button>
+              }}><Check size={14} /> {taskRunning ? 'بيتحقق...' : 'تحقق من المهمة'}</button>
             </section>}
             <div className="studio-diagnostics" role="status"><div className="studio-diagnostics-head"><strong>فحص الكود المبدئي</strong><span className={diagnostics.some(item => item.severity === 'error') ? 'has-errors' : diagnostics.some(item => item.severity === 'warning') ? 'has-warnings' : diagnostics.some(item => item.severity === 'info') ? 'has-info' : 'is-clean'}>{diagnostics.some(item => item.severity === 'error') ? 'يوجد خطأ' : diagnostics.some(item => item.severity === 'warning') ? 'يحتاج مراجعة' : diagnostics.some(item => item.severity === 'info') ? 'فحص محدود' : 'لا توجد أخطاء ظاهرة'}</span></div>{diagnostics.map((item, index) => <p className={'studio-diagnostic-item ' + item.severity} key={index}>{item.message}{item.detail ? <bdi className="studio-diagnostic-detail">{item.detail}</bdi> : null}</p>)}<small>الفحص المبدئي لا يغني عن تشغيل البرنامج أو المترجم الحقيقي.</small></div>
             <div className="studio-output"><div className="studio-output-head"><div><Code2 size={16} /><strong>منطقة التشغيل</strong><span className="studio-output-state">Sandbox</span>{previewTime !== null && <span className="studio-render-time">العارض: {previewTime} ms</span>}</div><div className="studio-output-tabs"><button type="button" className={activeTab === 'console' ? 'active' : ''} onClick={() => setActiveTab('console')}>Console</button><button type="button" className={activeTab === 'preview' ? 'active' : ''} onClick={() => setActiveTab('preview')}>Preview</button><button type="button" onClick={() => { setOutput('تم مسح المخرجات.'); setPreviewDocument('') }}><Trash2 size={12} /></button></div></div>

@@ -270,3 +270,6 @@
 .studio-task-checks li.ok { color: #57d3a4; }
 .studio-task-checks li.no { color: #f2a06a; }
 .studio-task .studio-run-button { min-height: 48px; }
+.studio-task-diff { display: grid; gap: 8px; margin: 0 0 8px; }
+.studio-task-diff pre { margin: 2px 0 0; padding: 8px; border-radius: 8px; background: #0b1725; overflow-x: auto; font-size: 12px; }
+.studio-task-diff small { opacity: .7; }
