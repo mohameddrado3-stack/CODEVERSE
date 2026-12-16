@@ -1,3 +1,4 @@
+import { appStorage } from '../lib/appStorage'
 // Where the learner stopped, remembered per subject rather than per route.
 //
 // Opening the app on "الرئيسية" says nothing about what he was doing: a lesson
@@ -42,7 +43,7 @@ const readEntry = (subject: ResumeSubject, raw: unknown): ResumeEntry | null => 
 
 export function readResumeState(): Partial<Record<ResumeSubject, ResumeEntry>> {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(KEY) ?? '{}')
+    const value: unknown = JSON.parse(appStorage.getItem(KEY) ?? '{}')
     if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
     const state: Partial<Record<ResumeSubject, ResumeEntry>> = {}
     for (const subject of SUBJECTS) {
@@ -59,7 +60,7 @@ export function saveResumeEntry(entry: ResumeEntry): void {
   try {
     const state = readResumeState()
     state[entry.subject] = { ...entry, updatedAt: entry.updatedAt || Date.now() }
-    localStorage.setItem(KEY, JSON.stringify(state))
+    appStorage.setItem(KEY, JSON.stringify(state))
   } catch {
     /* Resuming is a convenience; a full or blocked storage must not break the screen. */
   }
@@ -70,7 +71,7 @@ export function clearResumeEntry(subject: ResumeSubject): void {
     const state = readResumeState()
     if (!(subject in state)) return
     delete state[subject]
-    localStorage.setItem(KEY, JSON.stringify(state))
+    appStorage.setItem(KEY, JSON.stringify(state))
   } catch {
     /* Same as above. */
   }

@@ -24,3 +24,24 @@
 @media(max-width:900px) { .progress-badges { grid-template-columns: repeat(3,minmax(0,1fr)); } }
 @media(max-width:620px) { .progress-center { padding: 14px; } .progress-badges { grid-template-columns: repeat(2,minmax(0,1fr)); } .progress-badge { padding: 8px; } .progress-badge i { display: none; } }
 @media(prefers-reduced-motion:reduce) { .progress-level-bar span { transition: none; } }
+
+.storage-status { margin-top: 18px; padding: 14px; border: 1px solid var(--border-strong); border-radius: 14px; display: grid; gap: 6px; }
+.storage-status p { margin: 0; line-height: 1.7; font-size: .92em; }
+.storage-status-warning { color: var(--warning, #f5a524); }
+
+.due-today { display: grid; gap: 4px; padding: 14px; border: 1px solid var(--border-strong); border-radius: 14px; }
+.due-today small { opacity: .8; }
+.due-today-open { justify-self: start; min-height: 44px; }
+
+.backup-panel { margin-top: 18px; padding: 14px; border: 1px solid var(--border-strong); border-radius: 14px; display: grid; gap: 8px; }
+.backup-panel p { margin: 0; line-height: 1.7; font-size: .92em; }
+.backup-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.backup-actions button { min-height: 44px; }
+.backup-preview { display: grid; gap: 6px; padding: 10px; border: 1px dashed var(--border-strong); border-radius: 12px; }
+
+.weekly-summary { margin-top: 18px; padding: 14px; border: 1px solid var(--border-strong); border-radius: 14px; display: grid; gap: 6px; }
+.weekly-summary p { margin: 0; line-height: 1.7; }
+
+.notification-settings { margin-top: 18px; padding: 14px; border: 1px solid var(--border-strong); border-radius: 14px; display: grid; gap: 6px; }
+.notification-settings p { margin: 0; line-height: 1.7; font-size: .92em; }
+.notification-time { display: flex; gap: 10px; align-items: center; min-height: 44px; }

@@ -5,13 +5,14 @@ import {
   GraduationCap, Search, ShieldCheck, Sparkles, Target
 } from 'lucide-react'
 import type { CyberLesson, CyberTrack } from '../data/cyber-academy-curriculum'
+import { appStorage } from '../lib/appStorage'
 
 const CyberDiagram = lazy(() => import('./CyberDiagram'))
 const PROGRESS_KEY = 'codeverse-cyber-academy-progress-v1'
 
 function readProgress(): string[] {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? '[]')
+    const value: unknown = JSON.parse(appStorage.getItem(PROGRESS_KEY) ?? '[]')
     return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
   } catch {
     return []
@@ -54,7 +55,7 @@ export default function CyberAcademy() {
   }, [])
 
   useEffect(() => {
-    try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(completed)) } catch { return }
+    try { appStorage.setItem(PROGRESS_KEY, JSON.stringify(completed)) } catch { return }
   }, [completed])
 
   const activeTrack = useMemo(

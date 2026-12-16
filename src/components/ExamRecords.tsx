@@ -4,6 +4,7 @@ import { ChevronRight, ListChecks, Trash2 } from 'lucide-react'
 import { deleteExamRecord, readExamRecords, updateExamRecord, type ExamRecord } from '../lib/examRecords'
 import { describeRecordScore, recordHasSelfMark } from '../lib/exam-score'
 import { gradeAbortController, gradeExam } from '../lib/examGrading'
+import { appStorage } from '../lib/appStorage'
 
 const dayFormat = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'long' })
 const timeFormat = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: '2-digit' })
@@ -19,7 +20,7 @@ const TICKS_KEY = 'codeverse-exam-selfmark-ticks-v1'
 
 const readTicks = (): Record<string, number[]> => {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(TICKS_KEY) ?? '{}')
+    const value: unknown = JSON.parse(appStorage.getItem(TICKS_KEY) ?? '{}')
     if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
     const clean: Record<string, number[]> = {}
     for (const [questionId, list] of Object.entries(value as Record<string, unknown>)) {
@@ -32,7 +33,7 @@ const readTicks = (): Record<string, number[]> => {
 }
 
 const writeTicks = (ticks: Record<string, number[]>) => {
-  try { localStorage.setItem(TICKS_KEY, JSON.stringify(ticks)) } catch { /* ticks are a convenience */ }
+  try { appStorage.setItem(TICKS_KEY, JSON.stringify(ticks)) } catch { /* ticks are a convenience */ }
 }
 
 export default function ExamRecords({ refreshKey = 0, openRecordId }: { refreshKey?: number; openRecordId?: string | null }) {

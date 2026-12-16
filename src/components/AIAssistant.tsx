@@ -4,6 +4,7 @@ import { BookOpen, Bot, Check, CircleAlert, Copy, GraduationCap, ListChecks, Loa
 import { citedBookPages, openBookAt } from '../data/book-link'
 import RichMessage from './RichMessage'
 import { networkIsUp } from '../lib/native'
+import { exportFile } from '../lib/share-file'
 import { proxyUrl as getProxyUrl } from '../lib/assistantConfig'
 import { AssistantFailure, FAILURE_COPY, askAssistant, type FailureKind } from '../lib/assistantClient'
 import { deleteAllThreads, deleteThread, deviceId, exportThreads, getConsent, loadThread, saveThread, setConsent, storageUsage, type Consent } from '../lib/assistantStore'
@@ -35,29 +36,6 @@ const dayLabel = (at: number) => {
 // coming back keeps the conversation without it riding the app backup.
 const WELCOME = 'أهلًا! اسألني في البرمجة والذكاء الاصطناعي أو منهج البكالوريا.'
 
-// Hand the learner's export to the phone: the share sheet where the WebView has one, a download otherwise.
-const exportFile = async (json: string, fileName: string): Promise<'shared' | 'saved' | 'cancelled' | 'failed'> => {
-  const file = new File([json], fileName, { type: 'application/json' })
-  try {
-    if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] }) && typeof navigator.share === 'function') {
-      await navigator.share({ files: [file] })
-      return 'shared'
-    }
-  } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') return 'cancelled'
-  }
-  try {
-    const url = URL.createObjectURL(file)
-    const anchor = document.createElement('a')
-    anchor.href = url
-    anchor.download = fileName
-    document.body.appendChild(anchor)
-    anchor.click()
-    anchor.remove()
-    window.setTimeout(() => URL.revokeObjectURL(url), 4000)
-    return 'saved'
-  } catch { return 'failed' }
-}
 const formatSize = (bytes: number) => bytes < 1024 * 1024 ? Math.max(1, Math.round(bytes / 1024)) + ' ك.ب' : (bytes / 1024 / 1024).toFixed(1) + ' م.ب'
 
 // The most recent complete turns, oldest first: a turn is a learner message and the reply it got.
@@ -536,7 +514,7 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
           {health !== 'unknown' && <span className="ai-head-state" data-state={health}>{HEALTH_LABEL[health]}</span>}
           {(health === 'offline' || health === 'unavailable') && <button type="button" className="ai-head-retry" onClick={() => { setError(''); setHealth('unknown') }}>مسح الرسالة والمحاولة</button>}
           <button type="button" className="ai-privacy-button" onClick={() => void openSettings()} aria-label="إعدادات الخصوصية والمحادثات" aria-expanded={settingsOpen}><ShieldCheck size={15} /></button>
-          <button type="button" className="ai-reset-button" onClick={resetChat} disabled={busy} aria-label="محادثة جديدة"><RotateCcw size={15} /></button>
+          <button type="button" className="ai-reset-button" onClick={resetChat} disabled={busy} aria-label="محادثة جديدة" title="محادثة جديدة، وبتمسح القديمة من الجهاز"><RotateCcw size={15} /></button>
           <button
             type="button"
             className="ai-quiz-button"
@@ -574,7 +552,7 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
         </section>}
         {pendingSend && <section className="ai-consent" role="dialog" aria-label="قبل ما نبدأ">
           <strong>قبل أول رسالة</strong>
-          <p>هنبعت للمساعد: رسالتك، وآخر كام رسالة من المحادثة، والنمط اللي اخترته، ورقم عشوائي بيعرّف جهازك بس عشان نحسب عدد الرسائل في اليوم. المحادثة بتتحفظ على جهازك، ومابنسجلش محتواها على الخادم.</p>
+          <p>هنبعت للمساعد: رسالتك، وآخر كام رسالة من المحادثة، والنمط اللي اخترته، ورقم عشوائي بيعرّف جهازك بس عشان نحسب عدد الرسائل في اليوم. المحادثة بتتحفظ على جهازك، ومابنسجلش محتواها على الخادم. وهي كمان جزء من النسخة الاحتياطية لحساب جوجل بتاعك مع تقدمك، ولما تمسح محادثة بتتمسح من الجهاز ومن النسخة الاحتياطية الجاية.</p>
           <label className="ai-consent-toggle"><input type="checkbox" checked={consentPageText} onChange={event => setConsentPageText(event.target.checked)} /><span>ابعت نص الصفحة اللي بقراها من الكتاب لما أسأل عنها</span></label>
           <p className="ai-privacy-note">تقدر تغيّر ده في أي وقت من أيقونة الخصوصية.</p>
           <div className="ai-privacy-actions">

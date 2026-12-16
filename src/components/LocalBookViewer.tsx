@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { resolveBookStartPage } from '../data/book-link'
 import { Bookmark, BookmarkCheck, BookOpen, ChevronLeft, ChevronRight, ListChecks, LoaderCircle, Search, X } from 'lucide-react'
+import { appStorage } from '../lib/appStorage'
 
 type Props = { onClose?: () => void; startPage?: number }
 type BookPage = { page: number; text: string }
@@ -40,7 +41,7 @@ const normalizeText = (value: string): string => value
 
 const readNumber = (key: string): number | null => {
   try {
-    const value = Number(window.localStorage.getItem(key))
+    const value = Number(appStorage.getItem(key))
     return Number.isInteger(value) && value > 0 ? value : null
   } catch { return null }
 }
@@ -157,7 +158,7 @@ export default function LocalBookViewer({ onClose, startPage }: Props) {
   }, [])
 
   useEffect(() => {
-    try { window.localStorage.setItem(LAST_PAGE_KEY, String(page)) } catch { /* storage may be blocked */ }
+    try { appStorage.setItem(LAST_PAGE_KEY, String(page)) } catch { /* storage may be blocked */ }
   }, [page])
 
   // The reader is also mounted inside the baccalaureate tab, where it used to sit
@@ -226,12 +227,12 @@ export default function LocalBookViewer({ onClose, startPage }: Props) {
   const toggleBookmark = () => {
     if (bookmark === page) {
       setBookmark(null)
-      try { window.localStorage.removeItem(BOOKMARK_KEY) } catch { /* ignore */ }
+      try { appStorage.removeItem(BOOKMARK_KEY) } catch { /* ignore */ }
       setStatus('تم إلغاء العلامة من الصفحة ' + page + '.')
       return
     }
     setBookmark(page)
-    try { window.localStorage.setItem(BOOKMARK_KEY, String(page)) } catch { /* ignore */ }
+    try { appStorage.setItem(BOOKMARK_KEY, String(page)) } catch { /* ignore */ }
     setStatus('تم حفظ علامة على الصفحة ' + page + '.')
   }
 

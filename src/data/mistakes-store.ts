@@ -1,3 +1,4 @@
+import { appStorage } from '../lib/appStorage'
 // Every question answered wrong, with his answer and the right one, kept in one
 // list so he can re-attempt only those.
 
@@ -33,7 +34,7 @@ const isEntry = (item: unknown): item is MistakeEntry => {
 
 export function readMistakes(): MistakeEntry[] {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]')
+    const value: unknown = JSON.parse(appStorage.getItem(KEY) ?? '[]')
     if (!Array.isArray(value)) return []
     return value.filter(isEntry).sort((left, right) => right.at - left.at).slice(0, MAX_ENTRIES)
   } catch {
@@ -43,7 +44,7 @@ export function readMistakes(): MistakeEntry[] {
 
 const write = (entries: MistakeEntry[]) => {
   try {
-    localStorage.setItem(KEY, JSON.stringify(entries.slice(0, MAX_ENTRIES)))
+    appStorage.setItem(KEY, JSON.stringify(entries.slice(0, MAX_ENTRIES)))
   } catch {
     /* Losing the list is better than breaking the exam screen. */
   }

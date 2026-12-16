@@ -5,6 +5,7 @@ import { readMistakes } from '../data/mistakes-store'
 import { readFlashcardMarks } from '../data/completion-store'
 import { buildReviewPlan, cairoToday, dayLabel, shiftDay, weekdayName, type ReviewTask } from '../lib/review-plan'
 import { useCompletionReport } from '../lib/use-completion-report'
+import { appStorage } from '../lib/appStorage'
 
 const STORE_KEY = 'codeverse-review-plan-v1'
 
@@ -12,7 +13,7 @@ type Stored = { targetDate: string; subject: string; dailyMinutes: number; done:
 
 const readStored = (): Stored | null => {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(STORE_KEY) ?? 'null')
+    const value: unknown = JSON.parse(appStorage.getItem(STORE_KEY) ?? 'null')
     if (!value || typeof value !== 'object') return null
     const item = value as Record<string, unknown>
     return {
@@ -46,7 +47,7 @@ export default function ReviewPlanScreen() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify({ targetDate, subject, dailyMinutes, done }))
+      appStorage.setItem(STORE_KEY, JSON.stringify({ targetDate, subject, dailyMinutes, done }))
     } catch {
       /* The plan regenerates from his data anyway; a full store only loses the ticks. */
     }
