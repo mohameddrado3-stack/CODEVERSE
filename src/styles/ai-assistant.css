@@ -24,7 +24,6 @@
   border: 1px solid var(--accent-line); border-radius: 13px;
   color: var(--accent); background: var(--accent-soft);
 }
-.ai-chat-head > div:nth-child(2) { min-width: 0; display: grid; gap: 3px; }
 .ai-chat-head strong { color: var(--text); font-size: var(--fs-sm); }
 .ai-chat-head small { color: var(--text-muted); font-size: var(--fs-xs); }
 .ai-reset-button {
@@ -274,23 +273,51 @@
    first message. The name now owns its row and the controls own the row under it, so nothing can
    overlap however wide the text gets. The composer keeps its own space at the bottom, and the
    privacy line and the mode selector each get a full row instead of sharing one. */
+.ai-page .ai-chat-head,
+.ai-drawer-page .ai-chat-head,
 .ai-chat-head {
-  flex-wrap: wrap;
-  row-gap: 8px;
+  display: grid;
+  gap: 10px;
+  align-content: start;
 }
 
-.ai-chat-head > strong {
-  flex: 1 0 100%;
+/* The name owns its row. The controls own the row under it and wrap inside themselves, so no amount
+   of text can put a button on top of the name or on top of the conversation. */
+.ai-head-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ai-head-title strong {
   font-size: var(--fs-md);
   letter-spacing: .3px;
+  color: var(--text);
 }
 
-.ai-chat-head > button,
-.ai-chat-head .ai-head-state {
+.ai-page .ai-head-controls,
+.ai-head-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ai-head-controls > button {
   flex: 0 0 auto;
 }
 
-.ai-chat-head > .ai-reset-button {
+/* The "service is busy" retry is a sentence, not an icon: it takes the row it needs. */
+.ai-head-controls > .ai-head-retry {
+  flex: 1 1 100%;
+  min-width: 0;
+  white-space: normal;
+}
+
+.ai-head-controls > .ai-reset-button {
   margin-right: 0;
 }
 
@@ -300,23 +327,51 @@
   z-index: 3;
 }
 
+/* The footer is three rows: the privacy line, then the mode selector, then the composer with its send
+   control inside it. Each one is full width, so nothing shares a line with anything else. */
 .ai-composer-foot {
-  flex-wrap: wrap;
-  row-gap: 6px;
-}
-
-.ai-composer-foot > .ai-mode-select {
-  flex: 1 1 100%;
-  max-width: 100%;
+  display: grid;
+  gap: 8px;
+  justify-items: stretch;
 }
 
 .ai-composer-foot > .ai-composer-note {
-  flex: 1 0 100%;
-  order: -1;
+  display: block;
+  line-height: 1.7;
 }
 
-.ai-input-row > button {
-  flex: 0 0 auto;
+.ai-composer-foot > .ai-mode-select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.ai-composer-row {
+  position: relative;
+  display: block;
+}
+
+.ai-composer-row > textarea {
+  width: 100%;
+  padding-inline-end: 62px;
+}
+
+.ai-composer-row > button {
+  position: absolute;
+  inset-inline-end: 8px;
+  bottom: 8px;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--accent-line);
+  border-radius: 12px;
+  color: var(--accent-strong);
+  background: var(--surface-raised);
+}
+
+.ai-composer-row > button:disabled {
+  opacity: .42;
 }
 
 /* The message list scrolls; the composer stays where it is, keyboard or no keyboard. */
@@ -330,36 +385,75 @@
   min-height: 0;
 }
 
-/* GUARD, temporary: the assistant keeps the default text size until its rebuild lands, so that a
-   learner on the largest system text size gets today's screen rather than the broken 200% one.
-   The rebuild deletes this rule in its own commit - that deletion is what makes this screen follow
-   the phone's text size like every other screen. */
-.ai-page,
-.ai-drawer-page {
-  --fs-scale: 1;
-  /* Text that inherits instead of naming a token inherits this, which is the default size. */
-  font-size: 1.0625rem;
-  /* The tokens are computed where they are declared, so pinning the scale is not enough: the sizes
-     themselves are restated here at their default values. */
-  --fs-label: 0.8125rem;
-  --fs-xs: 0.8125rem;
-  --fs-sm: 0.875rem;
-  --fs-md: 1.0625rem;
-  --fs-lg: 1.375rem;
-  --fs-xl: 1.75rem;
-  --fs-display: 2.125rem;
-  --fs-display-lg: 2.5rem;
+
+
+/* The error card is an icon, a sentence and a retry. At large text the sentence takes the room and
+   the retry sits under it, instead of being squeezed into a column beside it. */
+.ai-error {
+  flex-wrap: wrap;
 }
 
-.assistant-dock-panel {
-  --fs-scale: 1;
-  font-size: 1.0625rem;
-  --fs-label: 0.8125rem;
-  --fs-xs: 0.8125rem;
-  --fs-sm: 0.875rem;
-  --fs-md: 1.0625rem;
-  --fs-lg: 1.375rem;
-  --fs-xl: 1.75rem;
-  --fs-display: 2.125rem;
-  --fs-display-lg: 2.5rem;
+.ai-error > span {
+  flex: 1 1 60%;
+  min-width: 0;
+}
+
+.ai-error > .ai-retry-button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* The mode selector is a full-width row; a long option label must not push it past the edge. */
+.ai-composer-foot > .ai-mode-select {
+  justify-self: stretch;
+  box-sizing: border-box;
+}
+
+/* The conversation is the only part that scrolls. The error sits at the end of it, above the
+   composer, so a long error scrolls with the messages instead of growing the composer past the
+   dock or being clipped by it. */
+.ai-page .ai-chat-shell > .ai-messages {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.ai-page .ai-chat-shell > .ai-composer {
+  flex: 0 0 auto;
+}
+
+.ai-messages > .ai-error {
+  margin-top: 4px;
+}
+
+/* A native select keeps its default height whatever the text size, so at 200% its own label is
+   taller than its box and gets clipped. Let it size to its text. */
+.ai-page .ai-mode-select {
+  height: auto;
+  min-height: 2.4em;
+  padding-block: 0.3em;
+  line-height: 1.7;
+  overflow: visible;
+}
+
+/* The message list is bottom-anchored when the conversation is short, but `align-content: end`
+   in a scroller puts the overflow above the scroll origin: the top of a long conversation became
+   unreachable and the list reported no scrollable height. `safe end` keeps the anchor and falls
+   back to the start edge once the content is taller than the box, so it scrolls. */
+.ai-page .ai-messages {
+  align-content: safe end;
+  min-height: 0;
+}
+
+/* A scroller must be able to report its overflow. As a grid with a bottom anchor the list never
+   did: the bubbles were squeezed into the box instead of scrolling. Flex column, no shrink, and a
+   safe bottom anchor that gives way to the start edge when the conversation is taller than it. */
+.ai-page .ai-messages {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe flex-end;
+  align-content: normal;
+}
+
+.ai-page .ai-messages > * {
+  flex: 0 0 auto;
 }
