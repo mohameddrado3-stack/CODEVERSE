@@ -75,7 +75,22 @@ echo "== installing $APK"
 adb install -r -t "$APK" || fail "install failed on API $API"
 
 echo "== launching"
-adb shell am start -W -n "$ACTIVITY" >/dev/null || fail "activity did not start on API $API"
+# `am start -W` reports how long the activity took to display. This used to be discarded; it is
+# now the cold-start measurement, printed here, written next to the screenshots so it is kept as
+# an artifact, and compared against android-ci/cold-start-baseline.json when a baseline exists.
+start_out="$(adb shell am start -W -n "$ACTIVITY" | tr -d '\r')" || fail "activity did not start on API $API"
+printf '%s\n' "$start_out" | sed 's/^/  /'
+start_total="$(printf '%s\n' "$start_out" | awk -F': ' '/^TotalTime:/{print $2; exit}')"
+start_wait="$(printf '%s\n' "$start_out" | awk -F': ' '/^WaitTime:/{print $2; exit}')"
+[ -n "${start_total:-}" ] || fail "am start -W printed no TotalTime on API $API"
+printf '{"api": %s, "totalTimeMs": %s, "waitTimeMs": %s}\n' \
+  "${API//[!0-9]/0}" "${start_total//[!0-9]/0}" "${start_wait//[!0-9]/0}" > "$OUT/cold-start-api-$API.json"
+if [ -f android-ci/cold-start-baseline.json ]; then
+  python3 android-ci/check-cold-start.py "$OUT/cold-start-api-$API.json" android-ci/cold-start-baseline.json \
+    || fail "cold start regressed past the recorded baseline on API $API"
+else
+  echo "cold start: android-ci/cold-start-baseline.json is missing, nothing to compare against"
+fi
 # The app is ready when its window is focused and its first screen has stopped painting. A fixed
 # 12 seconds was a guess that the slower images sometimes lost, so this waits for the app instead.
 # It gives a cold-booted image 90 seconds, and when that runs out it says so with a screenshot
