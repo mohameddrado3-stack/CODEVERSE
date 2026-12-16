@@ -1750,5 +1750,34 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 /* A zoomed book page keeps its size instead of being squeezed back to fit. */
 .book-page-canvas.zoomed { justify-content: flex-start; }
 .book-page-canvas.zoomed canvas { max-width: none; }
+
+/* The reader fits a whole page on the screen and only scrolls once zoomed.
+   The page box height comes from the component's measurement; nothing here
+   assumes the page's aspect ratio. */
+.book-page-canvas {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  max-height: none;
+  padding: 6px;
+  cursor: zoom-in;
+}
+.book-page-canvas img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 4px;
+}
+.book-page-canvas.zoomed {
+  display: block;
+  padding: 0;
+  cursor: zoom-out;
+}
+.book-page-canvas.zoomed img {
+  max-width: none;
+  max-height: none;
+  object-fit: fill;
+  border-radius: 0;
+}
 .book-zoom { display: inline-flex; align-items: center; gap: 6px; }
 .book-zoom span { color: var(--muted); font-size: 10px; min-width: 38px; text-align: center; }

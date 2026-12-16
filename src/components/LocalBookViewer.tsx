@@ -56,6 +56,9 @@ export default function LocalBookViewer({ onClose }: Props) {
   const [bookmark, setBookmark] = useState<number | null>(() => readNumber(BOOKMARK_KEY))
   const canvasRef = useRef<HTMLDivElement>(null)
   const lastZoom = useRef(zoom)
+  const tapStart = useRef<{ x: number; y: number } | null>(null)
+  const [fitBox, setFitBox] = useState<{ width: number; height: number } | null>(null)
+  const [fitTick, setFitTick] = useState(0)
 
   // Zoom keeps the reader on the same line, anchored to the page's start edge.
   // The book is Arabic, so that edge is the right one: growing the page without
@@ -68,6 +71,37 @@ export default function LocalBookViewer({ onClose }: Props) {
     element.scrollTop = Math.round(element.scrollTop * (zoom / previous))
     element.scrollLeft = element.scrollWidth
   }, [zoom])
+
+  // Fit a whole page in the screen: the page box is sized from the space left
+  // under the app header, the reader header and the toolbar, and the image is
+  // contained inside it at whatever aspect ratio it has. The book's pages are
+  // all 1653x2339, but nothing here assumes that.
+  useLayoutEffect(() => {
+    if (loading) return
+    const measure = () => {
+      const canvas = canvasRef.current
+      if (!canvas) return
+      const heightOf = (element: Element | null) => (element ? element.getBoundingClientRect().height : 0)
+      const header = heightOf(document.querySelector('header'))
+      const reader = canvas.closest('.local-book-viewer')
+      const readerHeader = heightOf(reader?.querySelector('.local-book-header') ?? null)
+      const toolbar = heightOf(canvas.parentElement?.querySelector('.book-page-toolbar') ?? null)
+      const tabBar = heightOf(document.querySelector('.tab-bar'))
+      const box = Math.max(240, Math.floor(window.innerHeight - header - readerHeader - toolbar - tabBar - 16))
+      const image = canvas.querySelector('img')
+      const aspect = image && image.naturalWidth ? image.naturalWidth / image.naturalHeight : 1653 / 2339
+      const width = Math.max(120, canvas.clientWidth - 12)
+      const fittedWidth = Math.min(width, box * aspect)
+      setFitBox({ width: Math.round(fittedWidth), height: Math.round(fittedWidth / aspect) })
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    window.addEventListener('orientationchange', measure)
+    return () => {
+      window.removeEventListener('resize', measure)
+      window.removeEventListener('orientationchange', measure)
+    }
+  }, [loading, page, fitTick])
 
   const pageCount = pages.length || 95
 
@@ -183,12 +217,33 @@ export default function LocalBookViewer({ onClose }: Props) {
         <button type="button" className="bac-inline-button" disabled={page >= pageCount} onClick={() => goToPage(page + 1)}>التالي <ChevronLeft size={16}/></button>
         <div className="book-zoom" role="group" aria-label="تكبير الصفحة">
           <button type="button" className="bac-inline-button" disabled={zoom <= 1} onClick={() => setZoom(value => Math.max(1, Math.round((value - 0.25) * 100) / 100))} aria-label="تصغير">−</button>
-          <span>{Math.round(zoom * 100)}%</span>
+          <span>{zoom === 1 ? 'ملاءمة' : Math.round(zoom * 100) + '%'}</span>
           <button type="button" className="bac-inline-button" disabled={zoom >= 2.5} onClick={() => setZoom(value => Math.min(2.5, Math.round((value + 0.25) * 100) / 100))} aria-label="تكبير">+</button>
         </div>
       </div>
-      <div className={'book-page-canvas' + (zoom > 1 ? ' zoomed' : '')} ref={canvasRef}>
-        <img src={PAGE_IMAGE(page)} width={1653} height={2339} alt={'صفحة ' + page + ' من كتاب الوزارة'} style={{ width: (100 * zoom) + '%' }} loading="eager" decoding="async" />
+      <div
+        className={'book-page-canvas' + (zoom > 1 ? ' zoomed' : '')}
+        ref={canvasRef}
+        style={fitBox ? { height: fitBox.height + 12 + 'px' } : undefined}
+        onPointerDown={event => { tapStart.current = { x: event.clientX, y: event.clientY } }}
+        onPointerUp={event => {
+          const start = tapStart.current
+          tapStart.current = null
+          if (!start) return
+          if (Math.abs(event.clientX - start.x) > 8 || Math.abs(event.clientY - start.y) > 8) return
+          setZoom(value => (value === 1 ? 2 : 1))
+        }}
+      >
+        <img
+          src={PAGE_IMAGE(page)}
+          width={1653}
+          height={2339}
+          alt={'صفحة ' + page + ' من كتاب الوزارة'}
+          style={zoom > 1 ? { width: (100 * zoom) + '%', height: 'auto' } : fitBox ? { width: fitBox.width + 'px', height: fitBox.height + 'px' } : undefined}
+          onLoad={() => setFitTick(value => value + 1)}
+          loading="eager"
+          decoding="async"
+        />
       </div>
       {pageText && <details className="book-page-text"><summary>النص القابل للبحث في الصفحة الحالية</summary><p>{pageText}</p></details>}
       <p className="book-local-status">{status}</p>
