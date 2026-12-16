@@ -23,6 +23,27 @@ export const normaliseLocalProfile = (value: unknown): LocalProfile | null => {
   return { name, email, updatedAt: stamp }
 }
 
+// Closing the dialog is a decision the learner made, and it has to survive the next launch. Without
+// this, closing it with the X or «لاحقًا» only hid it until the app was opened again, so a learner who
+// deliberately skipped it was asked the same question every single time.
+export const LOCAL_PROFILE_DISMISSED_KEY = 'codeverse-local-profile-dismissed-v1'
+
+export const profileDialogDismissed = (): boolean => {
+  try {
+    return appStorage.getItem(LOCAL_PROFILE_DISMISSED_KEY) === 'yes'
+  } catch {
+    return false
+  }
+}
+
+export const dismissProfileDialog = (): void => {
+  try {
+    appStorage.setItem(LOCAL_PROFILE_DISMISSED_KEY, 'yes')
+  } catch {
+    // The dialog stays closed for this session either way.
+  }
+}
+
 export const readLocalProfile = (): LocalProfile | null => {
   try {
     return normaliseLocalProfile(JSON.parse(appStorage.getItem(LOCAL_PROFILE_KEY) ?? 'null'))

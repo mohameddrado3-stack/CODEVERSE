@@ -5,7 +5,7 @@ import { Capacitor } from '@capacitor/core'
 import type { LanguageCourse } from './data/language-curriculum'
 import type { CourseLibraryEntry } from './data/course-library'
 import type { AssessmentQuestion } from './data/assessment-bank'
-import { readLocalProfile, writeLocalProfile, type LocalProfile } from './data/local-profile'
+import { dismissProfileDialog, profileDialogDismissed, readLocalProfile, writeLocalProfile, type LocalProfile } from './data/local-profile'
 import { CURRICULUM_STATS, loadCourseDirectory } from './data/course-directory'
 import { readOfflineLearningPayload } from './data/offline-learning-store'
 import { readExamProgress } from './lib/exam-progress'
@@ -147,7 +147,8 @@ function App() {
   const [dataLoadError, setDataLoadError] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
   const [localProfile, setLocalProfile] = useState<LocalProfile | null>(() => readLocalProfile())
-  const [profileDialogOpen, setProfileDialogOpen] = useState(() => Capacitor.isNativePlatform() && !readLocalProfile())
+  // Asked once: a learner who closed it without filling it in is not asked again on every launch.
+  const [profileDialogOpen, setProfileDialogOpen] = useState(() => Capacitor.isNativePlatform() && !readLocalProfile() && !profileDialogDismissed())
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     try { return localStorage.getItem('codeverse-theme-v1') === 'light' ? 'light' : 'dark' } catch { return 'dark' }
   })
@@ -1017,7 +1018,7 @@ function App() {
         <LocalProfileDialog
           open={profileDialogOpen}
           profile={localProfile}
-          onClose={() => setProfileDialogOpen(false)}
+          onClose={() => { dismissProfileDialog(); setProfileDialogOpen(false) }}
           onSave={saveLocalProfile}
         />
       </Suspense>}
