@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
 import { AssistantFailure, FAILURE_COPY, askAssistant } from '../assistantClient'
-import { isWorkerAddress, loadRemoteConfig, proxyUrl, resetRemoteConfig, BUILD_PROXY_URL } from '../assistantConfig'
 
 const sse = (events: unknown[]) => new Response(new ReadableStream({
   start(controller) {
@@ -64,21 +63,3 @@ describe('assistant client', () => {
   })
 })
 
-describe('assistant config', () => {
-  it('accepts only a bare https workers.dev address', () => {
-    expect(isWorkerAddress('https://codeverse-ai-proxy.example.workers.dev')).toBe(true)
-    for (const bad of ['http://a.workers.dev', 'https://evil.example', 'https://a.workers.dev/path', 'https://a.workers.dev.evil.com', 'https://a.workers.dev@evil.com', '']) expect(isWorkerAddress(bad)).toBe(false)
-  })
-  it('uses the build address, takes a valid override, ignores a bad one and a failing fetch', async () => {
-    resetRemoteConfig()
-    expect(proxyUrl()).toBe(BUILD_PROXY_URL)
-    await loadRemoteConfig((async () => jsonResponse({ proxyUrl: 'https://evil.example' }, 200)) as unknown as typeof fetch, 'u')
-    expect(proxyUrl()).toBe(BUILD_PROXY_URL)
-    await loadRemoteConfig((async () => jsonResponse({ proxyUrl: 'https://new.example.workers.dev/' }, 200)) as unknown as typeof fetch, 'u')
-    expect(proxyUrl()).toBe('https://new.example.workers.dev')
-    await loadRemoteConfig((async () => { throw new TypeError('offline') }) as unknown as typeof fetch, 'u')
-    expect(proxyUrl()).toBe('https://new.example.workers.dev')
-    await loadRemoteConfig((async () => jsonResponse({ proxyUrl: '' }, 200)) as unknown as typeof fetch, 'u')
-    expect(proxyUrl()).toBe(BUILD_PROXY_URL)
-  })
-})

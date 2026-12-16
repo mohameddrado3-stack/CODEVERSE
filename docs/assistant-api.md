@@ -41,7 +41,5 @@ namespace, an account change that is deliberately out of scope.
 logged. CORS allows only the app origins in `APP_ORIGINS`.
 
 ## Client
-Worker address: build variable `VITE_AI_PROXY_URL`. `assistant-config.json` on the repository's main
-branch may carry `{"proxyUrl": "https://<name>.workers.dev"}` to move installed builds to a new Worker;
-only a bare https workers.dev address is accepted. Conversations are in IndexedDB
+Worker address: build variable `VITE_AI_PROXY_URL`. There is no remote override, on purpose: the CSP names one Worker host, and widening it to every workers.dev subdomain is the wrong trade for an app that carries exam answers. Conversations are in IndexedDB
 (`codeverse-assistant`), capped at 4 MB in total and 200 messages per thread, and are not in the app backup.

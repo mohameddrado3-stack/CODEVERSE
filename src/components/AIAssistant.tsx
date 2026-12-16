@@ -4,7 +4,7 @@ import { BookOpen, Bot, Check, CircleAlert, Copy, GraduationCap, ListChecks, Loa
 import { citedBookPages, openBookAt } from '../data/book-link'
 import RichMessage from './RichMessage'
 import { networkIsUp } from '../lib/native'
-import { proxyUrl as getProxyUrl, loadRemoteConfig } from '../lib/assistantConfig'
+import { proxyUrl as getProxyUrl } from '../lib/assistantConfig'
 import { AssistantFailure, FAILURE_COPY, askAssistant, type FailureKind } from '../lib/assistantClient'
 import { deleteAllThreads, deleteThread, deviceId, exportThreads, getConsent, loadThread, saveThread, setConsent, storageUsage, type Consent } from '../lib/assistantStore'
 
@@ -212,7 +212,6 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
   useEffect(() => {
     let cancelled = false
     void (async () => {
-      void loadRemoteConfig() // never makes the composer wait: an unreachable file just leaves the build's address
       const [stored, saved] = await Promise.all([loadThread(storageKey), getConsent()])
       if (cancelled) return
       if (stored) setMessages(stored)
