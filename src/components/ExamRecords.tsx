@@ -2,6 +2,7 @@ import '../styles/exam-records.css'
 import { useEffect, useState } from 'react'
 import { ChevronRight, ListChecks, Trash2 } from 'lucide-react'
 import { deleteExamRecord, readExamRecords, updateExamRecord, type ExamRecord } from '../lib/examRecords'
+import { describeRecordScore, recordHasSelfMark } from '../lib/exam-score'
 import { gradeAbortController, gradeExam } from '../lib/examGrading'
 
 const dayFormat = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'long' })
@@ -124,20 +125,14 @@ export default function ExamRecords({ refreshKey = 0, openRecordId }: { refreshK
         </div>
         <div className="exam-record-summary">
           <span>{dateLabel(opened.completedAt)}</span>
-          <strong>{(() => {
-            const essayMax = opened.questions.filter(question => question.type === 'essay').reduce((sum, question) => sum + question.maxMarks, 0)
-            const selfTotal = opened.questions.reduce((sum, question) => sum + (question.selfMarks ?? 0), 0)
-            if (!essayMax) return opened.score + ' من ' + opened.total
-            const base = opened.score + ' من ' + opened.total + ' اختيار'
-            return selfTotal > 0 ? base + ' + ' + selfTotal + ' من ' + essayMax + ' مقالي' : base
-          })()}</strong>
+          <strong>{describeRecordScore(opened)}</strong>
           {opened.incomplete && <span className="exam-record-flag">ناقص</span>}
-          {opened.ungraded && (opened.questions.some(question => question.selfMarked)
+          {opened.ungraded && (recordHasSelfMark(opened)
             ? <span className="exam-record-flag is-self">المقالي مصحح بنفسك</span>
             : <span className="exam-record-flag">المقالي مش مصحح</span>)}
         </div>
         {opened.incomplete && <p className="exam-record-note">الامتحان ده متسلّم ناقص. اللي سيبته فاضي خد صفر ومحسبش رسوب.</p>}
-        {opened.ungraded && <p className="exam-record-note">{opened.questions.some(question => question.selfMarked)
+        {opened.ungraded && <p className="exam-record-note">{recordHasSelfMark(opened)
           ? 'الدرجة فوق جزءين: الاختيار من متعدد من التطبيق، والمقالي بعلامة حطتها بنفسك من عناصر التصحيح. علامتك الشخصية مش علامة من المساعد.'
           : 'التصحيح مرجعش وقت التسليم، فالدرجة دي للاختيار من متعدد بس. المقالي لسه محتاج تصحيح، وتقدر تصححه بنفسك من عناصره تحت.'}</p>}
         <ul className="exam-record-questions">
@@ -229,9 +224,9 @@ export default function ExamRecords({ refreshKey = 0, openRecordId }: { refreshK
                   <strong>{record.title}</strong>
                   <small>{dateLabel(record.completedAt)}</small>
                 </span>
-                <span className="exam-record-score">{record.score} من {record.total}</span>
+                <span className="exam-record-score">{describeRecordScore(record)}</span>
                 {record.incomplete && <span className="exam-record-flag">ناقص</span>}
-                {record.ungraded && (record.questions.some(question => question.selfMarked)
+                {record.ungraded && (recordHasSelfMark(record)
                   ? <span className="exam-record-flag is-self">المقالي مصحح بنفسك</span>
                   : <span className="exam-record-flag">المقالي مش مصحح</span>)}
               </button>

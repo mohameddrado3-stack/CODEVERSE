@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { addExamRecord, deleteExamRecord, readExamRecords, updateExamRecord, type ExamRecord } from '../examRecords'
+import { describeRecordScore, recordHasSelfMark } from '../exam-score'
 
 class MemoryStorage {
   private data = new Map<string, string>()
@@ -101,5 +102,26 @@ describe('self-marked papers', () => {
       ],
     }))
     expect(readExamRecords()[0].questions[1].selfMarks).toBeUndefined()
+  })
+})
+
+describe('describeRecordScore', () => {
+  it('writes one figure for a paper with no essay section', () => {
+    expect(describeRecordScore(record({ questions: record().questions.slice(0, 1), total: 1 }))).toBe('3 من 1')
+  })
+
+  it('never writes one figure when the paper has essays', () => {
+    expect(describeRecordScore(record())).toBe('3 من 5 اختيار')
+  })
+
+  it('adds the self-marked half once he has marked it himself', () => {
+    const selfMarked = record({
+      questions: [
+        record().questions[0],
+        { ...record().questions[1], selfMarked: true, selfMarks: 4 },
+      ],
+    })
+    expect(describeRecordScore(selfMarked)).toBe('3 من 5 اختيار + 4 من 4 مقالي')
+    expect(recordHasSelfMark(selfMarked)).toBe(true)
   })
 })
