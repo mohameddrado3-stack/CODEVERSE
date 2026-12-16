@@ -164,26 +164,35 @@ dialog_open() {
   dump || return 1
   grep -q "جهّز ملفك الشخصي" /tmp/tour.xml 2>/dev/null
 }
-dialog_deadline=$(( $(date +%s) + 30 ))
+# It arrives after the app has read its storage, so the first check is never trusted on its own: the
+# whole window is polled, and the dialog is closed every time it shows up inside it.
+sleep 6
+dialog_deadline=$(( $(date +%s) + 36 ))
+seen_dialog=0
 while [ "$(date +%s)" -lt "$dialog_deadline" ]; do
   if dialog_open; then
+    seen_dialog=1
     note "the first-run profile dialog is up; closing it"
     if ! tap_text "إغلاق"; then
       adb shell input tap $(( width * 14 / 100 )) $(( height * 11 / 100 )) || true
       sleep 2
     fi
-    sleep 2
+    sleep 3
     if dialog_open; then
       note "   still up; trying the back button"
       adb shell input keyevent 4 >/dev/null 2>&1 || true
       sleep 2
     fi
   else
-    note "no first-run dialog"
-    break
+    sleep 2
   fi
 done
-if dialog_open; then note "WARN: the profile dialog is still up, the tour will photograph it"; fi
+if [ "$seen_dialog" = "0" ]; then note "no first-run dialog appeared in 36 seconds"; fi
+if dialog_open; then
+  note "WARN: the profile dialog is still up, the tour will photograph it"
+else
+  note "the app is on its own screens"
+fi
 
 open_book() {
   section "منهج البكالوريا" || return 1
