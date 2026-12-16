@@ -959,7 +959,7 @@ function App() {
                     {answers.length > questionIndex && <div className="answer-feedback"><strong>{answers[questionIndex] === questions[questionIndex].answer ? 'إجابة صحيحة' : 'مش الإجابة الصحيحة'}</strong><p>{questions[questionIndex].explanation}</p><button className="primary-button" onClick={advanceExam}>{questionIndex === questions.length - 1 ? "عرض النتيجة" : "السؤال التالي"} <ArrowLeft size={15} /></button></div>}
                   </>
                 ) : (
-                  <div className="quiz-result">
+                  <div className="quiz-result" role="status" aria-live="polite" aria-label="نتيجة الاختبار">
                     <div className="result-icon"><Trophy size={30} /></div>
                     <span className="section-kicker">ASSESSMENT COMPLETED</span>
                     <h2>نتيجتك {score} من {questions.length}</h2>
