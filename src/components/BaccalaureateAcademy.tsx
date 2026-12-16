@@ -8,6 +8,7 @@ import ExamRecords from './ExamRecords'
 import { addExamRecord, createExamRecordId } from '../lib/examRecords'
 import { gradeAbortController, gradeExam } from '../lib/examGrading'
 import { readResumeState, saveResumeEntry } from '../data/resume-state'
+import { lessonKey, noteLessonOpened, noteLessonQuestionAnswered } from '../data/completion-store'
 
 const LocalBookViewer = lazy(() => import('./LocalBookViewer'))
 
@@ -107,7 +108,7 @@ function validateGeneratedExam(raw: string, expected: number): GeneratedExam {
   return { title: value.title?.trim() || 'امتحان تراكمي', questions: value.questions.map((question, index) => ({ ...question, id: question.id || 'generated-' + index })) }
 }
 
-function PracticeQuestion({ question, index }: { question: SchoolQuestion; index: number }) {
+function PracticeQuestion({ question, index, onAnswered }: { question: SchoolQuestion; index: number; onAnswered?: (questionId: string) => void }) {
   const [answer, setAnswer] = useState<number | null>(null)
   const [showRubric, setShowRubric] = useState(false)
   const [draft, setDraft] = useState('')
@@ -117,7 +118,7 @@ function PracticeQuestion({ question, index }: { question: SchoolQuestion; index
     <h4>{question.prompt}</h4>
     {isMcq && question.options && <div className="bac-options">{question.options.map((option, optionIndex) => <button type="button" key={optionIndex}
       className={'bac-option' + (answer !== null && question.answerIndex === optionIndex ? ' correct' : '') + (answer === optionIndex && answer !== question.answerIndex ? ' wrong' : '')}
-      disabled={answer !== null} onClick={() => setAnswer(optionIndex)}><span>{['أ', 'ب', 'ج', 'د'][optionIndex]}</span>{option}</button>)}</div>}
+      disabled={answer !== null} onClick={() => { setAnswer(optionIndex); onAnswered?.(question.id) }}><span>{['أ', 'ب', 'ج', 'د'][optionIndex]}</span>{option}</button>)}</div>}
     {!isMcq && <div className="bac-essay-practice"><textarea value={draft} onChange={event => setDraft(event.target.value)} rows={4} placeholder="اكتب إجابتك ثم راجع عناصر التصحيح..." />
       <button type="button" className="bac-inline-button" onClick={() => setShowRubric(value => !value)}>{showRubric ? 'إخفاء عناصر التصحيح' : 'عرض عناصر التصحيح'}</button>
       {showRubric && <div className="bac-rubric"><strong>الدرجة: {question.marks ?? '—'}</strong><ul>{(question.rubric ?? []).map((item, i) => <li key={i}>{item}</li>)}</ul></div>}</div>}
@@ -149,6 +150,13 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
   const [grading, setGrading] = useState(false)
   const [gradeNote, setGradeNote] = useState('')
   const [recordsKey, setRecordsKey] = useState(0)
+
+  // A lesson counts as opened once he is actually looking at it, not when the
+  // section loads behind the lesson list. The completion store credits it only
+  // after something inside the lesson is finished too.
+  useEffect(() => {
+    if (!lessonListOpen) noteLessonOpened(lessonKey.baccalaureate(activeId))
+  }, [activeId, lessonListOpen])
 
   useEffect(() => {
     try {
@@ -401,7 +409,7 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
         <section className="bac-panel"><h3>مصطلحات الدرس</h3><div className="bac-terms">{lesson.terms.map((term, i) => <div key={i}><strong>{term.term}</strong><p>{term.meaning}</p></div>)}</div></section>
         <section className="bac-panel"><h3>أخطاء شائعة يجب تجنبها</h3><ul className="bac-mistakes">{lesson.mistakes.map((item, i) => <li key={i}>{item}</li>)}</ul></section>
         <section className="bac-panel bac-practice-panel"><button type="button" className="bac-section-toggle" onClick={() => setQuestionsOpen(value => !value)}><span><FileQuestion size={18}/> بنك أسئلة الدرس ({lesson.mcq.length} اختيارية + {lesson.essay.length} مقالية)</span><ChevronDown size={17} className={questionsOpen ? 'turned' : ''}/></button>
-          {questionsOpen && <div className="bac-question-list"><h3>أولًا: اختر الإجابة الصحيحة</h3>{lesson.mcq.map((question, i) => <PracticeQuestion key={question.id} question={question} index={i}/>)}<h3>ثانيًا: الأسئلة المقالية</h3>{lesson.essay.map((question, i) => <PracticeQuestion key={question.id} question={question} index={lesson.mcq.length + i}/>)}</div>}
+          {questionsOpen && <div className="bac-question-list"><h3>أولًا: اختر الإجابة الصحيحة</h3>{lesson.mcq.map((question, i) => <PracticeQuestion key={question.id} question={question} index={i} onAnswered={id => noteLessonQuestionAnswered(lessonKey.baccalaureate(lesson.id), id)}/>)}<h3>ثانيًا: الأسئلة المقالية</h3>{lesson.essay.map((question, i) => <PracticeQuestion key={question.id} question={question} index={lesson.mcq.length + i}/>)}</div>}
         </section>
         <div className="bac-lesson-pager"><button type="button" className="bac-inline-button" disabled={currentIndex <= 0} onClick={() => selectLesson(lessons[currentIndex - 1].id)}>الدرس السابق</button>
           <button type="button" className="primary-button" disabled={currentIndex >= lessons.length - 1} onClick={() => selectLesson(lessons[currentIndex + 1].id)}>الدرس التالي</button></div>
