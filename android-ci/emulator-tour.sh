@@ -49,8 +49,15 @@ tap_any() { # several candidate labels, first one found wins
 # walked - so it is tapped by position: five equal columns, right to left, with the first tab at the
 # right edge because the app is Arabic. A tap that changes nothing is retried at a few heights,
 # because the system navigation bar differs by image.
+# The bottom tab bar is in the tree when it is in the tree at all: its items carry real bounds on some
+# screens and none on others, so it is tried by name first and by position after that.
 tab() { # index 0..4, 0 = home at the right edge
-  local index="$1" x offset before after
+  local index="$1" label="$2" x offset before after
+  if tap_text "$label" --below 0.86; then
+    note "   tab tapped by name: $label"
+    sleep 1
+    return 0
+  fi
   x=$(( width * (9 - 2 * index) / 10 ))
   before="$(adb exec-out screencap -p 2>/dev/null | sha1sum | cut -d' ' -f1)"
   for offset in 40 56 72 88; do
@@ -65,6 +72,16 @@ tab() { # index 0..4, 0 = home at the right edge
   done
   note "   tab $index did not change the screen"
   return 0
+}
+
+# Every section is one tap away in the menu the header opens, and the menu lists it by its own name.
+section() {
+  if tap_text "فتح القائمة"; then sleep 1; else note "   menu button not found"; return 1; fi
+  if tap_text "$1"; then note "   opened: $1"; sleep 2; return 0; fi
+  note "   section not in the menu: $1"
+  adb shell input keyevent 4 >/dev/null 2>&1 || true
+  sleep 1
+  return 1
 }
 
 # Deeper screens: the first control the page shows, which is the first card on a list.
@@ -138,45 +155,51 @@ size="$(adb shell wm size | tr -d '\r' | awk '{print $NF}')"
 width="${size%x*}"; height="${size#*x}"
 note "screen: ${width}x${height}"
 
-# The first launch asks for the local profile before it shows anything else.
-dump || true
-if grep -q "LOCAL MOBILE PROFILE" /tmp/tour.xml 2>/dev/null; then
-  note "closing the first-run profile dialog"
-  adb shell input tap $(( width * 14 / 100 )) $(( height * 11 / 100 )) || true
-  sleep 3
-fi
+# The first launch asks for the local profile before it shows anything else, and it can arrive a few
+# seconds after the first screen, so it is looked for a few times rather than once.
+for attempt in 1 2 3; do
+  dump || true
+  if grep -q "جهّز ملفك الشخصي\|LOCAL MOBILE PROFILE" /tmp/tour.xml 2>/dev/null; then
+    note "closing the first-run profile dialog (attempt $attempt)"
+    if ! tap_text "إغلاق"; then
+      adb shell input tap $(( width * 14 / 100 )) $(( height * 11 / 100 )) || true
+      sleep 2
+    fi
+    sleep 2
+  else
+    break
+  fi
+done
+
+open_book() {
+  section "منهج البكالوريا" || return 1
+  tap_any "كتاب الوزارة" "افتح الكتاب" "الكتاب"
+}
 
 tour() {
   local theme="$1"
   note "== $theme"
 
-  tab 0
+  tab 0 "الرئيسية"
   settle
   shot "$theme-home"
 
-  tab 4          # المزيد opens the menu, which holds every section
-  settle
-  step "$theme-academy" tap_any "أكاديمية البرمجة"
+  step "$theme-academy" section "أكاديمية البرمجة"
   step "$theme-course" tap_first
   step "$theme-lesson" tap_first
 
-  tab 1          # البكالوريا
-  settle
-  shot "$theme-baccalaureate"
+  step "$theme-baccalaureate" section "منهج البكالوريا"
   step "$theme-exam" tap_first
-  tab 1
-  settle
-  step "$theme-book" tap_any "كتاب الوزارة" "افتح الكتاب"
 
-  tab 4
-  settle
-  step "$theme-progress" tap_any "دراستي"
+  step "$theme-book" open_book
 
-  tab 3          # المساعد
+  step "$theme-progress" section "دراستي"
+
+  tab 3 "المساعد"
   settle
   shot "$theme-assistant"
 
-  tab 2          # المحرر
+  tab 2 "المحرر"
   settle
   shot "$theme-studio"
 }
