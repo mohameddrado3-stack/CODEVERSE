@@ -73,3 +73,32 @@ describe('explainExportFailure', () => {
     expect(explainExportFailure(undefined)).toMatch(/تعذر/)
   })
 })
+
+// The plan asks for a ZIP that opens on another device. A real unzip reading our bytes and getting
+// the same files back is that proof, and it runs on every commit instead of once on a phone.
+describe('the ZIP as a real archiver sees it', () => {
+  const hasUnzip = (() => { try { require('node:child_process').execFileSync('unzip', ['-v'], { stdio: 'ignore' }); return true } catch { return false } })()
+  it.skipIf(!hasUnzip)('extracts every file with the same bytes', () => {
+    const { execFileSync } = require('node:child_process') as typeof import('node:child_process')
+    const { mkdtempSync, readFileSync, rmSync } = require('node:fs') as typeof import('node:fs')
+    const { join } = require('node:path') as typeof import('node:path')
+    const dir = mkdtempSync('/tmp/codeverse-zip-')
+    const files = [
+      { path: 'index.html', content: '<h1>مرحبا</h1>\n' },
+      { path: 'js/main.js', content: 'console.log("hi")\n' },
+      { path: 'ملف عربي.txt', content: 'نص عربي' },
+    ]
+    try {
+      const zipPath = join(dir, 'project.zip')
+      require('node:fs').writeFileSync(zipPath, Buffer.from(buildZip(files)))
+      execFileSync('unzip', ['-qq', zipPath, '-d', join(dir, 'out')])
+      for (const file of files) {
+        const extracted = readFileSync(join(dir, 'out', file.path), 'utf8')
+        expect(extracted).toBe(file.content)
+      }
+      rmSync(dir, { recursive: true, force: true })
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+})
