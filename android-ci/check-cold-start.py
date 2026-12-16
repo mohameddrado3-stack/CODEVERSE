@@ -29,7 +29,12 @@ def main() -> int:
         print("cold start: the measurement has no usable TotalTime", file=sys.stderr)
         return 1
 
-    base = baseline.get("totalTimeMs")
+    # A single number cannot gate four images: API 23 comes up in under a second and API 35 takes
+    # three times that. The baseline keeps one entry per API level.
+    by_api = baseline.get("byApi") or {}
+    base = by_api.get(str(measured.get("api")))
+    if base is None:
+        base = baseline.get("totalTimeMs")
     tolerance_ms = int(baseline.get("toleranceMs", 3000))
     tolerance_pct = int(baseline.get("tolerancePct", 50))
 

@@ -1,7 +1,11 @@
 {
-  "_comment": "TotalTime from `am start -W` on the Android 34 image. Null until the first measured run; the check only fails once a number is recorded here.",
-  "totalTimeMs": null,
+  "_comment": "TotalTime from `am start -W`, one entry per API level, measured on the 1.0.258 build (run 49820884590). The check fails only past both the percentage and the absolute margin.",
+  "byApi": {
+    "23": 932,
+    "29": 2910,
+    "34": 3105,
+    "35": 3146
+  },
   "toleranceMs": 3000,
-  "tolerancePct": 50,
-  "api": 34
+  "tolerancePct": 50
 }
