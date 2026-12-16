@@ -460,12 +460,26 @@ const keepRecentTurns = (history: ChatMessage[], maxTurns = MAX_HISTORY_TURNS): 
 }
 
 const isArabicText = (text: string): boolean => /\p{Script=Arabic}/u.test(text)
+// Which language is this answer written in?
+//
+// This decides whether an answer is thrown away and replaced by a fallback, so it has to
+// count what a reader would count. The old version treated every token that was neither
+// Arabic nor Latin - which is every plain number - as evidence of Latin, at a threshold of
+// 15%. A correct Arabic answer that cites 8 December, 15 marks and 60% has about 19% numeric
+// tokens and was therefore judged "predominantly Latin" and replaced: the guard was
+// punishing exactly the answers that used the sourced numbers. Now only words with a script
+// are counted, digits are ignored, and a text is Latin only when Latin words are the
+// majority of its words.
 const isPredominantlyLatinText = (text: string): boolean => {
-  const words = Array.from(text.matchAll(/[\p{L}\p{N}]+/gu), match => match[0])
+  // Letters only: a digit is not evidence of a language. The old version counted every
+  // plain number as a non-Arabic token at a 15% threshold, so a correct Arabic answer that
+  // cites 8 December, 15 marks and 60% measured 19% numeric and was thrown away.
+  const words = Array.from(text.matchAll(/\p{L}+/gu), match => match[0])
   if (words.length === 0) return false
+  const arabicWords = words.filter(word => /\p{Script=Arabic}/u.test(word)).length
   const latinWords = words.filter(word => /[A-Za-z]/.test(word) && !/\p{Script=Arabic}/u.test(word)).length
-  const otherWords = words.filter(word => !/[A-Za-z]/.test(word) && !/\p{Script=Arabic}/u.test(word)).length
-  return latinWords / words.length > 0.5 || otherWords / words.length > 0.15
+  const otherScriptWords = words.length - arabicWords - latinWords
+  return latinWords / words.length > 0.5 || otherScriptWords / words.length > 0.05
 }
 const numericProjectMetrics = (text: string): string[] => Array.from(
   text.matchAll(/[0-9٠-٩]+(?:[.,٫][0-9٠-٩]+)?\s*(?:%|٪|يوم|أيام|اسبوع|أسبوع|شهر|شهور|أشهر|سنة|سنوات|day|days|week|weeks|month|months|year|years)/giu),
@@ -1289,7 +1303,10 @@ export default {
             temperature: 0.15,
           }, 1)
           if (corrected.lastReason === 'quota_exhausted') return quotaUnavailable(origin)
-          const correctedHasUnaskedMetrics = projectContext && hasUnsourcedProjectMetrics(corrected.text, latestQuery)
+          // Numbers that came from the facts we supplied are sourced: an answer quoting 15 marks
+          // and 60% from the corpus is not inventing a rule. Only numbers absent from both the
+          // question and the supplied facts count as unasked.
+          const correctedHasUnaskedMetrics = projectContext && hasUnsourcedProjectMetrics(corrected.text, latestQuery + '\n' + rulesPrompt)
           const correctedIsPredominantlyLatin = needsArabicRepair(corrected.text)
           if (env.DISABLE_BOOK_ROUTE === 'true') console.log(JSON.stringify({ event: 'chat_output_guard', phase: 'repair', raw_output: corrected.text, decision: !corrected.text || correctedIsPredominantlyLatin || correctedHasUnaskedMetrics ? 'fallback' : 'use_corrected', reason: !corrected.text ? 'empty_output' : correctedIsPredominantlyLatin ? 'predominantly_latin' : correctedHasUnaskedMetrics ? 'unsourced_project_metric' : 'passes_guard' }))
           if (!corrected.text || correctedIsPredominantlyLatin || correctedHasUnaskedMetrics) {

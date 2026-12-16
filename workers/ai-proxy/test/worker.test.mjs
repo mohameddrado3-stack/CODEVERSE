@@ -685,6 +685,30 @@ test('answers a broad Baccalaureate project overview from the facts instead of r
   assert.equal((await response.json()).response, 'المشروع بيبدأ ٨ ديسمبر وله ست جلسات.')
 })
 
+test('an Arabic answer that cites the sourced numbers is not mistaken for Latin', async () => {
+  // The guard used to count every plain number as a non-Arabic token, so a correct answer
+  // naming 8 December, 15 marks and 60% tripped the 15% threshold and was replaced by the
+  // fallback. This is that answer, and it must reach the learner unchanged.
+  const answer = 'المشروع بيبدأ 8 ديسمبر 2026 وله ست جلسات، وآخر موعد للتسليم 29 مارس 2027. المشروع عليه 15 درجة لكل مادة، وشرط الـ 60% إنك تاخد 60% من مجموع التقييمات. المراحل: اختيار الموضوع، البحث، التخطيط، التنفيذ، التوثيق، العرض.'
+  const { env } = makeEnv({ aiResult: { response: answer } })
+  const response = await worker.fetch(makeRequest('/chat', {
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'فكر مشروع البكالوريا بيشتغل إزاي، وإيه مراحله؟' }] }),
+  }), env)
+  assert.equal(response.status, 200)
+  assert.equal((await response.json()).response, answer)
+})
+
+test('a Latin-only answer is still repaired or replaced', async () => {
+  const english = 'The project starts on 8 December 2026 and has six sessions, and it carries fifteen marks per subject.'
+  const { env } = makeEnv({ aiResult: { response: english } })
+  const response = await worker.fetch(makeRequest('/chat', {
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'فكر مشروع البكالوريا بيشتغل إزاي، وإيه مراحله؟' }] }),
+  }), env)
+  assert.equal(response.status, 200)
+  const reply = (await response.json()).response
+  assert.notEqual(reply, english, 'an English answer to an Arabic question must not be passed through')
+})
+
 test('never treats a plain programming question as off-topic', async () => {
   const { env, calls } = makeEnv({ aiResult: { response: 'let بتسمح بتغيير القيمة، const لأ.' } })
   const response = await worker.fetch(makeRequest('/chat', {
