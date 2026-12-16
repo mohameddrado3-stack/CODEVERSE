@@ -246,3 +246,18 @@
 .studio-confirm button { min-height: 40px; padding: 0 12px; border-radius: 9px; font-size: var(--fs-xs); }
 .studio-confirm-danger { border: 1px solid var(--danger); color: var(--text); background: var(--danger-soft); }
 .studio-confirm-plain { border: 1px solid var(--border-strong); color: var(--text-muted); background: var(--surface); }
+
+/* Phone controls for the editor: symbols one tap away, and a bar whose targets are at least 48dp. */
+.studio-mobile-bar { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; }
+.studio-mobile-group { display: flex; gap: 6px; }
+.studio-mobile-group button,
+.studio-symbols button {
+  min-width: 48px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 10px; border: 1px solid var(--studio-border, #2c4256); background: var(--studio-surface, #12202e);
+  color: inherit; font-size: 15px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.studio-mobile-group button.is-on { border-color: var(--studio-accent, #43c8b8); color: var(--studio-accent, #43c8b8); }
+.studio-symbols { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.studio-symbols button { flex: 0 0 auto; }
+.studio-editor-wrap.studio-editor-full { position: fixed; inset: 0; z-index: 60; background: #0b1725; padding: 8px; overflow: auto; }
+@media (min-width: 900px) { .studio-mobile-bar { display: none; } }
