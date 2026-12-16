@@ -67,12 +67,23 @@ if [ -s "fatal-$API.txt" ]; then
   fail "a fatal exception was logged on API $API"
 fi
 
-adb exec-out screencap -p > "$OUT/api-$API-1-home.png"
-
-echo "== opening an internal screen through the bottom tab bar"
 size="$(adb shell wm size | tr -d '\r' | awk -F' ' '{print $NF}')"
 width="${size%x*}"; height="${size#*x}"
 echo "screen: ${width}x${height}"
+
+# On a first launch the app asks for the local profile before it shows anything else. That
+# dialog is an internal layer too, but the back-button check is meant to be about the app's own
+# screens, so close it first and start from home.
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+if adb shell cat /sdcard/ui.xml 2>/dev/null | grep -q "LOCAL MOBILE PROFILE"; then
+  echo "closing the first-run profile dialog"
+  adb shell input tap $((width * 14 / 100)) $((height * 11 / 100)) || true
+  sleep 3
+fi
+
+adb exec-out screencap -p > "$OUT/api-$API-1-home.png"
+
+echo "== opening an internal screen through the bottom tab bar"
 # The tab bar sits at the bottom; the second tab is the first real destination.
 # The tab bar sits above the system navigation bar, whose height differs by version and by
 # gesture/button setting, so try a few offsets and keep the first one that changes the screen.
