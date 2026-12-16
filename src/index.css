@@ -1780,3 +1780,40 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 }
 .book-zoom { display: inline-flex; align-items: center; gap: 6px; }
 .book-zoom span { color: var(--muted); font-size: 10px; min-width: 38px; text-align: center; }
+
+/* ---- book reader: one sticky toolbar instead of six stacked rows ---- */
+.book-header-compact { padding: 8px 12px; }
+.book-header-compact .local-book-title strong { font-size: var(--fs-sm); }
+.book-toolbar {
+  /* Parked below the app header rather than at 0: the topbar is sticky at z-15 and
+     would otherwise cover the pager row. The viewer measures the header and sets
+     the offset, so the phone and tablet header heights are both handled. */
+  position: sticky; top: var(--book-toolbar-top, 0px); z-index: 6;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 6px 8px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surface); box-shadow: var(--e-1);
+}
+.book-toolbar-pager { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.book-toolbar-pager label { display: inline-flex; align-items: center; gap: 5px; color: var(--text-muted); font-size: var(--fs-xs); white-space: nowrap; }
+.book-toolbar-pager input {
+  width: 52px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface-sunken); color: var(--text); font-size: var(--fs-xs); text-align: center;
+}
+.book-toolbar-tools { display: flex; align-items: center; gap: 6px; margin-inline-start: auto; }
+.book-tool-button {
+  display: inline-grid; place-items: center; width: 38px; height: 38px; flex: 0 0 38px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--surface-raised);
+  color: var(--text-muted); font-size: var(--fs-sm); line-height: 1;
+}
+.book-tool-button:disabled { opacity: .45; }
+.book-tool-button.is-on { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent); }
+.book-zoom { display: flex; align-items: center; gap: 4px; }
+.book-zoom-value {
+  min-width: 56px; padding: 0 8px; height: 38px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface-raised); color: var(--text-muted); font-size: var(--fs-label);
+}
+.book-back-to-mark {
+  display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+  padding: 6px 10px; border: 1px dashed var(--accent-line); border-radius: 9px;
+  background: transparent; color: var(--accent); font-size: var(--fs-label);
+}

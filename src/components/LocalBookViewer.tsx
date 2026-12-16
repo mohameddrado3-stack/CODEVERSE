@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Bookmark, BookmarkCheck, BookOpen, ChevronLeft, ChevronRight, LoaderCircle, Search, X } from 'lucide-react'
+import { Bookmark, BookmarkCheck, BookOpen, ChevronLeft, ChevronRight, ListChecks, LoaderCircle, Search, X } from 'lucide-react'
 
 type Props = { onClose?: () => void; startPage?: number }
 type BookPage = { page: number; text: string }
@@ -60,6 +60,7 @@ export default function LocalBookViewer({ onClose, startPage }: Props) {
   const [status, setStatus] = useState('يتم تجهيز كتاب الوزارة...')
   const [searchText, setSearchText] = useState('')
   const [showLessonJump, setShowLessonJump] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   const [bookmark, setBookmark] = useState<number | null>(() => readNumber(BOOKMARK_KEY))
   const canvasRef = useRef<HTMLDivElement>(null)
   const lastZoom = useRef(zoom)
@@ -99,6 +100,13 @@ export default function LocalBookViewer({ onClose, startPage }: Props) {
       }
       const reader = canvas.closest('.local-book-viewer')
       const readerRect = reader?.getBoundingClientRect() ?? null
+      // Inside the baccalaureate tab the app header is sticky above the reader, so the
+      // reader's sticky toolbar has to park below it or it hides the page number and the
+      // prev/next buttons. In the overlay the reader is its own scroll container and the
+      // header is behind it, so the offset is zero there. Measured, not hardcoded, because
+      // the topbar is 62px on a phone and 72-76px above that.
+      const topbarHeight = document.querySelector('header.topbar')?.getBoundingClientRect().height ?? 0
+      if (reader instanceof HTMLElement) reader.style.setProperty('--book-toolbar-top', (reader.closest('.book-overlay') ? 0 : Math.round(topbarHeight)) + 'px')
       const tabRect = document.querySelector('.tab-bar')?.getBoundingClientRect() ?? null
       const tabOverlap = tabRect && readerRect && tabRect.top > 0 && tabRect.top < readerRect.bottom ? tabRect.height : 0
       const below = after(canvas) + after(canvas.parentElement)
@@ -232,40 +240,41 @@ export default function LocalBookViewer({ onClose, startPage }: Props) {
   if (loading) return <div className="book-empty-state"><LoaderCircle className="ai-spin" size={22}/> {status || 'جارٍ تجهيز كتاب الوزارة...'}</div>
 
   return <section className="local-book-viewer" aria-label="قارئ كتاب الوزارة" ref={readerRef}>
-    <header className="local-book-header">
-      <div className="local-book-title"><BookOpen size={21}/><div><strong>كتاب البرمجة والذكاء الاصطناعي</strong><small>النسخة الرسمية · الترم الأول · الجزء الأول</small></div></div>
+    <header className="local-book-header book-header-compact">
+      <div className="local-book-title"><BookOpen size={18}/><div><strong>كتاب الوزارة</strong></div></div>
       {onClose && <button type="button" className="bac-inline-button" onClick={onClose}><X size={15}/> إغلاق</button>}
     </header>
     <div className="book-viewer-content">
-      <div className="book-file-bar">
-        <span>{pageCount} صفحة</span>
-        <button type="button" className={'bac-inline-button book-offline-button' + (bookmark === page ? ' is-marked' : '')} onClick={toggleBookmark}>
-          {bookmark === page ? <BookmarkCheck size={14}/> : <Bookmark size={14}/>} {bookmark === page ? 'إزالة العلامة' : 'علامة على هذه الصفحة'}
-        </button>
-        {bookmark !== null && bookmark !== page && <button type="button" className="bac-inline-button" onClick={() => goToPage(bookmark)}><Bookmark size={14}/> العودة إلى الصفحة {bookmark}</button>}
-      </div>
-      {error && <div className="bac-exam-error" role="alert">{error}</div>}
-      <div className="book-lesson-shortcuts">
-        <button type="button" className="bac-inline-button" onClick={() => setShowLessonJump(value => !value)}>الانتقال إلى درس <ChevronLeft size={14}/></button>
-        {showLessonJump && <div className="book-lesson-menu">{LESSON_PAGES.map(item => <button type="button" key={item.id} onClick={() => { goToPage(Math.min(item.page, pageCount)); setShowLessonJump(false) }}><b>{item.id}</b><span>{item.label}</span></button>)}</div>}
-      </div>
-      <form className="book-search-row" onSubmit={event => { event.preventDefault(); searchBook() }}>
-        <input aria-label="ابحث في نص الكتاب" value={searchText} onChange={event => setSearchText(event.target.value)} placeholder="ابحث عن مصطلح أو جملة في الكتاب..."/>
-        <button type="submit" className="bac-inline-button" disabled={!searchText.trim()}><Search size={14}/> بحث</button>
-      </form>
-      <div className="book-page-toolbar">
-        <button type="button" className="bac-inline-button" disabled={page <= 1} onClick={() => goToPage(page - 1)}><ChevronRight size={16}/> السابق</button>
-        <label>صفحة <input type="number" inputMode="numeric" min={1} max={pageCount} value={pageDraft}
-          onChange={event => setPageDraft(event.target.value)}
-          onBlur={commitPageDraft}
-          onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); commitPageDraft(); event.currentTarget.blur() } }}/> من {pageCount}</label>
-        <button type="button" className="bac-inline-button" disabled={page >= pageCount} onClick={() => goToPage(page + 1)}>التالي <ChevronLeft size={16}/></button>
-        <div className="book-zoom" role="group" aria-label="تكبير الصفحة">
-          <button type="button" className="bac-inline-button" disabled={zoom <= 1} onClick={() => setZoom(value => Math.max(1, Math.round((value - 0.25) * 100) / 100))} aria-label="تصغير">−</button>
-          <span>{zoom === 1 ? 'ملاءمة' : Math.round(zoom * 100) + '%'}</span>
-          <button type="button" className="bac-inline-button" disabled={zoom >= 2.5} onClick={() => setZoom(value => Math.min(2.5, Math.round((value + 0.25) * 100) / 100))} aria-label="تكبير">+</button>
+      <div className="book-toolbar" role="toolbar" aria-label="أدوات قراءة الكتاب">
+        <div className="book-toolbar-pager">
+          <button type="button" className="book-tool-button" disabled={page <= 1} onClick={() => goToPage(page - 1)} aria-label="الصفحة السابقة"><ChevronRight size={17}/></button>
+          {/* The field keeps batch 2's behaviour inside the new toolbar: it edits a draft
+              and commits on Enter or blur, so typing a three-digit page no longer
+              navigates on the first digit. */}
+          <label>صفحة <input type="number" inputMode="numeric" min={1} max={pageCount} value={pageDraft}
+            onChange={event => setPageDraft(event.target.value)}
+            onBlur={commitPageDraft}
+            onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); commitPageDraft(); event.currentTarget.blur() } }} aria-label="رقم الصفحة"/> من {pageCount}</label>
+          <button type="button" className="book-tool-button" disabled={page >= pageCount} onClick={() => goToPage(page + 1)} aria-label="الصفحة التالية"><ChevronLeft size={17}/></button>
+        </div>
+        <div className="book-toolbar-tools">
+          <div className="book-zoom" role="group" aria-label="تكبير الصفحة">
+            <button type="button" className="book-tool-button" disabled={zoom <= 1} onClick={() => setZoom(value => Math.max(1, Math.round((value - 0.25) * 100) / 100))} aria-label="تصغير">−</button>
+            <button type="button" className="book-zoom-value" onClick={() => setZoom(1)} aria-label="ملاءمة الصفحة">{zoom === 1 ? 'ملاءمة' : Math.round(zoom * 100) + '%'}</button>
+            <button type="button" className="book-tool-button" disabled={zoom >= 2.5} onClick={() => setZoom(value => Math.min(2.5, Math.round((value + 0.25) * 100) / 100))} aria-label="تكبير">+</button>
+          </div>
+          <button type="button" className={'book-tool-button' + (searchOpen ? ' is-on' : '')} aria-pressed={searchOpen} onClick={() => setSearchOpen(value => !value)} aria-label="ابحث في الكتاب"><Search size={16}/></button>
+          <button type="button" className={'book-tool-button' + (bookmark === page ? ' is-on' : '')} aria-pressed={bookmark === page} onClick={toggleBookmark} aria-label={bookmark === page ? 'إزالة العلامة' : 'علامة على هذه الصفحة'}>{bookmark === page ? <BookmarkCheck size={16}/> : <Bookmark size={16}/>}</button>
+          <button type="button" className={'book-tool-button' + (showLessonJump ? ' is-on' : '')} aria-pressed={showLessonJump} onClick={() => setShowLessonJump(value => !value)} aria-label="الانتقال إلى درس"><ListChecks size={16}/></button>
         </div>
       </div>
+      {searchOpen && <form className="book-search-row" onSubmit={event => { event.preventDefault(); searchBook() }}>
+        <input aria-label="ابحث في نص الكتاب" value={searchText} onChange={event => setSearchText(event.target.value)} placeholder="ابحث عن مصطلح أو جملة في الكتاب..."/>
+        <button type="submit" className="bac-inline-button" disabled={!searchText.trim()}><Search size={14}/> بحث</button>
+      </form>}
+      {showLessonJump && <div className="book-lesson-menu">{LESSON_PAGES.map(item => <button type="button" key={item.id} onClick={() => { goToPage(Math.min(item.page, pageCount)); setShowLessonJump(false) }}><b>{item.id}</b><span>{item.label}</span></button>)}</div>}
+      {bookmark !== null && bookmark !== page && <button type="button" className="book-back-to-mark" onClick={() => goToPage(bookmark)}><Bookmark size={14}/> العودة إلى الصفحة {bookmark}</button>}
+      {error && <div className="bac-exam-error" role="alert">{error}</div>}
       <div
         className={'book-page-canvas' + (zoom > 1 ? ' zoomed' : '')}
         ref={canvasRef}
