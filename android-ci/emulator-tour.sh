@@ -45,8 +45,36 @@ tap_any() { # several candidate labels, first one found wins
   return 1
 }
 
-tab() {
-  if tap_text "$1" --below 0.86; then sleep 1; else note "   tab not found: $1"; fi
+# The bottom tab bar is not in the accessibility tree at all - fixed-position WebView content is not
+# walked - so it is tapped by position: five equal columns, right to left, with the first tab at the
+# right edge because the app is Arabic. A tap that changes nothing is retried at a few heights,
+# because the system navigation bar differs by image.
+tab() { # index 0..4, 0 = home at the right edge
+  local index="$1" x offset before after
+  x=$(( width * (9 - 2 * index) / 10 ))
+  before="$(adb exec-out screencap -p 2>/dev/null | sha1sum | cut -d' ' -f1)"
+  for offset in 40 56 72 88; do
+    adb shell input tap "$x" $(( height - offset )) >/dev/null 2>&1 || true
+    sleep 2
+    after="$(adb exec-out screencap -p 2>/dev/null | sha1sum | cut -d' ' -f1)"
+    if [ "$after" != "$before" ]; then
+      note "   tab $index tapped at height-$offset"
+      sleep 1
+      return 0
+    fi
+  done
+  note "   tab $index did not change the screen"
+  return 0
+}
+
+# Deeper screens: the first control the page shows, which is the first card on a list.
+tap_first() {
+  dump || return 1
+  local xy
+  xy="$(python3 android-ci/tap-first.py /tmp/tour.xml 2>>"$LOG")" || return 1
+  # shellcheck disable=SC2086
+  adb shell input tap $xy >/dev/null 2>&1 || true
+  sleep 2
   return 0
 }
 
@@ -122,27 +150,33 @@ tour() {
   local theme="$1"
   note "== $theme"
 
-  tab "الرئيسية"
+  tab 0
   settle
   shot "$theme-home"
 
+  tab 4          # المزيد opens the menu, which holds every section
+  settle
   step "$theme-academy" tap_any "أكاديمية البرمجة"
-  step "$theme-course" tap_any "ابدأ المسار" "ابدأ التعلم" "افتح المسار" "ابدأ الآن" "ابدأ"
-  step "$theme-lesson" tap_any "الدرس الأول" "ابدأ الدرس" "افتح الدرس"
+  step "$theme-course" tap_first
+  step "$theme-lesson" tap_first
 
-  tab "البكالوريا"
-  step "$theme-exam" tap_any "الامتحانات" "الاختبارات" "امتحان"
-  tab "البكالوريا"
-  step "$theme-book" tap_any "كتاب الوزارة" "افتح الكتاب" "الكتاب"
+  tab 1          # البكالوريا
+  settle
+  shot "$theme-baccalaureate"
+  step "$theme-exam" tap_first
+  tab 1
+  settle
+  step "$theme-book" tap_any "كتاب الوزارة" "افتح الكتاب"
 
-  tab "المزيد"
-  step "$theme-progress" tap_any "دراستي" "تقدمي"
+  tab 4
+  settle
+  step "$theme-progress" tap_any "دراستي"
 
-  tab "المساعد"
+  tab 3          # المساعد
   settle
   shot "$theme-assistant"
 
-  tab "المحرر"
+  tab 2          # المحرر
   settle
   shot "$theme-studio"
 }
