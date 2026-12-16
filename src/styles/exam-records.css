@@ -18,15 +18,21 @@
 .exam-records-empty { margin: 0; color: var(--text-muted); font-size: var(--fs-xs); line-height: 1.9; }
 .exam-records-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .exam-record { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+/* Two lines, always: the title with its date, then the score with its flags. Side by side,
+   a two-half score and a pill leave the title a sliver of a column (45px, one word per
+   line), and at the largest text size the pair is wider than the screen: the card's
+   min-content width grew to 555px inside a 358px column, which pushed the whole page
+   sideways and clipped every block on it. Wrapping keeps the row's min-content at the
+   widest single item, so nothing can force the page wider than the screen. */
 .exam-record-open {
-  flex: 1 1 200px; display: flex; align-items: center; gap: var(--sp-2);
+  flex: 1 1 200px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--sp-2);
   padding: var(--sp-2); border: 1px solid var(--border-strong); border-radius: var(--r-control);
   background: var(--surface); color: var(--text); text-align: start;
 }
-.exam-record-main { display: grid; gap: 2px; min-width: 0; }
+.exam-record-main { display: grid; gap: 2px; min-width: 0; flex: 1 1 100%; }
 .exam-record-main strong { font-size: var(--fs-xs); color: var(--text); }
 .exam-record-main small { font-size: var(--fs-label); color: var(--text-dim); }
-.exam-record-score { margin-inline-start: auto; color: var(--accent); font-size: var(--fs-xs); white-space: nowrap; }
+.exam-record-score { margin-inline-start: 0; color: var(--accent); font-size: var(--fs-xs); overflow-wrap: break-word; }
 .exam-record-flag {
   padding: 2px 8px; border: 1px solid var(--danger); border-radius: 999px;
   color: var(--danger); background: var(--danger-soft); font-size: var(--fs-label); white-space: nowrap;
