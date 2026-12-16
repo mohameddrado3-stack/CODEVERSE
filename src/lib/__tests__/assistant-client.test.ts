@@ -43,7 +43,7 @@ describe('assistant client', () => {
     expect(await kind((async () => jsonResponse({ code: 'ai_busy', error: 'x' }, 503)) as unknown as typeof fetch)).toBe('busy')
     expect(await kind((async () => jsonResponse({ error: 'Too many requests.' }, 429)) as unknown as typeof fetch)).toBe('busy')
     expect(await kind((async () => jsonResponse({ code: 'daily_limit', error: 'x' }, 429)) as unknown as typeof fetch)).toBe('limit')
-    expect(await kind((async () => jsonResponse({ code: 'ai_quota_exhausted', error: 'x' }, 503)) as unknown as typeof fetch)).toBe('limit')
+    expect(await kind((async () => jsonResponse({ code: 'ai_quota_exhausted', error: 'x' }, 503)) as unknown as typeof fetch)).toBe('service_limit')
     expect(await kind((async () => jsonResponse({ error: 'boom' }, 502)) as unknown as typeof fetch)).toBe('server')
     for (const text of Object.values(FAILURE_COPY)) expect(text).not.toMatch(/\d{3}|HTTP|worker|proxy|json/i)
   })

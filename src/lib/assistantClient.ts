@@ -1,11 +1,14 @@
 // One place that talks to the assistant Worker: streaming, the old non-streaming reply, and the
 // four ways a request can fail, each with a sentence the learner can act on.
-export type FailureKind = 'offline' | 'busy' | 'limit' | 'server'
+export type FailureKind = 'offline' | 'busy' | 'limit' | 'service_limit' | 'server'
 
 export const FAILURE_COPY: Record<FailureKind, string> = {
   offline: 'مفيش اتصال بالإنترنت. اتأكد من النت وجرّب تاني.',
   busy: 'المساعد مشغول دلوقتي. استنى دقيقة وجرّب تاني.',
   limit: 'وصلت للحد المسموح من الرسائل دلوقتي. جرّب تاني بعد شوية أو بكرة.',
+  // The service's daily free allowance, not the learner's own rate limit. Saying "you reached the
+  // limit" here was wrong: nothing about the learner's use caused it and nothing they do fixes it.
+  service_limit: 'خدمة المساعد المجانية خلصت النهارده وهترجع تاني بكرة. المشكلة مش عندك.',
   server: 'خدمة المساعد مش بترد دلوقتي. المشكلة عندنا مش في النت عندك. جرّب تاني بعد شويّة.',
 }
 
@@ -22,7 +25,8 @@ type ErrorPayload = { code?: string; error?: string; response?: string }
 
 export const classifyFailure = (status: number, payload: ErrorPayload): AssistantFailure => {
   console.warn('[assistant] request failed', status, payload.code ?? '')
-  if (payload.code === 'daily_limit' || payload.code === 'ai_quota_exhausted') return new AssistantFailure('limit')
+  if (payload.code === 'daily_limit') return new AssistantFailure('limit')
+  if (payload.code === 'ai_quota_exhausted') return new AssistantFailure('service_limit', payload.error?.trim() || FAILURE_COPY.service_limit)
   if (payload.code === 'ai_busy' || status === 429) return new AssistantFailure('busy')
   if (payload.code === 'assistant_disabled' && payload.error) return new AssistantFailure('server', payload.error)
   if (status === 413) return new AssistantFailure('server', 'الرسالة أو الملفات أكبر من الحد المسموح. قلل عدد الملفات أو اختصر محتواها.')
