@@ -34,6 +34,7 @@ import {
   ShieldCheck, Sparkles, Terminal, Trophy, X, Moon, Sun, UserRound,
 } from 'lucide-react'
 import { isNative, readSetting, setStatusBarTheme, writeSetting } from './lib/native'
+import { appStorage } from './lib/appStorage'
 
 function RouteLoading() {
   return <div className="route-skeleton" role="status" aria-live="polite" aria-busy="true">
@@ -51,7 +52,7 @@ function RouteLoading() {
 type PageId = 'home' | 'academy' | 'learning' | 'cards' | 'baccalaureate' | 'cyber' | 'studio' | 'ai' | 'challenges' | 'study'
 const readExamHistory = (): ExamAttempt[] => {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem('codeverse-exam-history-v1') ?? '[]')
+    const value: unknown = JSON.parse(appStorage.getItem('codeverse-exam-history-v1') ?? '[]')
     if (!Array.isArray(value)) return []
     return value.filter((item): item is ExamAttempt => !!item && typeof item === 'object' &&
       typeof item.id === 'string' && typeof item.courseId === 'string' && item.courseId.length > 0 &&
@@ -65,7 +66,7 @@ const readExamHistory = (): ExamAttempt[] => {
 
 const readActivityDays = (): string[] => {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem('codeverse-activity-days-v1') ?? '[]')
+    const value: unknown = JSON.parse(appStorage.getItem('codeverse-activity-days-v1') ?? '[]')
     return Array.isArray(value) ? Array.from(new Set(value.filter((item): item is string => typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item)))).slice(-365) : []
   } catch { return [] }
 }
@@ -122,7 +123,7 @@ const RECENT_QUESTION_IDS_KEY = 'codeverse-recent-question-ids-v1'
 
 const readRecentQuestionIds = (): string[] => {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(RECENT_QUESTION_IDS_KEY) ?? '[]')
+    const value: unknown = JSON.parse(appStorage.getItem(RECENT_QUESTION_IDS_KEY) ?? '[]')
     return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string').slice(-30) : []
   } catch {
     return []
@@ -192,7 +193,7 @@ function App() {
   const [homeQuery, setHomeQuery] = useState('')
   const [academyQuery, setAcademyQuery] = useState('')
   const [completedLessons, setCompletedLessons] = useState<string[]>(() => {
-    try { return JSON.parse(localStorage.getItem('codeverse-learning-progress-v1') ?? '[]') as string[] } catch { return [] }
+    try { return JSON.parse(appStorage.getItem('codeverse-learning-progress-v1') ?? '[]') as string[] } catch { return [] }
   })
   const [selectedTrack, setSelectedTrack] = useState<string | null>(null)
   const [lessonOpen, setLessonOpen] = useState(false)
@@ -326,16 +327,16 @@ function App() {
   }, [menuOpen])
 
   useEffect(() => {
-    try { localStorage.setItem('codeverse-exam-history-v1', JSON.stringify(examHistory.slice(0, 100))) } catch { return }
+    try { appStorage.setItem('codeverse-exam-history-v1', JSON.stringify(examHistory.slice(0, 100))) } catch { return }
   }, [examHistory])
 
   useEffect(() => {
-    try { localStorage.setItem('codeverse-activity-days-v1', JSON.stringify(activityDays.slice(-365))) } catch { return }
+    try { appStorage.setItem('codeverse-activity-days-v1', JSON.stringify(activityDays.slice(-365))) } catch { return }
   }, [activityDays])
 
   useEffect(() => {
     try {
-      localStorage.setItem('codeverse-learning-progress-v1', JSON.stringify(completedLessons))
+      appStorage.setItem('codeverse-learning-progress-v1', JSON.stringify(completedLessons))
     } catch {
       return
     }
@@ -608,7 +609,7 @@ function App() {
     const nextQuestions = createExam(assessmentQuestions, courseId, recentIds, weakQuestionIds)
     setQuestions(nextQuestions)
     try {
-      localStorage.setItem(RECENT_QUESTION_IDS_KEY, JSON.stringify([...recentIds, ...nextQuestions.map(question => question.id)].slice(-30)))
+      appStorage.setItem(RECENT_QUESTION_IDS_KEY, JSON.stringify([...recentIds, ...nextQuestions.map(question => question.id)].slice(-30)))
     } catch {
       /* The rotation log is best-effort; the exam itself is ready either way. */
     }

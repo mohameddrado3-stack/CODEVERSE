@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Activity, ArrowLeft, ArrowRight, BrainCircuit, Check, CheckCircle2, Clock3, Code2, Database, Download, GraduationCap, Network, ShieldCheck, Sparkles, Target, Trash2, Trophy, WifiOff } from 'lucide-react'
 import AIAssistant, { type ChatMode } from './AIAssistant'
 import type { ExamAttempt } from './ProgressCenter'
+import { appStorage } from '../lib/appStorage'
 
 type Props = { completedLessonIds: string[]; examHistory: ExamAttempt[]; activityDays: string[] }
 type Tab = 'mentor' | 'review' | 'graph' | 'spaced' | 'dashboard' | 'offline'
@@ -31,8 +32,8 @@ const nodes = [
  {id:'testing',title:'Testing',group:'الجودة',pre:['react','security'],next:[],detail:'اختبارات الوحدات والتكامل وتجربة الاستخدام.'},
  {id:'git',title:'Git',group:'الأدوات',pre:[],next:['testing'],detail:'تاريخ التغييرات والفروع والدمج ومراجعة الشيفرة.'}
 ]
-const readMastered=()=>{try{const v:unknown=JSON.parse(localStorage.getItem('codeverse-knowledge-mastered-v1')||'[]');return Array.isArray(v)?v.filter((x):x is string=>typeof x==='string'):[]}catch{return []}}
-const readReviews=():Record<string,ReviewState>=>{try{const v:unknown=JSON.parse(localStorage.getItem('codeverse-spaced-repetition-v1')||'{}');return v&&typeof v==='object'?v as Record<string,ReviewState>:{} }catch{return {}}}
+const readMastered=()=>{try{const v:unknown=JSON.parse(appStorage.getItem('codeverse-knowledge-mastered-v1')||'[]');return Array.isArray(v)?v.filter((x):x is string=>typeof x==='string'):[]}catch{return []}}
+const readReviews=():Record<string,ReviewState>=>{try{const v:unknown=JSON.parse(appStorage.getItem('codeverse-spaced-repetition-v1')||'{}');return v&&typeof v==='object'?v as Record<string,ReviewState>:{} }catch{return {}}}
 const openDb=()=>new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open('codeverse-learning-packs-v1',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('packs'))r.result.createObjectStore('packs',{keyPath:'id'})};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})
 const savePack=async(pack:Pack)=>{const db=await openDb();await new Promise<void>((resolve,reject)=>{const tx=db.transaction('packs','readwrite');tx.objectStore('packs').put(pack);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error)});db.close()}
 const loadPack=async()=>{const db=await openDb();const value=await new Promise<Pack|undefined>((resolve,reject)=>{const r=db.transaction('packs','readonly').objectStore('packs').get('core');r.onsuccess=()=>resolve(r.result as Pack|undefined);r.onerror=()=>reject(r.error)});db.close();return value}
@@ -52,8 +53,8 @@ export default function LearningSuite({completedLessonIds,examHistory,activityDa
  const [message,setMessage]=useState('')
  const [error,setError]=useState('')
  const [weakQuestionContext,setWeakQuestionContext]=useState('')
- useEffect(()=>{try{localStorage.setItem('codeverse-knowledge-mastered-v1',JSON.stringify(mastered))}catch{}},[mastered])
- useEffect(()=>{try{localStorage.setItem('codeverse-spaced-repetition-v1',JSON.stringify(reviewState))}catch{}},[reviewState])
+ useEffect(()=>{try{appStorage.setItem('codeverse-knowledge-mastered-v1',JSON.stringify(mastered))}catch{}},[mastered])
+ useEffect(()=>{try{appStorage.setItem('codeverse-spaced-repetition-v1',JSON.stringify(reviewState))}catch{}},[reviewState])
  useEffect(()=>{void loadPack().then(value=>setPack(value??null)).catch(()=>setError('تعذر قراءة الحزمة المحلية.'))},[])
  useEffect(()=>{
   let active=true

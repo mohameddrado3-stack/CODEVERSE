@@ -15,6 +15,7 @@ import './styles/progress.css'
 import './styles/system.css'
 
 import { initNativeShell, isNative } from './lib/native'
+import { hydrateStorage, requestPersistence } from './lib/appStorage'
 
 // The service worker is a web/PWA feature: in the native app every file is already inside the
 // APK, so registering one only adds a second cache to keep in step with the build. It stays on
@@ -27,8 +28,16 @@ if (import.meta.env.PROD && !isNative() && 'serviceWorker' in navigator && /^htt
 
 void initNativeShell()
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-)
+// Everything the learner has done is loaded into memory before the first screen, so every screen
+// still reads it synchronously and nothing flashes as empty. If loading fails the app starts on the
+// old storage untouched.
+const start = async () => {
+  try { await hydrateStorage() } catch { /* the old storage stays in use */ }
+  ReactDOM.createRoot(document.getElementById('root')!).render(
+    <React.StrictMode>
+      <App />
+    </React.StrictMode>,
+  )
+  void requestPersistence()
+}
+void start()

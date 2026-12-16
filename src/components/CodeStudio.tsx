@@ -6,6 +6,7 @@ import { LanguageDescription } from '@codemirror/language'
 import { languages } from '@codemirror/language-data'
 import type { Extension } from '@codemirror/state'
 import { ArrowRight, Check, Code2, Download, FilePlus2, FolderPlus, History, Play, Plus, Square, Trash2, Upload, X } from 'lucide-react'
+import { appStorage } from '../lib/appStorage'
 
 type StudioFile = { id: string; name: string; language: string; content: string; folder?: string }
 type StudioProject = { id: string; name: string; language: string; files: StudioFile[]; folders?: string[]; activeFileId: string; updatedAt: number; lessonId?: string }
@@ -45,7 +46,7 @@ const starterFiles = (language: string): StudioFile[] => {
 
 const readProjects = (): StudioProject[] => {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
+    const value: unknown = JSON.parse(appStorage.getItem(STORAGE_KEY) ?? '[]')
     if (!Array.isArray(value)) return []
     return value.filter((item): item is StudioProject => !!item && typeof item === 'object' &&
       typeof item.id === 'string' && typeof item.name === 'string' && typeof item.language === 'string' &&
@@ -53,11 +54,11 @@ const readProjects = (): StudioProject[] => {
   } catch { return [] }
 }
 const readLastProjectId = () => {
-  try { return localStorage.getItem(LAST_PROJECT_KEY) ?? '' } catch { return '' }
+  try { return appStorage.getItem(LAST_PROJECT_KEY) ?? '' } catch { return '' }
 }
 const readRevisions = (): StudioRevision[] => {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(REVISION_STORAGE_KEY) ?? '[]')
+    const value: unknown = JSON.parse(appStorage.getItem(REVISION_STORAGE_KEY) ?? '[]')
     if (!Array.isArray(value)) return []
     return value.filter((item): item is StudioRevision => !!item && typeof item === 'object' &&
       typeof item.id === 'string' && typeof item.fileId === 'string' &&
@@ -163,13 +164,13 @@ export default function CodeStudio({ onBackToLesson }: CodeStudioProps) {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(projects))
-      if (activeProjectId) localStorage.setItem(LAST_PROJECT_KEY, activeProjectId)
+      appStorage.setItem(STORAGE_KEY, JSON.stringify(projects))
+      if (activeProjectId) appStorage.setItem(LAST_PROJECT_KEY, activeProjectId)
     } catch { setNotice('مساحة التخزين ممتلئة. صدّر مشاريعك ثم احذف الملفات غير المستخدمة.') }
   }, [projects, activeProjectId])
 
   useEffect(() => {
-    try { localStorage.setItem(REVISION_STORAGE_KEY, JSON.stringify(revisions.slice(0, 20))) }
+    try { appStorage.setItem(REVISION_STORAGE_KEY, JSON.stringify(revisions.slice(0, 20))) }
     catch { setNotice('سجل النسخ ممتلئ. صدّر مشروعك أو احذف نسخًا قديمة.') }
   }, [revisions])
 

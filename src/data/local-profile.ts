@@ -1,3 +1,4 @@
+import { appStorage } from '../lib/appStorage'
 // One definition of a valid local profile, shared by the dialog that writes it
 // and the app that reads it back. Two copies of this rule is how a profile gets
 // saved and then rejected on the next launch, which asks the learner to fill it
@@ -24,7 +25,7 @@ export const normaliseLocalProfile = (value: unknown): LocalProfile | null => {
 
 export const readLocalProfile = (): LocalProfile | null => {
   try {
-    return normaliseLocalProfile(JSON.parse(localStorage.getItem(LOCAL_PROFILE_KEY) ?? 'null'))
+    return normaliseLocalProfile(JSON.parse(appStorage.getItem(LOCAL_PROFILE_KEY) ?? 'null'))
   } catch {
     return null
   }
@@ -34,7 +35,7 @@ export const readLocalProfile = (): LocalProfile | null => {
 // this screen comes back on every launch, so a failed save now says so.
 export const writeLocalProfile = (profile: LocalProfile): { profile: LocalProfile | null; error: string | null } => {
   try {
-    localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(profile))
+    appStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(profile))
   } catch {
     return { profile: null, error: 'تعذر حفظ الملف على هذا الجهاز. تحقق من مساحة التخزين ثم حاول مرة أخرى.' }
   }
