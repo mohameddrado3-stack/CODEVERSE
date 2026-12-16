@@ -16,8 +16,10 @@ const LocalProfileDialog = lazy(() => import('./components/LocalProfileDialog'))
 import type { ExamAttempt } from './components/ProgressCenter'
 const ProgressCenter = lazy(() => import('./components/ProgressCenter'))
 const Flashcards = lazy(() => import('./components/Flashcards'))
+const StudyBoard = lazy(() => import('./components/StudyBoard'))
 const LocalBookViewer = lazy(() => import('./components/LocalBookViewer'))
 import ResumeCard from './components/ResumeCard'
+import CompletionSummary from './components/CompletionSummary'
 import SmartSearch from './components/SmartSearch'
 import MistakesList from './components/MistakesList'
 import { clearResumeEntry, readResumeState, saveResumeEntry, type ResumeEntry, type ResumeSubject } from './data/resume-state'
@@ -44,7 +46,7 @@ function RouteLoading() {
   </div>
 }
 
-type PageId = 'home' | 'academy' | 'learning' | 'cards' | 'baccalaureate' | 'cyber' | 'studio' | 'ai' | 'challenges'
+type PageId = 'home' | 'academy' | 'learning' | 'cards' | 'baccalaureate' | 'cyber' | 'studio' | 'ai' | 'challenges' | 'study'
 const readExamHistory = (): ExamAttempt[] => {
   try {
     const value: unknown = JSON.parse(localStorage.getItem('codeverse-exam-history-v1') ?? '[]')
@@ -82,6 +84,7 @@ const navigation: { id: PageId; title: string; icon: typeof Compass }[] = [
   { id: 'cyber', title: 'الأمن السيبراني', icon: LockKeyhole },
   { id: 'ai', title: 'مساعد الذكاء الاصطناعي', icon: Bot },
   { id: 'challenges', title: 'التحديات والمسابقات', icon: Trophy },
+  { id: 'study', title: 'دراستي', icon: Activity },
 ]
 
 // Phone navigation: the four screens a learner opens all day, plus the rest of
@@ -728,6 +731,8 @@ function App() {
                 <div className="hero-foot"><span>01 / 06</span><div className="hero-progress"><i /></div><span>EXPLORE YOUR POTENTIAL</span></div>
               </section>
 
+              <CompletionSummary onOpen={() => navigate('study')} />
+
               <ResumeCard entries={resume} onResume={handleResume} onForget={forgetResume} />
 
               <section className="quick-stats" aria-label="ملخص تقدمك">
@@ -937,6 +942,8 @@ function App() {
           {activePage === 'studio' && <Suspense fallback={<RouteLoading />}><CodeStudio onBackToLesson={lessonReturn ? returnToLesson : undefined} /></Suspense>}
 
           {activePage === 'cards' && <Suspense fallback={<RouteLoading />}><Flashcards /></Suspense>}
+
+          {activePage === 'study' && <Suspense fallback={<RouteLoading />}><StudyBoard /></Suspense>}
 
           {activePage === 'challenges' && (
             <section className="content-page">
