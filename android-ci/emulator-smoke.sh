@@ -49,7 +49,14 @@ settle_screen() { # $1 seconds, $2 output file
 # True while the app is the focused window. Android names it differently by version, so this asks
 # the same sources as foreground().
 app_focused() {
-  foreground 2>/dev/null | grep -q "$PACKAGE"
+  # Not `foreground | grep -q`: with pipefail, grep -q closing the pipe early makes the pipeline
+  # status the 141 from adb, so a focused app would read as unfocused.
+  local f
+  f="$(foreground 2>/dev/null || true)"
+  case "$f" in
+    *"$PACKAGE"*) return 0 ;;
+  esac
+  return 1
 }
 
 echo "== waiting for the device"
