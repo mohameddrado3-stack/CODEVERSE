@@ -1779,7 +1779,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   border-radius: 0;
 }
 .book-zoom { display: inline-flex; align-items: center; gap: 6px; }
-.book-zoom span { color: var(--muted); font-size: 10px; min-width: 38px; text-align: center; }
+.book-zoom span { color: var(--muted); font-size: var(--fs-label); min-width: 38px; text-align: center; }
 
 /* ---- book reader: one sticky toolbar instead of six stacked rows ---- */
 .book-header-compact { padding: 8px 12px; }

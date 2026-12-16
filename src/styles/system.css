@@ -1135,13 +1135,13 @@ textarea:focus {
 .ai-page .ai-msg-action {
   display: inline-flex; align-items: center; gap: 3px; padding: 2px 5px;
   border: 0; border-radius: var(--r-control); background: transparent;
-  color: var(--text-dim); font-size: 10px; line-height: 1.6; white-space: nowrap;
+  color: var(--text-dim); font-size: var(--fs-label); line-height: 1.6; white-space: nowrap;
   transition: color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
 }
 .ai-page .ai-msg-action:hover { color: var(--text); background: var(--surface-inset); }
 .ai-page .ai-msg-action:disabled { cursor: not-allowed; opacity: .45; }
 .ai-page .ai-msg-time {
-  color: var(--text-dim); font-size: 10px; line-height: 1.6;
+  color: var(--text-dim); font-size: var(--fs-label); line-height: 1.6;
   text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums;
 }
 /* On the white bubble the dim token is too faint to read */

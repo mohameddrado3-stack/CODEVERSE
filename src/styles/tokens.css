@@ -120,8 +120,9 @@
 
   /* The scale is in rem so the system text-size setting actually reaches it:
      at the default 16px root these are 11, 12, 14, 17, 22, 28, 34 and 40px. */
-  --fs-label: 0.6875rem;
-  --fs-xs: 0.75rem;
+  /* Nothing below 13px: 11 and 12 are unreadable for Arabic on a phone at night. */
+  --fs-label: 0.8125rem;
+  --fs-xs: 0.8125rem;
   --fs-sm: 0.875rem;
   --fs-md: 1.0625rem;
   --fs-lg: 1.375rem;
