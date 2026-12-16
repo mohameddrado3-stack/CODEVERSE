@@ -14,18 +14,53 @@ const dateLabel = (value: number) => {
 
 const answerLabel = (answer: string) => (answer.trim() ? answer : 'سايبها فاضية')
 
-export default function ExamRecords({ refreshKey = 0 }: { refreshKey?: number }) {
+const TICKS_KEY = 'codeverse-exam-selfmark-ticks-v1'
+
+const readTicks = (): Record<string, number[]> => {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(TICKS_KEY) ?? '{}')
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
+    const clean: Record<string, number[]> = {}
+    for (const [questionId, list] of Object.entries(value as Record<string, unknown>)) {
+      if (!Array.isArray(list)) continue
+      const indexes = list.filter((item): item is number => typeof item === 'number' && Number.isInteger(item) && item >= 0)
+      if (indexes.length) clean[questionId] = indexes
+    }
+    return clean
+  } catch { return {} }
+}
+
+const writeTicks = (ticks: Record<string, number[]>) => {
+  try { localStorage.setItem(TICKS_KEY, JSON.stringify(ticks)) } catch { /* ticks are a convenience */ }
+}
+
+export default function ExamRecords({ refreshKey = 0, openRecordId }: { refreshKey?: number; openRecordId?: string | null }) {
   const [records, setRecords] = useState<ExamRecord[]>(readExamRecords)
   const [openId, setOpenId] = useState<string | null>(null)
   const [confirmId, setConfirmId] = useState<string | null>(null)
   const [retrying, setRetrying] = useState(false)
   // Criterion indexes ticked per question, before the self-mark is saved.
-  const [ticks, setTicks] = useState<Record<string, number[]>>({})
+  const [ticks, setTicks] = useState<Record<string, number[]>>(readTicks)
+  // A half-marked paper must survive a reload the same way his answers do: the ticks
+  // are written as he ticks, not only when he saves the mark.
+  useEffect(() => {
+    writeTicks(ticks)
+  }, [ticks])
   const [retryNote, setRetryNote] = useState('')
 
   useEffect(() => {
     setRecords(readExamRecords())
   }, [refreshKey])
+
+  // The paper screen sends him here when a grade fails, so the self-marking offer is
+  // where the failure happened instead of a place he has to go looking for.
+  useEffect(() => {
+    if (!openRecordId) return
+    setOpenId(openRecordId)
+    setRetryNote('')
+    const panel = document.querySelector('.exam-records')
+    if (panel) panel.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  }, [openRecordId])
 
   const opened = records.find(record => record.id === openId) ?? null
 
@@ -89,14 +124,22 @@ export default function ExamRecords({ refreshKey = 0 }: { refreshKey?: number })
         </div>
         <div className="exam-record-summary">
           <span>{dateLabel(opened.completedAt)}</span>
-          <strong>{opened.score} من {opened.total}</strong>
+          <strong>{(() => {
+            const essayMax = opened.questions.filter(question => question.type === 'essay').reduce((sum, question) => sum + question.maxMarks, 0)
+            const selfTotal = opened.questions.reduce((sum, question) => sum + (question.selfMarks ?? 0), 0)
+            if (!essayMax) return opened.score + ' من ' + opened.total
+            const base = opened.score + ' من ' + opened.total + ' اختيار'
+            return selfTotal > 0 ? base + ' + ' + selfTotal + ' من ' + essayMax + ' مقالي' : base
+          })()}</strong>
           {opened.incomplete && <span className="exam-record-flag">ناقص</span>}
           {opened.ungraded && (opened.questions.some(question => question.selfMarked)
             ? <span className="exam-record-flag is-self">المقالي مصحح بنفسك</span>
             : <span className="exam-record-flag">المقالي مش مصحح</span>)}
         </div>
         {opened.incomplete && <p className="exam-record-note">الامتحان ده متسلّم ناقص. اللي سيبته فاضي خد صفر ومحسبش رسوب.</p>}
-        {opened.ungraded && <p className="exam-record-note">التصحيح مرجعش وقت التسليم، فالدرجة دي للاختيار من متعدد بس. المقالي لسه محتاج تصحيح.</p>}
+        {opened.ungraded && <p className="exam-record-note">{opened.questions.some(question => question.selfMarked)
+          ? 'الدرجة فوق جزءين: الاختيار من متعدد من التطبيق، والمقالي بعلامة حطتها بنفسك من عناصر التصحيح. علامتك الشخصية مش علامة من المساعد.'
+          : 'التصحيح مرجعش وقت التسليم، فالدرجة دي للاختيار من متعدد بس. المقالي لسه محتاج تصحيح، وتقدر تصححه بنفسك من عناصره تحت.'}</p>}
         <ul className="exam-record-questions">
           {opened.questions.map((question, index) => (
             <li key={question.id} className="exam-record-question">

@@ -150,6 +150,7 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
   const [grading, setGrading] = useState(false)
   const [gradeNote, setGradeNote] = useState('')
   const [recordsKey, setRecordsKey] = useState(0)
+  const [openRecordId, setOpenRecordId] = useState<string | null>(null)
 
   // A lesson counts as opened once he is actually looking at it, not when the
   // section loads behind the lesson list. The completion store credits it only
@@ -354,8 +355,9 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
     }
     // Grading failed: that is not a zero. The mcq part is marked here, the essay part is
     // saved unmarked and flagged, and the record is still kept so the paper is not lost.
+    const savedId = createExamRecordId()
     addExamRecord({
-      id: createExamRecordId(),
+      id: savedId,
       title: exam.title,
       completedAt: Date.now(),
       score: mcqScore,
@@ -374,7 +376,8 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
     setRecordsKey(key => key + 1)
     setSubmitted(true)
     onExamFinished?.(attempt)
-    setGradeNote(outcome.reason + ' حفظنا الامتحان في السجل بدرجة الاختيار من متعدد. المقالي لسه مش مصحح، وتقدر تصححه بنفسك من سجل الامتحانات تحت، بعناصر التصحيح.')
+    setOpenRecordId(savedId)
+    setGradeNote(outcome.reason + ' حفظنا الامتحان في السجل بدرجة الاختيار من متعدد. المقالي لسه مش مصحح، وتقدر تصححه بنفسك من عناصر التصحيح تحت.')
   }
 
   const currentIndex = lessons.findIndex(item => item.id === lesson.id)
@@ -437,7 +440,7 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
         {grading && <p className="bac-exam-restored"><LoaderCircle size={15} className="bac-spin"/> بنجهّز تصحيح المقالات، لحظة.</p>}
         {!grading && gradeNote && <p className="bac-exam-restored">{gradeNote}</p>}
       </section>}
-      <ExamRecords refreshKey={recordsKey} />
+      <ExamRecords refreshKey={recordsKey} openRecordId={openRecordId} />
     </div>}
     <footer className="bac-footer">الكتاب هو مرجع الإطار الدراسي. راجع نص الوزارة عند التعارض، وأبلغ عن أي نقطة علمية تحتاج مراجعة.</footer>
   </section>
