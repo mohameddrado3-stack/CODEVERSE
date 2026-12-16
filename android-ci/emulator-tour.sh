@@ -119,6 +119,8 @@ app_focused() {
 step() { # name, then the navigation to perform
   local name="$1"; shift
   if "$@"; then
+    dump || true
+    cp /tmp/tour.xml "$OUT/dump-$name.xml" 2>/dev/null || true
     settle
     shot "$name"
   else
@@ -155,21 +157,33 @@ size="$(adb shell wm size | tr -d '\r' | awk '{print $NF}')"
 width="${size%x*}"; height="${size#*x}"
 note "screen: ${width}x${height}"
 
-# The first launch asks for the local profile before it shows anything else, and it can arrive a few
-# seconds after the first screen, so it is looked for a few times rather than once.
-for attempt in 1 2 3; do
-  dump || true
-  if grep -q "جهّز ملفك الشخصي\|LOCAL MOBILE PROFILE" /tmp/tour.xml 2>/dev/null; then
-    note "closing the first-run profile dialog (attempt $attempt)"
+# The first launch asks for the local profile, and it can arrive well after the first screen has
+# painted. It covers everything, so it is polled for up to half a minute: every time it shows, its
+# own close button is tapped, and the dialog is only considered gone once a fresh dump says so.
+dialog_open() {
+  dump || return 1
+  grep -q "جهّز ملفك الشخصي" /tmp/tour.xml 2>/dev/null
+}
+dialog_deadline=$(( $(date +%s) + 30 ))
+while [ "$(date +%s)" -lt "$dialog_deadline" ]; do
+  if dialog_open; then
+    note "the first-run profile dialog is up; closing it"
     if ! tap_text "إغلاق"; then
       adb shell input tap $(( width * 14 / 100 )) $(( height * 11 / 100 )) || true
       sleep 2
     fi
     sleep 2
+    if dialog_open; then
+      note "   still up; trying the back button"
+      adb shell input keyevent 4 >/dev/null 2>&1 || true
+      sleep 2
+    fi
   else
+    note "no first-run dialog"
     break
   fi
 done
+if dialog_open; then note "WARN: the profile dialog is still up, the tour will photograph it"; fi
 
 open_book() {
   section "منهج البكالوريا" || return 1
