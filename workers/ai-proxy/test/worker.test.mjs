@@ -682,7 +682,9 @@ test('answers a broad Baccalaureate project overview from the facts instead of r
   assert.match(prompt, /قواعد ثابتة عن البكالوريا المصرية/)
   assert.match(prompt, /8 ديسمبر|٨ ديسمبر/, 'the project session dates travel with the question')
   assert.doesNotMatch(prompt, /مش معايا دليل رسمي/)
-  assert.equal((await response.json()).response, 'المشروع بيبدأ ٨ ديسمبر وله ست جلسات.')
+  const reply = (await response.json()).response
+  assert.ok(reply.startsWith('المشروع بيبدأ ٨ ديسمبر وله ست جلسات.'), 'the model answer stays the answer')
+  assert.match(reply, /مشروعك في أنهي مادة؟/, 'then one short question about his own project')
 })
 
 test('an Arabic answer that cites the sourced numbers is not mistaken for Latin', async () => {
@@ -695,7 +697,9 @@ test('an Arabic answer that cites the sourced numbers is not mistaken for Latin'
     body: JSON.stringify({ messages: [{ role: 'user', content: 'فكر مشروع البكالوريا بيشتغل إزاي، وإيه مراحله؟' }] }),
   }), env)
   assert.equal(response.status, 200)
-  assert.equal((await response.json()).response, answer)
+  const reply = (await response.json()).response
+  assert.ok(reply.startsWith(answer), 'the sourced numbers survive the guard')
+  assert.match(reply, /مشروعك في أنهي مادة؟/)
 })
 
 test('a Latin-only answer is still repaired or replaced', async () => {
@@ -707,6 +711,62 @@ test('a Latin-only answer is still repaired or replaced', async () => {
   assert.equal(response.status, 200)
   const reply = (await response.json()).response
   assert.notEqual(reply, english, 'an English answer to an Arabic question must not be passed through')
+})
+
+test('answers the project question with the sourced facts before asking anything', async () => {
+  // The model opened with a question instead of the facts. The learner still gets the facts
+  // first, each with the confidence label the corpus carries, and the question after them.
+  const { env } = makeEnv({ aiResult: { response: 'مشروعك في أنهي مادة؟' } })
+  const response = await worker.fetch(makeRequest('/chat', {
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'فكر مشروع البكالوريا بيشتغل إزاي، وإيه مراحله؟' }] }),
+  }), env)
+  assert.equal(response.status, 200)
+  const reply = (await response.json()).response
+  assert.match(reply, /اللي عندنا موثق/)
+  assert.match(reply, /15%/, 'the project weight is stated')
+  assert.match(reply, /60%/, 'the 60% condition is stated')
+  assert.match(reply, /8 ديسمبر 2026/, 'the session dates are stated')
+  assert.match(reply, /تحديد المشكلة/, 'the stages are stated in order')
+  assert.match(reply, /\[رسمي/, 'each fact keeps its confidence label')
+  assert.ok(reply.indexOf('اللي عندنا موثق') < reply.indexOf('مشروعك في أنهي مادة؟'), 'facts first, question second')
+})
+
+test('asks for one project detail at a time and never repeats one it has', async () => {
+  const turn = async messages => {
+    const { env } = makeEnv({ aiResult: { response: 'تمام، سجّلت اللي قلته.' } })
+    const response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify({ messages }) }), env)
+    assert.equal(response.status, 200)
+    return (await response.json()).response
+  }
+  const opening = 'فكر مشروع البكالوريا بيشتغل إزاي؟'
+  const first = await turn([{ role: 'user', content: opening }])
+  assert.match(first, /مشروعك في أنهي مادة؟/)
+  assert.doesNotMatch(first, /موضوع المشروع بتاعك/, 'one question at a time')
+  const subject = 'مشروعي في البكالوريا في مادة البرمجة.'
+  const second = await turn([{ role: 'user', content: opening }, { role: 'assistant', content: first }, { role: 'user', content: subject }])
+  assert.doesNotMatch(second, /مشروعك في أنهي مادة؟/, 'the subject is already known')
+  assert.match(second, /موضوع المشروع بتاعك إيه بالظبط؟/)
+  const topic = 'موضوعي تطبيق بيذاكر للطلاب.'
+  const third = await turn([{ role: 'user', content: subject }, { role: 'assistant', content: second }, { role: 'user', content: topic }])
+  assert.doesNotMatch(third, /موضوع المشروع بتاعك/, 'the topic is already known')
+  assert.match(third, /أنهي مرحلة/)
+  const fourth = await turn([{ role: 'user', content: subject + ' ' + topic + ' وأنا في مرحلة جمع المعلومات.' }])
+  assert.doesNotMatch(fourth, /؟/, 'nothing left to ask, so nothing is asked')
+})
+
+test('never answers a corpus-answerable project question with the refusal', async () => {
+  // Both model attempts came back in English, so the guard had to act. The refusal string must
+  // not be the reply to a question the corpus can answer: the sourced facts answer it instead.
+  const english = 'The Baccalaureate project has six sessions and a final presentation, and it is worth fifteen percent of the subject grade.'
+  const { env } = makeEnv({ aiResults: [{ response: english }, { response: english }] })
+  const response = await worker.fetch(makeRequest('/chat', {
+    body: JSON.stringify({ messages: [{ role: 'user', content: 'انا طالب في البكالوريا المصرية. فكر مشروع البكالوريا بيشتغل إزاي، وإيه مراحله؟' }] }),
+  }), env)
+  assert.equal(response.status, 200)
+  const reply = (await response.json()).response
+  assert.doesNotMatch(reply, /مش قادر أكتب ردًا عربيًا/, 'the refusal is not an answer here')
+  assert.match(reply, /15%/)
+  assert.match(reply, /تحديد المشكلة/)
 })
 
 test('never treats a plain programming question as off-topic', async () => {
@@ -779,7 +839,7 @@ test('answers a Ministry project-rules question from the sourced facts, not from
   const prompt = calls.ai[0].input.messages.map(item => item.content).join('\n')
   assert.match(prompt, /\[رسمي/, 'the sourced rules reach the model with their confidence labels')
   assert.match(prompt, /150\/2026/)
-  assert.equal((await response.json()).response, 'أيوه، فيه قواعد رسمية للمشروع في المرجع.')
+  assert.ok((await response.json()).response.startsWith('أيوه، فيه قواعد رسمية للمشروع في المرجع.'))
 })
 
 test('uses recent project context for an in-scope next-step question', async () => {
@@ -936,7 +996,9 @@ test('retries a project answer that invents numeric goals or timelines', async (
   assert.equal(response.status, 200)
   assert.equal(calls.ai.length, 2)
   assert.ok(calls.ai[1].input.messages.some(message => message.role === 'system' && message.content.includes('لا تضف نسبة أو رقمًا مستهدفًا')))
-  assert.deepEqual(await response.json(), { response: 'كإرشاد عام وليس قاعدة وزارية، اجمع بيانات عن المشكلة وسجّل المصادر ثم ضع خطة اختبار.' })
+  const reply = (await response.json()).response
+  assert.ok(reply.startsWith('كإرشاد عام وليس قاعدة وزارية، اجمع بيانات عن المشكلة وسجّل المصادر ثم ضع خطة اختبار.'))
+  assert.match(reply, /مشروعك في أنهي مادة؟/, 'it still asks for the detail it does not have, once')
 })
 
 test('returns a contextual Arabic reply when the corrected project answer still has mixed scripts', async () => {
