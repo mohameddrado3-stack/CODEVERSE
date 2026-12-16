@@ -24,3 +24,7 @@
 @media(max-width:900px) { .progress-badges { grid-template-columns: repeat(3,minmax(0,1fr)); } }
 @media(max-width:620px) { .progress-center { padding: 14px; } .progress-badges { grid-template-columns: repeat(2,minmax(0,1fr)); } .progress-badge { padding: 8px; } .progress-badge i { display: none; } }
 @media(prefers-reduced-motion:reduce) { .progress-level-bar span { transition: none; } }
+
+.storage-status { margin-top: 18px; padding: 14px; border: 1px solid var(--border-strong); border-radius: 14px; display: grid; gap: 6px; }
+.storage-status p { margin: 0; line-height: 1.7; font-size: .92em; }
+.storage-status-warning { color: var(--warning, #f5a524); }

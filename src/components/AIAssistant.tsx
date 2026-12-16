@@ -536,7 +536,7 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
           {health !== 'unknown' && <span className="ai-head-state" data-state={health}>{HEALTH_LABEL[health]}</span>}
           {(health === 'offline' || health === 'unavailable') && <button type="button" className="ai-head-retry" onClick={() => { setError(''); setHealth('unknown') }}>مسح الرسالة والمحاولة</button>}
           <button type="button" className="ai-privacy-button" onClick={() => void openSettings()} aria-label="إعدادات الخصوصية والمحادثات" aria-expanded={settingsOpen}><ShieldCheck size={15} /></button>
-          <button type="button" className="ai-reset-button" onClick={resetChat} disabled={busy} aria-label="محادثة جديدة"><RotateCcw size={15} /></button>
+          <button type="button" className="ai-reset-button" onClick={resetChat} disabled={busy} aria-label="محادثة جديدة" title="محادثة جديدة، وبتمسح القديمة من الجهاز"><RotateCcw size={15} /></button>
           <button
             type="button"
             className="ai-quiz-button"
@@ -574,7 +574,7 @@ export default function AIAssistant({ initialMode = 'tutor', heading = 'مساع
         </section>}
         {pendingSend && <section className="ai-consent" role="dialog" aria-label="قبل ما نبدأ">
           <strong>قبل أول رسالة</strong>
-          <p>هنبعت للمساعد: رسالتك، وآخر كام رسالة من المحادثة، والنمط اللي اخترته، ورقم عشوائي بيعرّف جهازك بس عشان نحسب عدد الرسائل في اليوم. المحادثة بتتحفظ على جهازك، ومابنسجلش محتواها على الخادم.</p>
+          <p>هنبعت للمساعد: رسالتك، وآخر كام رسالة من المحادثة، والنمط اللي اخترته، ورقم عشوائي بيعرّف جهازك بس عشان نحسب عدد الرسائل في اليوم. المحادثة بتتحفظ على جهازك، ومابنسجلش محتواها على الخادم. وهي كمان جزء من النسخة الاحتياطية لحساب جوجل بتاعك مع تقدمك، ولما تمسح محادثة بتتمسح من الجهاز ومن النسخة الاحتياطية الجاية.</p>
           <label className="ai-consent-toggle"><input type="checkbox" checked={consentPageText} onChange={event => setConsentPageText(event.target.checked)} /><span>ابعت نص الصفحة اللي بقراها من الكتاب لما أسأل عنها</span></label>
           <p className="ai-privacy-note">تقدر تغيّر ده في أي وقت من أيقونة الخصوصية.</p>
           <div className="ai-privacy-actions">
