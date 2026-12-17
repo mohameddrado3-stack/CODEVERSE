@@ -79,7 +79,9 @@ section() {
   if tap_text "فتح القائمة"; then sleep 1; else note "   menu button not found"; return 1; fi
   if tap_text "$1"; then note "   opened: $1"; sleep 2; return 0; fi
   note "   section not in the menu: $1"
-  adb shell input keyevent 4 >/dev/null 2>&1 || true
+  # Closing the menu is done by tapping the page behind it, not with back: back can leave the app
+  # and the next step then photographs the launcher.
+  adb shell input tap $(( width / 2 )) $(( height / 2 )) >/dev/null 2>&1 || true
   sleep 1
   return 1
 }
@@ -96,6 +98,23 @@ tap_first() {
 }
 
 shot() { adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null || true; note "shot: $1.png"; }
+
+# Every capture is checked against the one before it: a step that lands back on the same screen is a
+# failure, not a picture. The tour keeps going so the run still brings back what it can, but it exits
+# non-zero and names every screen it could not land on.
+FAILED=()
+LAST_SHOT=""
+capture() { # name [min-percent-changed]
+  local name="$1" minimum="${2:-2}"
+  shot "$name"
+  if [ -n "$LAST_SHOT" ]; then
+    if ! python3 android-ci/shot-assert.py changed "$OUT/$LAST_SHOT.png" "$OUT/$name.png" "$minimum" >>"$LOG" 2>&1; then
+      note "   ASSERT FAILED: $name is the same screen as $LAST_SHOT"
+      FAILED+=("$name (same frame as $LAST_SHOT)")
+    fi
+  fi
+  LAST_SHOT="$name"
+}
 
 settle() { # two identical captures a second apart, or give up and keep the last one
   local deadline=$(( $(date +%s) + 15 )) a=/tmp/tour-a.png b=/tmp/tour-b.png
@@ -205,37 +224,85 @@ tour() {
 
   tab 0 "الرئيسية"
   settle
-  shot "$theme-home"
+  capture "$theme-home" 0
+  python3 android-ci/shot-assert.py theme "$OUT/$theme-home.png" "$theme" >>"$LOG" 2>&1 \
+    || { note "   ASSERT FAILED: $theme-home is not $theme"; FAILED+=("$theme-home (wrong theme)"); }
 
   step "$theme-academy" section "أكاديمية البرمجة"
+  capture "$theme-academy" 2
+
   step "$theme-course" tap_first
+  capture "$theme-course" 2
+
   step "$theme-lesson" tap_first
+  capture "$theme-lesson" 2
 
   step "$theme-baccalaureate" section "منهج البكالوريا"
+  capture "$theme-baccalaureate" 2
+
   step "$theme-exam" tap_first
+  capture "$theme-exam" 2
 
   step "$theme-book" open_book
+  capture "$theme-book" 2
 
   step "$theme-progress" section "دراستي"
+  capture "$theme-progress" 2
+
+  step "$theme-flashcards" section "بطاقات المصطلحات"
+  capture "$theme-flashcards" 2
+
+  step "$theme-privacy" section "الخصوصية"
+  capture "$theme-privacy" 2
 
   tab 3 "المساعد"
   settle
-  shot "$theme-assistant"
+  capture "$theme-assistant" 2
 
   tab 2 "المحرر"
   settle
-  shot "$theme-studio"
+  capture "$theme-studio" 2
+}
+
+# The header carries three icons: the profile, the theme toggle and the menu. The toggle is found by
+# its description when the accessibility tree has it, and by position when it does not. Either way it
+# counts as switched only when the frame's luminance actually moves into the light band.
+switch_to_light() {
+  local x=$(( width * 30 / 100 )) y=$(( height * 6 / 100 )) attempt
+  for attempt in 1 2 3; do
+    if tap_text "الوضع الفاتح" --desc || tap_text "تفعيل الوضع الفاتح" --desc; then
+      note "   theme toggle tapped by description"
+    else
+      adb shell input tap "$x" "$y" >/dev/null 2>&1 || true
+      note "   theme toggle tapped at $x,$y"
+    fi
+    sleep 3
+    adb exec-out screencap -p > "$OUT/theme-check.png" 2>/dev/null || true
+    if python3 android-ci/shot-assert.py theme "$OUT/theme-check.png" light >>"$LOG" 2>&1; then
+      note "theme switched to light (verified on the pixels)"
+      return 0
+    fi
+  done
+  note "FAIL: the light theme could not be switched on; the light set is not captured"
+  FAILED+=("light theme (never switched)")
+  return 1
 }
 
 tour dark
-if tap_text "تفعيل الوضع الفاتح" --desc; then
-  note "theme switched to light"
-  sleep 3
-else
-  note "WARN: the theme button was not found, the light set may repeat the dark one"
-fi
-tour light
+switch_to_light && tour light
+
+# Two screens in the brief are not in this tour on purpose. The exam result only exists after an
+# exam is answered and submitted, which means driving twenty question cards blind; and the mistakes
+# list is a panel inside «دراستي», not a section of its own, so it is in the progress picture. Both
+# are named here rather than photographed as something they are not.
+note "not automated: exam result (needs an answered exam), mistakes list (a panel inside دراستي)"
 
 note "== done"
 ls -1 "$OUT" | tee -a "$LOG"
+if [ ${#FAILED[@]} -gt 0 ]; then
+  note "FAIL: ${#FAILED[@]} screen(s) not captured"
+  for item in "${FAILED[@]}"; do note "   - $item"; done
+  exit 1
+fi
+note "all screens captured and asserted"
 exit 0

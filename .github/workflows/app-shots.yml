@@ -26,14 +26,23 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Download the newest signed release APK
+      # Pinned to a published release, not to "the newest successful run": the pictures have to be
+      # of a build that exists, and the same build every time this workflow runs.
+      - name: Download the published release APK
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APK_VERSION: '1.0.262'
+          EXPECTED_BYTES: '28234651'
         run: |
-          run_id=$(gh run list --workflow=android-apk.yml --status=success --limit=1 --json databaseId --jq '.[0].databaseId')
-          echo "using run $run_id"
-          gh run download "$run_id" --name CODEVERSE-release-apk --dir artifact
-          ls -l artifact
+          mkdir -p artifact
+          url="https://github.com/mohameddrado3-stack/CODEVERSE/releases/download/${APK_VERSION}/app-release.apk"
+          echo "downloading $url"
+          curl -sSL --retry 3 -o artifact/app-release.apk "$url"
+          size=$(stat -c%s artifact/app-release.apk)
+          echo "downloaded $size bytes"
+          [ "$size" = "$EXPECTED_BYTES" ] || { echo "expected $EXPECTED_BYTES bytes for $APK_VERSION, got $size"; exit 1; }
+
+      - name: Install the screenshot assertions' dependency
+        run: python3 -m pip install --quiet --disable-pip-version-check pillow
 
       - name: Enable KVM
         run: |
