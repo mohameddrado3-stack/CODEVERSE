@@ -26,14 +26,14 @@ const SCREENS = [
   { id: 'academy', nav: 'أكاديمية البرمجة', wait: '.path-grid .path-card', label: 'قائمة المسارات' },
   { id: 'course', after: 'academy', click: '.path-card', wait: '.detail-panel h2', label: 'صفحة المسار' },
   { id: 'lesson', after: 'course', click: '.course-module summary', thenClick: '.module-linked-lessons button', wait: '.lesson-content', label: 'الدرس' },
-  { id: 'baccalaureate', nav: 'منهج البكالوريا', wait: '.bac-panel, .bac-question-card, .bac-exam-chapter', label: 'منهج البكالوريا' },
-  { id: 'book', after: 'baccalaureate', clickText: 'كتاب الوزارة', wait: '.book-page-text, .book-local-status, .book-empty-state', label: 'قارئ الكتاب' },
+  { id: 'baccalaureate', nav: 'منهج البكالوريا', wait: '.bac-tabs', label: 'منهج البكالوريا' },
+  { id: 'book', after: 'baccalaureate', clickText: 'كتاب الوزارة', wait: '.local-book-viewer, .book-viewer-content', label: 'قارئ الكتاب' },
   { id: 'exam', after: 'baccalaureate', clickText: 'امتحان تراكمي', wait: '.bac-exam-builder, .bac-generated-exam', label: 'الاختبار' },
   { id: 'progress', nav: 'دراستي', wait: '.dashboard-chart, .progress-center, .study-board', label: 'دراستي' },
   { id: 'flashcards', nav: 'بطاقات المصطلحات', wait: '.flashcards-page, .flash-card', label: 'البطاقات' },
   { id: 'assistant', nav: 'مساعد الذكاء الاصطناعي', wait: '.ai-chat-shell .ai-composer', label: 'المساعد' },
-  { id: 'studio', nav: 'المحرر الرئيسي', wait: '.studio-workbench, .studio-project-rail', label: 'المحرر' },
-  { id: 'privacy', nav: 'الخصوصية', wait: '.privacy-page', label: 'الخصوصية' },
+  { id: 'studio', tab: 'المحرر', wait: '.studio-workbench, .studio-project-rail', label: 'المحرر' },
+  { id: 'privacy', more: 'الخصوصية', wait: '.privacy-page', label: 'الخصوصية' },
 ]
 
 const results = []
@@ -51,7 +51,20 @@ await page.evaluate(() => {
 })
 await sleep(600)
 
+const closeAssistant = async () => {
+  const closed = await page.evaluate(() => {
+    const panel = document.querySelector('.assistant-dock-panel.is-open')
+    if (!panel) return false
+    const button = panel.querySelector('.ai-head-close') || document.querySelector('.ai-head-close')
+    if (button) { button.click(); return true }
+    return false
+  })
+  if (closed) await sleep(600)
+  return closed
+}
+
 const openNav = async label => {
+  await closeAssistant()
   const opened = await page.evaluate(target => {
     const direct = [...document.querySelectorAll('aside button, aside a, nav button, nav a')]
       .find(item => (item.textContent || '').trim() === target && item.offsetParent)
@@ -80,7 +93,24 @@ const capture = async (name, selector) => {
   await page.evaluate(sel => { document.querySelector(sel)?.scrollIntoView({ block: 'start' }) }, selector)
   await sleep(350)
   await page.screenshot({ path: file })
-  const present = await page.evaluate(sel => !!document.querySelector(sel), selector)
+  const present = await page.evaluate(sel => {
+    const el = document.querySelector(sel)
+    if (!el) return false
+    const box = el.getBoundingClientRect()
+    if (box.width < 4 || box.height < 4) return false
+    // Sample a point inside the part of the element that is on screen: an element taller than the
+    // viewport has its centre below the fold, where elementFromPoint only sees the tab bar.
+    const top = Math.max(box.top, 0)
+    const bottom = Math.min(box.bottom, window.innerHeight)
+    if (bottom - top < 4) return false
+    const x = Math.min(Math.max(box.left + Math.min(box.width / 2, 40), 1), window.innerWidth - 1)
+    const y = Math.min(Math.max(top + 12, 1), window.innerHeight - 1)
+    const hit = document.elementFromPoint(x, y)
+    // Covered by the assistant sheet or any other overlay: the element is in the DOM but not what
+    // the learner is looking at, which is exactly how studio and privacy were photographed as the
+    // assistant chat.
+    return !!hit && (el === hit || el.contains(hit))
+  }, selector)
   if (!present) failures.push({ screen: name, problem: 'expected element missing: ' + selector })
   results.push({ screen: name, file, present })
   return present
@@ -111,12 +141,37 @@ const runTheme = async theme => {
         if (screen.thenClick) { await page.click(screen.thenClick).catch(() => {}); await sleep(1500) }
         if (screen.clickText) {
           await page.evaluate(text => {
-            const target = [...document.querySelectorAll('button, [role="tab"]')]
-              .find(el => (el.textContent || '').includes(text))
+            // Prefer a real tab: a button that merely mentions the same words is usually a card on
+            // the page, and clicking it leaves the screen where it was.
+            const tabs = [...document.querySelectorAll('[role="tab"]')]
+            const target = tabs.find(el => (el.textContent || '').includes(text))
+              ?? [...document.querySelectorAll('button')].find(el => (el.textContent || '').includes(text))
             target?.click()
           }, screen.clickText)
-          await sleep(1500)
+          await sleep(2500)
         }
+      } else if (screen.tab) {
+        await closeAssistant()
+        await page.evaluate(label => {
+          const item = [...document.querySelectorAll('.tab-bar button')]
+            .find(b => (b.getAttribute('aria-label') || b.textContent || '').includes(label))
+          item?.click()
+        }, screen.tab)
+        await sleep(1400)
+      } else if (screen.more) {
+        await closeAssistant()
+        await page.evaluate(() => {
+          const more = [...document.querySelectorAll('.tab-bar button')]
+            .find(b => (b.getAttribute('aria-label') || b.textContent || '').includes('المزيد'))
+          more?.click()
+        })
+        await sleep(700)
+        await page.evaluate(label => {
+          const item = [...document.querySelectorAll('aside button, aside a')]
+            .find(el => (el.textContent || '').trim() === label)
+          item?.click()
+        }, screen.more)
+        await sleep(1400)
       } else if (screen.nav) {
         await openNav(screen.nav)
         await sleep(1000)
