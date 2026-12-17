@@ -265,10 +265,27 @@ tour() {
 }
 
 # The header carries three icons: the profile, the theme toggle and the menu. The toggle is found by
-# its description when the accessibility tree has it, and by position when it does not. Either way it
-# counts as switched only when the frame's luminance actually moves into the light band.
+# its description when the accessibility tree has it, and by position when it does not. It counts as
+# switched only when the home screen's own luminance jumps by a wide margin: checking "is this frame
+# light" was fooled once by an open white dropdown, which is why the check is now a before/after on
+# the same screen.
+home_luminance() {
+  adb exec-out screencap -p > /tmp/tour-lum.png 2>/dev/null || true
+  python3 - "$@" <<'PYEOF'
+import sys
+from PIL import Image
+image = Image.open('/tmp/tour-lum.png').convert('L').resize((32, 32))
+pixels = list(image.getdata())
+print(round(sum(pixels) / len(pixels)))
+PYEOF
+}
+
 switch_to_light() {
-  local x=$(( width * 30 / 100 )) y=$(( height * 6 / 100 )) attempt
+  local x=$(( width * 30 / 100 )) y=$(( height * 6 / 100 )) attempt before after
+  tab 0 "الرئيسية"
+  settle
+  before="$(home_luminance)"
+  note "   home luminance in dark: $before"
   for attempt in 1 2 3; do
     if tap_text "الوضع الفاتح" --desc || tap_text "تفعيل الوضع الفاتح" --desc; then
       note "   theme toggle tapped by description"
@@ -277,9 +294,12 @@ switch_to_light() {
       note "   theme toggle tapped at $x,$y"
     fi
     sleep 3
-    adb exec-out screencap -p > "$OUT/theme-check.png" 2>/dev/null || true
-    if python3 android-ci/shot-assert.py theme "$OUT/theme-check.png" light >>"$LOG" 2>&1; then
-      note "theme switched to light (verified on the pixels)"
+    tab 0 "الرئيسية"
+    settle
+    after="$(home_luminance)"
+    note "   home luminance after attempt $attempt: $after"
+    if [ "$(( after - before ))" -ge 60 ]; then
+      note "theme switched to light (home luminance $before -> $after)"
       return 0
     fi
   done
