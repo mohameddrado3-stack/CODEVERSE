@@ -62,7 +62,7 @@ export default function ReviewPlanScreen() {
 
   return <div className="plan-screen">
     <section className="plan-intro">
-      <span className="section-kicker">REVIEW PLAN</span>
+      <span className="section-kicker">خطة المراجعة</span>
       <h2>خطة المراجعة لآخر أسبوع</h2>
       <p>اختار تاريخ الامتحان أو آخر الوحدة، والخطة هتترتب بالعكس منه يوم بيوم. بتتبني من بياناتك انت: الأسئلة اللي أخطأت فيها، والبطاقات اللي علّمتها للمراجعة، والدروس اللي لسه ما خلصتهاش. مفيش نموذج ولا إنترنت.</p>
     </section>
