@@ -127,6 +127,13 @@ jobs:
           "$AAPT2" dump xmltree --file AndroidManifest.xml "$APK" > manifest-tree.txt
           if grep -i "debuggable" manifest-tree.txt; then echo "debuggable attribute present in the manifest"; exit 1; fi
           echo "not debuggable: OK"
+          "$AAPT2" dump permissions "$APK" > permissions.txt
+          if grep -Fq "android.permission.DUMP" permissions.txt; then
+            echo "The release APK still requests android.permission.DUMP"
+            cat permissions.txt
+            exit 1
+          fi
+          echo "no DUMP permission: OK"
           grep -E "package: name|versionCode|versionName|sdkVersion|targetSdkVersion" badging.txt || true
 
       - name: Fail if a key or secret is inside the APK
