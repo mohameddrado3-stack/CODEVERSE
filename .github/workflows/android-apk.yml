@@ -80,13 +80,33 @@ jobs:
           test ! -e "$NATIVE_PUBLIC/sw.js"
           echo "PWA service worker remains web-only."
 
-      - name: Decode the signing key
+      - name: Decode and validate the release signing key
         env:
           ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_STORE_PASS: ${{ secrets.ANDROID_STORE_PASS }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
         run: |
-          mkdir -p android-ci
-          printf '%s' "$ANDROID_KEYSTORE_B64" | base64 -d > android-ci/release.keystore
-          test -s android-ci/debug.keystore
+          python3 - <<'PY'
+          import base64, binascii, os, pathlib, sys
+          encoded = os.environ.get("ANDROID_KEYSTORE_B64", "")
+          if not encoded.strip():
+              sys.exit("Missing GitHub Actions secret: ANDROID_KEYSTORE_B64.")
+          compact = "".join(encoded.split())
+          try:
+              decoded = base64.b64decode(compact, validate=True)
+          except (binascii.Error, ValueError):
+              sys.exit("ANDROID_KEYSTORE_B64 is not valid base64. Re-encode the existing PKCS12 release keystore as one base64 value.")
+          if len(decoded) < 256:
+              sys.exit("The decoded release keystore is unexpectedly small; check the ANDROID_KEYSTORE_B64 secret.")
+          for name in ("ANDROID_STORE_PASS", "ANDROID_KEY_ALIAS", "ANDROID_KEY_PASS"):
+              if not os.environ.get(name, "").strip():
+                  sys.exit("Missing GitHub Actions secret: " + name + ".")
+          path = pathlib.Path("android-ci/release.keystore")
+          path.parent.mkdir(parents=True, exist_ok=True)
+          path.write_bytes(decoded)
+          print("Release keystore decoded successfully (" + str(len(decoded)) + " bytes).")
+          PY
 
       - name: Pin the signing key and the build number
         env:
