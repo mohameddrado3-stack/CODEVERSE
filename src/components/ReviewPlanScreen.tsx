@@ -6,6 +6,7 @@ import { readFlashcardMarks } from '../data/completion-store'
 import { buildReviewPlan, cairoToday, dayLabel, shiftDay, weekdayName, type ReviewTask } from '../lib/review-plan'
 import { useCompletionReport } from '../lib/use-completion-report'
 import { appStorage } from '../lib/appStorage'
+import { readDueCustomFlashcardMarks } from '../data/due-custom-flashcards'
 
 const STORE_KEY = 'codeverse-review-plan-v1'
 
@@ -37,7 +38,15 @@ const iconFor = (task: ReviewTask) => {
 export default function ReviewPlanScreen() {
   const { report, failed } = useCompletionReport()
   const mistakes = useMemo(() => readMistakes(), [])
-  const marks = useMemo(() => readFlashcardMarks(), [])
+  const marks = useMemo(() => {
+    const existing = readFlashcardMarks()
+    const customDue = readDueCustomFlashcardMarks()
+    const merged: Record<string, Record<string, 'known' | 'review'>> = { ...existing }
+    for (const [lessonId, cards] of Object.entries(customDue)) {
+      merged[lessonId] = { ...(merged[lessonId] ?? {}), ...cards }
+    }
+    return merged
+  }, [])
   const stored = useMemo(readStored, [])
   const today = cairoToday()
   const [targetDate, setTargetDate] = useState(() => stored?.targetDate ?? shiftDay(today, 6))
