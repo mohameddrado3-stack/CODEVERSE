@@ -197,6 +197,7 @@ function App() {
   const [activityDays, setActivityDays] = useState<string[]>(readActivityDays)
   const [resume, setResume] = useState(() => readResumeState())
   const [bookPage, setBookPage] = useState<number | null>(null)
+  const [pendingBaccalaureateLessonId, setPendingBaccalaureateLessonId] = useState<string | null>(null)
   const [mistakes, setMistakes] = useState<MistakeEntry[]>(readMistakes)
   const [retryQuestions, setRetryQuestions] = useState<AssessmentQuestion[] | null>(null)
   const [examRestartPrompt, setExamRestartPrompt] = useState<string | null>(null)
@@ -555,6 +556,12 @@ function App() {
     setHomeQuery('')
   }
 
+  const openBaccalaureateLesson = (lessonId: string) => {
+    setPendingBaccalaureateLessonId(lessonId)
+    navigate('baccalaureate')
+    setHomeQuery('')
+  }
+
   // Re-attempting the mistakes reuses the exam screen with only those questions,
   // and answering one right takes it off the list.
   const retryMistakes = (entries: MistakeEntry[]) => {
@@ -811,7 +818,7 @@ function App() {
                 <label className="search-box"><Search size={18} /><input type="search" aria-label="ابحث في أقسام CODEVERSE" value={homeQuery} onChange={(event) => setHomeQuery(event.target.value)} placeholder="ابحث في أقسام CODEVERSE..." /><kbd>⌕</kbd></label>
               </section>
 
-              {homeQuery.trim().length >= 2 && <SmartSearch query={homeQuery} onOpenBookPage={openBookPage} onOpenAcademyLesson={openAcademyLesson} />}
+              {homeQuery.trim().length >= 2 && <SmartSearch query={homeQuery} onOpenAcademyLesson={openAcademyLesson} onOpenBaccalaureateLesson={openBaccalaureateLesson} />}
               {homeQuery.trim().length < 2 && <div className="home-shortcuts">
                 <section className="home-shortcut-group" aria-labelledby="home-primary-heading">
                   <div className="home-shortcut-heading"><div><span className="section-kicker">اختار خطوتك الجاية</span><h3 id="home-primary-heading">ابدأ من هنا</h3></div><span>٣ طرق واضحة للتقدّم</span></div>
@@ -852,7 +859,7 @@ function App() {
 
           {activePage === 'learning' && <Suspense fallback={<RouteLoading />}><LearningSuite completedLessonIds={completedLessons} examHistory={examHistory} activityDays={activityDays} /></Suspense>}
 
-          {activePage === 'baccalaureate' && <Suspense fallback={<RouteLoading />}><BaccalaureateAcademy onExamFinished={recordBaccalaureateExam} /></Suspense>}
+          {activePage === 'baccalaureate' && <Suspense fallback={<RouteLoading />}><BaccalaureateAcademy initialLessonId={pendingBaccalaureateLessonId ?? undefined} onExamFinished={recordBaccalaureateExam} /></Suspense>}
 
           {activePage === 'academy' && (
             <section className="content-page">
