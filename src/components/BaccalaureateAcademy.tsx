@@ -1,5 +1,3 @@
-import { pagesForLesson } from '../data/page-lesson-map'
-import { openBookAt } from '../data/book-link'
 import { proxyUrl as getProxyUrl } from '../lib/assistantConfig'
 import '../styles/academy.css'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
@@ -15,7 +13,6 @@ import { lessonKey, noteLessonOpened, noteLessonQuestionAnswered } from '../data
 import { EXAMS_SERVICE_DOWN, serviceFailure } from '../lib/service-errors'
 import { appStorage } from '../lib/appStorage'
 
-const LocalBookViewer = lazy(() => import('./LocalBookViewer'))
 
 type ExamQuestion = {
   id: string; type: 'mcq' | 'essay'; prompt: string; options?: string[]; answerIndex?: number
@@ -388,11 +385,11 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
     <header className="bac-hero"><div><span className="section-kicker">البكالوريا المصرية · الفصل الدراسي الأول</span><h1>البرمجة والذكاء الاصطناعي<span>.</span></h1>
       <p>شرح منهجي للجزء الأول: الفصول الأربعة، أمثلة محلولة، تدريب متدرج، واختبارات تراكمية تختار دروسها بنفسك.</p></div>
       <div className="bac-hero-icon"><GraduationCap size={35}/><strong>14</strong><small>درسًا</small></div></header>
-    <div className="bac-source-note"><BookOpen size={17}/><span>الشرح والأمثلة والأسئلة صياغة تعليمية أصلية مبنية على موضوعات الجزء الأول من الكتاب الرسمي، مع إمكانية فتح صفحات الكتاب من داخل CODEVERSE.</span></div>
+    <div className="bac-source-note"><BookOpen size={17}/><span>الشرح والأمثلة والأسئلة مكتوبة بصياغة تعليمية أصلية داخل CODEVERSE. استخدمنا خريطة موضوعات المنهج لتنظيم الدروس، وتقدر تراجع المرجع الرسمي من موقع الوزارة.</span></div>
     <div className="bac-tabs" role="tablist" aria-label="أقسام المنهج">
       <button type="button" role="tab" aria-selected={tab === 'lessons'} className={tab === 'lessons' ? 'active' : ''} onClick={() => setTab('lessons')}><BookOpen size={16}/> شرح الدروس والتدريب</button>
       <button type="button" role="tab" aria-selected={tab === 'exam'} className={tab === 'exam' ? 'active' : ''} onClick={() => setTab('exam')}><FileQuestion size={16}/> امتحان تراكمي بالذكاء الاصطناعي</button>
-      <button type="button" role="tab" aria-selected={tab === 'book'} className={tab === 'book' ? 'active' : ''} onClick={() => setTab('book')}><FileText size={16}/> كتاب الوزارة داخل التطبيق</button>
+      <button type="button" role="tab" aria-selected={tab === 'book'} className={tab === 'book' ? 'active' : ''} onClick={() => setTab('book')}><FileText size={16}/> خريطة المحتوى الأصلي</button>
     </div>
 
     {tab === 'lessons' && <div className={'bac-learning-layout' + (lessonListOpen ? ' lesson-list-open' : '')}>
@@ -408,7 +405,6 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
       <article className="bac-lesson-content">
         <button type="button" className="bac-lesson-back" onClick={() => setLessonListOpen(true)}><ChevronDown size={17} className="bac-back-icon"/> كل الدروس</button>
         <div className="bac-lesson-heading"><span className="section-kicker">الدرس {lesson.id}</span><h2>{lesson.title}</h2><p>ادرس المحاور بالترتيب، وحاول شرح كل فكرة بلغتك قبل حل الأسئلة.</p></div>
-        {pagesForLesson(lesson.id).length > 0 && <div className="bac-book-pages"><span>الدرس ده في كتاب الوزارة:</span>{pagesForLesson(lesson.id).slice(0, 4).map(page => <button type="button" key={page} onClick={() => openBookAt(page)}>اقرأ صفحة {page}</button>)}</div>}
         <section className="bac-panel"><h3>أهداف التعلم</h3><ul className="bac-objectives">{lesson.objectives.map((item, i) => <li key={i}><CheckCircle2 size={16}/>{item}</li>)}</ul></section>
         <div className="bac-sections">{lesson.sections.map((section, i) => <section className="bac-explain-card" key={i}><div className="bac-explain-index">{String(i + 1).padStart(2, '0')}</div><div><h3>{section.title}</h3><p>{section.explanation}</p><div className="bac-example"><strong>مثال توضيحي</strong><p>{section.example}</p></div></div></section>)}</div>
         <section className="bac-panel"><h3>أمثلة محلولة خطوة بخطوة</h3>{lesson.workedExamples.map((item, i) => <div className="bac-worked-example" key={i}><h4>{i + 1}. {item.title}</h4><p><strong>الموقف:</strong> {item.case}</p><ol>{item.reasoning.map((step, j) => <li key={j}>{step}</li>)}</ol><div className="bac-conclusion"><strong>الاستنتاج:</strong> {item.conclusion}</div></div>)}</section>
@@ -422,7 +418,27 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
       </article>
     </div>}
 
-    {tab === 'book' && <Suspense fallback={<div className="book-empty-state"><LoaderCircle className="ai-spin" size={20}/> جارٍ تحميل قارئ الكتاب...</div>}><LocalBookViewer /></Suspense>}
+    {tab === 'book' && <section className="bac-original-guide">
+      <div className="bac-panel bac-original-intro">
+        <span className="section-kicker">محتوى CODEVERSE الأصلي</span>
+        <h2>خريطة دروس المنهج</h2>
+        <p>بدل عرض صور صفحات الكتاب، بنرتّب المحتوى في دروس أصلية فيها أهداف وشرح وأمثلة محلولة ومصطلحات وأسئلة. اختار الفصل وبعده الدرس عشان تفتحه مباشرة.</p>
+        <a className="bac-inline-button" href="https://ellibrary.moe.gov.eg/EgyptianBaccalaureate/" target="_blank" rel="noreferrer">افتح المصدر الرسمي للوزارة <ArrowLeft size={15}/></a>
+      </div>
+      {schoolChapters.map(chapter => {
+        const chapterLessons = lessons.filter(item => item.chapter === chapter.id)
+        return <section className="bac-exam-chapter bac-original-chapter" key={chapter.id}>
+          <h3>الفصل {chapter.id}: {chapter.title}</h3>
+          <div className="bac-original-lessons">
+            {chapterLessons.map(item => <button type="button" key={item.id} onClick={() => { selectLesson(item.id); setTab('lessons'); setLessonListOpen(false) }}>
+              <span className="bac-original-number">{item.id}</span>
+              <span><strong>{item.title}</strong><small>{item.objectives.length} أهداف · {item.sections.length} محاور شرح · {item.mcq.length + item.essay.length} سؤال</small></span>
+              <ArrowLeft size={16}/>
+            </button>)}
+          </div>
+        </section>
+      })}
+    </section>}
 
     {tab === 'exam' && <div className="bac-exam-builder">
       <div className="bac-exam-intro"><Sparkles size={22}/><div><h2>كوّن امتحانك التراكمي</h2><p>محتوى الدروس التي تختارها يُرسل إلى النموذج لبناء امتحان جديد. يتم فحص عدد الأسئلة ونوعها وبنية الاختيارات والتصحيح قبل العرض.</p></div></div>
@@ -445,6 +461,6 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
       </section>}
       <ExamRecords refreshKey={recordsKey} openRecordId={openRecordId} />
     </div>}
-    <footer className="bac-footer">الكتاب هو مرجع الإطار الدراسي. راجع نص الوزارة عند التعارض، وأبلغ عن أي نقطة علمية تحتاج مراجعة.</footer>
+    <footer className="bac-footer">المحتوى التعليمي هنا مكتوب بصياغة أصلية. المرجع الرسمي متاح من مكتبة الوزارة، وعند وجود تعارض يُقدّم المصدر الرسمي.</footer>
   </section>
 }
