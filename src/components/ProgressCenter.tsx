@@ -75,8 +75,8 @@ export default function ProgressCenter({ completedLessons, examHistory, activity
   return (
     <section className="progress-center" aria-labelledby="progress-center-title">
       <div className="progress-center-heading">
-        <div><span className="section-kicker">YOUR LEARNING JOURNEY</span><h2 id="progress-center-title">مستواك وإنجازاتك</h2><p>النقاط تُحسب من الدروس المكتملة وأفضل نتيجة محفوظة لكل مسار اختبارات.</p></div>
-        <div className="progress-level"><span>LEVEL</span><strong>{level}</strong><small>{xp} XP</small></div>
+        <div><span className="section-kicker">رحلتك في التعلّم</span><h2 id="progress-center-title">مستواك وإنجازاتك</h2><p>النقاط تُحسب من الدروس المكتملة وأفضل نتيجة محفوظة لكل مسار اختبارات.</p></div>
+        <div className="progress-level"><span>المستوى</span><strong>{level}</strong><small>{xp} نقطة خبرة</small></div>
       </div>
       <div className="progress-level-bar" role="progressbar" aria-label="التقدم نحو المستوى التالي" aria-valuemin={0} aria-valuemax={300} aria-valuenow={levelXp}><span style={{ width: (levelXp / 300 * 100) + '%' }} /></div>
       <div className="progress-center-stats">
