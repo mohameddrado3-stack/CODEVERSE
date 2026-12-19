@@ -88,13 +88,13 @@ const getCairoDateKey = () => {
 const navigation: { id: PageId; title: string; icon: typeof Compass }[] = [
   { id: 'home', title: 'الرئيسية', icon: Compass },
   { id: 'academy', title: 'أكاديمية البرمجة', icon: GraduationCap },
-  { id: 'learning', title: 'مركز التعلم الذكي', icon: BrainCircuit },
+  { id: 'learning', title: 'مركز التعلّم', icon: BrainCircuit },
   { id: 'cards', title: 'بطاقات المصطلحات', icon: GraduationCap },
   { id: 'baccalaureate', title: 'منهج البكالوريا', icon: BookOpen },
-  { id: 'studio', title: 'المحرر الرئيسي', icon: Code2 }, 
+  { id: 'studio', title: 'المحرر', icon: Code2 }, 
   { id: 'cyber', title: 'الأمن السيبراني', icon: LockKeyhole },
   { id: 'ai', title: 'مساعد الذكاء الاصطناعي', icon: Bot },
-  { id: 'challenges', title: 'التحديات والمسابقات', icon: Trophy },
+  { id: 'challenges', title: 'التحديات', icon: Trophy },
   { id: 'study', title: 'دراستي', icon: Activity },
   { id: 'privacy', title: 'الخصوصية', icon: ShieldCheck },
 ]
@@ -110,13 +110,13 @@ const tabBarItems: Array<{ id: PageId; title: string; icon: typeof Home }> = [
 
 const sections = [
   { page: 'academy' as const, icon: GraduationCap, title: 'أكاديمية البرمجة', description: 'اتعلم من الصفر لحد بناء مشاريع حقيقية', tag: 'تعلّم', color: 'mint' },
-  { page: 'learning' as const, icon: BrainCircuit, title: 'مركز التعلم الذكي', description: 'مدرس شخصي ومراجع كود وخريطة معرفة ومراجعة دون إنترنت', tag: 'طوّر', color: 'blue' },
-  { page: 'cards' as const, icon: GraduationCap, title: 'بطاقات المصطلحات', description: 'مصطلحات كل درس كبطاقات تقلبها وتعلّم ما تعرفه منها', tag: 'راجع', color: 'mint' },
-  { page: 'baccalaureate' as const, icon: BookOpen, title: 'منهج البرمجة والذكاء الاصطناعي', description: 'شرح الجزء الأول من منهج الصف الثاني بكالوريا مع امتحانات تراكمية', tag: 'ذاكر', color: 'gold' },
+  { page: 'learning' as const, icon: BrainCircuit, title: 'مركز التعلّم', description: 'مدرّس معاك، ومراجع للكود، وخريطة تساعدك تتابع تقدّمك', tag: 'طوّر', color: 'blue' },
+  { page: 'cards' as const, icon: GraduationCap, title: 'بطاقات المصطلحات', description: 'راجع مصطلحات كل درس بكروت تقدر تقلبها وتختبر نفسك بيها', tag: 'راجع', color: 'mint' },
+  { page: 'baccalaureate' as const, icon: BookOpen, title: 'منهج البرمجة والذكاء الاصطناعي', description: 'شرح منهج البرمجة والذكاء الاصطناعي مع امتحانات تراكمية', tag: 'ذاكر', color: 'gold' },
   { page: 'studio' as const, icon: Code2, title: 'المحرر الرئيسي', description: 'اكتب ملفات متعددة وشغّل معاينة مشاريع الويب واحفظ عملك', tag: 'ابنِ', color: 'blue' }, 
   { page: 'cyber' as const, icon: ShieldCheck, title: 'الأمن السيبراني', description: 'مسارات دفاعية ومختبرات تدريب آمنة', tag: 'احمِ', color: 'blue' },
   { page: 'ai' as const, icon: Bot, title: 'مساعد الذكاء الاصطناعي', description: 'مساحة مخصصة لمساعد برمجي ذكي', tag: 'اسأل', color: 'violet' },
-  { page: 'challenges' as const, icon: Trophy, title: 'التحديات والمسابقات', description: 'اختبر مهاراتك وتدرّج في مستوياتك', tag: 'تحدَّ', color: 'gold' },
+  { page: 'challenges' as const, icon: Trophy, title: 'التحديات', description: 'اختبر نفسك وطوّر مستواك خطوة بخطوة', tag: 'تحدَّ', color: 'gold' },
 ]
 
 
