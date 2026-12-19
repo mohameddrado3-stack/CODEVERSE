@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import StorageStatus from './StorageStatus'
 import { computeStreak, weeklySummary } from '../lib/streak'
 import { dayKey, normaliseCards } from '../lib/spaced-repetition'
@@ -7,7 +8,8 @@ import { readMistakes } from '../data/mistakes-store'
 import BackupPanel from './BackupPanel'
 import NotificationSettings from './NotificationSettings'
 import '../styles/progress.css'
-import { Award, Flame, Gauge, GraduationCap, Trophy } from 'lucide-react'
+import { Award, CheckCircle2, Flame, Gauge, GraduationCap, Trophy } from 'lucide-react'
+import { getProgressAchievements, normaliseWeeklyGoal, WEEKLY_GOAL_KEY, DEFAULT_WEEKLY_GOAL } from '../lib/progress-achievements'
 import { bestAccuracyPercentage } from '../lib/exam-accuracy'
 import type { ExamProgress } from '../lib/exam-progress'
 
@@ -29,7 +31,19 @@ type ProgressCenterProps = {
   progress: ExamProgress
 }
 
-const readCards = () => { try { return normaliseCards(JSON.parse(appStorage.getItem('codeverse-spaced-repetition-v1') ?? '{}')) } catch { return {} } }
+const readCards = () => {
+  try {
+    return {
+      ...normaliseCards(JSON.parse(appStorage.getItem('codeverse-spaced-repetition-v1') ?? '{}')),
+      ...normaliseCards(JSON.parse(appStorage.getItem('codeverse-flashcard-review-v1') ?? '{}')),
+    }
+  } catch { return {} }
+}
+
+const readWeeklyGoal = () => {
+  try { return normaliseWeeklyGoal(JSON.parse(appStorage.getItem(WEEKLY_GOAL_KEY) ?? String(DEFAULT_WEEKLY_GOAL))) }
+  catch { return DEFAULT_WEEKLY_GOAL }
+}
 
 const getCairoToday = () => {
   const parts = new Intl.DateTimeFormat('en-CA', {
@@ -43,6 +57,8 @@ const getCairoToday = () => {
 }
 
 export default function ProgressCenter({ completedLessons, examHistory, activityDays, progress }: ProgressCenterProps) {
+  const [weeklyGoal, setWeeklyGoal] = useState(readWeeklyGoal)
+  useEffect(() => { try { appStorage.setItem(WEEKLY_GOAL_KEY, JSON.stringify(weeklyGoal)) } catch { /* Goal stays available in the current session. */ } }, [weeklyGoal])
   const today = getCairoToday()
   const streakInfo = computeStreak(activityDays, today)
   const streak = streakInfo.current
@@ -53,6 +69,20 @@ export default function ProgressCenter({ completedLessons, examHistory, activity
   const cards = Object.values(readCards())
   const steadyCards = cards.filter(card => card.interval >= 3 && card.lapses < card.reviews).length
   const hadMistakes = examHistory.some(attempt => (attempt.wrongQuestionIds?.length ?? 0) > 0)
+  const remainingMistakes = readMistakes().length
+  const badges = getProgressAchievements({
+    completedLessons,
+    streak,
+    longestStreak: streakInfo.longest,
+    finishedPapers: progress.finishedPapers,
+    totalActiveDays: new Set(activityDays).size,
+    bestAccuracy: bestPercentage,
+    stableCards: steadyCards,
+    resolvedAllMistakes: hadMistakes && remainingMistakes === 0,
+    weeklyDays: week.days,
+    weeklyGoal,
+  })
+  const goalPercent = Math.min(100, Math.round((week.days / weeklyGoal) * 100))
 
   // XP comes from what is actually marked: the multiple-choice half as it stands, plus
   // the essay half when it was graded or self-marked (a self-mark at half weight). A
@@ -61,16 +91,6 @@ export default function ProgressCenter({ completedLessons, examHistory, activity
   const level = Math.floor(xp / 300) + 1
   const levelXp = xp % 300
   const bestPercentage = bestAccuracyPercentage(examHistory)
-
-  const badges = [
-    { title: 'بداية الطريق', description: 'أكمل أول درس', earned: completedLessons >= 1, icon: GraduationCap },
-    { title: 'عشرة دروس', description: 'أكمل 10 دروس', earned: completedLessons >= 10, icon: Award },
-    { title: 'استمرارية', description: 'حافظ على نشاط 3 أيام متتالية', earned: streak >= 3, icon: Flame },
-    { title: 'محترف الاختبارات', description: 'أكمل 5 اختبارات', earned: progress.finishedPapers >= 5, icon: Trophy },
-    { title: 'حلّيت كل أخطائك', description: 'مفيش أخطاء متبقية في «أخطائي» بعد ما كان فيه', earned: hadMistakes && readMistakes().length === 0, icon: Award },
-    { title: 'ثبّتّ خمس بطاقات', description: 'خمس بطاقات مراجعة بقت فترتها 3 أيام أو أكتر', earned: steadyCards >= 5, icon: GraduationCap },
-    { title: 'دقة عالية', description: 'احصل على 90% في اختبار', earned: bestPercentage >= 90, icon: Gauge },
-  ]
 
   return (
     <section className="progress-center" aria-labelledby="progress-center-title">
@@ -86,16 +106,28 @@ export default function ProgressCenter({ completedLessons, examHistory, activity
         <div><Flame size={17} /><strong>{streak}</strong><span>أيام متتالية</span></div>
       </div>
       <section className="weekly-summary" aria-label="ملخص الأسبوع">
-        <strong>أسبوعك</strong>
-        <p>اشتغلت {week.days} من 7 أيام{week.examsTaken ? '، وحلّيت ' + week.examsTaken + (week.examsTaken === 1 ? ' اختبار' : ' اختبارات') + (week.averagePercent !== null ? ' بمتوسط ' + week.averagePercent + '%' : '') : ''}{week.dueReviews ? '، وعندك ' + week.dueReviews + ' بطاقات مراجعة مستحقة' : ''}.</p>
+        <div className="weekly-goal-head">
+          <div><strong>أسبوعك</strong><p>اشتغلت {week.days} من 7 أيام{week.examsTaken ? '، وحلّيت ' + week.examsTaken + (week.examsTaken === 1 ? ' اختبار' : ' اختبارات') + (week.averagePercent !== null ? ' بمتوسط ' + week.averagePercent + '%' : '') : ''}{week.dueReviews ? '، وعندك ' + week.dueReviews + ' بطاقات مراجعة مستحقة' : ''}.</p></div>
+          <label>هدفك الأسبوعي
+            <select value={weeklyGoal} onChange={event => setWeeklyGoal(normaliseWeeklyGoal(Number(event.target.value)))}>
+              {[3, 4, 5, 6, 7].map(value => <option value={value} key={value}>{value} أيام</option>)}
+            </select>
+          </label>
+        </div>
+        <div className="weekly-goal-progress" role="progressbar" aria-label="تحقيق هدف الأسبوع" aria-valuemin={0} aria-valuemax={weeklyGoal} aria-valuenow={Math.min(week.days, weeklyGoal)}>
+          <span style={{ width: goalPercent + '%' }} />
+        </div>
+        <small>{week.days >= weeklyGoal ? 'حققت هدفك الأسبوع ده. استمر على نفس الوتيرة.' : 'فاضلك ' + (weeklyGoal - week.days) + ' يوم نشاط عشان تحقق هدفك.'}</small>
         <small>{streakInfo.freezeAvailable ? 'معاك يوم إعفاء واحد: لو فاتك يوم من غير ما تذاكر، الاستمرارية مش هتتكسر.' : 'استخدمت يوم الإعفاء. هيرجعلك بعد 7 أيام مذاكرة متتالية.'}</small>
       </section>
       <div className="progress-badges">
-        {badges.map(({ title, description, earned, icon: Icon }) => (
-          <article className={'progress-badge' + (earned ? ' earned' : '')} key={title}>
+        {badges.map(({ id, title, description, earned, icon }) => {
+          const icons = { graduation: GraduationCap, award: Award, flame: Flame, trophy: Trophy, gauge: Gauge, check: CheckCircle2 }
+          const Icon = icons[icon]
+          return <article className={'progress-badge' + (earned ? ' earned' : '')} key={id}>
             <span><Icon size={17} /></span><div><strong>{title}</strong><small>{description}</small></div><i>{earned ? 'مكتسب' : 'مقفل'}</i>
           </article>
-        ))}
+        })}
       </div>
       <NotificationSettings />
       <BackupPanel />
