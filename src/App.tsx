@@ -259,7 +259,7 @@ function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     const themeColor = document.querySelector('meta[name="theme-color"]')
-    themeColor?.setAttribute('content', theme === 'dark' ? '#0b111a' : '#f2f6f8')
+    themeColor?.setAttribute('content', theme === 'dark' ? '#0b0a11' : '#faf5ec')
     try { localStorage.setItem('codeverse-theme-v1', theme) } catch { /* Theme remains available for this session. */ }
     // The durable copy for the native app, where clearing WebView storage would otherwise take
     // the setting with it, and the status bar has to follow the theme.
