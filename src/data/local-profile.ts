@@ -1,4 +1,5 @@
 import { appStorage } from '../lib/appStorage'
+// A profile only needs a name. Email is optional and may use any provider.
 // One definition of a valid local profile, shared by the dialog that writes it
 // and the app that reads it back. Two copies of this rule is how a profile gets
 // saved and then rejected on the next launch, which asks the learner to fill it
@@ -10,13 +11,13 @@ export type LocalProfile = {
 }
 
 export const LOCAL_PROFILE_KEY = 'codeverse-local-profile-v1'
-export const GMAIL_PATTERN = /^[a-z0-9._%+-]+@gmail\.com$/i
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export const normaliseLocalProfile = (value: unknown): LocalProfile | null => {
-  if (!value || typeof value !== 'object' || !('name' in value) || !('email' in value)) return null
+  if (!value || typeof value !== 'object' || !('name' in value)) return null
   const name = typeof value.name === 'string' ? value.name.trim().replace(/\s+/g, ' ').slice(0, 50) : ''
   const email = typeof value.email === 'string' ? value.email.trim().toLowerCase().slice(0, 254) : ''
-  if (name.length < 2 || !GMAIL_PATTERN.test(email)) return null
+  if (name.length < 2 || (email.length > 0 && (email.length > 254 || !EMAIL_PATTERN.test(email)))) return null
   const stamp = 'updatedAt' in value && typeof value.updatedAt === 'number' && Number.isFinite(value.updatedAt)
     ? value.updatedAt
     : Date.now()
