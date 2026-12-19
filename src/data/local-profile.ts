@@ -16,7 +16,7 @@ export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export const normaliseLocalProfile = (value: unknown): LocalProfile | null => {
   if (!value || typeof value !== 'object' || !('name' in value)) return null
   const name = typeof value.name === 'string' ? value.name.trim().replace(/\s+/g, ' ').slice(0, 50) : ''
-  const email = typeof value.email === 'string' ? value.email.trim().toLowerCase().slice(0, 254) : ''
+  const email = 'email' in value && typeof value.email === 'string' ? value.email.trim().toLowerCase().slice(0, 254) : ''
   if (name.length < 2 || (email.length > 0 && (email.length > 254 || !EMAIL_PATTERN.test(email)))) return null
   const stamp = 'updatedAt' in value && typeof value.updatedAt === 'number' && Number.isFinite(value.updatedAt)
     ? value.updatedAt
