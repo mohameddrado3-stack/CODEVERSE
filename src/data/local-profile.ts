@@ -56,12 +56,14 @@ export const readLocalProfile = (): LocalProfile | null => {
 // Writes, then reads back. A storage write that silently fails is the other way
 // this screen comes back on every launch, so a failed save now says so.
 export const writeLocalProfile = (profile: LocalProfile): { profile: LocalProfile | null; error: string | null } => {
+  const candidate = normaliseLocalProfile(profile)
+  if (!candidate) return { profile: null, error: 'راجع الاسم والبريد الإلكتروني وحاول تاني.' }
   try {
-    appStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(profile))
+    appStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(candidate))
   } catch {
-    return { profile: null, error: 'تعذر حفظ الملف على هذا الجهاز. تحقق من مساحة التخزين ثم حاول مرة أخرى.' }
+    return { profile: null, error: 'مش قادرين نحفظ الملف على الجهاز. اتأكد إن فيه مساحة وحاول تاني.' }
   }
   const stored = readLocalProfile()
-  if (!stored) return { profile: null, error: 'لم يتم تأكيد حفظ الملف. حاول مرة أخرى.' }
+  if (!stored) return { profile: null, error: 'الحفظ ما اتأكدش. حاول تاني.' }
   return { profile: stored, error: null }
 }
