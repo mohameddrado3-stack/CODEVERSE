@@ -35,26 +35,26 @@ const CARD_HEIGHT = 1350
 const palettes: Record<'dark' | 'light', Palette> = {
   dark: {
     bg: '#0b0a11',
-    glow: 'rgba(255,179,92,.20)',
+    glow: 'rgba(86,224,206,.20)',
     glowSecond: 'rgba(94,234,212,.10)',
     frame: 'rgba(255,255,255,.10)',
     title: '#f6f2ee',
     muted: '#a9a2ae',
-    accent: '#ffb35c',
-    accentSoft: 'rgba(255,179,92,.10)',
+    accent: '#56e0ce',
+    accentSoft: 'rgba(86,224,206,.10)',
     mint: '#5eead4',
   },
   light: {
     bg: '#faf5ec',
-    glow: 'rgba(217,123,31,.16)',
+    glow: 'rgba(8,126,116,.16)',
     glowSecond: 'rgba(20,184,166,.10)',
     frame: 'rgba(28,23,32,.12)',
     title: '#1c1720',
     // The light card is read at arm's length on a phone in a chat, so the second
     // and third levels are darker than the screen's own quiet greys.
     muted: '#443d4a',
-    accent: '#9a4507',
-    accentSoft: 'rgba(180,83,10,.10)',
+    accent: '#087e74',
+    accentSoft: 'rgba(8,126,116,.10)',
     mint: '#0f6b62',
   },
 }
