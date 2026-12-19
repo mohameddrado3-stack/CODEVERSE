@@ -15,12 +15,15 @@ import type { ExamProgress } from '../lib/exam-progress'
 
 
 const WEEKLY_GOAL_STYLES = `
-.weekly-goal-head { display:grid; }
-  .weekly-goal-head label { min-width:0; }
-}
-@media(prefers-reduced-motion:reduce) { .weekly-goal-progress span { transition:none; } }
+.weekly-goal-head { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; }
+.weekly-goal-head > div { min-width:0; flex:1; }
+.weekly-goal-head label { display:grid; gap:5px; min-width:112px; color:var(--muted); font-size:var(--fs-xs); }
+.weekly-goal-head select { min-height:42px; padding:7px 9px; border:1px solid var(--border-strong); border-radius:9px; color:var(--text); background:var(--surface); }
+.weekly-goal-progress { height:8px; overflow:hidden; border-radius:999px; background:var(--overlay-2); }
+.weekly-goal-progress span { display:block; height:100%; border-radius:inherit; background:var(--accent); transition:width .2s ease; }
+.weekly-summary > small { color:var(--muted); line-height:1.6; }
+@media(max-width:540px) {
 `
-
 export type ExamAttempt = {
   id: string
   courseId: string
