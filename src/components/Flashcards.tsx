@@ -167,9 +167,9 @@ export default function Flashcards() {
 
   return <section className="content-page flashcards-page">
     <div className="page-heading">
-      <span className="section-kicker">FLASHCARDS</span>
+      <span className="section-kicker">بطاقات للمراجعة</span>
       <h1>بطاقات المصطلحات<span>.</span></h1>
-      <p>مصطلحات كل درس في بطاقات: اقلب البطاقة، ثم حدّد إن كنت تعرفها أو تحتاج مراجعتها. تُحفظ علاماتك على هذا الجهاز.</p>
+      <p>راجع مصطلحات الدرس، وأضف بطاقاتك الخاصة لو محتاج. اقلب كل بطاقة وحدّد إذا كنت عارف المصطلح أو محتاج تراجعه. كل حاجة بتتحفظ على جهازك.</p>
     </div>
 
     <div className="flash-controls">
