@@ -46,7 +46,7 @@ let bacPending: Promise<LessonDoc[]> | null = null
 let academyPending: Promise<LessonDoc[]> | null = null
 
 const makeDoc = (source: 'bac' | 'academy', id: string, title: string, subtitle: string, trackId: string | undefined, parts: string[]): LessonDoc => {
-  const clean = parts.map(part => part.replace(/\s+/g, ' ').trim()).filter(part => part.length >= 2)
+  const clean = [title, ...parts].map(part => part.replace(/\s+/g, ' ').trim()).filter(part => part.length >= 2)
   return {
     source,
     id,
