@@ -15,6 +15,7 @@ import { dismissProfileDialog, profileDialogDismissed, readLocalProfile, writeLo
 import { CURRICULUM_STATS, loadCourseDirectory } from './data/course-directory'
 import { readOfflineLearningPayload } from './data/offline-learning-store'
 import { readExamProgress } from './lib/exam-progress'
+import { getWeakestTopics } from './lib/weakest-topics'
 const CodeStudio = lazy(() => import('./components/CodeStudio'))
 const BaccalaureateAcademy = lazy(() => import('./components/BaccalaureateAcademy'))
 const LearningSuite = lazy(() => import('./components/LearningSuite'))
@@ -686,6 +687,7 @@ function App() {
 
   const score = answers.reduce((total, answer, index) => total + (answer === questions[index]?.answer ? 1 : 0), 0)
   const quizFinished = questionIndex >= questions.length
+  const weakestTopics = quizFinished ? getWeakestTopics(questions, answers, 3) : []
 
   // The phone's own WebView draws every screen. If it is older than the stylesheet needs, say so
   // once, in words, instead of shipping a layout that half-renders.
@@ -1055,6 +1057,14 @@ function App() {
                     <span className="section-kicker">خلصت التقييم</span>
                     <h2>نتيجتك {score} من {questions.length}</h2>
                     <p>{Math.round((score / Math.max(questions.length, 1)) * 100)}% · {score === questions.length ? 'ممتاز! كل إجاباتك صحيحة.' : 'راجع تفسير كل سؤال ثم أعد الاختبار.'}</p>
+                    {weakestTopics.length > 0 && <section className="weak-topic-summary" aria-label="أضعف ثلاثة موضوعات في الاختبار">
+                      <h3>3 موضوعات محتاجة مراجعة</h3>
+                      <ol>{weakestTopics.map(topic => <li key={topic.key}>
+                        <div><strong>{topic.label}</strong><small>{topic.wrongCount} إجابات غلط</small></div>
+                        {topic.courseId === 'baccalaureate' && topic.lessonIds[0] && <button type="button" onClick={() => openBaccalaureateLesson(topic.lessonIds[0])}>راجع الدرس <ArrowLeft size={14}/></button>}
+                      </li>)}</ol>
+                    </section>}
+                    {weakestTopics.length === 0 && <p className="weak-topic-perfect">مفيش موضوعات ضعيفة في الاختبار ده. نتيجة ممتازة!</p>}
                     <button className="primary-button" onClick={restartQuiz}><RotateCcw size={15} /> اختبار جديد بأسئلة مختلفة</button>
                     <div className="quiz-review-list">
                       {questions.map((question, index) => (
