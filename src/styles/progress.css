@@ -54,7 +54,3 @@
 .weekly-goal-progress span { display:block; height:100%; border-radius:inherit; background:var(--accent); transition:width .2s ease; }
 .weekly-summary > small { color:var(--muted); line-height:1.6; }
 @media(max-width:540px) {
-  .weekly-goal-head { display:grid; }
-  .weekly-goal-head label { min-width:0; }
-}
-@media(prefers-reduced-motion:reduce) { .weekly-goal-progress span { transition:none; } }
