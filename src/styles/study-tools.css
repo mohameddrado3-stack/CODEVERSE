@@ -69,6 +69,11 @@
 .search-hit-meta { color: var(--text-dim); font-size: var(--fs-xs); }
 .search-hit strong { font-size: var(--fs-sm); }
 .search-hit-go { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--accent); }
+.search-hit-open {
+  display: inline-flex; align-items: center; justify-self: start; gap: 6px;
+  margin-top: 4px; padding: 4px 0; border: 0; background: transparent;
+  color: var(--accent); font-size: var(--fs-xs); font-weight: var(--fw-bold);
+}
 .search-hit-head { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; background: transparent; border: 0; color: inherit; text-align: right; padding: 0; }
 .search-hit-head .search-hit-meta { grid-column: 1; }
 .search-hit-head strong { grid-column: 1; }
