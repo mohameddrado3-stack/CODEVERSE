@@ -40,6 +40,7 @@ const SHAPES: Record<string, Shape> = {
   'codeverse-mistakes-v1': 'array',
   'codeverse-spaced-repetition-v1': 'object',
   'codeverse-flashcards-v1': 'object',
+  'codeverse-custom-flashcards-v1': 'object',
   'codeverse-exam-selfmark-ticks-v1': 'object',
   'codeverse-completion-signals-v1': 'object',
   'codeverse-resume-v1': 'object',
