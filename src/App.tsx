@@ -1071,8 +1071,8 @@ function App() {
                     <span className="section-kicker">خلصت التقييم</span>
                     <h2>نتيجتك {score} من {questions.length}</h2>
                     <p>{Math.round((score / Math.max(questions.length, 1)) * 100)}% · {score === questions.length ? 'ممتاز! كل إجاباتك صحيحة.' : 'راجع تفسير كل سؤال ثم أعد الاختبار.'}</p>
-                    {weakestTopics.length > 0 && <style>{WEAK_TOPIC_STYLES}</style>
-                    <section className="weak-topic-summary" aria-label="أضعف ثلاثة موضوعات في الاختبار">
+                    <style>{WEAK_TOPIC_STYLES}</style>
+                    {weakestTopics.length > 0 && <section className="weak-topic-summary" aria-label="أضعف ثلاثة موضوعات في الاختبار">
                       <h3>3 موضوعات محتاجة مراجعة</h3>
                       <ol>{weakestTopics.map(topic => <li key={topic.key}>
                         <div><strong>{topic.label}</strong><small>{topic.wrongCount} إجابات غلط</small></div>
