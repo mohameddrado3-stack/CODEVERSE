@@ -5,8 +5,9 @@ export type ProgressAchievementInput = {
   finishedPapers: number
   totalActiveDays: number
   bestAccuracy: number
+  perfectAccuracy: boolean
   stableCards: number
-  resolvedAllMistakes: boolean
+  clearedMistakesAfterHavingSome: boolean
   weeklyDays: number
   weeklyGoal: number
 }
@@ -40,7 +41,7 @@ export function getProgressAchievements(input: ProgressAchievementInput): Progre
     { id: 'exam-10', title: 'عشرة اختبارات', description: 'أكمل 10 اختبارات', earned: input.finishedPapers >= 10, icon: 'award' },
     { id: 'exam-25', title: 'خبير الاختبارات', description: 'أكمل 25 اختبار', earned: input.finishedPapers >= 25, icon: 'trophy' },
     { id: 'accuracy-90', title: 'دقة عالية', description: 'احصل على 90% في اختبار', earned: input.bestAccuracy >= 90, icon: 'gauge' },
-    { id: 'accuracy-100', title: 'إجابة كاملة', description: 'احصل على 100% في اختبار', earned: input.bestAccuracy >= 100, icon: 'award' },
+    { id: 'accuracy-100', title: 'إجابة كاملة', description: 'احصل على 100% في اختبار', earned: input.perfectAccuracy, icon: 'award' },
     { id: 'streak-3', title: 'استمرارية', description: 'حافظ على نشاط 3 أيام متتالية', earned: input.longestStreak >= 3, icon: 'flame' },
     { id: 'streak-7', title: 'أسبوع من التقدّم', description: 'حافظ على نشاط 7 أيام متتالية', earned: input.longestStreak >= 7, icon: 'flame' },
     { id: 'streak-30', title: 'شهر من الالتزام', description: 'حافظ على نشاط 30 يوم متتالي', earned: input.longestStreak >= 30, icon: 'trophy' },
@@ -48,7 +49,7 @@ export function getProgressAchievements(input: ProgressAchievementInput): Progre
     { id: 'active-30', title: 'ثلاثون يوم نشاط', description: 'ذاكر في 30 يوم مختلف', earned: input.totalActiveDays >= 30, icon: 'award' },
     { id: 'cards-5', title: 'ثبّت خمس بطاقات', description: 'خمس بطاقات بقت فترتها 3 أيام أو أكتر', earned: input.stableCards >= 5, icon: 'graduation' },
     { id: 'cards-10', title: 'ذاكرة قوية', description: 'ثبّت 10 بطاقات للمراجعة', earned: input.stableCards >= 10, icon: 'trophy' },
-    { id: 'mistakes-fixed', title: 'اتعلّمت من أخطائك', description: 'راجع أخطاءك القديمة وحلّها كلها', earned: input.resolvedAllMistakes, icon: 'check' },
+    { id: 'mistakes-cleared', title: 'قائمة نظيفة', description: 'صفّر قائمة أخطائك بعد ما كان فيها عناصر', earned: input.clearedMistakesAfterHavingSome, icon: 'check' },
     { id: 'weekly-goal', title: 'هدف الأسبوع', description: 'حقّق عدد أيام المذاكرة اللي حددته للأسبوع', earned: input.weeklyDays >= input.weeklyGoal, icon: 'award' },
   ]
   return badges
