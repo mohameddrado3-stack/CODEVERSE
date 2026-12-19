@@ -690,7 +690,7 @@ function App() {
       <aside id="primary-sidebar" className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`} aria-label="القائمة الرئيسية">
         <div className="brand">
           <div className="brand-mark"><img src="/codeverse-icon.svg" alt="" /></div>
-          <div><strong>CODE<span>VERSE</span></strong><small>YOUR DEVELOPER SPACE</small><small className="brand-author">DEV MOHAMED SAMIR</small></div>
+          <div><strong>CODE<span>VERSE</span></strong><small>مساحتك للبرمجة</small><small className="brand-author">DEV MOHAMED SAMIR</small></div>
           <button className="icon-button close-menu" onClick={() => setMenuOpen(false)} aria-label="إغلاق القائمة"><X size={19} /></button>
         </div>
 
@@ -761,10 +761,10 @@ function App() {
               <section className="hero">
                 <div className="hero-grid" />
                 <div className="hero-content">
-                  <div className="eyebrow"><Sparkles size={14} /> مساحة واحدة لعالم التقنية</div>
+                  <div className="eyebrow"><Sparkles size={14} /> اتعلّم وطبّق وابني مشاريعك</div>
                   <h1>أهلاً بك في<br /><span>CODEVERSE</span></h1>
                   <p>مش مجرد مكان تتعلم فيه كود؛ دي مساحتك عشان تفهم، تجرّب،<br className="desktop-break" /> وتبني أدوات ومشاريع تقدر تفتخر بيها.</p>
-                  <button className="primary-button" onClick={() => navigate('academy')}>ابدأ رحلتك <ArrowLeft size={17} /></button>
+                  <button className="primary-button" onClick={() => navigate('academy')}>يلا نبدأ <ArrowLeft size={17} /></button>
                 </div>
                 <div className="hero-art" aria-hidden="true">
                   <div className="orbit orbit-one" /><div className="orbit orbit-two" />
@@ -807,7 +807,7 @@ function App() {
               <Suspense fallback={<RouteLoading />}><ProgressCenter completedLessons={completedLessons.length} examHistory={examHistory} activityDays={activityDays} progress={examProgress} /></Suspense>
 
               <section className="welcome-row">
-                <div><span className="section-kicker">اكتشف إمكانياتك</span><h2>كل أدواتك في مكان واحد<span>.</span></h2><p>اختار نقطة البداية، والباقي هيتبني خطوة بخطوة.</p></div>
+                <div><span className="section-kicker">استكشف CODEVERSE</span><h2>كل اللي تحتاجه في مكان واحد<span>.</span></h2><p>اختار نقطة البداية، والباقي هيتبني خطوة بخطوة.</p></div>
                 <label className="search-box"><Search size={18} /><input type="search" aria-label="ابحث في أقسام CODEVERSE" value={homeQuery} onChange={(event) => setHomeQuery(event.target.value)} placeholder="ابحث في أقسام CODEVERSE..." /><kbd>⌕</kbd></label>
               </section>
 
@@ -856,7 +856,7 @@ function App() {
 
           {activePage === 'academy' && (
             <section className="content-page">
-              <div className="page-heading"><span className="section-kicker">MULTI-LANGUAGE ACADEMY</span><h1>أكاديمية البرمجة<span>.</span></h1><p>مناهج منظمة للغات وتقنيات مختلفة، مع شرح وأمثلة وتمارين واختبارات قصيرة. تقدمك يُحفظ محليًا على جهازك.</p></div>
+              <div className="page-heading"><span className="section-kicker">أكاديمية البرمجة</span><h1>أكاديمية البرمجة<span>.</span></h1><p>مناهج منظمة للغات وتقنيات مختلفة، مع شرح وأمثلة وتمارين واختبارات قصيرة. تقدمك يُحفظ محليًا على جهازك.</p></div>
               {!courseDataReady && (courseDataLoading ? <RouteLoading /> : <SectionError message="تعذر تحميل المنهج." onRetry={() => setReloadNonce(value => value + 1)} retrying={courseDataLoading} />)}
               {dataLoadError && <SectionError message={dataLoadError} onRetry={() => setReloadNonce(value => value + 1)} />}
               {courseDataReady && <div className="academy-summary">
@@ -999,7 +999,7 @@ function App() {
 
           {activePage === 'cyber' && (
             <section className="content-page">
-              <div className="page-heading"><span className="section-kicker">CYBER SECURITY</span><h1>الأمن السيبراني<span>.</span></h1><p>منهج دفاعي متدرج يجمع المفاهيم الأساسية والتطبيق الآمن وتحليل الأدلة والاستجابة للحوادث.</p></div>
+              <div className="page-heading"><span className="section-kicker">الأمن السيبراني</span><h1>الأمن السيبراني<span>.</span></h1><p>منهج دفاعي متدرج يجمع المفاهيم الأساسية والتطبيق الآمن وتحليل الأدلة والاستجابة للحوادث.</p></div>
               <div className="info-callout">التجارب تعمل على بيانات مصطنعة داخل التطبيق. لا توجد عمليات فحص لأهداف خارجية أو اتصال بأجهزة لا تملكها.</div>
               <Suspense fallback={<RouteLoading />}><CyberLab /></Suspense>
             </section>
@@ -1014,7 +1014,7 @@ function App() {
 
           {activePage === 'challenges' && (
             <section className="content-page">
-              <div className="page-heading"><span className="section-kicker">ASSESSMENT CENTER</span><h1>الاختبارات والتحديات<span>.</span></h1><p>بنك أسئلة متعدد اللغات. اختر مسارًا أو اختبارًا شاملًا، وستُسحب الأسئلة عشوائيًا مع تفسير الإجابات.</p></div>
+              <div className="page-heading"><span className="section-kicker">مركز الاختبارات</span><h1>الاختبارات والتحديات<span>.</span></h1><p>بنك أسئلة متعدد اللغات. اختر مسارًا أو اختبارًا شاملًا، وستُسحب الأسئلة عشوائيًا مع تفسير الإجابات.</p></div>
               {!assessmentReady && (assessmentLoading ? <RouteLoading /> : <div className="empty-state">تعذر تحميل بنك الأسئلة.</div>)}
               {dataLoadError && <SectionError message={dataLoadError} onRetry={() => setReloadNonce(value => value + 1)} />}
               {examRestartPrompt !== null && <div className="exam-restart-confirm" role="alertdialog" aria-label="تأكيد بدء اختبار جديد">
