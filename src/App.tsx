@@ -732,8 +732,8 @@ function App() {
         </nav>
 
         <div className="sidebar-bottom">
-          <div className="version-chip"><span /> الإصدار التأسيسي <b>0.2.0</b></div>
-          <p>ابنِ مهارتك. فكرة وراء فكرة.</p>
+          <div className="version-chip"><span /> الإصدار <b>1.0.0</b></div>
+          <p>طوّر مهارتك خطوة بخطوة.</p>
         </div>
       </aside>
 
