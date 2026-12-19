@@ -4,7 +4,7 @@
 import { normalizeArabic, normalizeForSearch, normalizeWithMap } from '../lib/arabic-normalize'
 
 const snippetForQuery = (text: string, query: string): LessonSnippet | null => {
-  const terms = normalizeArabic(query).split(/[^\\p{L}\\p{N}]+/u).filter(word => word.length >= 2)
+  const terms = normalizeArabic(query).split(/[^\p{L}\p{N}]+/u).filter(word => word.length >= 2)
   const { normalized, positions } = normalizeWithMap(text)
   let best = -1
   let length = 0
