@@ -8,8 +8,8 @@ const makeWorker = (): FakeWorker => {
     onmessage: null as Worker['onmessage'],
     onerror: null as Worker['onerror'],
     terminate: vi.fn(),
-    emit(data: unknown) {
-      this.onmessage?.({ data } as MessageEvent)
+    emit: (data: unknown) => {
+      worker.onmessage?.call(worker as unknown as Worker, { data } as MessageEvent)
     },
   }
   return worker as unknown as FakeWorker
