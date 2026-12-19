@@ -1,6 +1,6 @@
 import { proxyUrl as getProxyUrl } from '../lib/assistantConfig'
 import '../styles/academy.css'
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { baccalaureateLessons, schoolChapters, type SchoolLesson, type SchoolQuestion } from '../data/baccalaureate-curriculum'
 import { enrichBaccalaureateLessons } from '../data/baccalaureate-curriculum-extensions'
 import { BookOpen, CheckCircle2, ChevronDown, CircleAlert, FileQuestion, FileText, GraduationCap, LoaderCircle, RefreshCw, Sparkles } from 'lucide-react'
