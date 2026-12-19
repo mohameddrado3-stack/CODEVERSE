@@ -13,6 +13,35 @@ const CUSTOM_STORAGE_KEY = 'codeverse-custom-flashcards-v1'
 const REVIEW_STORAGE_KEY = 'codeverse-flashcard-review-v1'
 const lessons = enrichBaccalaureateLessons(baccalaureateLessons)
 
+
+const FLASHCARD_CUSTOM_STYLES = `
+.flashcards-page .flash-stats { flex-wrap: wrap; }
+.flashcards-page .flash-custom-form { display:grid; gap:11px; margin:14px 0 18px; padding:15px; border:1px solid var(--accent-line); border-radius:14px; background:linear-gradient(145deg,var(--accent-softer),var(--surface-raised)); }
+.flashcards-page .flash-custom-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; color:var(--accent); }
+.flashcards-page .flash-custom-heading > div { display:grid; gap:4px; }
+.flashcards-page .flash-custom-heading strong { color:var(--text); font-size:var(--fs-sm); }
+.flashcards-page .flash-custom-heading small,.flashcards-page .flash-custom-count { color:var(--text-dim); font-size:var(--fs-xs); line-height:1.7; }
+.flashcards-page .flash-custom-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.flashcards-page .flash-custom-fields label { display:grid; gap:6px; min-width:0; color:var(--text-muted); font-size:var(--fs-xs); }
+.flashcards-page .flash-custom-fields input { width:100%; min-height:48px; padding:10px 11px; border:1px solid var(--border); border-radius:9px; color:var(--text); background:var(--surface-sunken); }
+.flashcards-page .flash-custom-fields button { grid-column:1/-1; justify-self:start; min-height:48px; }
+.flashcards-page .flash-custom-error { margin:0; color:var(--danger); font-size:var(--fs-xs); }
+.flashcards-page .flash-custom-count { display:block; }
+.flashcards-page .flash-custom-delete { display:flex; justify-content:flex-end; }
+.flashcards-page .flash-custom-delete > div { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:9px 10px; border:1px solid var(--danger); border-radius:10px; background:var(--danger-soft); }
+.flashcards-page .flash-custom-delete > div > span { flex:1 1 100%; color:var(--text); font-size:var(--fs-xs); }
+.flashcards-page .flash-custom-delete button { min-height:42px; }
+.flashcards-page .flash-custom-remove { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:7px 9px; border:1px solid var(--border); border-radius:9px; color:var(--danger); background:var(--surface); font-size:var(--fs-xs); }
+.flashcards-page .flash-grade-actions { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+.flashcards-page .flash-grade-actions button { min-height:48px; padding:9px 8px; border:1px solid var(--border); border-radius:10px; color:var(--text); background:var(--surface-sunken); font-size:var(--fs-sm); font-weight:700; }
+.flashcards-page .flash-grade-again { border-color:var(--danger)!important; color:var(--danger)!important; background:var(--danger-soft)!important; }
+.flashcards-page .flash-grade-hard { border-color:var(--accent-line)!important; color:var(--warning)!important; background:var(--warning-soft)!important; }
+.flashcards-page .flash-grade-good { border-color:var(--success)!important; color:var(--success)!important; background:var(--success-soft)!important; }
+.flashcards-page .flash-grade-easy { border-color:var(--accent-line)!important; color:var(--accent)!important; background:var(--accent-soft)!important; }
+@media(max-width:620px) { .flashcards-page .flash-custom-fields { grid-template-columns:1fr; } .flashcards-page .flash-custom-fields button { grid-column:auto; justify-self:stretch; } }
+@media(max-width:540px) { .flashcards-page .flash-grade-actions { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+`;
+
 type Mark = 'known' | 'review'
 type Marks = Record<string, Record<string, Mark>>
 type Position = { version?: number; lessonId?: string; index?: number; queue?: string[] | null }
@@ -175,6 +204,7 @@ export default function Flashcards() {
     .sort((a, b) => a - b)[0]
 
   return <section className="content-page flashcards-page">
+    <style>{FLASHCARD_CUSTOM_STYLES}</style>
     <div className="page-heading">
       <span className="section-kicker">بطاقات للمراجعة</span>
       <h1>بطاقات المصطلحات<span>.</span></h1>
