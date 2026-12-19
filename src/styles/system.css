@@ -682,7 +682,17 @@ textarea:focus {
 
 .nav-caption { margin-bottom: var(--sp-2); padding: 0 var(--sp-3); color: var(--text-dim); }
 
-.side-nav { gap: 2px; }
+.side-nav { display: grid; gap: var(--sp-3); align-content: start; }
+.side-nav-group { display: grid; gap: 2px; }
+.side-nav-group + .side-nav-group { padding-top: var(--sp-2); border-top: 1px solid var(--border-subtle); }
+.side-nav-group-title {
+  margin: 0 0 2px;
+  padding: 0 var(--sp-3);
+  color: var(--text-dim);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-snug);
+}
 .nav-item {
   min-height: 44px;
   padding: var(--sp-2) var(--sp-3);
