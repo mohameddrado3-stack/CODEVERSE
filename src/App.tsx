@@ -45,6 +45,20 @@ import {
 import { isNative, readSetting, setStatusBarTheme, writeSetting } from './lib/native'
 import { appStorage } from './lib/appStorage'
 
+
+const WEAK_TOPIC_STYLES = `
+.weak-topic-summary { display:grid; gap:10px; margin:16px 0; padding:14px; border:1px solid var(--accent-line); border-radius:14px; background:var(--accent-softer); }
+.weak-topic-summary h3 { margin:0; color:var(--text); font-size:var(--fs-md); }
+.weak-topic-summary ol { display:grid; gap:8px; margin:0; padding-inline-start:22px; }
+.weak-topic-summary li { display:flex; align-items:center; justify-content:space-between; gap:12px; min-width:0; padding:9px 10px; border-radius:10px; background:var(--surface-raised); }
+.weak-topic-summary li > div { display:grid; gap:3px; min-width:0; }
+.weak-topic-summary li strong { color:var(--text); font-size:var(--fs-sm); }
+.weak-topic-summary li small { color:var(--text-dim); font-size:var(--fs-xs); }
+.weak-topic-summary li button { display:inline-flex; flex:0 0 auto; align-items:center; gap:5px; min-height:42px; padding:7px 9px; border:1px solid var(--accent-line); border-radius:9px; color:var(--accent); background:var(--accent-soft); font-size:var(--fs-xs); font-weight:700; }
+.weak-topic-perfect { margin:10px 0; color:var(--success); font-weight:700; }
+@media(max-width:540px) { .weak-topic-summary li { align-items:flex-start; flex-wrap:wrap; } .weak-topic-summary li button { width:100%; justify-content:center; } }
+`
+
 function RouteLoading() {
   return <div className="route-skeleton" role="status" aria-live="polite" aria-busy="true">
     <span className="skeleton skeleton-line is-title" />
@@ -1057,7 +1071,8 @@ function App() {
                     <span className="section-kicker">خلصت التقييم</span>
                     <h2>نتيجتك {score} من {questions.length}</h2>
                     <p>{Math.round((score / Math.max(questions.length, 1)) * 100)}% · {score === questions.length ? 'ممتاز! كل إجاباتك صحيحة.' : 'راجع تفسير كل سؤال ثم أعد الاختبار.'}</p>
-                    {weakestTopics.length > 0 && <section className="weak-topic-summary" aria-label="أضعف ثلاثة موضوعات في الاختبار">
+                    {weakestTopics.length > 0 && <style>{WEAK_TOPIC_STYLES}</style>
+                    <section className="weak-topic-summary" aria-label="أضعف ثلاثة موضوعات في الاختبار">
                       <h3>3 موضوعات محتاجة مراجعة</h3>
                       <ol>{weakestTopics.map(topic => <li key={topic.key}>
                         <div><strong>{topic.label}</strong><small>{topic.wrongCount} إجابات غلط</small></div>
