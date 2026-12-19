@@ -624,6 +624,19 @@ textarea:focus {
 
 /* Press: a real 0.97 with a spring back */button, .tab-item, .nav-item { transition: transform var(--dur-fast) var(--ease-spring), background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out); }.primary-button:active, .secondary-button:active, .copy-button:active, .icon-button:active, .preference-button:active, .learning-primary:active, .build-primary:active, .ai-input-row > button:active, .bac-tabs button:active, .answer-option:active, .lesson-answer:active, .bac-option:active, .tab-item:active, .path-card:active, .feature-card:active, .available-lesson:active, .stat-card:active { transform: scale(.97); }
 
+.home-shortcuts { display: grid; gap: var(--sp-8); }
+.home-shortcut-group { display: grid; gap: var(--sp-3); min-width: 0; }
+.home-shortcut-heading { display: flex; align-items: end; justify-content: space-between; gap: var(--sp-3); }
+.home-shortcut-heading h3 { margin: 0; color: var(--text); font-size: var(--fs-lg); line-height: var(--lh-tight); }
+.home-shortcut-heading > span { color: var(--text-dim); font-size: var(--fs-xs); }
+.home-shortcut-heading .section-kicker { display: block; margin-bottom: var(--sp-1); }
+
+@media (max-width: 620px) {
+  .home-shortcut-heading { align-items: start; }
+  .home-shortcut-heading > span { padding-top: 2px; }
+  .home-shortcuts { gap: var(--sp-6); }
+}
+
 /* Hover is a light change, not a jump */.feature-card:hover .card-arrow { transform: translateX(-4px); }
 
 /* Decorative motion only where it earns its keep */.hero-art .orbit { animation: cv-spin 30s linear infinite; }
