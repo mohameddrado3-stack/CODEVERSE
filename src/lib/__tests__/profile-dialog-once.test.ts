@@ -44,6 +44,24 @@ describe('the first-run profile dialog', () => {
     expect(profileDialogDismissed()).toBe(false)
   })
 
+  it('accepts a name without requiring an email address', () => {
+    const saved = writeLocalProfile({ name: 'محمد', email: '', updatedAt: Date.now() })
+    expect(saved.error).toBeNull()
+    expect(readLocalProfile()).toMatchObject({ name: 'محمد', email: '' })
+  })
+
+  it('accepts a correctly formed email from a provider other than Gmail', () => {
+    const saved = writeLocalProfile({ name: 'محمد', email: 'mohamed@outlook.com', updatedAt: Date.now() })
+    expect(saved.error).toBeNull()
+    expect(readLocalProfile()?.email).toBe('mohamed@outlook.com')
+  })
+
+  it('rejects a malformed non-empty email', () => {
+    const saved = writeLocalProfile({ name: 'محمد', email: 'not-an-email', updatedAt: Date.now() })
+    expect(saved.profile).toBeNull()
+    expect(saved.error).toBe('لم يتم تأكيد حفظ الملف. حاول مرة أخرى.')
+  })
+
   it('survives a storage read that throws instead of taking the app down with it', () => {
     vi.stubGlobal('localStorage', {
       getItem: () => { throw new Error('denied') },
