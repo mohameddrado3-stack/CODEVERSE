@@ -143,7 +143,7 @@ export default function Flashcards() {
 
   const addTerm = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const result = addCustomFlashcard(customCards, lessonId, newTerm, newMeaning)
+    const result = addCustomFlashcard(customCards, lessonId, newTerm, newMeaning, lesson?.terms.map(item => item.term) ?? [])
     if (!result.ok) {
       const messages = {
         missing: 'اكتب المصطلح ومعناه الأول.',
