@@ -15,7 +15,7 @@ export default function CyberLab() {
   return <section className="cyber-lab" aria-labelledby="cyber-lab-title">
     <header className="cyber-lab-heading">
       <div>
-        <span className="section-kicker">DEFENSIVE CYBER RANGE</span>
+        <span className="section-kicker">مختبر الأمن السيبراني الدفاعي</span>
         <h2 id="cyber-lab-title">التعلّم والتطبيق</h2>
         <p>منهج مرتب، رسومات توضيحية، وأسئلة تثبت الفهم؛ ثم معامل دفاعية تفاعلية ببيانات تجريبية محلية.</p>
       </div>
