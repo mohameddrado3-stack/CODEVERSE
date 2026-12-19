@@ -45,12 +45,3 @@
 .notification-settings { margin-top: 18px; padding: 14px; border: 1px solid var(--border-strong); border-radius: 14px; display: grid; gap: 6px; }
 .notification-settings p { margin: 0; line-height: 1.7; font-size: .92em; }
 .notification-time { display: flex; gap: 10px; align-items: center; min-height: 44px; }
-
-.weekly-goal-head { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; }
-.weekly-goal-head > div { min-width:0; flex:1; }
-.weekly-goal-head label { display:grid; gap:5px; min-width:112px; color:var(--muted); font-size:var(--fs-xs); }
-.weekly-goal-head select { min-height:42px; padding:7px 9px; border:1px solid var(--border-strong); border-radius:9px; color:var(--text); background:var(--surface); }
-.weekly-goal-progress { height:8px; overflow:hidden; border-radius:999px; background:var(--overlay-2); }
-.weekly-goal-progress span { display:block; height:100%; border-radius:inherit; background:var(--accent); transition:width .2s ease; }
-.weekly-summary > small { color:var(--muted); line-height:1.6; }
-@media(max-width:540px) {
