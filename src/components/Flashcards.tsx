@@ -1,6 +1,6 @@
 import '../styles/study-tools.css'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Check, Clock3, Layers3, Plus, RotateCcw, Trash2, X } from 'lucide-react'
+import { Check, Clock3, Layers3, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { baccalaureateLessons, schoolChapters } from '../data/baccalaureate-curriculum'
 import { enrichBaccalaureateLessons } from '../data/baccalaureate-curriculum-extensions'
 import { appStorage } from '../lib/appStorage'
