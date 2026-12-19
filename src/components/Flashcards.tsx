@@ -1,37 +1,43 @@
 import '../styles/study-tools.css'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Check, Layers3, Plus, RotateCcw, Trash2, X } from 'lucide-react'
+import { Check, Clock3, Layers3, Plus, RotateCcw, Trash2, X } from 'lucide-react'
 import { baccalaureateLessons, schoolChapters } from '../data/baccalaureate-curriculum'
 import { enrichBaccalaureateLessons } from '../data/baccalaureate-curriculum-extensions'
 import { appStorage } from '../lib/appStorage'
 import { addCustomFlashcard, normaliseCustomFlashcards, removeCustomFlashcard, type CustomFlashcardStore } from '../data/custom-flashcards'
+import { isDue, normaliseCards, review, type CardState, type Grade } from '../lib/spaced-repetition'
 
 const STORAGE_KEY = 'codeverse-flashcards-v1'
 const POSITION_KEY = 'codeverse-flashcards-position-v1'
 const CUSTOM_STORAGE_KEY = 'codeverse-custom-flashcards-v1'
+const REVIEW_STORAGE_KEY = 'codeverse-flashcard-review-v1'
 const lessons = enrichBaccalaureateLessons(baccalaureateLessons)
 
 type Mark = 'known' | 'review'
 type Marks = Record<string, Record<string, Mark>>
-type Position = { lessonId?: string; index?: number; queue?: string[] | null }
+type Position = { version?: number; lessonId?: string; index?: number; queue?: string[] | null }
+
+const scheduleKey = (lessonId: string, term: string) => 'flashcard:' + lessonId + ':' + term
 
 const readCustomCards = (): CustomFlashcardStore => {
   try { return normaliseCustomFlashcards(JSON.parse(appStorage.getItem(CUSTOM_STORAGE_KEY) ?? '{}')) } catch { return {} }
 }
-
+const readReviewStates = (): Record<string, CardState> => {
+  try { return normaliseCards(JSON.parse(appStorage.getItem(REVIEW_STORAGE_KEY) ?? '{}')) } catch { return {} }
+}
 const readPosition = (): Position | null => {
   try {
     const value: unknown = JSON.parse(appStorage.getItem(POSITION_KEY) ?? 'null')
     if (!value || typeof value !== 'object' || Array.isArray(value)) return null
     const stored = value as Position
     return {
+      version: stored.version,
       lessonId: typeof stored.lessonId === 'string' ? stored.lessonId : undefined,
       index: typeof stored.index === 'number' && Number.isInteger(stored.index) && stored.index >= 0 ? stored.index : 0,
       queue: Array.isArray(stored.queue) ? stored.queue.filter((item): item is string => typeof item === 'string') : null,
     }
   } catch { return null }
 }
-
 const readMarks = (): Marks => {
   try {
     const value: unknown = JSON.parse(appStorage.getItem(STORAGE_KEY) ?? '{}')
@@ -46,19 +52,17 @@ const readMarks = (): Marks => {
       if (Object.keys(clean).length) marks[lessonId] = clean
     }
     return marks
-  } catch {
-    return {}
-  }
+  } catch { return {} }
 }
 
 export default function Flashcards() {
   const saved = readPosition()
   const [lessonId, setLessonId] = useState(() => (saved?.lessonId && lessons.some(item => item.id === saved.lessonId) ? saved.lessonId : lessons[0]?.id) ?? '1-1')
-  const [index, setIndex] = useState(() => (saved && saved.lessonId === lessonId && typeof saved.index === 'number' && saved.index > 0 ? saved.index : 0))
-  const [queue, setQueue] = useState<string[] | null>(() => (saved && saved.lessonId === lessonId && saved.queue ? saved.queue : null))
+  const [index, setIndex] = useState(() => saved?.version === 2 && saved.lessonId === lessonId ? saved.index ?? 0 : 0)
+  const [queue, setQueue] = useState<string[] | null>(() => saved?.version === 2 && saved.lessonId === lessonId ? saved.queue ?? null : null)
   const [flipped, setFlipped] = useState(false)
   const [marks, setMarks] = useState<Marks>(readMarks)
-  const [confirmReset, setConfirmReset] = useState(false)
+  const [reviewStates, setReviewStates] = useState<Record<string, CardState>>(readReviewStates)
   const [customCards, setCustomCards] = useState<CustomFlashcardStore>(readCustomCards)
   const [newTerm, setNewTerm] = useState('')
   const [newMeaning, setNewMeaning] = useState('')
@@ -68,33 +72,40 @@ export default function Flashcards() {
   useEffect(() => {
     try { appStorage.setItem(STORAGE_KEY, JSON.stringify(marks)) } catch { /* Marks are a convenience. */ }
   }, [marks])
-
-  // The deck he is in the middle of survives leaving the screen, so coming back
-  // continues where he stopped instead of starting the cards again.
-  useEffect(() => {
-    try { appStorage.setItem(POSITION_KEY, JSON.stringify({ lessonId, index, queue })) } catch { /* Position is a convenience. */ }
-  }, [lessonId, index, queue])
-
   useEffect(() => {
     try { appStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(customCards)) } catch { /* Custom cards remain local; the next edit can retry. */ }
   }, [customCards])
+  useEffect(() => {
+    try { appStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(reviewStates)) } catch { /* Scheduling can be retried next time. */ }
+  }, [reviewStates])
 
   const lesson = useMemo(() => lessons.find(item => item.id === lessonId) ?? lessons[0], [lessonId])
   const customForLesson = customCards[lessonId] ?? []
   const allTerms = useMemo(() => [...(lesson?.terms ?? []), ...customForLesson], [lesson, customForLesson])
-  const deck = queue ? allTerms.filter(term => queue.includes(term.term)) : allTerms
+  const dueTerms = useMemo(
+    () => allTerms.filter(term => isDue(reviewStates[scheduleKey(lessonId, term.term)], Date.now())),
+    [allTerms, lessonId, reviewStates],
+  )
+  const sessionQueue = queue ?? dueTerms.map(term => term.term)
+  const deck = useMemo(
+    () => sessionQueue.map(term => allTerms.find(item => item.term === term)).filter((item): item is { term: string; meaning: string } => Boolean(item)),
+    [allTerms, sessionQueue],
+  )
   const card = deck[index]
   const lessonMarks = marks[lessonId] ?? {}
   const known = allTerms.filter(term => lessonMarks[term.term] === 'known').length
-  const review = allTerms.filter(term => lessonMarks[term.term] === 'review').length
+  const needsReview = allTerms.filter(term => lessonMarks[term.term] === 'review').length
   const chapter = schoolChapters.find(item => item.id === lesson?.chapter)
+
+  useEffect(() => {
+    try { appStorage.setItem(POSITION_KEY, JSON.stringify({ version: 2, lessonId, index, queue: sessionQueue })) } catch { /* Position is a convenience. */ }
+  }, [lessonId, index, sessionQueue])
 
   const chooseLesson = (id: string) => {
     setLessonId(id)
     setIndex(0)
     setFlipped(false)
     setQueue(null)
-    setConfirmReset(false)
     setNewTerm('')
     setNewMeaning('')
     setCustomError('')
@@ -119,11 +130,12 @@ export default function Flashcards() {
     setNewMeaning('')
     setCustomError('')
     setQueue(null)
-    setIndex(allTerms.length)
+    setIndex(0)
     setFlipped(false)
   }
 
   const removeCustomTerm = (term: string) => {
+    const key = scheduleKey(lessonId, term)
     setCustomCards(current => removeCustomFlashcard(current, lessonId, term))
     setMarks(current => {
       const next = { ...current, [lessonId]: { ...(current[lessonId] ?? {}) } }
@@ -131,45 +143,42 @@ export default function Flashcards() {
       if (!Object.keys(next[lessonId]).length) delete next[lessonId]
       return next
     })
+    setReviewStates(current => {
+      const next = { ...current }
+      delete next[key]
+      return next
+    })
     setQueue(current => current ? current.filter(item => item !== term) : null)
+    setIndex(current => Math.min(current, Math.max(0, deck.length - 1)))
     setConfirmDeleteTerm(null)
     setFlipped(false)
   }
 
-  const mark = (value: Mark) => {
+  const gradeCard = (grade: Grade) => {
     if (!card) return
-    setMarks(current => ({ ...current, [lessonId]: { ...(current[lessonId] ?? {}), [card.term]: value } }))
+    const key = scheduleKey(lessonId, card.term)
+    setReviewStates(current => ({ ...current, [key]: review(current[key], grade, Date.now()) }))
+    setMarks(current => ({
+      ...current,
+      [lessonId]: { ...(current[lessonId] ?? {}), [card.term]: grade === 'good' || grade === 'easy' ? 'known' : 'review' },
+    }))
+    setQueue(sessionQueue)
     setFlipped(false)
     setIndex(current => current + 1)
   }
 
-  // "Redo the review cards" now means only the cards marked for review, in the
-  // order they were in, instead of the whole deck again with the known cards in it.
-  const restart = (onlyReview = false) => {
-    setConfirmReset(false)
-    setFlipped(false)
-    setIndex(0)
-    if (!onlyReview) {
-      setMarks(current => ({ ...current, [lessonId]: {} }))
-      setQueue(null)
-      return
-    }
-    const keep = allTerms.filter(term => lessonMarks[term.term] === 'review').map(term => term.term)
-    setMarks(current => {
-      const kept: Record<string, Mark> = {}
-      for (const term of allTerms) if ((current[lessonId] ?? {})[term.term] === 'review') kept[term.term] = 'review'
-      return { ...current, [lessonId]: kept }
-    })
-    setQueue(keep.length ? keep : null)
-  }
-
   const finished = index >= deck.length
+  const emptyDeck = allTerms.length === 0
+  const nextDue = allTerms
+    .map(term => reviewStates[scheduleKey(lessonId, term.term)]?.dueAt ?? 0)
+    .filter(at => at > Date.now())
+    .sort((a, b) => a - b)[0]
 
   return <section className="content-page flashcards-page">
     <div className="page-heading">
       <span className="section-kicker">بطاقات للمراجعة</span>
       <h1>بطاقات المصطلحات<span>.</span></h1>
-      <p>راجع مصطلحات الدرس، وأضف بطاقاتك الخاصة لو محتاج. اقلب كل بطاقة وحدّد إذا كنت عارف المصطلح أو محتاج تراجعه. كل حاجة بتتحفظ على جهازك.</p>
+      <p>راجع مصطلحات الدرس، وأضف بطاقاتك الخاصة لو محتاج. اقلب كل بطاقة وحدّد مدى سهولة تذكّرها، ومواعيد المراجعة بتتحفظ على جهازك.</p>
     </div>
 
     <div className="flash-controls">
@@ -186,8 +195,9 @@ export default function Flashcards() {
       </label>
       <div className="flash-stats">
         <span><Check size={14} /> {known} أعرفها</span>
-        <span><RotateCcw size={14} /> {review} للمراجعة</span>
-        <span><Layers3 size={14} /> {deck.length} بطاقة</span>
+        <span><RotateCcw size={14} /> {needsReview} للمراجعة</span>
+        <span><Clock3 size={14} /> {dueTerms.length} مستحقة اليوم</span>
+        <span><Layers3 size={14} /> {allTerms.length} بطاقة</span>
       </div>
     </div>
 
@@ -204,11 +214,12 @@ export default function Flashcards() {
       {customForLesson.length > 0 && <small className="flash-custom-count">{customForLesson.length} بطاقة أضفتها للدرس ده</small>}
     </form>}
 
-    <div className="flash-progress" role="progressbar" aria-valuemin={0} aria-valuemax={deck.length} aria-valuenow={Math.min(index, deck.length)}>
+    <div className="flash-progress" role="progressbar" aria-valuemin={0} aria-valuemax={Math.max(1, deck.length)} aria-valuenow={Math.min(index, deck.length)}>
       <i style={{ width: (deck.length ? Math.min(index, deck.length) / deck.length * 100 : 0) + '%' }} />
     </div>
 
-    {deck.length === 0 && <div className="learning-empty">هذا الدرس لا يحتوي مصطلحات بعد.</div>}
+    {emptyDeck && <div className="learning-empty">الدرس ده مفيهوش مصطلحات جاهزة، وتقدر تضيف بطاقاتك من النموذج اللي فوق.</div>}
+    {!emptyDeck && deck.length === 0 && <div className="learning-empty"><Check size={23}/><strong>خلصت مراجعاتك المستحقة دلوقتي.</strong><p>{nextDue ? 'أقرب مراجعة جاية: ' + new Date(nextDue).toLocaleDateString('ar-EG') : 'ارجع لما تضيف بطاقة جديدة أو يحين موعد المراجعة.'}</p></div>}
 
     {deck.length > 0 && !finished && card && <article className={'flash-card' + (flipped ? ' flipped' : '')}>
       <span className="flash-count">بطاقة {index + 1} من {deck.length}</span>
@@ -218,9 +229,11 @@ export default function Flashcards() {
         <strong>{flipped ? card.meaning : card.term}</strong>
         {!flipped && <small>اضغط البطاقة لعرض المعنى</small>}
       </button>
-      {flipped ? <div className="flash-actions">
-        <button type="button" className="flash-known" onClick={() => mark('known')}><Check size={16} /> أعرفها</button>
-        <button type="button" className="flash-review" onClick={() => mark('review')}><X size={16} /> أراجعها لاحقًا</button>
+      {flipped ? <div className="flash-grade-actions" aria-label="قيّم سهولة تذكرك للمصطلح">
+        <button type="button" className="flash-grade-again" onClick={() => gradeCard('again')}>نسيتها</button>
+        <button type="button" className="flash-grade-hard" onClick={() => gradeCard('hard')}>صعبة</button>
+        <button type="button" className="flash-grade-good" onClick={() => gradeCard('good')}>كويسة</button>
+        <button type="button" className="flash-grade-easy" onClick={() => gradeCard('easy')}>سهلة</button>
       </div> : <div className="flash-actions"><button type="button" className="secondary-button" onClick={() => setFlipped(true)}>اقلب البطاقة</button></div>}
       {customForLesson.some(item => item.term === card.term) && <div className="flash-custom-delete">
         {confirmDeleteTerm === card.term
@@ -230,18 +243,10 @@ export default function Flashcards() {
     </article>}
 
     {deck.length > 0 && finished && <article className="flash-done">
-      <strong>{queue ? 'خلصت بطاقات المراجعة' : 'انتهت بطاقات هذا الدرس'}</strong>
-      <p>{known} مصطلح تعرفه · {review} يحتاج مراجعة{allTerms.length - known - review > 0 ? ' · ' + (allTerms.length - known - review) + ' لم تُقيّم' : ''}</p>
+      <strong>خلصت مراجعة البطاقات المستحقة 👏</strong>
+      <p>{index} بطاقة اتراجعت واتحدد لها موعد جديد. المواعيد الجاية محفوظة على الجهاز.</p>
       <div className="flash-actions">
-        {review > 0 && !queue && <button type="button" className="primary-button" onClick={() => restart(true)}><RotateCcw size={15} /> أعد بطاقات المراجعة</button>}
-        {queue && review > 0 && <button type="button" className="primary-button" onClick={() => restart(true)}><RotateCcw size={15} /> راجع الباقي</button>}
-        {confirmReset
-          ? <div className="flash-confirm" role="alertdialog" aria-label="تأكيد مسح العلامات">
-            <span>كل علامات هذا الدرس هتتمسح. متأكد؟</span>
-            <button type="button" className="secondary-button" onClick={() => restart(false)}>أيوة، امسحها</button>
-            <button type="button" className="secondary-button" onClick={() => setConfirmReset(false)}>لا، سيبها</button>
-          </div>
-          : <button type="button" className="secondary-button" onClick={() => setConfirmReset(true)}>ابدأ من جديد</button>}
+        <button type="button" className="primary-button" onClick={() => { setQueue(null); setIndex(0) }}>حدّث قائمة المراجعة</button>
       </div>
     </article>}
   </section>
