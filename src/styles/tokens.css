@@ -1,9 +1,9 @@
 /*
- * CODEVERSE v2 — one design system, warm and deep.
+ * CODEVERSE v2 — one design system, turquoise and deep.
  *
- * A near-black blue base with a warm cast, one clear surface step, amber as the
- * lead accent, mint kept as the positive/success tone so it still reads as
- * CODEVERSE. Light theme is warm paper, not grey.
+ * A near-black blue base with a cool cast, one clear surface step, turquoise as
+ * the lead accent, mint for positive states, and amber reserved for warnings.
+ * Light theme is warm paper, not grey.
  *
  * Depth comes from light: layered surfaces, a top inner highlight, one shadow
  * language. Borders are the exception, not the rule.
@@ -125,14 +125,14 @@
   --font-mono: ui-monospace, SFMono-Regular, Consolas, 'Courier New', monospace;
 
   /* The scale is in rem so the system text-size setting actually reaches it:
-     at the default 16px root these are 11, 12, 14, 17, 22, 28, 34 and 40px. */
-  /* Nothing below 13px: 11 and 12 are unreadable for Arabic on a phone at night. */
+     at the default 16px root these are 14, 14, 14, 17, 22, 28, 34 and 40px. */
+  /* The smallest tokenized text is 14px for comfortable Arabic reading on a phone. */
   /* --fs-scale carries the phone's own text-size setting, 1 at the default and up to 2 for the
      largest system size. Every text size multiplies by it, so one value scales the whole app and
      nothing has to be restyled per screen. src/lib/font-scale.ts sets it. */
   --fs-scale: 1;
-  --fs-label: calc(0.8125rem * var(--fs-scale));
-  --fs-xs: calc(0.8125rem * var(--fs-scale));
+  --fs-label: calc(0.875rem * var(--fs-scale));
+  --fs-xs: calc(0.875rem * var(--fs-scale));
   --fs-sm: calc(0.875rem * var(--fs-scale));
   --fs-md: calc(1.0625rem * var(--fs-scale));
   --fs-lg: calc(1.375rem * var(--fs-scale));
