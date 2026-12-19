@@ -54,6 +54,7 @@ const SHAPES: Record<string, Shape> = {
   'codeverse-exam-window-v1': 'array',
   'codeverse-book-last-page-v1': 'number',
   'codeverse-book-bookmark-v1': 'number',
+  'codeverse-weekly-study-goal-v1': 'number',
 }
 
 export const checkShape = (key: string, raw: string): string | null => {
