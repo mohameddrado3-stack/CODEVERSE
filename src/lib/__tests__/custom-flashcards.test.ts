@@ -18,6 +18,10 @@ describe('local custom flashcards', () => {
     expect(addCustomFlashcard(first.store, '1-1', ' api ', 'معنى مختلف')).toMatchObject({ ok: false, reason: 'duplicate' })
   })
 
+  it('rejects a term already present in the built-in lesson glossary', () => {
+    expect(addCustomFlashcard({}, '1-1', ' api ', 'duplicate', ['API', 'HTTP'])).toMatchObject({ ok: false, reason: 'duplicate' })
+  })
+
   it('limits each lesson to 100 custom cards', () => {
     const current = { '1-1': Array.from({ length: 100 }, (_, i) => ({ term: 'term-' + i, meaning: 'meaning' })) }
     expect(addCustomFlashcard(current, '1-1', 'extra', 'meaning')).toMatchObject({ ok: false, reason: 'limit' })
