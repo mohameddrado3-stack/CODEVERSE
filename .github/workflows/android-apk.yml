@@ -85,7 +85,7 @@ jobs:
           ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
         run: |
           mkdir -p android-ci
-          printf '%s' "$ANDROID_KEYSTORE_B64" | base64 -d > android-ci/debug.keystore
+          printf '%s' "$ANDROID_KEYSTORE_B64" | base64 -d > android-ci/release.keystore
           test -s android-ci/debug.keystore
 
       - name: Pin the signing key and the build number
@@ -96,7 +96,7 @@ jobs:
       - name: Build the release APK
         working-directory: android
         env:
-          CODEVERSE_KEYSTORE_FILE: debug.keystore
+          CODEVERSE_KEYSTORE_FILE: release.keystore
           ANDROID_STORE_PASS: ${{ secrets.ANDROID_STORE_PASS }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
