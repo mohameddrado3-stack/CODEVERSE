@@ -1,17 +1,23 @@
 import '../styles/study-tools.css'
-import { useEffect, useMemo, useState } from 'react'
-import { Check, Layers3, RotateCcw, X } from 'lucide-react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { Check, Layers3, Plus, RotateCcw, Trash2, X } from 'lucide-react'
 import { baccalaureateLessons, schoolChapters } from '../data/baccalaureate-curriculum'
 import { enrichBaccalaureateLessons } from '../data/baccalaureate-curriculum-extensions'
 import { appStorage } from '../lib/appStorage'
+import { addCustomFlashcard, normaliseCustomFlashcards, removeCustomFlashcard, type CustomFlashcardStore } from '../data/custom-flashcards'
 
 const STORAGE_KEY = 'codeverse-flashcards-v1'
 const POSITION_KEY = 'codeverse-flashcards-position-v1'
+const CUSTOM_STORAGE_KEY = 'codeverse-custom-flashcards-v1'
 const lessons = enrichBaccalaureateLessons(baccalaureateLessons)
 
 type Mark = 'known' | 'review'
 type Marks = Record<string, Record<string, Mark>>
 type Position = { lessonId?: string; index?: number; queue?: string[] | null }
+
+const readCustomCards = (): CustomFlashcardStore => {
+  try { return normaliseCustomFlashcards(JSON.parse(appStorage.getItem(CUSTOM_STORAGE_KEY) ?? '{}')) } catch { return {} }
+}
 
 const readPosition = (): Position | null => {
   try {
@@ -53,6 +59,11 @@ export default function Flashcards() {
   const [flipped, setFlipped] = useState(false)
   const [marks, setMarks] = useState<Marks>(readMarks)
   const [confirmReset, setConfirmReset] = useState(false)
+  const [customCards, setCustomCards] = useState<CustomFlashcardStore>(readCustomCards)
+  const [newTerm, setNewTerm] = useState('')
+  const [newMeaning, setNewMeaning] = useState('')
+  const [customError, setCustomError] = useState('')
+  const [confirmDeleteTerm, setConfirmDeleteTerm] = useState<string | null>(null)
 
   useEffect(() => {
     try { appStorage.setItem(STORAGE_KEY, JSON.stringify(marks)) } catch { /* Marks are a convenience. */ }
@@ -64,8 +75,13 @@ export default function Flashcards() {
     try { appStorage.setItem(POSITION_KEY, JSON.stringify({ lessonId, index, queue })) } catch { /* Position is a convenience. */ }
   }, [lessonId, index, queue])
 
+  useEffect(() => {
+    try { appStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(customCards)) } catch { /* Custom cards remain local; the next edit can retry. */ }
+  }, [customCards])
+
   const lesson = useMemo(() => lessons.find(item => item.id === lessonId) ?? lessons[0], [lessonId])
-  const allTerms = lesson?.terms ?? []
+  const customForLesson = customCards[lessonId] ?? []
+  const allTerms = useMemo(() => [...(lesson?.terms ?? []), ...customForLesson], [lesson, customForLesson])
   const deck = queue ? allTerms.filter(term => queue.includes(term.term)) : allTerms
   const card = deck[index]
   const lessonMarks = marks[lessonId] ?? {}
@@ -79,6 +95,45 @@ export default function Flashcards() {
     setFlipped(false)
     setQueue(null)
     setConfirmReset(false)
+    setNewTerm('')
+    setNewMeaning('')
+    setCustomError('')
+    setConfirmDeleteTerm(null)
+  }
+
+  const addTerm = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const result = addCustomFlashcard(customCards, lessonId, newTerm, newMeaning)
+    if (!result.ok) {
+      const messages = {
+        missing: 'اكتب المصطلح ومعناه الأول.',
+        'too-long': 'المصطلح لازم يكون أقل من 80 حرف، ومعناه أقل من 500 حرف.',
+        duplicate: 'المصطلح ده موجود بالفعل في بطاقات الدرس.',
+        limit: 'وصلت للحد الأقصى: 100 بطاقة مضافة للدرس الواحد.',
+      }
+      setCustomError(messages[result.reason])
+      return
+    }
+    setCustomCards(result.store)
+    setNewTerm('')
+    setNewMeaning('')
+    setCustomError('')
+    setQueue(null)
+    setIndex(allTerms.length)
+    setFlipped(false)
+  }
+
+  const removeCustomTerm = (term: string) => {
+    setCustomCards(current => removeCustomFlashcard(current, lessonId, term))
+    setMarks(current => {
+      const next = { ...current, [lessonId]: { ...(current[lessonId] ?? {}) } }
+      delete next[lessonId][term]
+      if (!Object.keys(next[lessonId]).length) delete next[lessonId]
+      return next
+    })
+    setQueue(current => current ? current.filter(item => item !== term) : null)
+    setConfirmDeleteTerm(null)
+    setFlipped(false)
   }
 
   const mark = (value: Mark) => {
@@ -138,6 +193,17 @@ export default function Flashcards() {
 
     {lesson && <p className="flash-chapter">{chapter ? 'الفصل ' + chapter.id + ' — ' + chapter.title : ''} · {lesson.title}</p>}
 
+    {lesson && <form className="flash-custom-form" onSubmit={addTerm}>
+      <div className="flash-custom-heading"><div><strong>أضف بطاقة من عندك</strong><small>المصطلحات دي بتتحفظ على جهازك وبتظهر مع بطاقات الدرس ده بس.</small></div><Plus size={17}/></div>
+      <div className="flash-custom-fields">
+        <label>المصطلح<input value={newTerm} onChange={event => setNewTerm(event.target.value)} maxLength={80} placeholder="مثال: API" required /></label>
+        <label>المعنى<input value={newMeaning} onChange={event => setNewMeaning(event.target.value)} maxLength={500} placeholder="اكتب شرحًا مختصرًا للمصطلح" required /></label>
+        <button type="submit" className="secondary-button"><Plus size={15}/> إضافة بطاقة</button>
+      </div>
+      {customError && <p className="flash-custom-error" role="alert">{customError}</p>}
+      {customForLesson.length > 0 && <small className="flash-custom-count">{customForLesson.length} بطاقة أضفتها للدرس ده</small>}
+    </form>}
+
     <div className="flash-progress" role="progressbar" aria-valuemin={0} aria-valuemax={deck.length} aria-valuenow={Math.min(index, deck.length)}>
       <i style={{ width: (deck.length ? Math.min(index, deck.length) / deck.length * 100 : 0) + '%' }} />
     </div>
@@ -156,6 +222,11 @@ export default function Flashcards() {
         <button type="button" className="flash-known" onClick={() => mark('known')}><Check size={16} /> أعرفها</button>
         <button type="button" className="flash-review" onClick={() => mark('review')}><X size={16} /> أراجعها لاحقًا</button>
       </div> : <div className="flash-actions"><button type="button" className="secondary-button" onClick={() => setFlipped(true)}>اقلب البطاقة</button></div>}
+      {customForLesson.some(item => item.term === card.term) && <div className="flash-custom-delete">
+        {confirmDeleteTerm === card.term
+          ? <div role="alertdialog" aria-label="تأكيد حذف البطاقة"><span>تحذف البطاقة دي؟</span><button type="button" className="secondary-button" onClick={() => removeCustomTerm(card.term)}>أيوة، احذفها</button><button type="button" className="secondary-button" onClick={() => setConfirmDeleteTerm(null)}>إلغاء</button></div>
+          : <button type="button" className="flash-custom-remove" onClick={() => setConfirmDeleteTerm(card.term)}><Trash2 size={14}/> حذف البطاقة المضافة</button>}
+      </div>}
     </article>}
 
     {deck.length > 0 && finished && <article className="flash-done">
