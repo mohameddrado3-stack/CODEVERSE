@@ -80,6 +80,28 @@ const mergeNested = (a: Json, b: Json): Result => {
   }
   return { value: out, added, updated: 0, kept }
 }
+const mergeCustomFlashcards = (a: Json, b: Json): Result => {
+  const out: Record<string, Json[]> = {}
+  let added = 0, kept = 0
+  const addDeck = (lessonId: string, raw: Json, incoming: boolean) => {
+    if (!Array.isArray(raw)) return
+    out[lessonId] ??= []
+    const existing = new Set(out[lessonId].filter(isObj).map(item => typeof item.term === 'string' ? item.term.trim().toLocaleLowerCase() : '').filter(Boolean))
+    for (const value of raw) {
+      if (!isObj(value) || typeof value.term !== 'string' || typeof value.meaning !== 'string') continue
+      const term = value.term.trim(), meaning = value.meaning.trim()
+      const key = term.toLocaleLowerCase()
+      if (!term || !meaning || existing.has(key) || out[lessonId].length >= 100) { if (incoming) kept += 1; continue }
+      out[lessonId].push({ ...value, term, meaning })
+      existing.add(key)
+      if (incoming) added += 1
+    }
+  }
+  for (const [lessonId, deck] of Object.entries(isObj(a) ? a : {})) addDeck(lessonId, deck, false)
+  for (const [lessonId, deck] of Object.entries(isObj(b) ? b : {})) addDeck(lessonId, deck, true)
+  return { value: out, added, updated: 0, kept }
+}
+
 const mergeSignals = (a: Json, b: Json): Result => {
   const la = isObj(a) ? a : {}, lb = isObj(b) ? b : {}
   const opened: Record<string, number> = {}
@@ -106,6 +128,8 @@ const MERGERS: Record<string, Merger> = {
   'codeverse-studio-projects-v1': (a, b) => byId(a, b, r => num(r.updatedAt)),
   'codeverse-spaced-repetition-v1': mergeCards,
   'codeverse-flashcards-v1': mergeNested,
+  'codeverse-custom-flashcards-v1': mergeCustomFlashcards,
+  'codeverse-flashcard-review-v1': mergeCards,
   'codeverse-completion-signals-v1': mergeSignals,
 }
 
