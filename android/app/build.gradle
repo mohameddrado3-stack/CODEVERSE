@@ -17,12 +17,12 @@ android {
         }
     }
     signingConfigs {
-        // No key material is committed. android-ci/pin-android-build.py copies the CI keystore
+        // No key material is committed. android-ci/pin-android-build.py copies the CI release keystore
         // next to this file and the workflow passes the passwords as environment variables, so
         // the release variant is signed with the same certificate as the build already on his
         // phone. A build without those variables fails at signing instead of shipping unsigned.
         release {
-            storeFile file(System.getenv("CODEVERSE_KEYSTORE_FILE") ?: "debug.keystore")
+            storeFile file(System.getenv("CODEVERSE_KEYSTORE_FILE") ?: "release.keystore")
             storeType "PKCS12"
             storePassword System.getenv("ANDROID_STORE_PASS") ?: ""
             keyAlias System.getenv("ANDROID_KEY_ALIAS") ?: ""
