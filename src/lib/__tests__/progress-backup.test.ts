@@ -49,6 +49,10 @@ describe('import merges, never replaces', () => {
     expect(merged['codeverse-book-last-page-v1']).toBe('37')      // a single value on the device stays
   })
   it('completion signals: earliest open wins, answers are unioned', () => {
+    const s = JSON.parse(planImport(phone(), tablet()).merged['codeverse-completion-signals-v1'])
+    expect(s.opened).toEqual({ 'academy:html-01': 500, 'academy:css-01': 700 })
+    expect(s.answers['bac:1-1'].sort()).toEqual(['q1', 'q2'])
+  })
   it('custom flashcards merge by lesson and term, while the newest review schedule wins', () => {
     const { merged } = planImport(phone(), tablet())
     const custom = JSON.parse(merged['codeverse-custom-flashcards-v1'])
@@ -59,11 +63,6 @@ describe('import merges, never replaces', () => {
     const schedules = JSON.parse(merged['codeverse-flashcard-review-v1'])
     expect(schedules['flashcard:1-1:API'].reviews).toBe(2)
     expect(schedules['flashcard:1-1:HTTP']).toBeDefined()
-  })
-
-    const s = JSON.parse(planImport(phone(), tablet()).merged['codeverse-completion-signals-v1'])
-    expect(s.opened).toEqual({ 'academy:html-01': 500, 'academy:css-01': 700 })
-    expect(s.answers['bac:1-1'].sort()).toEqual(['q1', 'q2'])
   })
   it('importing the same file twice changes nothing the second time', () => {
     const once = planImport(phone(), tablet()).merged
