@@ -16,6 +16,26 @@ const WORKER_BODY = `
 const format = value => { try { return typeof value === 'string' ? value : JSON.stringify(value) ?? String(value) } catch { return String(value) } }
 const emit = (level, values) => self.postMessage({ type: 'log', value: level + values.map(format).join(' ') })
 const console = { log: (...v) => emit('', v), info: (...v) => emit('', v), warn: (...v) => emit('WARN: ', v), error: (...v) => emit('ERROR: ', v) }
+const networkDisabled = () => Promise.reject(new Error('اتصال الإنترنت مقفول في بيئة تشغيل التمارين.'))
+const blockedApi = name => class { constructor() { throw new Error(name + ' غير متاح في بيئة تشغيل التمارين.') } }
+const blockGlobal = (name, value) => {
+  try { Object.defineProperty(self, name, { value, configurable: false, writable: false }) } catch { try { self[name] = value } catch {} }
+}
+blockGlobal('fetch', networkDisabled)
+const fetch = networkDisabled
+for (const name of ['XMLHttpRequest', 'WebSocket', 'EventSource', 'Worker', 'SharedWorker', 'RTCPeerConnection', 'BroadcastChannel']) {
+  const blocked = blockedApi(name)
+  blockGlobal(name, blocked)
+}
+const XMLHttpRequest = blockedApi('XMLHttpRequest')
+const WebSocket = blockedApi('WebSocket')
+const EventSource = blockedApi('EventSource')
+const Worker = blockedApi('Worker')
+const SharedWorker = blockedApi('SharedWorker')
+const RTCPeerConnection = blockedApi('RTCPeerConnection')
+const BroadcastChannel = blockedApi('BroadcastChannel')
+const importScripts = () => { throw new Error('تحميل سكريبتات خارجية غير متاح في بيئة التمارين.') }
+blockGlobal('importScripts', importScripts)
 self.addEventListener('unhandledrejection', event => self.postMessage({ type: 'error', value: 'Unhandled rejection: ' + String(event.reason) }))
 `
 
