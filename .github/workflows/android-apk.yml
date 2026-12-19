@@ -73,6 +73,13 @@ jobs:
       - name: Sync web assets into the committed Android project
         run: npx cap sync android
 
+      - name: Keep the PWA service worker out of the native APK
+        run: |
+          NATIVE_PUBLIC=android/app/src/main/assets/public
+          rm -f "$NATIVE_PUBLIC/sw.js"
+          test ! -e "$NATIVE_PUBLIC/sw.js"
+          echo "PWA service worker remains web-only."
+
       - name: Decode the signing key
         env:
           ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
