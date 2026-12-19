@@ -39,6 +39,7 @@ export function addCustomFlashcard(
   lessonId: string,
   rawTerm: string,
   rawMeaning: string,
+  existingTerms: readonly string[] = [],
 ): AddFlashcardResult {
   const term = cleanText(rawTerm, MAX_TERM_LENGTH + 1)
   const meaning = cleanText(rawMeaning, MAX_MEANING_LENGTH + 1)
@@ -46,7 +47,8 @@ export function addCustomFlashcard(
   if (term.length > MAX_TERM_LENGTH || meaning.length > MAX_MEANING_LENGTH) return { ok: false, reason: 'too-long' }
   const deck = current[lessonId] ?? []
   if (deck.length >= MAX_TERMS_PER_LESSON) return { ok: false, reason: 'limit' }
-  if (deck.some(item => item.term.toLocaleLowerCase() === term.toLocaleLowerCase())) return { ok: false, reason: 'duplicate' }
+  const normalisedTerm = term.toLocaleLowerCase()
+  if (existingTerms.some(item => item.trim().toLocaleLowerCase() === normalisedTerm) || deck.some(item => item.term.toLocaleLowerCase() === normalisedTerm)) return { ok: false, reason: 'duplicate' }
   return { ok: true, store: { ...current, [lessonId]: [...deck, { term, meaning }] } }
 }
 
