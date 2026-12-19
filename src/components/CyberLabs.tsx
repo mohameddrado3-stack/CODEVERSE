@@ -1,6 +1,7 @@
 import '../styles/cyber-academy.css'
 import { useState } from 'react'
 import { Activity, AlertTriangle, Check, CheckCircle2, ClipboardCheck, RotateCcw, ShieldCheck, Target } from 'lucide-react'
+import { calculateRisk, canChooseIncidentStep, classifyTrainingEvents, incidentOrder, nextIncidentStep } from '../lib/cyber-labs'
 
 type LabTab = 'logs' | 'risk' | 'incident'
 
@@ -18,7 +19,6 @@ const incidentSteps = [
   { id: 'recover', title: 'معالجة السبب واستعادة الخدمة والتحقق من سلامتها' },
   { id: 'preserve', title: 'حفظ السجلات والأدلة المتاحة وتوثيق من تعامل معها' }
 ]
-const incidentOrder = ['record', 'preserve', 'contain', 'recover', 'review']
 
 export default function CyberLabs() {
   const [tab, setTab] = useState<LabTab>('logs')
@@ -28,14 +28,13 @@ export default function CyberLabs() {
   const [sequence, setSequence] = useState<string[]>([])
   const [sequenceError, setSequenceError] = useState('')
 
-  const riskScore = likelihood * impact
-  const riskLevel = riskScore >= 15 ? 'high' : riskScore >= 7 ? 'medium' : 'low'
+  const { score: riskScore, level: riskLevel } = calculateRisk(likelihood, impact)
   const riskLabel = riskLevel === 'high' ? 'مرتفع — يحتاج معالجة ذات أولوية' : riskLevel === 'medium' ? 'متوسط — يحتاج خطة متابعة' : 'منخفض — استمر في المراقبة'
-  const nextIncidentStep = incidentOrder[sequence.length]
+  const nextStep = nextIncidentStep(sequence)
 
   const chooseIncidentStep = (id: string) => {
     if (sequence.includes(id) || sequence.length === incidentOrder.length) return
-    if (id === nextIncidentStep) {
+    if (canChooseIncidentStep(sequence, id)) {
       setSequence(current => [...current, id])
       setSequenceError('')
     } else {
