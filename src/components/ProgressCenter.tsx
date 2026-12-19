@@ -78,8 +78,9 @@ export default function ProgressCenter({ completedLessons, examHistory, activity
     finishedPapers: progress.finishedPapers,
     totalActiveDays: new Set(activityDays).size,
     bestAccuracy: bestPercentage,
+    perfectAccuracy: examHistory.some(attempt => attempt.courseId !== 'baccalaureate' && attempt.total > 0 && attempt.score === attempt.total),
     stableCards: steadyCards,
-    resolvedAllMistakes: hadMistakes && remainingMistakes === 0,
+    clearedMistakesAfterHavingSome: hadMistakes && remainingMistakes === 0,
     weeklyDays: week.days,
     weeklyGoal,
   })
