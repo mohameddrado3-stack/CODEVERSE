@@ -385,7 +385,7 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
   const currentIndex = lessons.findIndex(item => item.id === lesson.id)
 
   return <section className={'content-page bac-page' + (tab === 'lessons' && !lessonListOpen ? ' lesson-open' : '')}>
-    <header className="bac-hero"><div><span className="section-kicker">EGYPTIAN BACCALAUREATE · TERM ONE</span><h1>البرمجة والذكاء الاصطناعي<span>.</span></h1>
+    <header className="bac-hero"><div><span className="section-kicker">البكالوريا المصرية · الفصل الدراسي الأول</span><h1>البرمجة والذكاء الاصطناعي<span>.</span></h1>
       <p>شرح منهجي للجزء الأول: الفصول الأربعة، أمثلة محلولة، تدريب متدرج، واختبارات تراكمية تختار دروسها بنفسك.</p></div>
       <div className="bac-hero-icon"><GraduationCap size={35}/><strong>14</strong><small>درسًا</small></div></header>
     <div className="bac-source-note"><BookOpen size={17}/><span>الشرح والأمثلة والأسئلة صياغة تعليمية أصلية مبنية على موضوعات الجزء الأول من الكتاب الرسمي، مع إمكانية فتح صفحات الكتاب من داخل CODEVERSE.</span></div>
@@ -407,7 +407,7 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
       </aside>
       <article className="bac-lesson-content">
         <button type="button" className="bac-lesson-back" onClick={() => setLessonListOpen(true)}><ChevronDown size={17} className="bac-back-icon"/> كل الدروس</button>
-        <div className="bac-lesson-heading"><span className="section-kicker">LESSON {lesson.id}</span><h2>{lesson.title}</h2><p>ادرس المحاور بالترتيب، وحاول شرح كل فكرة بلغتك قبل حل الأسئلة.</p></div>
+        <div className="bac-lesson-heading"><span className="section-kicker">الدرس {lesson.id}</span><h2>{lesson.title}</h2><p>ادرس المحاور بالترتيب، وحاول شرح كل فكرة بلغتك قبل حل الأسئلة.</p></div>
         {pagesForLesson(lesson.id).length > 0 && <div className="bac-book-pages"><span>الدرس ده في كتاب الوزارة:</span>{pagesForLesson(lesson.id).slice(0, 4).map(page => <button type="button" key={page} onClick={() => openBookAt(page)}>اقرأ صفحة {page}</button>)}</div>}
         <section className="bac-panel"><h3>أهداف التعلم</h3><ul className="bac-objectives">{lesson.objectives.map((item, i) => <li key={i}><CheckCircle2 size={16}/>{item}</li>)}</ul></section>
         <div className="bac-sections">{lesson.sections.map((section, i) => <section className="bac-explain-card" key={i}><div className="bac-explain-index">{String(i + 1).padStart(2, '0')}</div><div><h3>{section.title}</h3><p>{section.explanation}</p><div className="bac-example"><strong>مثال توضيحي</strong><p>{section.example}</p></div></div></section>)}</div>
