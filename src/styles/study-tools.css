@@ -217,3 +217,19 @@
   .flash-custom-fields { grid-template-columns: 1fr; }
   .flash-custom-fields button { grid-column: auto; justify-self: stretch; }
 }
+
+.flash-stats { flex-wrap: wrap; }
+.flash-grade-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.flash-grade-actions button {
+  min-height: 48px; padding: 9px 10px; border: 1px solid var(--border);
+  border-radius: 10px; color: var(--text); background: var(--surface-sunken);
+  font-size: var(--fs-sm); font-weight: 700;
+}
+.flash-grade-again { border-color: color-mix(in srgb, var(--danger) 42%, transparent) !important; color: var(--danger) !important; background: var(--danger-soft) !important; }
+.flash-grade-hard { border-color: var(--accent-line) !important; color: var(--warning) !important; background: var(--warning-soft) !important; }
+.flash-grade-good { border-color: color-mix(in srgb, var(--success) 42%, transparent) !important; color: var(--success) !important; background: var(--success-soft) !important; }
+.flash-grade-easy { border-color: var(--accent-line) !important; color: var(--accent) !important; background: var(--accent-soft) !important; }
+.flash-custom-fields input { min-height: 48px; }
+@media (max-width: 540px) {
+  .flash-grade-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
