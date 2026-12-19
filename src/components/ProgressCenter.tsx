@@ -70,6 +70,7 @@ export default function ProgressCenter({ completedLessons, examHistory, activity
   const steadyCards = cards.filter(card => card.interval >= 3 && card.lapses < card.reviews).length
   const hadMistakes = examHistory.some(attempt => (attempt.wrongQuestionIds?.length ?? 0) > 0)
   const remainingMistakes = readMistakes().length
+  const bestPercentage = bestAccuracyPercentage(examHistory)
   const badges = getProgressAchievements({
     completedLessons,
     streak,
@@ -90,7 +91,6 @@ export default function ProgressCenter({ completedLessons, examHistory, activity
   const xp = completedLessons * 40 + Math.round(progress.examPoints * 5)
   const level = Math.floor(xp / 300) + 1
   const levelXp = xp % 300
-  const bestPercentage = bestAccuracyPercentage(examHistory)
 
   return (
     <section className="progress-center" aria-labelledby="progress-center-title">
