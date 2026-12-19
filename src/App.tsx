@@ -366,6 +366,13 @@ function App() {
   const filteredSections = sections.filter((section) =>
     (section.title + section.description).toLowerCase().includes(homeQuery.trim().toLowerCase()),
   )
+  const primaryHomeSections = filteredSections.filter(section => ['baccalaureate', 'academy', 'challenges'].includes(section.page))
+  const homeMoreGroups = [
+    { title: 'اتعلّم وراجع', pages: ['learning', 'cards'] },
+    { title: 'ابنِ وجرّب', pages: ['studio', 'cyber'] },
+    { title: 'اسأل واستكشف', pages: ['ai'] },
+  ].map(group => ({ ...group, items: filteredSections.filter(section => group.pages.includes(section.page)) }))
+    .filter(group => group.items.length > 0)
   const navigate = (page: PageId) => {
     const order = navigation.map((item) => item.id)
     setNavDirection(order.indexOf(page) >= order.indexOf(activePage) ? 'fwd' : 'back')
@@ -805,17 +812,35 @@ function App() {
               </section>
 
               {homeQuery.trim().length >= 2 && <SmartSearch query={homeQuery} onOpenBookPage={openBookPage} onOpenAcademyLesson={openAcademyLesson} />}
-              {homeQuery.trim().length < 2 && <section className="section-grid">
-                {filteredSections.map(({ page, icon: Icon, title, description, tag, color }, index) => (
-                  <button className="feature-card" key={page} onClick={() => navigate(page)}>
-                    <div className={`feature-icon ${color}`}><Icon size={22} strokeWidth={1.8} /></div>
-                    <div className="feature-copy"><span className="feature-tag">{tag}</span><h3>{title}</h3><p>{description}</p></div>
-                    <span className="card-arrow"><ArrowLeft size={17} /></span>
-                    <span className="card-index">0{index + 1}</span>
-                  </button>
-                ))}
+              {homeQuery.trim().length < 2 && <div className="home-shortcuts">
+                <section className="home-shortcut-group" aria-labelledby="home-primary-heading">
+                  <div className="home-shortcut-heading"><div><span className="section-kicker">اختار خطوتك الجاية</span><h3 id="home-primary-heading">ابدأ من هنا</h3></div><span>٣ طرق واضحة للتقدّم</span></div>
+                  <div className="section-grid">
+                    {primaryHomeSections.map(({ page, icon: Icon, title, description, tag, color }, index) => (
+                      <button className="feature-card" key={page} onClick={() => navigate(page)}>
+                        <div className={`feature-icon ${color}`}><Icon size={22} strokeWidth={1.8} /></div>
+                        <div className="feature-copy"><span className="feature-tag">{tag}</span><h3>{title}</h3><p>{description}</p></div>
+                        <span className="card-arrow"><ArrowLeft size={17} /></span>
+                        <span className="card-index">0{index + 1}</span>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+                {homeMoreGroups.map(group => <section className="home-shortcut-group" key={group.title} aria-label={group.title}>
+                  <div className="home-shortcut-heading"><h3>{group.title}</h3><span>{group.items.length} أقسام</span></div>
+                  <div className="section-grid">
+                    {group.items.map(({ page, icon: Icon, title, description, tag, color }, index) => (
+                      <button className="feature-card" key={page} onClick={() => navigate(page)}>
+                        <div className={`feature-icon ${color}`}><Icon size={22} strokeWidth={1.8} /></div>
+                        <div className="feature-copy"><span className="feature-tag">{tag}</span><h3>{title}</h3><p>{description}</p></div>
+                        <span className="card-arrow"><ArrowLeft size={17} /></span>
+                        <span className="card-index">0{index + 1}</span>
+                      </button>
+                    ))}
+                  </div>
+                </section>)}
                 {filteredSections.length === 0 && <div className="empty-state">مفيش نتائج مطابقة للبحث ده.</div>}
-              </section>}
+              </div>}
 
               <section className="bottom-banner">
                 <div className="banner-icon"><Terminal size={22} /></div>
