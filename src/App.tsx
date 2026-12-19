@@ -781,7 +781,7 @@ function App() {
                   <div className="float-card float-activity"><Activity size={19} /></div>
                   <div className="spark spark-one">✦</div><div className="spark spark-two">✧</div>
                 </div>
-                <div className="hero-foot"><span>01 / 06</span><div className="hero-progress"><i /></div><span>EXPLORE YOUR POTENTIAL</span></div>
+                <div className="hero-foot"><span>01 / 06</span><div className="hero-progress"><i /></div><span>استكشف قدراتك</span></div>
               </section>
 
               <CompletionSummary onOpen={() => navigate('study')} />
@@ -878,7 +878,7 @@ function App() {
                       <button className="back-link" onClick={() => { setLessonOpen(false); setLessonAnswer(null) }}><ArrowLeft size={16} /> العودة إلى {selectedCourse.name}</button>
                       {lesson && (
                         <article>
-                          <div className="lesson-meta"><span className="feature-tag">{selectedCourse.name.toUpperCase()} · LESSON {String(courseLessons.findIndex((item) => item.id === lesson.id) + 1).padStart(2, '0')}</span><span className="level-badge">{lesson.duration}</span></div>
+                          <div className="lesson-meta"><span className="feature-tag">{selectedCourse.name.toUpperCase()} · الدرس {String(courseLessons.findIndex((item) => item.id === lesson.id) + 1).padStart(2, '0')}</span><span className="level-badge">{lesson.duration}</span></div>
                           <h2>{lesson.title}</h2>
                           <p className="lesson-lead">{lesson.objective}</p>
                           <div className="lesson-callout"><strong>قبل أن تبدأ</strong><p>{selectedCourse.prerequisites}</p></div>
@@ -896,7 +896,7 @@ function App() {
                               <div className="lesson-practice-grid">
                                 {lesson.practiceTasks.map((task, taskIndex) => (
                                   <article className="lesson-practice-card" key={task.title}>
-                                    <span className="section-kicker">TASK {String(taskIndex + 1).padStart(2, '0')}</span>
+                                    <span className="section-kicker">مهمة {String(taskIndex + 1).padStart(2, '0')}</span>
                                     <h4>{task.title}</h4>
                                     <p>{task.brief}</p>
                                     <ul>{task.acceptance.map((criterion) => <li key={criterion}>{criterion}</li>)}</ul>
@@ -912,7 +912,7 @@ function App() {
                             </section>
                           )}
                           <div className="lesson-check">
-                            <span className="section-kicker">KNOWLEDGE CHECK</span>
+                            <span className="section-kicker">اختبر فهمك</span>
                             <h3>{lesson.quiz.question}</h3>
                             <div className="lesson-answers">
                               {lesson.quiz.options.map((answer, index) => (
@@ -1052,7 +1052,7 @@ function App() {
                 ) : (
                   <div className="quiz-result" role="status" aria-live="polite" aria-label="نتيجة الاختبار">
                     <div className="result-icon"><Trophy size={30} /></div>
-                    <span className="section-kicker">ASSESSMENT COMPLETED</span>
+                    <span className="section-kicker">خلصت التقييم</span>
                     <h2>نتيجتك {score} من {questions.length}</h2>
                     <p>{Math.round((score / Math.max(questions.length, 1)) * 100)}% · {score === questions.length ? 'ممتاز! كل إجاباتك صحيحة.' : 'راجع تفسير كل سؤال ثم أعد الاختبار.'}</p>
                     <button className="primary-button" onClick={restartQuiz}><RotateCcw size={15} /> اختبار جديد بأسئلة مختلفة</button>
