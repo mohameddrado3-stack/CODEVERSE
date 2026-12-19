@@ -8,6 +8,8 @@ const phone = () => ({
   'codeverse-exam-history-v1': j([{ id: 'a', courseId: 'c', score: 5, total: 10, completedAt: 100 }, { id: 'b', courseId: 'c', score: 7, total: 10, completedAt: 200 }]),
   'codeverse-spaced-repetition-v1': j({ x: { interval: 3, dueAt: 5, reviews: 2, lastReviewedAt: 50 } }),
   'codeverse-flashcards-v1': j({ l1: { t1: 'known' } }),
+  'codeverse-custom-flashcards-v1': j({ '1-1': [{ term: 'API', meaning: 'Local API meaning' }] }),
+  'codeverse-flashcard-review-v1': j({ 'flashcard:1-1:API': { interval: 1, dueAt: 1000, reviews: 1, lastReviewedAt: 200 } }),
   'codeverse-completion-signals-v1': j({ opened: { 'academy:html-01': 900 }, answers: { 'bac:1-1': ['q1'] } }),
   'codeverse-book-last-page-v1': '37',
 })
@@ -17,6 +19,8 @@ const tablet = () => ({
   'codeverse-exam-history-v1': j([{ id: 'b', courseId: 'c', score: 9, total: 10, completedAt: 300 }, { id: 'c', courseId: 'c', score: 4, total: 10, completedAt: 400 }]),
   'codeverse-spaced-repetition-v1': j({ x: { interval: 9, dueAt: 9, reviews: 3, lastReviewedAt: 80 }, y: { interval: 1, dueAt: 1, reviews: 1, lastReviewedAt: 1 } }),
   'codeverse-flashcards-v1': j({ l1: { t1: 'review', t2: 'known' } }),
+  'codeverse-custom-flashcards-v1': j({ '1-1': [{ term: 'api', meaning: 'Tablet duplicate' }, { term: 'HTTP', meaning: 'Protocol meaning' }] }),
+  'codeverse-flashcard-review-v1': j({ 'flashcard:1-1:API': { interval: 3, dueAt: 3000, reviews: 2, lastReviewedAt: 400 }, 'flashcard:1-1:HTTP': { interval: 1, dueAt: 4000, reviews: 1, lastReviewedAt: 300 } }),
   'codeverse-completion-signals-v1': j({ opened: { 'academy:html-01': 500, 'academy:css-01': 700 }, answers: { 'bac:1-1': ['q2'] } }),
   'codeverse-book-last-page-v1': '12',
 })
@@ -45,6 +49,18 @@ describe('import merges, never replaces', () => {
     expect(merged['codeverse-book-last-page-v1']).toBe('37')      // a single value on the device stays
   })
   it('completion signals: earliest open wins, answers are unioned', () => {
+  it('custom flashcards merge by lesson and term, while the newest review schedule wins', () => {
+    const { merged } = planImport(phone(), tablet())
+    const custom = JSON.parse(merged['codeverse-custom-flashcards-v1'])
+    expect(custom['1-1']).toEqual([
+      { term: 'API', meaning: 'Local API meaning' },
+      { term: 'HTTP', meaning: 'Protocol meaning' },
+    ])
+    const schedules = JSON.parse(merged['codeverse-flashcard-review-v1'])
+    expect(schedules['flashcard:1-1:API'].reviews).toBe(2)
+    expect(schedules['flashcard:1-1:HTTP']).toBeDefined()
+  })
+
     const s = JSON.parse(planImport(phone(), tablet()).merged['codeverse-completion-signals-v1'])
     expect(s.opened).toEqual({ 'academy:html-01': 500, 'academy:css-01': 700 })
     expect(s.answers['bac:1-1'].sort()).toEqual(['q1', 'q2'])
