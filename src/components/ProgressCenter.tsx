@@ -13,6 +13,14 @@ import { getProgressAchievements, normaliseWeeklyGoal, WEEKLY_GOAL_KEY, DEFAULT_
 import { bestAccuracyPercentage } from '../lib/exam-accuracy'
 import type { ExamProgress } from '../lib/exam-progress'
 
+
+const WEEKLY_GOAL_STYLES = `
+.weekly-goal-head { display:grid; }
+  .weekly-goal-head label { min-width:0; }
+}
+@media(prefers-reduced-motion:reduce) { .weekly-goal-progress span { transition:none; } }
+`
+
 export type ExamAttempt = {
   id: string
   courseId: string
@@ -95,6 +103,7 @@ export default function ProgressCenter({ completedLessons, examHistory, activity
 
   return (
     <section className="progress-center" aria-labelledby="progress-center-title">
+      <style>{WEEKLY_GOAL_STYLES}</style>
       <div className="progress-center-heading">
         <div><span className="section-kicker">رحلتك في التعلّم</span><h2 id="progress-center-title">مستواك وإنجازاتك</h2><p>النقاط تُحسب من الدروس المكتملة وأفضل نتيجة محفوظة لكل مسار اختبارات.</p></div>
         <div className="progress-level"><span>المستوى</span><strong>{level}</strong><small>{xp} نقطة خبرة</small></div>
