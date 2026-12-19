@@ -127,7 +127,7 @@ function PracticeQuestion({ question, index, onAnswered }: { question: SchoolQue
   </article>
 }
 
-export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinished?: (attempt: ExamAttempt) => void }) {
+export default function BaccalaureateAcademy({ initialLessonId, onExamFinished }: { initialLessonId?: string; onExamFinished?: (attempt: ExamAttempt) => void }) {
   const [tab, setTab] = useState<'lessons' | 'exam' | 'book'>('lessons')
   // Resume: the lesson he stopped on is the one the page opens with, so
   // "أكمل من حيث توقفت" lands inside the lesson rather than at lesson 1-1.
@@ -156,6 +156,14 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
   // A lesson counts as opened once he is actually looking at it, not when the
   // section loads behind the lesson list. The completion store credits it only
   // after something inside the lesson is finished too.
+  useEffect(() => {
+    if (!initialLessonId || !lessons.some(item => item.id === initialLessonId)) return
+    setActiveId(initialLessonId)
+    setTab('lessons')
+    setLessonListOpen(false)
+    setQuestionsOpen(false)
+  }, [initialLessonId])
+
   useEffect(() => {
     if (!lessonListOpen) noteLessonOpened(lessonKey.baccalaureate(activeId))
   }, [activeId, lessonListOpen])
