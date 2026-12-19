@@ -99,6 +99,13 @@ const navigation: { id: PageId; title: string; icon: typeof Compass }[] = [
   { id: 'privacy', title: 'الخصوصية', icon: ShieldCheck },
 ]
 
+const navigationGroups: Array<{ title: string; items: PageId[] }> = [
+  { title: 'التعلّم', items: ['academy', 'learning', 'baccalaureate', 'cards'] },
+  { title: 'التدريب والتطبيق', items: ['challenges', 'cyber'] },
+  { title: 'الأدوات', items: ['studio', 'ai'] },
+  { title: 'حسابك وتقدّمك', items: ['study', 'privacy'] },
+]
+
 // Phone navigation: the four screens a learner opens all day, plus the rest of
 // the list behind "المزيد". The sidebar keeps every page reachable on wide screens.
 const tabBarItems: Array<{ id: PageId; title: string; icon: typeof Home }> = [
@@ -694,10 +701,19 @@ function App() {
 
         <p className="nav-caption">القائمة الرئيسية</p>
         <nav className="side-nav" aria-label="التنقل الرئيسي">
-          {navigation.map(({ id, title, icon: Icon }) => (
-            <button type="button" key={id} className={activePage === id || (id === 'ai' && assistantOpen) ? 'nav-item active' : 'nav-item'} onClick={() => navigate(id)} aria-current={activePage === id || (id === 'ai' && assistantOpen) ? 'page' : undefined}>
-              <Icon size={18} /><span>{title}</span>{activePage === id && <span className="active-mark" />}
-            </button>
+          {navigationGroups.map(group => (
+            <section className="side-nav-group" key={group.title} aria-label={group.title}>
+              <h2 className="side-nav-group-title">{group.title}</h2>
+              {group.items.map(id => {
+                const item = navigation.find(entry => entry.id === id)
+                if (!item) return null
+                const Icon = item.icon
+                const active = activePage === id || (id === 'ai' && assistantOpen)
+                return <button type="button" key={id} className={active ? 'nav-item active' : 'nav-item'} onClick={() => navigate(id)} aria-current={active ? 'page' : undefined}>
+                  <Icon size={18} /><span>{item.title}</span>{activePage === id && <span className="active-mark" />}
+                </button>
+              })}
+            </section>
           ))}
         </nav>
 
