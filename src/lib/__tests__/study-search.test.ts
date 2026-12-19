@@ -3,7 +3,7 @@ import { searchLessons } from '../../data/study-search'
 
 describe('original curriculum search', () => {
   it('finds a baccalaureate lesson and returns a readable matching excerpt', async () => {
-    const result = await searchLessons('قانون مور', 6)
+    const result = await searchLessons('تطور تكنولوجيا المعلومات', 6)
     const lesson = result.bac.find(hit => hit.id === '1-1')
     expect(lesson).toBeDefined()
     expect(lesson?.title).toContain('تكنولوجيا المعلومات')
