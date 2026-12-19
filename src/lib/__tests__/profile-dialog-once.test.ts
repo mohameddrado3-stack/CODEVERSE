@@ -59,7 +59,8 @@ describe('the first-run profile dialog', () => {
   it('rejects a malformed non-empty email', () => {
     const saved = writeLocalProfile({ name: 'محمد', email: 'not-an-email', updatedAt: Date.now() })
     expect(saved.profile).toBeNull()
-    expect(saved.error).toBe('لم يتم تأكيد حفظ الملف. حاول مرة أخرى.')
+    expect(saved.error).toBe('راجع الاسم والبريد الإلكتروني وحاول تاني.')
+    expect(readLocalProfile()).toBeNull()
   })
 
   it('survives a storage read that throws instead of taking the app down with it', () => {
