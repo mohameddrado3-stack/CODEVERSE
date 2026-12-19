@@ -4,7 +4,7 @@
   <defs>
     <linearGradient id="bg" x1="52" y1="38" x2="458" y2="476" gradientUnits="userSpaceOnUse"><stop stop-color="#172b40"/><stop offset="1" stop-color="#07101c"/></linearGradient>
     <linearGradient id="ice" x1="126" y1="116" x2="372" y2="390" gradientUnits="userSpaceOnUse"><stop stop-color="#c8fff4"/><stop offset=".45" stop-color="#56e0ce"/><stop offset="1" stop-color="#2597ad"/></linearGradient>
-    <linearGradient id="amber" x1="150" y1="90" x2="367" y2="410" gradientUnits="userSpaceOnUse"><stop stop-color="#ffe5ac"/><stop offset="1" stop-color="#e99c4e"/></linearGradient>
+    <linearGradient id="amber" x1="150" y1="90" x2="367" y2="410" gradientUnits="userSpaceOnUse"><stop stop-color="#c8fff4"/><stop offset="1" stop-color="#2db9a8"/></linearGradient>
     <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>
   <rect width="512" height="512" rx="118" fill="url(#bg)"/>
@@ -16,5 +16,5 @@
   <path d="M256 108v146m0 0 126-73m-126 73-126-73m126 73v150" fill="none" stroke="url(#ice)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
   <path d="m256 165 54 31v62l-54 31-54-31v-62z" fill="#0a1725" stroke="url(#amber)" stroke-width="7"/>
   <path d="m229 218 27-16 27 16v31l-27 16-27-16z" fill="none" stroke="#e9fff9" stroke-width="5" stroke-linejoin="round"/>
-  <circle cx="256" cy="108" r="10" fill="#ffe0a1"/><circle cx="130" cy="181" r="8" fill="#7af2dc"/><circle cx="382" cy="181" r="8" fill="#7af2dc"/><circle cx="256" cy="404" r="9" fill="#7af2dc"/>
+  <circle cx="256" cy="108" r="10" fill="#c8fff4"/><circle cx="130" cy="181" r="8" fill="#7af2dc"/><circle cx="382" cy="181" r="8" fill="#7af2dc"/><circle cx="256" cy="404" r="9" fill="#7af2dc"/>
 </svg>
