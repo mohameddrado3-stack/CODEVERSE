@@ -7288,15 +7288,15 @@
       "py-15"
     ],
     "origin": "lesson-quiz",
-    "question": [
+    "question": "أي دالة تتحقق من مطابقة النص بالكامل؟",
+    "options": [
       "fullmatch",
       "search",
       "split",
       "escape"
     ],
-    "options": 0,
-    "answer": "fullmatch لا ينجح إلا إذا غطى النمط النص كله، بينما search يكفيه العثور على جزء مطابق.",
-    "explanation": "استخدام نمط معقد بدل تحليل بنية بسيطة."
+    "answer": 0,
+    "explanation": "fullmatch لا ينجح إلا إذا غطى النمط النص كله، بينما search يكفيه العثور على جزء مطابق."
   },
   {
     "id": "python-lesson-py-16-phase8-rewrite",
@@ -7308,15 +7308,15 @@
       "py-16"
     ],
     "origin": "lesson-quiz",
-    "question": [
+    "question": "ما الشرط المهم لاستخدام groupby لتجميع كل العناصر ذات المفتاح نفسه؟",
+    "options": [
       "أن تكون العناصر مرتبة أو متجاورة حسب المفتاح",
       "أن تكون كل القيم أعدادًا",
       "أن تستخدم قاعدة بيانات",
       "أن تكون القائمة فارغة"
     ],
-    "options": 0,
-    "answer": "groupby يجمع مجموعات متجاورة؛ إذا تفرقت القيم المتساوية فستظهر مجموعات منفصلة.",
-    "explanation": "استخدام groupby على بيانات غير مرتبة مع توقع تجميع عالمي."
+    "answer": 0,
+    "explanation": "groupby يجمع مجموعات متجاورة؛ إذا تفرقت القيم المتساوية فستظهر مجموعات منفصلة."
   },
   {
     "id": "java-lesson-java-15-phase8-rewrite",
@@ -7368,15 +7368,15 @@
       "kt-15"
     ],
     "origin": "lesson-quiz",
-    "question": [
+    "question": "متى يتم تنفيذ قيمة lazy عادةً؟",
+    "options": [
       "عند أول قراءة للخاصية",
       "عند تعريف الملف دائمًا",
       "عند إغلاق التطبيق",
       "بعد كل تغيير لخاصية أخرى"
     ],
-    "options": 0,
-    "answer": "lazy يؤجل بناء القيمة إلى أول وصول إليها ثم يحتفظ بالنتيجة وفق نمط التزامن المختار.",
-    "explanation": "تنفيذ تحميل ثقيل في كل قراءة بدل تخزين lazy."
+    "answer": 0,
+    "explanation": "lazy يؤجل بناء القيمة إلى أول وصول إليها ثم يحتفظ بالنتيجة وفق نمط التزامن المختار."
   },
   {
     "id": "kotlin-lesson-kt-16-phase8-rewrite",
@@ -7388,15 +7388,15 @@
       "kt-16"
     ],
     "origin": "lesson-quiz",
-    "question": [
+    "question": "ما المقصود بـ SAM conversion؟",
+    "options": [
       "تحويل lambda إلى تنفيذ واجهة وظيفية ذات method واحدة",
       "تحويل كل class إلى data class",
       "تشفير method في JVM",
       "تحويل Java إلى JavaScript"
     ],
-    "options": 0,
-    "answer": "SAM تعني Single Abstract Method؛ يسمح Kotlin بتمرير lambda إلى واجهة وظيفية مناسبة.",
-    "explanation": "افتراض أن كل Java reference غير nullable."
+    "answer": 0,
+    "explanation": "SAM تعني Single Abstract Method؛ يسمح Kotlin بتمرير lambda إلى واجهة وظيفية مناسبة."
   },
   {
     "id": "cpp-lesson-cpp-15-phase8-rewrite",
