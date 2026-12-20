@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
-  MAX_TOTAL_BYTES, deleteAllThreads, deleteThread, deviceId, exportThreads, getConsent, loadThread, resetStoreForTests,
+  MAX_TOTAL_BYTES, clearAllAssistantData, deleteAllThreads, deleteThread, deviceId, exportThreads, getConsent, loadThread, resetStoreForTests,
   saveThread, setConsent, storageUsage, type StoredMessage,
 } from '../assistantStore'
 
@@ -60,6 +60,24 @@ describe('assistant conversation store', () => {
     expect(await loadThread('b')).toBeNull()
     expect(localStorage.getItem('codeverse-assistant-thread-v1:c')).toBeNull()
     expect((await storageUsage()).threads).toBe(0)
+  })
+
+  it('clears every assistant thread, consent, device id and legacy thread without touching other app keys', async () => {
+    await saveThread('default', say(3))
+    await setConsent(true)
+    const oldId = await deviceId()
+    localStorage.setItem('codeverse-assistant-thread-v1:legacy', JSON.stringify(say(2)))
+    localStorage.setItem('codeverse-learning-progress-v1', '["lesson-1"]')
+
+    await clearAllAssistantData()
+
+    expect(await loadThread('default')).toBeNull()
+    expect(await loadThread('legacy')).toBeNull()
+    expect(await storageUsage()).toMatchObject({ bytes: 0, threads: 0 })
+    expect(await getConsent()).toBeUndefined()
+    expect(await deviceId()).not.toBe(oldId)
+    expect(localStorage.getItem('codeverse-assistant-thread-v1:legacy')).toBeNull()
+    expect(localStorage.getItem('codeverse-learning-progress-v1')).toBe('["lesson-1"]')
   })
 
   it('exports every thread as readable JSON', async () => {
