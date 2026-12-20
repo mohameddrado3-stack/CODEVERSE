@@ -2921,8 +2921,7 @@
     "topic": "py-m5",
     "skill": "python",
     "lessonIds": [
-      "py-13",
-      "py-15"
+      "py-13"
     ],
     "origin": "lesson-quiz",
     "question": "ما الفائدة من استخدام logging بدل print في تطبيق أكبر؟",
@@ -2941,8 +2940,7 @@
     "topic": "py-m7",
     "skill": "python",
     "lessonIds": [
-      "py-14",
-      "py-16"
+      "py-14"
     ],
     "origin": "lesson-quiz",
     "question": "لماذا يعد time.sleep غير مناسب داخل coroutine؟",
@@ -3170,8 +3168,7 @@
     "topic": "java-m6",
     "skill": "java",
     "lessonIds": [
-      "java-13",
-      "java-15"
+      "java-13"
     ],
     "origin": "lesson-quiz",
     "question": "ما فائدة PreparedStatement مقارنة بدمج النصوص في SQL؟",
@@ -3190,8 +3187,7 @@
     "topic": "java-m8",
     "skill": "java",
     "lessonIds": [
-      "java-14",
-      "java-16"
+      "java-14"
     ],
     "origin": "lesson-quiz",
     "question": "أي نوع مناسب لتخزين لحظة زمنية عالمية؟",
@@ -3457,8 +3453,7 @@
     "topic": "kt-m8",
     "skill": "kotlin",
     "lessonIds": [
-      "kt-13",
-      "kt-15"
+      "kt-13"
     ],
     "origin": "lesson-quiz",
     "question": "ما فائدة أن يعيد DAO قيمة Flow<List<CourseEntity>>؟",
@@ -3477,8 +3472,7 @@
     "topic": "kt-m8",
     "skill": "kotlin",
     "lessonIds": [
-      "kt-14",
-      "kt-16"
+      "kt-14"
     ],
     "origin": "lesson-quiz",
     "question": "متى يكون WorkManager اختيارًا مناسبًا؟",
@@ -3744,8 +3738,7 @@
     "topic": "cpp-m4",
     "skill": "cpp",
     "lessonIds": [
-      "cpp-13",
-      "cpp-15"
+      "cpp-13"
     ],
     "origin": "lesson-quiz",
     "question": "ما الذي تفعله std::move بذاتها؟",
@@ -3764,8 +3757,7 @@
     "topic": "cpp-m4",
     "skill": "cpp",
     "lessonIds": [
-      "cpp-14",
-      "cpp-16"
+      "cpp-14"
     ],
     "origin": "lesson-quiz",
     "question": "لماذا نستخدم weak_ptr؟",
@@ -4031,8 +4023,7 @@
     "topic": "cs-m5",
     "skill": "csharp",
     "lessonIds": [
-      "cs-13",
-      "cs-17"
+      "cs-13"
     ],
     "origin": "lesson-quiz",
     "question": "متى ينفذ استعلام LINQ مؤجل غالبًا؟",
@@ -4051,8 +4042,7 @@
     "topic": "cs-m7",
     "skill": "csharp",
     "lessonIds": [
-      "cs-14",
-      "cs-18"
+      "cs-14"
     ],
     "origin": "lesson-quiz",
     "question": "ما الذي يحدث عند عدم استدعاء next داخل middleware؟",
@@ -4318,8 +4308,7 @@
     "topic": "sql-m7",
     "skill": "sql",
     "lessonIds": [
-      "sql-13",
-      "sql-17"
+      "sql-13"
     ],
     "origin": "lesson-quiz",
     "question": "ما الجزآن الأساسيان في Recursive CTE؟",
@@ -4338,8 +4327,7 @@
     "topic": "sql-m7",
     "skill": "sql",
     "lessonIds": [
-      "sql-14",
-      "sql-18"
+      "sql-14"
     ],
     "origin": "lesson-quiz",
     "question": "ما الفرق الأساسي بين View عادية وMaterialized View؟",
@@ -4605,8 +4593,7 @@
     "topic": "php-m7",
     "skill": "php",
     "lessonIds": [
-      "php-13",
-      "php-17"
+      "php-13"
     ],
     "origin": "lesson-quiz",
     "question": "ما فائدة فصل service عن controller؟",
@@ -4625,8 +4612,7 @@
     "topic": "php-m6",
     "skill": "php",
     "lessonIds": [
-      "php-14",
-      "php-18"
+      "php-14"
     ],
     "origin": "lesson-quiz",
     "question": "لماذا لا يكفي امتداد .pdf لتحديد نوع الملف؟",
@@ -4892,8 +4878,7 @@
     "topic": "go-m5",
     "skill": "go",
     "lessonIds": [
-      "go-13",
-      "go-17"
+      "go-13"
     ],
     "origin": "lesson-quiz",
     "question": "ما الغرض من http.MaxBytesReader؟",
@@ -4912,8 +4897,7 @@
     "topic": "go-m7",
     "skill": "go",
     "lessonIds": [
-      "go-14",
-      "go-18"
+      "go-14"
     ],
     "origin": "lesson-quiz",
     "question": "ما فائدة b.ReportAllocs في Benchmark؟",
@@ -5104,9 +5088,7 @@
     "difficulty": "medium",
     "topic": "rust-m2",
     "skill": "rust",
-    "lessonIds": [
-      "rust-09"
-    ],
+    "lessonIds": [],
     "origin": "lesson-quiz",
     "question": "ما الذي تفعله الدالة التي تستقبل &String بدل String؟",
     "options": [
@@ -5181,8 +5163,7 @@
     "topic": "rust-m6",
     "skill": "rust",
     "lessonIds": [
-      "rust-14",
-      "rust-18"
+      "rust-14"
     ],
     "origin": "lesson-quiz",
     "question": "أي method تستعير عناصر المجموعة للقراءة؟",
@@ -5448,8 +5429,7 @@
     "topic": "bash-m6",
     "skill": "bash",
     "lessonIds": [
-      "bash-13",
-      "bash-17"
+      "bash-13"
     ],
     "origin": "lesson-quiz",
     "question": "ما الفرق الأساسي بين source file.sh وbash file.sh؟",
@@ -5468,8 +5448,7 @@
     "topic": "bash-m6",
     "skill": "bash",
     "lessonIds": [
-      "bash-14",
-      "bash-18"
+      "bash-14"
     ],
     "origin": "lesson-quiz",
     "question": "لماذا لا يجب افتراض أن /bin/sh هو Bash؟",
@@ -7298,5 +7277,425 @@
     ],
     "answer": 1,
     "explanation": "تغيير عناصر كثيرة يضعف القدرة على نسبة الأثر لعامل محدد."
+  },
+  {
+    "id": "python-lesson-py-15-phase8-rewrite",
+    "courseId": "python",
+    "difficulty": "medium",
+    "topic": "py-15",
+    "skill": "python",
+    "lessonIds": [
+      "py-15"
+    ],
+    "origin": "lesson-quiz",
+    "question": [
+      "fullmatch",
+      "search",
+      "split",
+      "escape"
+    ],
+    "options": 0,
+    "answer": "fullmatch لا ينجح إلا إذا غطى النمط النص كله، بينما search يكفيه العثور على جزء مطابق.",
+    "explanation": "استخدام نمط معقد بدل تحليل بنية بسيطة."
+  },
+  {
+    "id": "python-lesson-py-16-phase8-rewrite",
+    "courseId": "python",
+    "difficulty": "hard",
+    "topic": "py-16",
+    "skill": "python",
+    "lessonIds": [
+      "py-16"
+    ],
+    "origin": "lesson-quiz",
+    "question": [
+      "أن تكون العناصر مرتبة أو متجاورة حسب المفتاح",
+      "أن تكون كل القيم أعدادًا",
+      "أن تستخدم قاعدة بيانات",
+      "أن تكون القائمة فارغة"
+    ],
+    "options": 0,
+    "answer": "groupby يجمع مجموعات متجاورة؛ إذا تفرقت القيم المتساوية فستظهر مجموعات منفصلة.",
+    "explanation": "استخدام groupby على بيانات غير مرتبة مع توقع تجميع عالمي."
+  },
+  {
+    "id": "java-lesson-java-15-phase8-rewrite",
+    "courseId": "java",
+    "difficulty": "medium",
+    "topic": "java-15",
+    "skill": "java",
+    "lessonIds": [
+      "java-15"
+    ],
+    "origin": "lesson-quiz",
+    "question": [
+      "HttpRequest",
+      "HttpResponse",
+      "Instant",
+      "Path"
+    ],
+    "options": 0,
+    "answer": "HttpRequest يحدد تفاصيل الطلب الذي سيرسله HttpClient.",
+    "explanation": "تجاهل status code واستخدام الجسم مباشرة."
+  },
+  {
+    "id": "java-lesson-java-16-phase8-rewrite",
+    "courseId": "java",
+    "difficulty": "hard",
+    "topic": "java-16",
+    "skill": "java",
+    "lessonIds": [
+      "java-16"
+    ],
+    "origin": "lesson-quiz",
+    "question": [
+      "حصر الأنواع التي يمكنها تطبيق الواجهة",
+      "منع إنشاء كائنات من الأنواع الفرعية",
+      "تحويل كل الدوال إلى static",
+      "تخزين الكائنات على القرص"
+    ],
+    "options": 0,
+    "answer": "sealed يسمح بتحديد الأنواع الفرعية المعروفة، ما يدعم معالجة حالات أكثر شمولًا.",
+    "explanation": "نسيان تحديث switch عند إضافة حالة جديدة."
+  },
+  {
+    "id": "kotlin-lesson-kt-15-phase8-rewrite",
+    "courseId": "kotlin",
+    "difficulty": "medium",
+    "topic": "kt-15",
+    "skill": "kotlin",
+    "lessonIds": [
+      "kt-15"
+    ],
+    "origin": "lesson-quiz",
+    "question": [
+      "عند أول قراءة للخاصية",
+      "عند تعريف الملف دائمًا",
+      "عند إغلاق التطبيق",
+      "بعد كل تغيير لخاصية أخرى"
+    ],
+    "options": 0,
+    "answer": "lazy يؤجل بناء القيمة إلى أول وصول إليها ثم يحتفظ بالنتيجة وفق نمط التزامن المختار.",
+    "explanation": "تنفيذ تحميل ثقيل في كل قراءة بدل تخزين lazy."
+  },
+  {
+    "id": "kotlin-lesson-kt-16-phase8-rewrite",
+    "courseId": "kotlin",
+    "difficulty": "medium",
+    "topic": "kt-16",
+    "skill": "kotlin",
+    "lessonIds": [
+      "kt-16"
+    ],
+    "origin": "lesson-quiz",
+    "question": [
+      "تحويل lambda إلى تنفيذ واجهة وظيفية ذات method واحدة",
+      "تحويل كل class إلى data class",
+      "تشفير method في JVM",
+      "تحويل Java إلى JavaScript"
+    ],
+    "options": 0,
+    "answer": "SAM تعني Single Abstract Method؛ يسمح Kotlin بتمرير lambda إلى واجهة وظيفية مناسبة.",
+    "explanation": "افتراض أن كل Java reference غير nullable."
+  },
+  {
+    "id": "cpp-lesson-cpp-15-phase8-rewrite",
+    "courseId": "cpp",
+    "difficulty": "medium",
+    "topic": "cpp-15",
+    "skill": "cpp",
+    "lessonIds": [
+      "cpp-15"
+    ],
+    "origin": "lesson-quiz",
+    "question": [
+      "لا، هو view غير مالك",
+      "نعم، وينسخها دائمًا",
+      "يحررها عند انتهاء span",
+      "يحوّلها إلى heap تلقائيًا"
+    ],
+    "options": 0,
+    "answer": "span يحمل عرضًا لمورد موجود ولا يمتلك ذاكرته، لذلك يعتمد على عمر المصدر.",
+    "explanation": "الاحتفاظ بـ span بعد انتهاء عمر الحاوية."
+  },
+  {
+    "id": "cpp-lesson-cpp-16-phase8-rewrite",
+    "courseId": "cpp",
+    "difficulty": "medium",
+    "topic": "cpp-16",
+    "skill": "cpp",
+    "lessonIds": [
+      "cpp-16"
+    ],
+    "origin": "lesson-quiz",
+    "question": [
+      "إنشاء نص منسق مع فحص توافق الأنواع",
+      "تنفيذ استعلام SQL آمن تلقائيًا",
+      "ضغط السلاسل",
+      "تشفير النصوص"
+    ],
+    "options": 0,
+    "answer": "std::format يبني نصًا وفق قالب ومجموعة قيم مع التحقق من صياغة التنسيق.",
+    "explanation": "استخدام التنسيق بدل parameterized SQL."
+  },
+  {
+    "id": "csharp-lesson-cs-17-phase8-rewrite",
+    "courseId": "csharp",
+    "difficulty": "medium",
+    "topic": "cs-17",
+    "skill": "csharp",
+    "lessonIds": [
+      "cs-17"
+    ],
+    "origin": "lesson-quiz",
+    "question": [
+      "استدعاء DisposeAsync وانتظار اكتماله عند الخروج من النطاق",
+      "تنفيذ Dispose مرتين",
+      "تحويل الكائن إلى Singleton",
+      "إخفاء الاستثناءات"
+    ],
+    "options": 0,
+    "answer": "await using يضمن إتمام نمط التحرير غير المتزامن عند نهاية النطاق بطريقة مماثلة لـ using.",
+    "explanation": "تنفيذ التحرير غير المتزامن دون await."
+  },
+  {
+    "id": "csharp-lesson-cs-18-phase8-rewrite",
+    "courseId": "csharp",
+    "difficulty": "hard",
+    "topic": "cs-18",
+    "skill": "csharp",
+    "lessonIds": [
+      "cs-18"
+    ],
+    "origin": "lesson-quiz",
+    "question": [
+      "إرجاع معلومات عن الدوال المتاحة في النوع",
+      "تنفيذ كل الدوال",
+      "توليد ملفات DLL",
+      "إضافة attributes تلقائيًا"
+    ],
+    "options": 0,
+    "answer": "Reflection يعيد Metadata عن الدوال، ولا ينفذها لمجرد اكتشافها.",
+    "explanation": "تشغيل كل method يتم اكتشافها دون تحقق."
+  },
+  {
+    "id": "sql-lesson-sql-17-phase8-rewrite",
+    "courseId": "sql",
+    "difficulty": "hard",
+    "topic": "sql-17",
+    "skill": "sql",
+    "lessonIds": [
+      "sql-17"
+    ],
+    "origin": "lesson-quiz",
+    "question": [
+      "تحويل فئات من الصفوف إلى أعمدة باستخدام شروط وتجميع",
+      "حذف الجدول الأصلي",
+      "تشفير الأعمدة",
+      "إضافة مفتاح أساسي تلقائيًا"
+    ],
+    "options": 0,
+    "answer": "التجميع الشرطي يحسب قيمة منفصلة لكل فئة ثم يعرضها كعمود في نتيجة واحدة.",
+    "explanation": "نسيان GROUP BY عند تجميع عدة طلاب."
+  },
+  {
+    "id": "sql-lesson-sql-18-phase8-rewrite",
+    "courseId": "sql",
+    "difficulty": "medium",
+    "topic": "sql-18",
+    "skill": "sql",
+    "lessonIds": [
+      "sql-18"
+    ],
+    "origin": "lesson-quiz",
+    "question": [
+      "قواعد مقارنة النصوص وترتيبها",
+      "عدد الصفوف في الجدول",
+      "مساحة القرص",
+      "مستوى عزل المعاملات"
+    ],
+    "options": 0,
+    "answer": "Collation تتحكم في قواعد المقارنة والترتيب النصي وفق اللغة والخيارات المحددة.",
+    "explanation": "افتراض أن كل Collation تتجاهل حالة الأحرف."
+  },
+  {
+    "id": "php-lesson-php-17-phase8-rewrite",
+    "courseId": "php",
+    "difficulty": "medium",
+    "topic": "php-17",
+    "skill": "php",
+    "lessonIds": [
+      "php-17"
+    ],
+    "origin": "lesson-quiz",
+    "question": [
+      "إعادة تعيين قيمة الخاصية بعد تهيئتها وفق قواعد اللغة",
+      "قراءة الخاصية",
+      "تمرير الكائن إلى دالة",
+      "إنشاء الكائن"
+    ],
+    "options": 0,
+    "answer": "readonly تمنع إعادة إسناد الخاصية بعد تهيئتها، ما يدعم نماذج بيانات أكثر ثباتًا.",
+    "explanation": "اعتبار readonly حاجزًا عميقًا لكل كائن متداخل."
+  },
+  {
+    "id": "php-lesson-php-18-phase8-rewrite",
+    "courseId": "php",
+    "difficulty": "hard",
+    "topic": "php-18",
+    "skill": "php",
+    "lessonIds": [
+      "php-18"
+    ],
+    "origin": "lesson-quiz",
+    "question": [
+      "إدارة workers لمعالجة طلبات PHP عبر FastCGI",
+      "تصميم HTML",
+      "تخزين ملفات CSS",
+      "تشفير قاعدة البيانات"
+    ],
+    "options": 0,
+    "answer": "PHP-FPM يوفر مجموعة عمليات PHP تستقبل الطلبات عبر واجهة FastCGI وتدير دورة تشغيلها.",
+    "explanation": "رفع max_children دون حساب الذاكرة المتاحة."
+  },
+  {
+    "id": "go-lesson-go-17-phase8-rewrite",
+    "courseId": "go",
+    "difficulty": "medium",
+    "topic": "go-17",
+    "skill": "go",
+    "lessonIds": [
+      "go-17"
+    ],
+    "origin": "lesson-quiz",
+    "question": [
+      "تنفيذ الدالة مرة واحدة حتى مع الاستدعاءات المتزامنة",
+      "تنفيذ الدالة مرة لكل goroutine",
+      "إعادة المحاولة تلقائيًا عند فشلها",
+      "قفل كل متغيرات البرنامج"
+    ],
+    "options": 0,
+    "answer": "Once ينسق الاستدعاءات بحيث لا تنفذ الدالة المسجلة أكثر من مرة.",
+    "explanation": "استخدامه لمهمة يجب أن تتكرر عند كل تحديث."
+  },
+  {
+    "id": "go-lesson-go-18-phase8-rewrite",
+    "courseId": "go",
+    "difficulty": "medium",
+    "topic": "go-18",
+    "skill": "go",
+    "lessonIds": [
+      "go-18"
+    ],
+    "origin": "lesson-quiz",
+    "question": [
+      "باستخدام r.PathValue(\"id\")",
+      "باستخدام os.Getenv",
+      "باستخدام fmt.Scan",
+      "من ترويسة Content-Type"
+    ],
+    "options": 0,
+    "answer": "PathValue يعيد قيمة الجزء المسمى في نمط المسار بعد مطابقة الطلب.",
+    "explanation": "استخدام صياغة حديثة مع نسخة Go قديمة."
+  },
+  {
+    "id": "rust-lesson-rust-09-phase8-rewrite",
+    "courseId": "rust",
+    "difficulty": "medium",
+    "topic": "rust-09",
+    "skill": "rust",
+    "lessonIds": [
+      "rust-09"
+    ],
+    "origin": "lesson-quiz",
+    "question": [
+      "Cargo.toml",
+      "rustfmt.toml فقط",
+      "Cargo.lock",
+      "README.md"
+    ],
+    "options": 0,
+    "answer": "تعرف ملفات Cargo.toml ملفات profiles ضمن قسم profile.*.",
+    "explanation": "قياس أداء نسخة Debug ثم الحكم على أداء الإنتاج."
+  },
+  {
+    "id": "rust-lesson-rust-17-phase8-rewrite",
+    "courseId": "rust",
+    "difficulty": "hard",
+    "topic": "rust-17",
+    "skill": "rust",
+    "lessonIds": [
+      "rust-17"
+    ],
+    "origin": "lesson-quiz",
+    "question": [
+      "تثبيت القيمة المشار إليها ومنع نقلها غير المسموح بعد التثبيت",
+      "تثبيت الخيط على معالج CPU",
+      "حجز عنوان شبكة",
+      "نسخ كل الذاكرة"
+    ],
+    "options": 0,
+    "answer": "Pin يضمن عقد عدم النقل للقيمة بعد تثبيتها، وهو مهم لبعض الأنواع التي تعتمد على عنوانها.",
+    "explanation": "استخدام Pin دون حاجة لنوع !Unpin."
+  },
+  {
+    "id": "rust-lesson-rust-18-phase8-rewrite",
+    "courseId": "rust",
+    "difficulty": "hard",
+    "topic": "rust-18",
+    "skill": "rust",
+    "lessonIds": [
+      "rust-18"
+    ],
+    "origin": "lesson-quiz",
+    "question": [
+      "فرض سعة محددة وتوفير backpressure",
+      "تخزين الرسائل على القرص دائمًا",
+      "إرسال كل رسالة إلى كل جهاز",
+      "منع إغلاق القناة"
+    ],
+    "options": 0,
+    "answer": "السعة المحددة تمنع نمو الطابور بلا حد، وقد ينتظر المرسل حتى يتوفر مكان.",
+    "explanation": "اختيار unbounded channel مع تدفق غير محدود."
+  },
+  {
+    "id": "bash-lesson-bash-17-phase8-rewrite",
+    "courseId": "bash",
+    "difficulty": "medium",
+    "topic": "bash-17",
+    "skill": "bash",
+    "lessonIds": [
+      "bash-17"
+    ],
+    "origin": "lesson-quiz",
+    "question": [
+      "للحفاظ على المسافات والـ backslashes في السطر",
+      "لتحويل النص إلى JSON",
+      "لإزالة كل علامات الاقتباس",
+      "لإيقاف القراءة بعد أول حرف"
+    ],
+    "options": 0,
+    "answer": "IFS= يمنع تقسيم أو قص المسافات، و-r يعطل معالجة backslashes الخاصة.",
+    "explanation": "استخدام for line in $(cat file) فيفقد حدود الأسطر."
+  },
+  {
+    "id": "bash-lesson-bash-18-phase8-rewrite",
+    "courseId": "bash",
+    "difficulty": "medium",
+    "topic": "bash-18",
+    "skill": "bash",
+    "lessonIds": [
+      "bash-18"
+    ],
+    "origin": "lesson-quiz",
+    "question": [
+      "الأذونات الافتراضية للملفات والمجلدات الجديدة",
+      "أذونات كل الملفات القديمة مباشرة",
+      "سرعة تنفيذ الأوامر",
+      "ترميز النصوص"
+    ],
+    "options": 0,
+    "answer": "umask يزيل بتات أذونات من القيمة الافتراضية عند إنشاء موارد جديدة، ولا يعدل الملفات الموجودة بالفعل.",
+    "explanation": "افتراض أن umask يغير ملفات موجودة."
   }
 ]
