@@ -64,6 +64,7 @@ jobs:
           npx vite preview --port 4173 --strictPort &
           sleep 5
           node scripts/verify-preview-frame.mjs
+          node scripts/verify-book-reader.mjs
 
       # axe on the built app in both themes. The plan asks for an axe or Lighthouse pass; this is the
       # part a machine can do, and it fails the job on serious or critical violations.
