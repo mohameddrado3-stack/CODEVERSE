@@ -239,5 +239,36 @@ export async function storageStatus(): Promise<StorageStatus> {
 export async function requestPersistence(): Promise<boolean | null> {
   try { return (await navigator.storage?.persist?.()) ?? null } catch { return null }
 }
+/** Permanently clear app-owned local data, including the main KV store and quarantined raw values. */
+export async function clearAllLocalData(): Promise<void> {
+  await flushStorage()
+  if (db) {
+    await new Promise<void>((resolve, reject) => {
+      try {
+        const transaction = db!.transaction([KV, QUARANTINE, META], 'readwrite')
+        transaction.objectStore(KV).clear()
+        transaction.objectStore(QUARANTINE).clear()
+        transaction.objectStore(META).clear()
+        transaction.oncomplete = () => resolve()
+        transaction.onerror = () => reject(transaction.error ?? new Error('Could not clear local app storage'))
+        transaction.onabort = () => reject(transaction.error ?? new Error('Local app storage clear was aborted'))
+      } catch (error) { reject(error) }
+    })
+  }
+  memory.clear()
+  const store = ls()
+  if (!store) return
+  const owned: string[] = []
+  try {
+    for (let i = 0; i < store.length; i += 1) {
+      const key = store.key(i)
+      if (key?.startsWith(PREFIX)) owned.push(key)
+    }
+    for (const key of owned) store.removeItem(key)
+  } catch {
+    throw new Error('Not all CODEVERSE localStorage keys could be cleared')
+  }
+}
+
 export const currentReport = () => report
 export const resetStorageForTests = () => { db?.close(); db = null; memory.clear(); pending.clear(); writeFailures = 0; report = { backend: 'localStorage', schemaVersion: STORAGE_SCHEMA_VERSION, migrated: [], corrupt: [], conflicts: [], failed: [] } }
