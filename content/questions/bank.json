@@ -7298,5 +7298,1365 @@
     ],
     "answer": 1,
     "explanation": "تغيير عناصر كثيرة يضعف القدرة على نسبة الأثر لعامل محدد."
+  },
+  {
+    "id": "html-bank-html-01-01",
+    "courseId": "html",
+    "difficulty": "easy",
+    "topic": "html",
+    "skill": "document-structure",
+    "lessonIds": [
+      "html-01"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الغرض الأساسي من <!doctype html> في بداية المستند؟",
+    "options": [
+      "إخبار المتصفح باستخدام وضع المعايير في تحليل HTML",
+      "تحميل ملف CSS تلقائيًا",
+      "تحديد لغة النص العربي",
+      "إنشاء عنصر body"
+    ],
+    "answer": 0,
+    "explanation": "يعلن DOCTYPE أن المستند يستخدم HTML الحديث، ويساعد المتصفح على العمل في وضع المعايير بدل وضع التوافق القديم."
+  },
+  {
+    "id": "html-bank-html-01-02",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "document-structure",
+    "lessonIds": [
+      "html-01"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي مجموعة من الوسوم تضع البيانات الوصفية وعنوان الصفحة في المكان الصحيح؟",
+    "options": [
+      "title وmeta داخل body",
+      "title وmeta داخل head",
+      "title داخل main وmeta داخل footer",
+      "كلها داخل html قبل head"
+    ],
+    "answer": 1,
+    "explanation": "العنصر head مخصص لمعلومات المستند والموارد، بينما body يضم المحتوى المعروض للمستخدم."
+  },
+  {
+    "id": "html-bank-html-01-03",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "responsive-document",
+    "lessonIds": [
+      "html-01"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما النتيجة الأقرب لغياب <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> على الهاتف؟",
+    "options": [
+      "يتحول HTML تلقائيًا إلى CSS",
+      "تختفي كل الصور من الصفحة",
+      "قد يعرض المتصفح الصفحة بعرض افتراضي غير مناسب لشاشة الهاتف",
+      "يمنع المتصفح تشغيل JavaScript"
+    ],
+    "answer": 2,
+    "explanation": "إعداد viewport يعرّف عرض التخطيط المناسب للجهاز ويمنع افتراض عرض مكتبي على شاشة الهاتف."
+  },
+  {
+    "id": "html-bank-html-01-04",
+    "courseId": "html",
+    "difficulty": "hard",
+    "topic": "html",
+    "skill": "document-language",
+    "lessonIds": [
+      "html-01"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا نكتب lang=\"ar\" على عنصر html عندما يكون محتوى الصفحة عربيًا؟",
+    "options": [
+      "لتغيير اتجاه CSS دون dir",
+      "لمنع المتصفح من طلب الخطوط",
+      "لتحويل النص إلى Unicode تلقائيًا",
+      "لتحديد اللغة للتقنيات المساعدة وأدوات النطق ومعالجة المحتوى"
+    ],
+    "answer": 3,
+    "explanation": "سمة lang تعرّف اللغة الأساسية للمستند، ما يساعد قارئات الشاشة ومحركات البحث والأدوات الأخرى على التعامل مع النص بطريقة مناسبة."
+  },
+  {
+    "id": "html-bank-html-02-05",
+    "courseId": "html",
+    "difficulty": "easy",
+    "topic": "html",
+    "skill": "semantic-text",
+    "lessonIds": [
+      "html-02"
+    ],
+    "origin": "lesson-quiz",
+    "question": "إذا أردت تغيير حجم عنوان h2 دون تغيير معناه في بنية الصفحة، فأين تضع قاعدة التنسيق؟",
+    "options": [
+      "في CSS",
+      "في href",
+      "في alt",
+      "في caption"
+    ],
+    "answer": 0,
+    "explanation": "HTML يصف معنى وبنية المحتوى، أما CSS فيتحكم في المظهر مثل حجم الخط واللون والمسافات."
+  },
+  {
+    "id": "html-bank-html-02-06",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "links-paths",
+    "lessonIds": [
+      "html-02"
+    ],
+    "origin": "lesson-quiz",
+    "question": "في صفحة داخل مجلد courses، ما المسار النسبي المناسب للانتقال إلى ملف index.html الموجود في المجلد الأب؟",
+    "options": [
+      "courses/index.html",
+      "../index.html",
+      "/courses/../courses/index.html دائمًا",
+      "#index.html"
+    ],
+    "answer": 1,
+    "explanation": "الرمز ../ ينتقل إلى المجلد الأب بالنسبة إلى مسار الصفحة الحالية."
+  },
+  {
+    "id": "html-bank-html-02-07",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "image-alternatives",
+    "lessonIds": [
+      "html-02"
+    ],
+    "origin": "lesson-quiz",
+    "question": "صورة تعرض مخططًا يشرح خطوات عملية. ما أفضل محتوى لسمة alt؟",
+    "options": [
+      "اسم ملف الصورة فقط",
+      "كلمة صورة",
+      "وصف موجز ينقل المعلومة المهمة التي يقدمها المخطط",
+      "ترك السمة فارغة دائمًا"
+    ],
+    "answer": 2,
+    "explanation": "الصورة المعلوماتية تحتاج إلى بديل نصي يعبّر عن معناها، لا عن اسم الملف أو مجرد وجود صورة."
+  },
+  {
+    "id": "html-bank-html-02-08",
+    "courseId": "html",
+    "difficulty": "hard",
+    "topic": "html",
+    "skill": "figures-captions",
+    "lessonIds": [
+      "html-02"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الفائدة الدلالية من وضع صورة توضيحية مع شرحها داخل figure واستخدام figcaption؟",
+    "options": [
+      "يجعل الصورة رابطًا تلقائيًا",
+      "يمنع الصورة من التحميل الكسول",
+      "يحوّل caption إلى نص بديل للصورة",
+      "يربط الصورة بتعليق أو شرح مرتبط بها كوحدة محتوى"
+    ],
+    "answer": 3,
+    "explanation": "figure يجمع محتوى مستقلًا مثل صورة أو رسم، وfigcaption يوفر تعليقًا مرتبطًا بذلك المحتوى."
+  },
+  {
+    "id": "html-bank-html-03-09",
+    "courseId": "html",
+    "difficulty": "easy",
+    "topic": "html",
+    "skill": "form-labels",
+    "lessonIds": [
+      "html-03"
+    ],
+    "origin": "lesson-quiz",
+    "question": "كيف ترتبط تسمية label بحقل input بطريقة برمجية واضحة؟",
+    "options": [
+      "تتطابق قيمة for في label مع id في input",
+      "تتطابق قيمة href مع name",
+      "يوضع label داخل placeholder",
+      "يجب أن يكون label بعد form"
+    ],
+    "answer": 0,
+    "explanation": "مطابقة for وid تربط التسمية بالحقل؛ ويستفيد منها مستخدمو قارئات الشاشة ويمكن النقر على التسمية للتركيز على الحقل."
+  },
+  {
+    "id": "html-bank-html-03-10",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "form-data",
+    "lessonIds": [
+      "html-03"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الفرق الأساسي بين id وname في حقل نموذج HTML؟",
+    "options": [
+      "كلاهما يحدد وجهة إرسال النموذج",
+      "id يعرّف العنصر داخل المستند، وname يحدد اسم القيمة المرسلة ضمن بيانات النموذج",
+      "name يستخدم للألوان وid للخطوط",
+      "id مطلوب لإرسال كل الحقول بينما name اختياري دائمًا"
+    ],
+    "answer": 1,
+    "explanation": "id يستخدم لتعريف العنصر وربطه بالتسميات والروابط، أما name فيحدد المفتاح الذي يرسل مع قيمة الحقل."
+  },
+  {
+    "id": "html-bank-html-03-11",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "input-types",
+    "lessonIds": [
+      "html-03"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا يقدم type=\"email\" في input؟",
+    "options": [
+      "تشفير البريد قبل إرساله",
+      "التحقق من أن البريد يخص شخصًا حقيقيًا",
+      "واجهة إدخال مناسبة وفحصًا مبدئيًا لصيغة البريد في المتصفح",
+      "حماية الخادم من كل الطلبات المزيفة"
+    ],
+    "answer": 2,
+    "explanation": "type=email يساعد على إدخال البريد والتحقق المبدئي من شكله، لكنه لا يثبت الملكية ولا يحمي الخادم من الطلبات المباشرة."
+  },
+  {
+    "id": "html-bank-html-03-12",
+    "courseId": "html",
+    "difficulty": "hard",
+    "topic": "html",
+    "skill": "server-validation",
+    "lessonIds": [
+      "html-03"
+    ],
+    "origin": "lesson-quiz",
+    "question": "وصل طلب POST إلى الخادم دون المرور بنموذج المتصفح. ما القرار الصحيح بشأن required وpattern؟",
+    "options": [
+      "اعتبارهما قد تحققا تلقائيًا على الخادم",
+      "قبول الطلب لأن method هي POST",
+      "رفض كل طلبات POST",
+      "التحقق من القيم على الخادم؛ فقيود HTML لا تُعد حدًا أمنيًا"
+    ],
+    "answer": 3,
+    "explanation": "تحقق المتصفح قابل للتجاوز، ولذلك يجب على الخادم التحقق من كل قيمة وصلاحية قبل استخدامها."
+  },
+  {
+    "id": "html-bank-html-04-13",
+    "courseId": "html",
+    "difficulty": "easy",
+    "topic": "html",
+    "skill": "data-tables",
+    "lessonIds": [
+      "html-04"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي استخدام يناسب عنصر table؟",
+    "options": [
+      "عرض بيانات مترابطة في صفوف وأعمدة",
+      "تقسيم الصفحة إلى عمودين بصريين فقط",
+      "إنشاء قائمة تنقل رئيسية",
+      "تجميع الصور في معرض"
+    ],
+    "answer": 0,
+    "explanation": "الجداول مخصصة للبيانات ذات العلاقات الجدولية، وليس لبناء تخطيط الصفحة العام."
+  },
+  {
+    "id": "html-bank-html-04-14",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "table-headers",
+    "lessonIds": [
+      "html-04"
+    ],
+    "origin": "lesson-quiz",
+    "question": "في جدول درجات، ما الاستخدام الصحيح لـ <th scope=\"col\">؟",
+    "options": [
+      "إنشاء خلية بيانات عادية",
+      "تعريف عنوان عمود ترتبط به الخلايا أسفله",
+      "دمج العمود مع العمود التالي",
+      "إخفاء عنوان العمود من قارئ الشاشة"
+    ],
+    "answer": 1,
+    "explanation": "scope=col يوضح أن خلية th عنوان للعمود، ويساعد التقنيات المساعدة على تفسير علاقة البيانات بالرأس."
+  },
+  {
+    "id": "html-bank-html-04-15",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "table-caption",
+    "lessonIds": [
+      "html-04"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أين يوضع caption في جدول HTML وما وظيفته؟",
+    "options": [
+      "داخل كل td لتكرار القيمة",
+      "داخل footer خارج الجدول",
+      "كعنوان أو وصف مختصر لموضوع الجدول",
+      "بدلًا من عنصر thead"
+    ],
+    "answer": 2,
+    "explanation": "caption يصف موضوع الجدول ويساعد القارئ على فهم الغرض منه قبل قراءة الخلايا."
+  },
+  {
+    "id": "html-bank-html-04-16",
+    "courseId": "html",
+    "difficulty": "hard",
+    "topic": "html",
+    "skill": "complex-table",
+    "lessonIds": [
+      "html-04"
+    ],
+    "origin": "lesson-quiz",
+    "question": "جدول يحتوي مجموعات رؤوس متداخلة ولا تكفي scope لتوضيح العلاقة. ما الخيار الأنسب؟",
+    "options": [
+      "حذف رؤوس الأعمدة",
+      "استخدام اللون لتمييز كل مجموعة فقط",
+      "تحويل كل خلية إلى رابط",
+      "استخدام id على خلايا th وربط خلايا البيانات عبر headers"
+    ],
+    "answer": 3,
+    "explanation": "في الجداول المعقدة يمكن استخدام id وheaders لتحديد الرؤوس المرتبطة بكل خلية بيانات بصورة صريحة."
+  },
+  {
+    "id": "html-bank-html-05-17",
+    "courseId": "html",
+    "difficulty": "easy",
+    "topic": "html",
+    "skill": "native-semantics",
+    "lessonIds": [
+      "html-05"
+    ],
+    "origin": "lesson-quiz",
+    "question": "تحتاج إلى زر ينفذ إجراءً عند الضغط عليه. ما العنصر الأصلي الأنسب؟",
+    "options": [
+      "button",
+      "div مع نص فقط",
+      "span",
+      "section"
+    ],
+    "answer": 0,
+    "explanation": "button يوفر دلالة وسلوك تفاعل أصليين، بما يشمل لوحة المفاتيح وحالة التركيز، دون إعادة بناء ذلك يدويًا."
+  },
+  {
+    "id": "html-bank-html-05-18",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "heading-hierarchy",
+    "lessonIds": [
+      "html-05"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا يفيد ترتيب h1 ثم h2 ثم h3 بحسب مستويات المحتوى؟",
+    "options": [
+      "لأنه يفرض أحجام خط ثابتة",
+      "لأنه يقدم هيكلًا هرميًا مفهومًا للمحتوى والتنقل بين العناوين",
+      "لأنه يمنع استخدام CSS",
+      "لأنه يجعل كل العناوين روابط"
+    ],
+    "answer": 1,
+    "explanation": "العناوين تمثل بنية المحتوى، وتساعد المستخدمين ومحركات البحث وأدوات الوصول على فهم الأقسام وعلاقاتها."
+  },
+  {
+    "id": "html-bank-html-05-19",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "accessible-names",
+    "lessonIds": [
+      "html-05"
+    ],
+    "origin": "lesson-quiz",
+    "question": "متى يكون aria-label مفيدًا لعنصر button؟",
+    "options": [
+      "عندما نريد تكرار النص الظاهر مرتين",
+      "عندما نريد استبدال button بعنصر غير تفاعلي",
+      "عندما لا يوجد نص مرئي يوفّر اسمًا واضحًا مثل زر أيقونة فقط",
+      "لكل عنصر HTML دون استثناء"
+    ],
+    "answer": 2,
+    "explanation": "يقدم aria-label اسمًا يمكن للتقنيات المساعدة قراءته عندما لا يملك العنصر اسمًا واضحًا من محتواه المرئي."
+  },
+  {
+    "id": "html-bank-html-05-20",
+    "courseId": "html",
+    "difficulty": "hard",
+    "topic": "html",
+    "skill": "keyboard-focus",
+    "lessonIds": [
+      "html-05"
+    ],
+    "origin": "lesson-quiz",
+    "question": "مستخدم يتنقل عبر Tab. ما السلوك الذي يجب ألا تزيله قاعدة CSS العامة؟",
+    "options": [
+      "هوامش العناصر",
+      "لون خلفية body",
+      "عرض الصور",
+      "مؤشر التركيز المرئي للعناصر التفاعلية"
+    ],
+    "answer": 3,
+    "explanation": "إزالة outline أو أي مؤشر تركيز دون بديل يجعل تحديد العنصر الحالي صعبًا على مستخدمي لوحة المفاتيح."
+  },
+  {
+    "id": "html-bank-html-06-21",
+    "courseId": "html",
+    "difficulty": "easy",
+    "topic": "html",
+    "skill": "form-autocomplete",
+    "lessonIds": [
+      "html-06"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما فائدة autocomplete=\"email\" في حقل البريد؟",
+    "options": [
+      "يساعد المتصفح على اقتراح بيانات محفوظة مناسبة للحقل",
+      "يضمن أن البريد موجود لدى مزود الخدمة",
+      "يرسل البريد إلى الخادم تلقائيًا",
+      "يمنع المستخدم من تعديل القيمة"
+    ],
+    "answer": 0,
+    "explanation": "autocomplete يصف نوع البيانات المتوقع حتى يستطيع المتصفح اقتراح قيمة مناسبة، ولا يثبت صحة البريد أو ملكيته."
+  },
+  {
+    "id": "html-bank-html-06-22",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "form-grouping",
+    "lessonIds": [
+      "html-06"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الدور الأساسي لـ fieldset وlegend داخل نموذج؟",
+    "options": [
+      "تشفير جميع الحقول داخل المجموعة",
+      "تجميع الحقول ذات الصلة وتقديم عنوان واضح للمجموعة",
+      "إرسال كل الحقول في طلب مستقل",
+      "استبدال عنصر form"
+    ],
+    "answer": 1,
+    "explanation": "fieldset يجمع عناصر النموذج المرتبطة، وlegend يشرح موضوع المجموعة للمستخدمين."
+  },
+  {
+    "id": "html-bank-html-06-23",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "constraint-validation",
+    "lessonIds": [
+      "html-06"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا يفعل النمط pattern=\"[A-Z]{3}\" في حقل نصي؟",
+    "options": [
+      "يجعل الحقل مطلوبًا حتى لو غابت required",
+      "يحوّل القيمة إلى أحرف كبيرة تلقائيًا",
+      "يحدد شرطًا نمطيًا للتحقق المبدئي من قيمة الحقل في المتصفح",
+      "يتحقق من القيمة في قاعدة البيانات"
+    ],
+    "answer": 2,
+    "explanation": "pattern يضيف قيدًا يعتمد على نمط تعبير منتظم أثناء تحقق المتصفح، ولا ينفذ تحويلًا ولا تحققًا على الخادم."
+  },
+  {
+    "id": "html-bank-html-06-24",
+    "courseId": "html",
+    "difficulty": "hard",
+    "topic": "html",
+    "skill": "select-validation",
+    "lessonIds": [
+      "html-06"
+    ],
+    "origin": "lesson-quiz",
+    "question": "في عنصر select يحتوي خيارًا أوليًا فارغ القيمة مع required، ما فائدته؟",
+    "options": [
+      "يسمح بإرسال قيمة افتراضية دائمًا",
+      "يمنع ظهور بقية الخيارات",
+      "يحوّل select إلى حقل نصي",
+      "يجعل ترك الاختيار دون تحديد خيار فعلي حالة غير صالحة في تحقق المتصفح"
+    ],
+    "answer": 3,
+    "explanation": "الخيار ذو value فارغة يمكن أن يمثل حالة «اختر»، وتساعد required على إلزام المستخدم باختيار قيمة فعلية."
+  },
+  {
+    "id": "html-bank-html-07-25",
+    "courseId": "html",
+    "difficulty": "easy",
+    "topic": "html",
+    "skill": "site-architecture",
+    "lessonIds": [
+      "html-07"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الفائدة من رسم خريطة صفحات الموقع قبل إنشاء روابط التنقل؟",
+    "options": [
+      "تحديد الصفحات والعلاقات بينها قبل كتابة المسارات",
+      "اختيار ألوان CSS النهائية",
+      "ضغط الصور",
+      "استبدال جميع صفحات الموقع بملف واحد"
+    ],
+    "answer": 0,
+    "explanation": "خريطة الصفحات تساعد على تحديد الغرض من كل صفحة ومسارات الوصول إليها، وتقلل الروابط المكسورة والتكرار."
+  },
+  {
+    "id": "html-bank-html-07-26",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "navigation-consistency",
+    "lessonIds": [
+      "html-07"
+    ],
+    "origin": "lesson-quiz",
+    "question": "عند إنشاء قائمة تنقل مشتركة، ما الأفضل في الصفحات المختلفة؟",
+    "options": [
+      "تغيير أسماء الروابط عشوائيًا بكل صفحة",
+      "الحفاظ على تسميات ومسارات تنقل متسقة وواضحة",
+      "إخفاء رابط الصفحة الرئيسية",
+      "جعل كل رابط يفتح نافذة جديدة"
+    ],
+    "answer": 1,
+    "explanation": "الاتساق في أسماء الروابط وترتيبها يساعد المستخدم على توقع التنقل بين الصفحات."
+  },
+  {
+    "id": "html-bank-html-07-27",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "page-landmarks",
+    "lessonIds": [
+      "html-07"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الدور الأساسي لعنصر main في صفحة الدورة؟",
+    "options": [
+      "احتواء شعار الموقع فقط",
+      "احتواء كل الروابط الخارجية",
+      "تحديد المحتوى الرئيسي الخاص بالصفحة",
+      "إنشاء تذييل الصفحة"
+    ],
+    "answer": 2,
+    "explanation": "main يحدد المحتوى الأساسي الذي يميز الصفحة، بدل عناصر الموقع المتكررة مثل التنقل والتذييل."
+  },
+  {
+    "id": "html-bank-html-07-28",
+    "courseId": "html",
+    "difficulty": "hard",
+    "topic": "html",
+    "skill": "relative-deployment-paths",
+    "lessonIds": [
+      "html-07"
+    ],
+    "origin": "lesson-quiz",
+    "question": "بعد نقل الموقع من الجذر إلى مجلد فرعي على الاستضافة، تعطلت روابط مكتوبة بصيغة /courses.html. ما السبب المحتمل؟",
+    "options": [
+      "لأن HTML لا يدعم الروابط الداخلية",
+      "لأن href لا يقبل نصوصًا",
+      "لأن title يجب أن يذكر اسم المجلد",
+      "المسار الذي يبدأ بشرطة مائلة يشير إلى جذر النطاق وليس إلى المجلد النسبي للمشروع"
+    ],
+    "answer": 3,
+    "explanation": "المسار المطلق من الجذر يبدأ بـ /، وقد يتجاوز المجلد الفرعي الذي نُشر فيه المشروع؛ المسارات النسبية أو إعداد base قد تكون أنسب."
+  },
+  {
+    "id": "html-bank-html-08-29",
+    "courseId": "html",
+    "difficulty": "easy",
+    "topic": "html",
+    "skill": "dom-nodes",
+    "lessonIds": [
+      "html-08"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي تمثله عقدة element في شجرة DOM؟",
+    "options": [
+      "عنصرًا من عناصر المستند مثل main أو p",
+      "ملف CSS خارجي",
+      "طلب HTTP",
+      "صورة من الشاشة"
+    ],
+    "answer": 0,
+    "explanation": "DOM تمثيل كائني للمستند، وتظهر عناصر HTML فيه كعقد يمكن للبرامج الوصول إليها."
+  },
+  {
+    "id": "html-bank-html-08-30",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "dom-mutation",
+    "lessonIds": [
+      "html-08"
+    ],
+    "origin": "lesson-quiz",
+    "question": "تضيف JavaScript عنصر li جديدًا بعد تحميل الصفحة. ما الذي يتغير مباشرة؟",
+    "options": [
+      "ملف HTML الأصلي على القرص",
+      "شجرة DOM الحالية في الذاكرة",
+      "عنوان الصفحة فقط",
+      "ملف CSS المصدر"
+    ],
+    "answer": 1,
+    "explanation": "تعديل JavaScript لعناصر الصفحة يغير DOM الحي في الذاكرة، ولا يعيد كتابة ملف HTML الأصلي تلقائيًا."
+  },
+  {
+    "id": "html-bank-html-08-31",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "html-parsing",
+    "lessonIds": [
+      "html-08"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا قد لا تطابق شجرة DOM مصدر HTML حرفيًا عند وجود ترميز غير صحيح؟",
+    "options": [
+      "لأن DOM لا يحتوي نصوصًا",
+      "لأن CSS يحذف كل العناصر",
+      "لأن المتصفح قد يصلح بعض أخطاء البنية أثناء التحليل",
+      "لأن الصور تحل محل العناصر"
+    ],
+    "answer": 2,
+    "explanation": "محلل HTML يتعامل مع بعض التركيبات الخاطئة ويصلح الشجرة الناتجة، لذلك لا ينبغي الاعتماد على الإصلاح التلقائي بدل التحقق من المصدر."
+  },
+  {
+    "id": "html-bank-html-08-32",
+    "courseId": "html",
+    "difficulty": "hard",
+    "topic": "html",
+    "skill": "render-tree",
+    "lessonIds": [
+      "html-08"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الوصف الأدق لعلاقة DOM وCSSOM بعملية العرض؟",
+    "options": [
+      "DOM وحده يحتوي كل معلومات الرسم دائمًا",
+      "CSSOM هو نسخة من الصور فقط",
+      "CSSOM يلغي الحاجة إلى DOM",
+      "يساهم DOM وCSSOM معًا في بناء شجرة العرض التي تستخدم في التخطيط والرسم"
+    ],
+    "answer": 3,
+    "explanation": "يحتوي DOM على بنية المستند وCSSOM على قواعد التنسيق المحللة؛ ويستخدم المتصفح المعلومات اللازمة منهما لبناء ما سيعرض."
+  },
+  {
+    "id": "html-bank-html-09-33",
+    "courseId": "html",
+    "difficulty": "easy",
+    "topic": "html",
+    "skill": "responsive-srcset",
+    "lessonIds": [
+      "html-09"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما فائدة توفير عدة ملفات في srcset باستخدام واصفات العرض مثل 480w و1200w؟",
+    "options": [
+      "إتاحة اختيار نسخة صورة مناسبة لعرض المساحة ودقة الجهاز",
+      "إجبار المتصفح على تنزيل كل النسخ",
+      "تغيير ألوان الصورة",
+      "تحويل الصور إلى SVG"
+    ],
+    "answer": 0,
+    "explanation": "srcset يقدّم بدائل للصورة، ويستخدم المتصفح واصفات الموارد مع sizes لاختيار نسخة ملائمة."
+  },
+  {
+    "id": "html-bank-html-09-34",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "picture-sources",
+    "lessonIds": [
+      "html-09"
+    ],
+    "origin": "lesson-quiz",
+    "question": "متى يكون عنصر picture مفيدًا أكثر من img وحده؟",
+    "options": [
+      "عندما نريد حذف النص البديل",
+      "عندما نحتاج إلى اختيار مصادر مختلفة حسب صيغة الملف أو شرط media",
+      "عندما نريد منع كل الصور على الهاتف",
+      "عندما نحتاج إلى جعل الصورة عنصر تنقل"
+    ],
+    "answer": 1,
+    "explanation": "picture يتيح source متعددة مع شروط media أو type، ثم يوفر img المصدر الاحتياطي ومكان النص البديل."
+  },
+  {
+    "id": "html-bank-html-09-35",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "image-dimensions",
+    "lessonIds": [
+      "html-09"
+    ],
+    "origin": "lesson-quiz",
+    "question": "كيف يساعد تحديد width وheight للصورة في الصفحة؟",
+    "options": [
+      "يزيد دقة الصورة تلقائيًا",
+      "يجعل المتصفح يتجاهل srcset",
+      "يساعد على حجز نسبة أبعاد ومساحة قبل اكتمال تحميل الصورة",
+      "يفرض تحميل الصورة أولًا قبل HTML"
+    ],
+    "answer": 2,
+    "explanation": "معرفة أبعاد الصورة تسمح للمتصفح بحجز مساحة مناسبة وتقليل تحرك التخطيط أثناء التحميل."
+  },
+  {
+    "id": "html-bank-html-09-36",
+    "courseId": "html",
+    "difficulty": "hard",
+    "topic": "html",
+    "skill": "lazy-loading",
+    "lessonIds": [
+      "html-09"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي صورة يُفضّل غالبًا عدم وضع loading=\"lazy\" عليها؟",
+    "options": [
+      "صورة أسفل صفحة طويلة لا تظهر عند البداية",
+      "صورة في نهاية مقال طويل",
+      "صورة داخل قسم بعيد عن الشاشة",
+      "الصورة الرئيسية الظاهرة فور فتح الصفحة"
+    ],
+    "answer": 3,
+    "explanation": "التحميل الكسول مناسب غالبًا للصور البعيدة عن مجال الرؤية، أما صورة LCP أو الصورة الرئيسية الظاهرة فيفضل ألا يتأخر تحميلها."
+  },
+  {
+    "id": "html-bank-html-10-37",
+    "courseId": "html",
+    "difficulty": "easy",
+    "topic": "html",
+    "skill": "html-validation",
+    "lessonIds": [
+      "html-10"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يكتشفه HTML validator بشكل أساسي؟",
+    "options": [
+      "مخالفات بنية HTML والسمات والعناصر وفق قواعد اللغة",
+      "كل مشكلات تصميم UX",
+      "أخطاء الشبكة في الخادم",
+      "الألوان غير المتناسقة"
+    ],
+    "answer": 0,
+    "explanation": "أداة التحقق تراجع بنية HTML والتركيب والسمات، لكنها لا تقيس وحدها جودة التصميم أو تجربة المستخدم."
+  },
+  {
+    "id": "html-bank-html-10-38",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "duplicate-attributes",
+    "lessonIds": [
+      "html-10"
+    ],
+    "origin": "lesson-quiz",
+    "question": "إذا كان للعنصر نفسه سمة id مرتين، ما التصرف الصحيح؟",
+    "options": [
+      "ترك النسختين لأن المتصفح يختار الأحدث دائمًا",
+      "إزالة التكرار والاحتفاظ بقيمة واحدة صحيحة",
+      "تحويل id إلى class تلقائيًا",
+      "نقل إحدى القيم إلى alt"
+    ],
+    "answer": 1,
+    "explanation": "يجب ألا تتكرر السمة نفسها في وسم HTML؛ أصلح المصدر بدل الاعتماد على طريقة تعامل المتصفح مع الخطأ."
+  },
+  {
+    "id": "html-bank-html-10-39",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "browser-recovery",
+    "lessonIds": [
+      "html-10"
+    ],
+    "origin": "lesson-quiz",
+    "question": "بعد أن يعرض المتصفح صفحة رغم وجود تحذيرات في validator، ما الاستنتاج الصحيح؟",
+    "options": [
+      "التحذيرات لا تهم في أي حالة",
+      "كل المتصفحات ستعرض المصدر بالطريقة نفسها",
+      "قد يكون المتصفح أصلح بعض الأخطاء أثناء التحليل، ويظل المصدر بحاجة إلى تصحيح",
+      "يمكن حذف DOCTYPE"
+    ],
+    "answer": 2,
+    "explanation": "قد يحاول المتصفح استعادة بنية قابلة للعرض، لكن ذلك لا يجعل مصدر HTML صحيحًا أو متوافقًا بالضرورة."
+  },
+  {
+    "id": "html-bank-html-10-40",
+    "courseId": "html",
+    "difficulty": "hard",
+    "topic": "html",
+    "skill": "manual-accessibility-check",
+    "lessonIds": [
+      "html-10"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الخطوة المكملة المناسبة بعد نجاح فحص بنية HTML آليًا؟",
+    "options": [
+      "إيقاف الاختبار لأن validator غطى كل الجوانب",
+      "اختبار الصفحة بالماوس فقط",
+      "حذف أسماء العناصر الدلالية",
+      "اختبار لوحة المفاتيح والعناوين وشجرة الوصول وتجربة القراءة"
+    ],
+    "answer": 3,
+    "explanation": "التحقق البنيوي لا يضمن وحده سهولة الوصول أو جودة الاستخدام؛ اختبارات لوحة المفاتيح وقارئ الشاشة تكمل الفحص."
+  },
+  {
+    "id": "html-bank-html-11-41",
+    "courseId": "html",
+    "difficulty": "easy",
+    "topic": "html",
+    "skill": "disclosure",
+    "lessonIds": [
+      "html-11"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الفائدة الأساسية من details وsummary؟",
+    "options": [
+      "عرض محتوى يمكن فتحه وإغلاقه بسلوك HTML أصلي",
+      "إرسال بيانات نموذج",
+      "إنشاء نافذة منفصلة",
+      "تشغيل فيديو"
+    ],
+    "answer": 0,
+    "explanation": "details وsummary يقدمان نمطًا أصليًا لمحتوى قابل للطي دون إعادة بناء التفاعل كاملًا."
+  },
+  {
+    "id": "html-bank-html-11-42",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "modal-dialog",
+    "lessonIds": [
+      "html-11"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يميز dialog.showModal() عن جعل عنصر dialog ظاهرًا بطريقة عادية؟",
+    "options": [
+      "أنه يحذف الصفحة الخلفية",
+      "أنه يفتح حوارًا modal في الطبقة العليا ويقيّد التفاعل مع الخلفية",
+      "أنه يحول النص إلى رابط",
+      "أنه ينشئ iframe"
+    ],
+    "answer": 1,
+    "explanation": "showModal يفتح الحوار كنمط modal في top layer، ويجعل التفاعل مع بقية الصفحة غير متاح حتى إغلاقه وفق سلوك المتصفح."
+  },
+  {
+    "id": "html-bank-html-11-43",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "dialog-close",
+    "lessonIds": [
+      "html-11"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي طريقة أصلية تغلق عنصر dialog المفتوح؟",
+    "options": [
+      "إضافة hidden إلى كل عناصر الصفحة",
+      "تغيير عنوان المستند",
+      "استدعاء dialog.close()",
+      "تغيير قيمة lang"
+    ],
+    "answer": 2,
+    "explanation": "الطريقة البرمجية المباشرة لإغلاق عنصر dialog هي استدعاء close() على العنصر."
+  },
+  {
+    "id": "html-bank-html-11-44",
+    "courseId": "html",
+    "difficulty": "hard",
+    "topic": "html",
+    "skill": "dialog-accessibility",
+    "lessonIds": [
+      "html-11"
+    ],
+    "origin": "lesson-quiz",
+    "question": "عند تصميم حوار مساعدة، ما السلوك الذي يجب التحقق منه إلى جانب ظهوره؟",
+    "options": [
+      "أن يكون عرضه أكبر من الصفحة دائمًا",
+      "أن يخفي زر الإغلاق",
+      "أن يمنع قارئ الشاشة من معرفة عنوانه",
+      "أن يكون له عنوان مفهوم، وإمكانية إغلاق، وسلوك تركيز مناسب"
+    ],
+    "answer": 3,
+    "explanation": "الحوار الجيد يحتاج اسمًا واضحًا وتحكمًا بالإغلاق وتركيزًا يمكن استخدامه بلوحة المفاتيح والتقنيات المساعدة."
+  },
+  {
+    "id": "html-bank-html-12-45",
+    "courseId": "html",
+    "difficulty": "easy",
+    "topic": "html",
+    "skill": "template-content",
+    "lessonIds": [
+      "html-12"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا يحدث لمحتوى template عند تحميل المستند دون استنساخه أو إدراجه؟",
+    "options": [
+      "لا يعرض كمحتوى عادي داخل الصفحة",
+      "يظهر تلقائيًا أعلى body",
+      "يتحول إلى ملف CSS",
+      "يُرسل إلى الخادم"
+    ],
+    "answer": 0,
+    "explanation": "محتوى template inert ولا يظهر مباشرة؛ يمكن للبرمجية استنساخه أو إدراجه عند الحاجة."
+  },
+  {
+    "id": "html-bank-html-12-46",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "web-components-slot",
+    "lessonIds": [
+      "html-12"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أين يعمل عنصر slot بوظيفته المعتادة؟",
+    "options": [
+      "داخل جدول بيانات فقط",
+      "داخل Shadow DOM لتحديد موضع عرض محتوى يمرره مستهلك المكوّن",
+      "داخل head لوصف الصفحة",
+      "داخل form للتحقق من البريد"
+    ],
+    "answer": 1,
+    "explanation": "slot يحدد مواضع يمكن أن تستقبل عناصر الأبناء التي يمررها مستخدم Web Component إلى شجرة Shadow DOM."
+  },
+  {
+    "id": "html-bank-html-12-47",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "named-slots",
+    "lessonIds": [
+      "html-12"
+    ],
+    "origin": "lesson-quiz",
+    "question": "كيف يمرر المستهلك عنصرًا إلى slot اسمه title؟",
+    "options": [
+      "باستخدام id=\"title\" فقط",
+      "بكتابة name=\"title\" على العنصر دائمًا",
+      "باستخدام slot=\"title\" على العنصر الممرر",
+      "بإضافة href=\"title\""
+    ],
+    "answer": 2,
+    "explanation": "العنصر الممرر يستخدم سمة slot بقيمة تطابق اسم slot داخل Shadow DOM."
+  },
+  {
+    "id": "html-bank-html-12-48",
+    "courseId": "html",
+    "difficulty": "hard",
+    "topic": "html",
+    "skill": "slot-fallback",
+    "lessonIds": [
+      "html-12"
+    ],
+    "origin": "lesson-quiz",
+    "question": "إذا لم يمرر المستهلك أي عنصر إلى slot وله محتوى افتراضي داخلي، فما المتوقع؟",
+    "options": [
+      "يُحذف Shadow DOM كله",
+      "تظهر رسالة خطأ من المتصفح",
+      "يُعرض آخر slot في المستند",
+      "يمكن عرض المحتوى الافتراضي للـslot بدلًا من محتوى ممرر"
+    ],
+    "answer": 3,
+    "explanation": "محتوى slot الداخلي يمكن أن يعمل كبديل افتراضي عند عدم وجود عقد ممررة مطابقة."
+  },
+  {
+    "id": "html-bank-html-13-49",
+    "courseId": "html",
+    "difficulty": "easy",
+    "topic": "html",
+    "skill": "iframe-title",
+    "lessonIds": [
+      "html-13"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا نضيف title إلى iframe؟",
+    "options": [
+      "لتوضيح محتوى الإطار لمستخدم التقنيات المساعدة",
+      "لتغيير عنوان الصفحة الأم",
+      "لإلغاء الحاجة إلى src",
+      "لتمكين تشغيل JavaScript"
+    ],
+    "answer": 0,
+    "explanation": "title يعطي الإطار اسمًا وصفيًا يساعد مستخدم قارئ الشاشة على فهم محتواه والغرض منه."
+  },
+  {
+    "id": "html-bank-html-13-50",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "iframe-sandbox",
+    "lessonIds": [
+      "html-13"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الغرض من sandbox في iframe؟",
+    "options": [
+      "تسريع تحميل الصفحة دائمًا",
+      "تقليل صلاحيات المحتوى المضمن افتراضيًا والسماح فقط بالاستثناءات المطلوبة",
+      "جعل كل محتوى الإطار موثوقًا",
+      "منع عرض النصوص"
+    ],
+    "answer": 1,
+    "explanation": "sandbox يضيف قيودًا على ما يستطيع المستند المضمن فعله؛ يجب إضافة الاستثناءات بقدر الحاجة فقط."
+  },
+  {
+    "id": "html-bank-html-13-51",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "iframe-lazy",
+    "lessonIds": [
+      "html-13"
+    ],
+    "origin": "lesson-quiz",
+    "question": "متى يكون loading=\"lazy\" خيارًا مناسبًا لإطار iframe؟",
+    "options": [
+      "عندما يجب عرضه فورًا في أول الشاشة في كل الحالات",
+      "عندما يحتاج الإطار إلى منع كل طلبات الشبكة",
+      "عندما يكون الإطار خارج مجال الرؤية الأولية ولا يلزم تحميله فورًا",
+      "عندما يكون عنوان src فارغًا"
+    ],
+    "answer": 2,
+    "explanation": "التحميل الكسول يؤجل تحميل الإطار حتى يقترب من مجال الرؤية، ما قد يقلل العمل الأولي للصفحة."
+  },
+  {
+    "id": "html-bank-html-13-52",
+    "courseId": "html",
+    "difficulty": "hard",
+    "topic": "html",
+    "skill": "iframe-trust",
+    "lessonIds": [
+      "html-13"
+    ],
+    "origin": "lesson-quiz",
+    "question": "هل وجود sandbox وحده يثبت أن المحتوى المضمن آمن وموثوق؟",
+    "options": [
+      "نعم، فهو يفحص مصدر المحتوى",
+      "نعم، إذا كان iframe بعرض 100%",
+      "نعم، لأنه يمنع كل أنواع الهجمات في كل الحالات",
+      "لا؛ هو يقيّد بعض القدرات لكنه لا يغني عن اختيار المصدر ومراجعة الصلاحيات"
+    ],
+    "answer": 3,
+    "explanation": "sandbox وسيلة لتقليل قدرات الإطار، وليس فحصًا لسمعة المصدر أو ضمانًا شاملًا لكل مخاطر التضمين."
+  },
+  {
+    "id": "html-bank-html-14-53",
+    "courseId": "html",
+    "difficulty": "easy",
+    "topic": "html",
+    "skill": "media-controls",
+    "lessonIds": [
+      "html-14"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الغرض من controls في عنصر video؟",
+    "options": [
+      "إظهار عناصر التحكم الأصلية مثل التشغيل والإيقاف والصوت",
+      "إضافة ترجمة تلقائيًا",
+      "تغيير صيغة الفيديو",
+      "تحميل الفيديو إلى الخادم"
+    ],
+    "answer": 0,
+    "explanation": "controls يطلب من المتصفح إظهار واجهة تحكم أصلية في تشغيل الوسائط."
+  },
+  {
+    "id": "html-bank-html-14-54",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "media-captions",
+    "lessonIds": [
+      "html-14"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يمكن أن يقدمه track مع kind=\"captions\"؟",
+    "options": [
+      "صورًا مصغرة للفيديو",
+      "ترجمة للحوار ومعلومات صوتية مهمة مثل المؤثرات",
+      "ملف CSS للمشغل",
+      "تخزينًا مؤقتًا للصوت"
+    ],
+    "answer": 1,
+    "explanation": "مسار captions يمكن أن يتضمن الحوار والأصوات ذات الصلة التي تساعد على فهم الفيديو دون سماع الصوت."
+  },
+  {
+    "id": "html-bank-html-14-55",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "media-preload",
+    "lessonIds": [
+      "html-14"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما المتوقع من preload=\"metadata\" في video؟",
+    "options": [
+      "تنزيل الفيديو كاملًا دائمًا",
+      "منع تشغيل الفيديو حتى إعادة تحميل الصفحة",
+      "طلب بيانات وصفية مثل المدة والأبعاد دون طلب تحميل الملف كاملًا بالضرورة",
+      "إخفاء شريط التحكم"
+    ],
+    "answer": 2,
+    "explanation": "metadata يوجه المتصفح إلى تحميل معلومات الوسائط أولًا، بدل افتراض ضرورة تنزيل البيانات كلها قبل التفاعل."
+  },
+  {
+    "id": "html-bank-html-14-56",
+    "courseId": "html",
+    "difficulty": "hard",
+    "topic": "html",
+    "skill": "media-sources",
+    "lessonIds": [
+      "html-14"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا يوضع أكثر من source داخل عنصر video؟",
+    "options": [
+      "لتشغيل كل الملفات في وقت واحد",
+      "لتغيير لغة HTML",
+      "لجعل الفيديو يعمل دون ملف فعلي",
+      "لتوفير صيغ بديلة يختار المتصفح منها ما يدعمه"
+    ],
+    "answer": 3,
+    "explanation": "يمكن للمتصفح اختيار مصدر من عدة صيغ حسب دعمه، ويكون ترتيب المصادر بدائل لا ملفات يجب تشغيلها جميعًا."
+  },
+  {
+    "id": "html-bank-html-15-57",
+    "courseId": "html",
+    "difficulty": "easy",
+    "topic": "html",
+    "skill": "metadata-title",
+    "lessonIds": [
+      "html-15"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الغرض الأساسي من عنصر title داخل head؟",
+    "options": [
+      "تحديد عنوان المستند الذي يظهر عادة في تبويب المتصفح",
+      "تحديد حجم عنوان h1",
+      "إضافة وصف بديل للصور",
+      "إنشاء قائمة تنقل"
+    ],
+    "answer": 0,
+    "explanation": "title يصف المستند ويظهر غالبًا في تبويب المتصفح ونتائج التصفح والإشارات المرجعية."
+  },
+  {
+    "id": "html-bank-html-15-58",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "resource-preconnect",
+    "lessonIds": [
+      "html-15"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما وظيفة rel=\"preconnect\"؟",
+    "options": [
+      "تحميل محتوى الصفحة التالية كاملًا",
+      "بدء الاتصال مبكرًا مع أصل خارجي قد يحتاجه المستند",
+      "إضافة الخط إلى ملف CSS",
+      "منع تحميل الصور"
+    ],
+    "answer": 1,
+    "explanation": "preconnect يسمح للمتصفح بتهيئة الاتصال بأصل معروف مبكرًا، وقد يقلل زمن الطلبات اللاحقة عند الحاجة."
+  },
+  {
+    "id": "html-bank-html-15-59",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "resource-preload",
+    "lessonIds": [
+      "html-15"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي مورد يناسب preload أكثر؟",
+    "options": [
+      "ملف ضخم لا يستخدمه المستخدم",
+      "كل الصور خارج الشاشة",
+      "خط أساسي تحتاجه الصفحة الحالية مبكرًا لعرض النص",
+      "ملف JavaScript لصفحة لن يزورها المستخدم"
+    ],
+    "answer": 2,
+    "explanation": "preload مخصص لمورد مهم معروف ستحتاجه الصفحة الحالية، وليس لكل الملفات المحتملة."
+  },
+  {
+    "id": "html-bank-html-15-60",
+    "courseId": "html",
+    "difficulty": "hard",
+    "topic": "html",
+    "skill": "resource-hints",
+    "lessonIds": [
+      "html-15"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الفرق الأقرب بين preload وprefetch؟",
+    "options": [
+      "كلاهما يحذف ذاكرة التخزين المؤقت",
+      "prefetch يمنع تحميل المورد مطلقًا",
+      "preload يستخدم فقط للصور وprefetch فقط للنصوص",
+      "preload لمورد حرج للصفحة الحالية، وprefetch لمورد قد تحتاجه صفحة لاحقة"
+    ],
+    "answer": 3,
+    "explanation": "preload يرفع أولوية مورد تحتاجه الصفحة الحالية، بينما prefetch يلمّح إلى مورد قد يفيد في تنقل لاحق."
+  },
+  {
+    "id": "html-bank-html-16-61",
+    "courseId": "html",
+    "difficulty": "easy",
+    "topic": "html",
+    "skill": "table-caption",
+    "lessonIds": [
+      "html-16"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الوظيفة الدلالية لـ caption داخل table؟",
+    "options": [
+      "تقديم عنوان أو وصف لموضوع الجدول",
+      "إضافة صف بيانات جديد",
+      "تحديد لون الأعمدة",
+      "تشفير قيم الخلايا"
+    ],
+    "answer": 0,
+    "explanation": "caption يعرّف موضوع الجدول ويعطي سياقًا قبل قراءة صفوفه وأعمدته."
+  },
+  {
+    "id": "html-bank-html-16-62",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "row-headers",
+    "lessonIds": [
+      "html-16"
+    ],
+    "origin": "lesson-quiz",
+    "question": "متى نستخدم <th scope=\"row\">؟",
+    "options": [
+      "عندما تكون الخلية قيمة رقمية عادية",
+      "عندما تمثل الخلية عنوانًا للصف الذي ترتبط به",
+      "عندما نريد دمج كل الصفوف",
+      "عندما نريد إخفاء العنوان"
+    ],
+    "answer": 1,
+    "explanation": "scope=row يوضح أن خلية th عنوان للصف، مثل اسم الطالب الذي يصف قيم ذلك الصف."
+  },
+  {
+    "id": "html-bank-html-16-63",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "complex-table-headers",
+    "lessonIds": [
+      "html-16"
+    ],
+    "origin": "lesson-quiz",
+    "question": "في جدول معقد له أكثر من مجموعة رؤوس، ما الفائدة من id وheaders؟",
+    "options": [
+      "تغيير ترتيب الأعمدة تلقائيًا",
+      "استبدال كل عناصر td",
+      "ربط خلية البيانات بعناوين محددة بصورة صريحة",
+      "إنشاء فلتر للبيانات"
+    ],
+    "answer": 2,
+    "explanation": "headers يحمل معرفات خلايا الرأس ذات الصلة، وهذا مفيد عندما لا تكفي العلاقات البسيطة التي يصفها scope."
+  },
+  {
+    "id": "html-bank-html-16-64",
+    "courseId": "html",
+    "difficulty": "hard",
+    "topic": "html",
+    "skill": "table-vs-layout",
+    "lessonIds": [
+      "html-16"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا لا يُنصح باستخدام table لمجرد وضع قائمة التنقل في أعمدة؟",
+    "options": [
+      "لأن table لا يدعم النص",
+      "لأنه يمنع ظهور روابط التنقل",
+      "لأن كل الجداول بطيئة دائمًا",
+      "لأن الجدول يعلن علاقة بيانات صفوف وأعمدة لا تعكس معنى تخطيط بصري فقط"
+    ],
+    "answer": 3,
+    "explanation": "استخدام الجدول للتخطيط يضلل التقنيات المساعدة بشأن طبيعة المحتوى؛ استخدم CSS Grid أو Flexbox للتخطيط."
+  },
+  {
+    "id": "html-bank-html-17-65",
+    "courseId": "html",
+    "difficulty": "easy",
+    "topic": "html",
+    "skill": "svg-basics",
+    "lessonIds": [
+      "html-17"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يميز SVG عن صورة نقطية عند تكبير رسم بسيط؟",
+    "options": [
+      "أنه رسم متجهي يمكن تغيير حجمه مع الحفاظ على حدة المسارات",
+      "أنه لا يمكن استخدامه داخل HTML",
+      "أنه لا يقبل الألوان",
+      "أنه يعمل فقط داخل canvas"
+    ],
+    "answer": 0,
+    "explanation": "SVG يصف الأشكال كعناصر متجهية، لذلك يناسب الأيقونات والرسومات القابلة للتكبير دون فقدان وضوحها بالطريقة المعتادة للصور النقطية."
+  },
+  {
+    "id": "html-bank-html-17-66",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "svg-accessible-name",
+    "lessonIds": [
+      "html-17"
+    ],
+    "origin": "lesson-quiz",
+    "question": "إذا احتوى SVG مضمّن على رسم يحمل معلومة، ما الطريقة المناسبة لتسميته؟",
+    "options": [
+      "إضافة نص عشوائي داخل path",
+      "ربط role=\"img\" مع اسم عبر aria-labelledby يشير إلى title",
+      "إضافة href إلى svg",
+      "استخدام aria-hidden=\"true\""
+    ],
+    "answer": 1,
+    "explanation": "يمكن تعريف اسم SVG ذي المعنى باستخدام role مناسب وربط aria-labelledby بعنصر title يشرح الرسم."
+  },
+  {
+    "id": "html-bank-html-17-67",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html",
+    "skill": "svg-decorative",
+    "lessonIds": [
+      "html-17"
+    ],
+    "origin": "lesson-quiz",
+    "question": "متى يكون aria-hidden=\"true\" مناسبًا على SVG؟",
+    "options": [
+      "عندما يحمل الرسم المعلومة الوحيدة في الصفحة",
+      "عندما نريد أن يقرأ قارئ الشاشة مسارات SVG بالتفصيل",
+      "عندما يكون الرسم زخرفيًا ولا يضيف معنى مستقلًا",
+      "لكل رسم SVG دون استثناء"
+    ],
+    "answer": 2,
+    "explanation": "يمكن استبعاد الرسوم الزخرفية من شجرة الوصول لتقليل الضوضاء، لكن لا تخفِ رسمًا ينقل معلومة أساسية."
+  },
+  {
+    "id": "html-bank-html-17-68",
+    "courseId": "html",
+    "difficulty": "hard",
+    "topic": "html",
+    "skill": "svg-viewbox",
+    "lessonIds": [
+      "html-17"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الدور الأساسي لـ viewBox في SVG؟",
+    "options": [
+      "تحديد عنوان الصفحة",
+      "تشغيل ملفات JavaScript",
+      "تحديد لون الرسم فقط",
+      "تحديد نظام الإحداثيات والمساحة الداخلية التي تُعرض داخل إطار SVG"
+    ],
+    "answer": 3,
+    "explanation": "viewBox يحدد مستطيل الإحداثيات الداخلية، ويسمح للمتصفح بملاءمة الرسم داخل أبعاد العرض."
   }
 ]
