@@ -1,4 +1,5 @@
 import { loadPyodide } from 'pyodide'
+import { getPyodideIndexUrl } from '../lib/python-runtime-config'
 
 type RunRequest = { type: 'run'; code: string }
 type WorkerMessage =
@@ -23,7 +24,7 @@ let running = false
 
 const getRuntime = () => {
   if (!runtimePromise) {
-    const indexURL = new URL('/assets/pyodide/node_modules/pyodide/', scope.location.origin).href
+    const indexURL = getPyodideIndexUrl(scope.location.origin)
     runtimePromise = loadPyodide({ indexURL })
   }
   return runtimePromise
