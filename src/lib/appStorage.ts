@@ -185,7 +185,7 @@ async function quarantine(key: string, value: string, reason: string, fromKv: bo
 
 const track = (job: Promise<unknown>) => { pending.add(job); void job.finally(() => pending.delete(job)) }
 /** Resolves when every write started so far is in IndexedDB. */
-export const flushStorage = async () => { await Promise.all([...pending].map(job => job.catch(() => undefined))) }
+export const flushStorage = async () => { await Promise.allSettled([...pending]) }
 
 export const appStorage = {
   getItem(key: string): string | null {
