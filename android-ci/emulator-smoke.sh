@@ -73,15 +73,15 @@ read_accessibility_tree() {
   adb shell cat /sdcard/ui.xml 2>/dev/null | tr -d '\r' || true
 }
 
-# Activity focus only proves that the native shell opened. The HTML boot splash can
-# remain visible when the WebView never executes the bundled module, so require React labels.
-wait_for_react_ui() { # $1 timeout in seconds
+# Activity focus only proves that the native shell opened. Wait for either the learner
+# interface on supported WebViews or the explicit update gate on older WebViews.
+wait_for_initial_ui() { # $1 timeout in seconds
   local timeout="${1:-90}"
   local deadline=$(( $(date +%s) + timeout ))
   local ui=""
   while [ "$(date +%s)" -lt "$deadline" ]; do
     ui="$(read_accessibility_tree)"
-    if [[ "$ui" == *"البكالوريا"* || "$ui" == *"LOCAL MOBILE PROFILE"* ]]; then
+    if [[ "$ui" == *"البكالوريا"* || "$ui" == *"LOCAL MOBILE PROFILE"* || "$ui" == *"متصفح النظام على موبايلك قديم"* ]]; then
       printf '%s' "$ui"
       return 0
     fi
@@ -89,7 +89,7 @@ wait_for_react_ui() { # $1 timeout in seconds
   done
   printf '%s' "$ui" > "$OUT/api-$API-boot-timeout.xml"
   adb exec-out screencap -p > "$OUT/api-$API-boot-timeout.png" 2>/dev/null || true
-  fail "the WebView did not replace the HTML boot splash with the React app within ${timeout}s on API $API"
+  fail "the WebView showed neither the learner UI nor the explicit update screen within ${timeout}s on API $API"
 }
 
 echo "== waiting for the device"
@@ -175,8 +175,23 @@ echo "screen: ${width}x${height}"
 
 # Wait for React to mount before handling first-run profile UI. A stable HTML boot splash
 # is not a successful app launch and must not be mistaken for a dismissible profile dialog.
-echo "== waiting for the React app and its navigation"
-ui_xml="$(wait_for_react_ui 90)"
+echo "== waiting for the expected WebView entry screen"
+ui_xml="$(wait_for_initial_ui 90)"
+
+# WebView < Chrome 111 is intentionally blocked because the app stylesheet needs
+# newer CSS. On those devices, a clear update screen is the successful expected state,
+# not a failed attempt to open the Baccalaureate tab.
+if [[ "$ui_xml" == *"متصفح النظام على موبايلك قديم"* ]]; then
+  [[ "$ui_xml" == *"إصدار 111 أو أحدث"* ]] || fail "the unsupported-WebView screen omitted the required minimum version on API $API"
+  [[ "$ui_xml" == *"افتح صفحة التحديث"* ]] || fail "the unsupported-WebView screen omitted its update action on API $API"
+  detected_major="$(printf '%s' "$ui_xml" | python3 -c 'import re,sys; m=re.search(r"النسخة اللي على موبايلك \\(إصدار (\\d+)\\)", sys.stdin.read()); print(m.group(1) if m else "")')"
+  [[ "$detected_major" =~ ^[0-9]+$ ]] || fail "the unsupported-WebView screen did not expose its detected browser version on API $API"
+  [ "$detected_major" -lt 111 ] || fail "the update gate appeared for supported WebView $detected_major on API $API"
+  settle_screen 10 "$OUT/api-$API-unsupported-webview.png" || true
+  echo "PASS: API $API safely blocked unsupported WebView $detected_major and showed the update instructions; no crash"
+  exit 0
+fi
+
 if [[ "$ui_xml" == *"LOCAL MOBILE PROFILE"* ]]; then
   echo "closing the first-run profile dialog using its actual accessibility bounds"
   close_bounds="$(printf '%s' "$ui_xml" | python3 -c '
@@ -204,7 +219,7 @@ for node in root.iter("node"):
   echo "profile close tap: $close_x,$close_y"
   adb shell input tap "$close_x" "$close_y" || true
   settle_screen 10 "$OUT/api-$API-0-profile-closed.png" || true
-  ui_xml="$(wait_for_react_ui 45)"
+  ui_xml="$(wait_for_initial_ui 45)"
   if [[ "$ui_xml" == *"LOCAL MOBILE PROFILE"* ]]; then
     fail "the first-run profile dialog did not close on API $API"
   fi
@@ -212,7 +227,7 @@ fi
 
 # Require the actual RTL Baccalaureate navigation label before this test may pass.
 if [[ "$ui_xml" != *"البكالوريا"* ]]; then
-  ui_xml="$(wait_for_react_ui 30)"
+  ui_xml="$(wait_for_initial_ui 30)"
 fi
 if [[ "$ui_xml" != *"البكالوريا"* ]]; then
   fail "the React app is mounted but the Baccalaureate tab is missing on API $API"
