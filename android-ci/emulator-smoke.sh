@@ -144,7 +144,10 @@ echo "screen: ${width}x${height}"
 # dialog is an internal layer too, but the back-button check is meant to be about the app's own
 # screens, so close it first and start from home.
 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-if adb shell cat /sdcard/ui.xml 2>/dev/null | grep -q "LOCAL MOBILE PROFILE"; then
+# API 35 sometimes exposes only the WebView node to uiautomator. On a fresh emulator
+# the local profile is always shown, so the missing Baccalaureate tab in that tree is
+# also a reason to perform the measured close tap.
+if adb shell cat /sdcard/ui.xml 2>/dev/null | grep -q "LOCAL MOBILE PROFILE" || ! adb shell cat /sdcard/ui.xml 2>/dev/null | grep -q "البكالوريا"; then
   echo "closing the first-run profile dialog using its actual accessibility bounds"
   close_bounds="$(adb shell cat /sdcard/ui.xml 2>/dev/null | python3 -c '
 import re, sys, xml.etree.ElementTree as ET
@@ -203,22 +206,83 @@ else
   echo "WARN: uiautomator could not dump the tree on API $API, so the tree assertion did not run on this image"
 fi
 
-echo "== opening an internal screen through the bottom tab bar"
-# The tab bar sits at the bottom; the second tab is the first real destination.
-# The tab bar sits above the system navigation bar, whose height differs by version and by
-# gesture/button setting, so try a few offsets and keep the first one that changes the screen.
+echo "== opening the Baccalaureate screen through the bottom tab bar"
+# The right-to-left phone tab bar puts البكالوريا at roughly 68% of the screen width.
+# Prefer the actual accessibility bounds when Android exposes them; API 35 sometimes
+# returns a WebView-only tree, so retain the measured coordinate as a fallback.
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+bac_bounds="$(adb shell cat /sdcard/ui.xml 2>/dev/null | python3 -c '
+import re, sys, xml.etree.ElementTree as ET
+try:
+    root = ET.fromstring(sys.stdin.read())
+except Exception:
+    print("")
+    raise SystemExit(0)
+for node in root.iter("node"):
+    if node.attrib.get("text") == "البكالوريا" and node.attrib.get("clickable") == "true":
+        match = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.attrib.get("bounds", ""))
+        if match:
+            left, top, right, bottom = map(int, match.groups())
+            if right > left and bottom > top:
+                print((left + right) // 2, (top + bottom) // 2)
+                break
+')"
+if [ -n "$bac_bounds" ]; then
+  read -r bac_x bac_y <<< "$bac_bounds"
+else
+  bac_x=$((width * 68 / 100))
+  bac_y=$((height - 44))
+fi
 reached_internal=0
-for offset in 120 160 200 240; do
-  adb shell input tap $((width * 30 / 100)) $((height - offset)) || true
+for offset in 0 16 32; do
+  adb shell input tap "$bac_x" "$((bac_y - offset))" || true
   settle_screen 20 "$OUT/api-$API-2-internal.png" || true
   if ! cmp -s "$OUT/api-$API-1-home.png" "$OUT/api-$API-2-internal.png"; then
-    echo "internal screen reached with a tap at height-$offset"
+    echo "Baccalaureate screen reached with a tap at $bac_x,$((bac_y - offset))"
     reached_internal=1
     break
   fi
 done
+
+# When the WebView accessibility tree exposes the in-page tabs, open the ministry
+# book too. The dedicated browser smoke test and APK asset check cover exact image
+# decoding even on Android images whose tree is WebView-only.
+if [ "$reached_internal" = "1" ]; then
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+  book_bounds="$(adb shell cat /sdcard/ui.xml 2>/dev/null | python3 -c '
+import re, sys, xml.etree.ElementTree as ET
+try:
+    root = ET.fromstring(sys.stdin.read())
+except Exception:
+    print("")
+    raise SystemExit(0)
+for node in root.iter("node"):
+    if "كتاب الوزارة داخل التطبيق" in node.attrib.get("text", "") and node.attrib.get("clickable") == "true":
+        match = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.attrib.get("bounds", ""))
+        if match:
+            left, top, right, bottom = map(int, match.groups())
+            if right > left and bottom > top:
+                print((left + right) // 2, (top + bottom) // 2)
+                break
+')"
+  if [ -n "$book_bounds" ]; then
+    read -r book_x book_y <<< "$book_bounds"
+    echo "opening the ministry book through its accessibility bounds at $book_x,$book_y"
+    adb shell input tap "$book_x" "$book_y" || true
+    settle_screen 20 "$OUT/api-$API-3-book.png" || true
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+    if adb shell cat /sdcard/ui.xml 2>/dev/null | grep -q "95 صفحة"; then
+      echo "ministry book reports its full 95-page index on API $API"
+    else
+      echo "WARN: the book tab opened, but its full page-count text was not in the accessibility tree"
+    fi
+  else
+    echo "WARN: WebView accessibility did not expose the book tab on API $API; browser and APK payload checks cover the book"
+  fi
+fi
+
 if [ "$reached_internal" = "0" ]; then
-  echo "WARN: no tap changed the screen on API $API, so the back-button check below is about the home screen"
+  echo "WARN: Baccalaureate tab was not reached on API $API, so the back-button check below is about the home screen"
 fi
 
 echo "== back button"
