@@ -7328,15 +7328,15 @@
       "java-15"
     ],
     "origin": "lesson-quiz",
-    "question": [
+    "question": "أي كائن يصف URI والطريقة والمهلة والرؤوس للطلب؟",
+    "options": [
       "HttpRequest",
       "HttpResponse",
       "Instant",
       "Path"
     ],
-    "options": 0,
-    "answer": "HttpRequest يحدد تفاصيل الطلب الذي سيرسله HttpClient.",
-    "explanation": "تجاهل status code واستخدام الجسم مباشرة."
+    "answer": 0,
+    "explanation": "HttpRequest يحدد تفاصيل الطلب الذي سيرسله HttpClient."
   },
   {
     "id": "java-lesson-java-16-phase8-rewrite",
@@ -7348,15 +7348,15 @@
       "java-16"
     ],
     "origin": "lesson-quiz",
-    "question": [
+    "question": "ما الفائدة من sealed interface؟",
+    "options": [
       "حصر الأنواع التي يمكنها تطبيق الواجهة",
       "منع إنشاء كائنات من الأنواع الفرعية",
       "تحويل كل الدوال إلى static",
       "تخزين الكائنات على القرص"
     ],
-    "options": 0,
-    "answer": "sealed يسمح بتحديد الأنواع الفرعية المعروفة، ما يدعم معالجة حالات أكثر شمولًا.",
-    "explanation": "نسيان تحديث switch عند إضافة حالة جديدة."
+    "answer": 0,
+    "explanation": "sealed يسمح بتحديد الأنواع الفرعية المعروفة، ما يدعم معالجة حالات أكثر شمولًا."
   },
   {
     "id": "kotlin-lesson-kt-15-phase8-rewrite",
@@ -7408,15 +7408,15 @@
       "cpp-15"
     ],
     "origin": "lesson-quiz",
-    "question": [
+    "question": "هل يمتلك std::span العناصر التي يشير إليها؟",
+    "options": [
       "لا، هو view غير مالك",
       "نعم، وينسخها دائمًا",
       "يحررها عند انتهاء span",
       "يحوّلها إلى heap تلقائيًا"
     ],
-    "options": 0,
-    "answer": "span يحمل عرضًا لمورد موجود ولا يمتلك ذاكرته، لذلك يعتمد على عمر المصدر.",
-    "explanation": "الاحتفاظ بـ span بعد انتهاء عمر الحاوية."
+    "answer": 0,
+    "explanation": "span يحمل عرضًا لمورد موجود ولا يمتلك ذاكرته، لذلك يعتمد على عمر المصدر."
   },
   {
     "id": "cpp-lesson-cpp-16-phase8-rewrite",
@@ -7428,15 +7428,15 @@
       "cpp-16"
     ],
     "origin": "lesson-quiz",
-    "question": [
+    "question": "ما فائدة std::format؟",
+    "options": [
       "إنشاء نص منسق مع فحص توافق الأنواع",
       "تنفيذ استعلام SQL آمن تلقائيًا",
       "ضغط السلاسل",
       "تشفير النصوص"
     ],
-    "options": 0,
-    "answer": "std::format يبني نصًا وفق قالب ومجموعة قيم مع التحقق من صياغة التنسيق.",
-    "explanation": "استخدام التنسيق بدل parameterized SQL."
+    "answer": 0,
+    "explanation": "std::format يبني نصًا وفق قالب ومجموعة قيم مع التحقق من صياغة التنسيق."
   },
   {
     "id": "csharp-lesson-cs-17-phase8-rewrite",
@@ -7448,15 +7448,15 @@
       "cs-17"
     ],
     "origin": "lesson-quiz",
-    "question": [
+    "question": "ما الذي يضمنه await using؟",
+    "options": [
       "استدعاء DisposeAsync وانتظار اكتماله عند الخروج من النطاق",
       "تنفيذ Dispose مرتين",
       "تحويل الكائن إلى Singleton",
       "إخفاء الاستثناءات"
     ],
-    "options": 0,
-    "answer": "await using يضمن إتمام نمط التحرير غير المتزامن عند نهاية النطاق بطريقة مماثلة لـ using.",
-    "explanation": "تنفيذ التحرير غير المتزامن دون await."
+    "answer": 0,
+    "explanation": "await using يضمن إتمام نمط التحرير غير المتزامن عند نهاية النطاق بطريقة مماثلة لـ using."
   },
   {
     "id": "csharp-lesson-cs-18-phase8-rewrite",
@@ -7468,15 +7468,15 @@
       "cs-18"
     ],
     "origin": "lesson-quiz",
-    "question": [
+    "question": "ما الذي يفعله GetMethods؟",
+    "options": [
       "إرجاع معلومات عن الدوال المتاحة في النوع",
       "تنفيذ كل الدوال",
       "توليد ملفات DLL",
       "إضافة attributes تلقائيًا"
     ],
-    "options": 0,
-    "answer": "Reflection يعيد Metadata عن الدوال، ولا ينفذها لمجرد اكتشافها.",
-    "explanation": "تشغيل كل method يتم اكتشافها دون تحقق."
+    "answer": 0,
+    "explanation": "Reflection يعيد Metadata عن الدوال، ولا ينفذها لمجرد اكتشافها."
   },
   {
     "id": "sql-lesson-sql-17-phase8-rewrite",
@@ -7488,15 +7488,15 @@
       "sql-17"
     ],
     "origin": "lesson-quiz",
-    "question": [
+    "question": "ما الذي تحققه conditional aggregation؟",
+    "options": [
       "تحويل فئات من الصفوف إلى أعمدة باستخدام شروط وتجميع",
       "حذف الجدول الأصلي",
       "تشفير الأعمدة",
       "إضافة مفتاح أساسي تلقائيًا"
     ],
-    "options": 0,
-    "answer": "التجميع الشرطي يحسب قيمة منفصلة لكل فئة ثم يعرضها كعمود في نتيجة واحدة.",
-    "explanation": "نسيان GROUP BY عند تجميع عدة طلاب."
+    "answer": 0,
+    "explanation": "التجميع الشرطي يحسب قيمة منفصلة لكل فئة ثم يعرضها كعمود في نتيجة واحدة."
   },
   {
     "id": "sql-lesson-sql-18-phase8-rewrite",
@@ -7508,15 +7508,15 @@
       "sql-18"
     ],
     "origin": "lesson-quiz",
-    "question": [
+    "question": "ما الذي تحدده Collation أساسًا؟",
+    "options": [
       "قواعد مقارنة النصوص وترتيبها",
       "عدد الصفوف في الجدول",
       "مساحة القرص",
       "مستوى عزل المعاملات"
     ],
-    "options": 0,
-    "answer": "Collation تتحكم في قواعد المقارنة والترتيب النصي وفق اللغة والخيارات المحددة.",
-    "explanation": "افتراض أن كل Collation تتجاهل حالة الأحرف."
+    "answer": 0,
+    "explanation": "Collation تتحكم في قواعد المقارنة والترتيب النصي وفق اللغة والخيارات المحددة."
   },
   {
     "id": "php-lesson-php-17-phase8-rewrite",
@@ -7528,15 +7528,15 @@
       "php-17"
     ],
     "origin": "lesson-quiz",
-    "question": [
+    "question": "ما الذي تمنعه readonly property؟",
+    "options": [
       "إعادة تعيين قيمة الخاصية بعد تهيئتها وفق قواعد اللغة",
       "قراءة الخاصية",
       "تمرير الكائن إلى دالة",
       "إنشاء الكائن"
     ],
-    "options": 0,
-    "answer": "readonly تمنع إعادة إسناد الخاصية بعد تهيئتها، ما يدعم نماذج بيانات أكثر ثباتًا.",
-    "explanation": "اعتبار readonly حاجزًا عميقًا لكل كائن متداخل."
+    "answer": 0,
+    "explanation": "readonly تمنع إعادة إسناد الخاصية بعد تهيئتها، ما يدعم نماذج بيانات أكثر ثباتًا."
   },
   {
     "id": "php-lesson-php-18-phase8-rewrite",
@@ -7548,15 +7548,15 @@
       "php-18"
     ],
     "origin": "lesson-quiz",
-    "question": [
+    "question": "ما دور PHP-FPM؟",
+    "options": [
       "إدارة workers لمعالجة طلبات PHP عبر FastCGI",
       "تصميم HTML",
       "تخزين ملفات CSS",
       "تشفير قاعدة البيانات"
     ],
-    "options": 0,
-    "answer": "PHP-FPM يوفر مجموعة عمليات PHP تستقبل الطلبات عبر واجهة FastCGI وتدير دورة تشغيلها.",
-    "explanation": "رفع max_children دون حساب الذاكرة المتاحة."
+    "answer": 0,
+    "explanation": "PHP-FPM يوفر مجموعة عمليات PHP تستقبل الطلبات عبر واجهة FastCGI وتدير دورة تشغيلها."
   },
   {
     "id": "go-lesson-go-17-phase8-rewrite",
@@ -7568,15 +7568,15 @@
       "go-17"
     ],
     "origin": "lesson-quiz",
-    "question": [
+    "question": "ما الذي يضمنه sync.Once؟",
+    "options": [
       "تنفيذ الدالة مرة واحدة حتى مع الاستدعاءات المتزامنة",
       "تنفيذ الدالة مرة لكل goroutine",
       "إعادة المحاولة تلقائيًا عند فشلها",
       "قفل كل متغيرات البرنامج"
     ],
-    "options": 0,
-    "answer": "Once ينسق الاستدعاءات بحيث لا تنفذ الدالة المسجلة أكثر من مرة.",
-    "explanation": "استخدامه لمهمة يجب أن تتكرر عند كل تحديث."
+    "answer": 0,
+    "explanation": "Once ينسق الاستدعاءات بحيث لا تنفذ الدالة المسجلة أكثر من مرة."
   },
   {
     "id": "go-lesson-go-18-phase8-rewrite",
@@ -7588,15 +7588,15 @@
       "go-18"
     ],
     "origin": "lesson-quiz",
-    "question": [
+    "question": "كيف نقرأ قيمة {id} من الطلب في ServeMux الحديث؟",
+    "options": [
       "باستخدام r.PathValue(\"id\")",
       "باستخدام os.Getenv",
       "باستخدام fmt.Scan",
       "من ترويسة Content-Type"
     ],
-    "options": 0,
-    "answer": "PathValue يعيد قيمة الجزء المسمى في نمط المسار بعد مطابقة الطلب.",
-    "explanation": "استخدام صياغة حديثة مع نسخة Go قديمة."
+    "answer": 0,
+    "explanation": "PathValue يعيد قيمة الجزء المسمى في نمط المسار بعد مطابقة الطلب."
   },
   {
     "id": "rust-lesson-rust-09-phase8-rewrite",
@@ -7608,15 +7608,15 @@
       "rust-09"
     ],
     "origin": "lesson-quiz",
-    "question": [
+    "question": "ما الملف الذي يحدد إعدادات Cargo profiles؟",
+    "options": [
       "Cargo.toml",
       "rustfmt.toml فقط",
       "Cargo.lock",
       "README.md"
     ],
-    "options": 0,
-    "answer": "تعرف ملفات Cargo.toml ملفات profiles ضمن قسم profile.*.",
-    "explanation": "قياس أداء نسخة Debug ثم الحكم على أداء الإنتاج."
+    "answer": 0,
+    "explanation": "تعرف ملفات Cargo.toml ملفات profiles ضمن قسم profile.*."
   },
   {
     "id": "rust-lesson-rust-17-phase8-rewrite",
@@ -7628,15 +7628,15 @@
       "rust-17"
     ],
     "origin": "lesson-quiz",
-    "question": [
+    "question": "ما الذي يعبّر عنه Pin؟",
+    "options": [
       "تثبيت القيمة المشار إليها ومنع نقلها غير المسموح بعد التثبيت",
       "تثبيت الخيط على معالج CPU",
       "حجز عنوان شبكة",
       "نسخ كل الذاكرة"
     ],
-    "options": 0,
-    "answer": "Pin يضمن عقد عدم النقل للقيمة بعد تثبيتها، وهو مهم لبعض الأنواع التي تعتمد على عنوانها.",
-    "explanation": "استخدام Pin دون حاجة لنوع !Unpin."
+    "answer": 0,
+    "explanation": "Pin يضمن عقد عدم النقل للقيمة بعد تثبيتها، وهو مهم لبعض الأنواع التي تعتمد على عنوانها."
   },
   {
     "id": "rust-lesson-rust-18-phase8-rewrite",
@@ -7648,15 +7648,15 @@
       "rust-18"
     ],
     "origin": "lesson-quiz",
-    "question": [
+    "question": "ما فائدة bounded channel؟",
+    "options": [
       "فرض سعة محددة وتوفير backpressure",
       "تخزين الرسائل على القرص دائمًا",
       "إرسال كل رسالة إلى كل جهاز",
       "منع إغلاق القناة"
     ],
-    "options": 0,
-    "answer": "السعة المحددة تمنع نمو الطابور بلا حد، وقد ينتظر المرسل حتى يتوفر مكان.",
-    "explanation": "اختيار unbounded channel مع تدفق غير محدود."
+    "answer": 0,
+    "explanation": "السعة المحددة تمنع نمو الطابور بلا حد، وقد ينتظر المرسل حتى يتوفر مكان."
   },
   {
     "id": "bash-lesson-bash-17-phase8-rewrite",
@@ -7668,15 +7668,15 @@
       "bash-17"
     ],
     "origin": "lesson-quiz",
-    "question": [
+    "question": "لماذا نستخدم IFS= read -r؟",
+    "options": [
       "للحفاظ على المسافات والـ backslashes في السطر",
       "لتحويل النص إلى JSON",
       "لإزالة كل علامات الاقتباس",
       "لإيقاف القراءة بعد أول حرف"
     ],
-    "options": 0,
-    "answer": "IFS= يمنع تقسيم أو قص المسافات، و-r يعطل معالجة backslashes الخاصة.",
-    "explanation": "استخدام for line in $(cat file) فيفقد حدود الأسطر."
+    "answer": 0,
+    "explanation": "IFS= يمنع تقسيم أو قص المسافات، و-r يعطل معالجة backslashes الخاصة."
   },
   {
     "id": "bash-lesson-bash-18-phase8-rewrite",
@@ -7688,14 +7688,14 @@
       "bash-18"
     ],
     "origin": "lesson-quiz",
-    "question": [
+    "question": "ما الذي يؤثر فيه umask؟",
+    "options": [
       "الأذونات الافتراضية للملفات والمجلدات الجديدة",
       "أذونات كل الملفات القديمة مباشرة",
       "سرعة تنفيذ الأوامر",
       "ترميز النصوص"
     ],
-    "options": 0,
-    "answer": "umask يزيل بتات أذونات من القيمة الافتراضية عند إنشاء موارد جديدة، ولا يعدل الملفات الموجودة بالفعل.",
-    "explanation": "افتراض أن umask يغير ملفات موجودة."
+    "answer": 0,
+    "explanation": "umask يزيل بتات أذونات من القيمة الافتراضية عند إنشاء موارد جديدة، ولا يعدل الملفات الموجودة بالفعل."
   }
 ]
