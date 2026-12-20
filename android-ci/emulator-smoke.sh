@@ -188,7 +188,7 @@ except Exception:
     raise SystemExit(0)
 for node in root.iter("node"):
     if node.attrib.get("text") == "إغلاق" and node.attrib.get("clickable") == "true":
-        match = re.fullmatch(r"\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]", node.attrib.get("bounds", ""))
+        match = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.attrib.get("bounds", ""))
         if match:
             left, top, right, bottom = map(int, match.groups())
             if right > left and bottom > top:
