@@ -8,19 +8,82 @@
   "items": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["id", "courseId", "difficulty", "topic", "skill", "lessonIds", "origin", "question", "options", "answer", "explanation"],
+    "required": [
+      "id",
+      "courseId",
+      "difficulty",
+      "topic",
+      "skill",
+      "lessonIds",
+      "origin",
+      "question",
+      "options",
+      "answer",
+      "explanation"
+    ],
     "properties": {
-      "id": { "type": "string", "minLength": 1 },
-      "courseId": { "type": "string", "minLength": 1 },
-      "difficulty": { "enum": ["easy", "medium", "hard"] },
-      "topic": { "type": "string", "minLength": 1 },
-      "skill": { "type": "string", "minLength": 1 },
-      "lessonIds": { "type": "array", "items": { "type": "string", "minLength": 1 } },
-      "origin": { "enum": ["base", "lesson-quiz", "cyber-quiz", "baccalaureate-quiz"] },
-      "question": { "type": "string", "minLength": 1 },
-      "options": { "type": "array", "minItems": 2, "maxItems": 4, "items": { "type": "string", "minLength": 1 } },
-      "answer": { "type": "integer", "minimum": 0, "maximum": 3 },
-      "explanation": { "type": "string", "minLength": 1 }
+      "id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "courseId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "difficulty": {
+        "enum": [
+          "easy",
+          "medium",
+          "hard"
+        ]
+      },
+      "topic": {
+        "type": "string",
+        "minLength": 1
+      },
+      "skill": {
+        "type": "string",
+        "minLength": 1
+      },
+      "lessonIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "origin": {
+        "enum": [
+          "base",
+          "lesson-quiz",
+          "cyber-quiz",
+          "baccalaureate-quiz",
+          "lesson-expansion",
+          "cyber-expansion"
+        ]
+      },
+      "question": {
+        "type": "string",
+        "minLength": 1
+      },
+      "options": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 4,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "answer": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 3
+      },
+      "explanation": {
+        "type": "string",
+        "minLength": 1
+      }
     }
   }
 }
