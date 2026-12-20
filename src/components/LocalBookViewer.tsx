@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { resolveBookStartPage } from '../data/book-link'
 import { Bookmark, BookmarkCheck, BookOpen, ChevronLeft, ChevronRight, ListChecks, LoaderCircle, Search, X } from 'lucide-react'
-import { appStorage } from '../lib/appStorage'
+import { appStorage, flushStorage } from '../lib/appStorage'
 
 type Props = { onClose?: () => void; startPage?: number }
 type BookPage = { page: number; text: string }
@@ -224,15 +224,21 @@ export default function LocalBookViewer({ onClose, startPage }: Props) {
     }
   }
 
-  const toggleBookmark = () => {
+  const toggleBookmark = async () => {
     if (bookmark === page) {
       setBookmark(null)
-      try { appStorage.removeItem(BOOKMARK_KEY) } catch { /* ignore */ }
+      try {
+        appStorage.removeItem(BOOKMARK_KEY)
+        await flushStorage()
+      } catch { /* the reader must stay usable if storage is unavailable */ }
       setStatus('تم إلغاء العلامة من الصفحة ' + page + '.')
       return
     }
     setBookmark(page)
-    try { appStorage.setItem(BOOKMARK_KEY, String(page)) } catch { /* ignore */ }
+    try {
+      appStorage.setItem(BOOKMARK_KEY, String(page))
+      await flushStorage()
+    } catch { /* the reader must stay usable if storage is unavailable */ }
     setStatus('تم حفظ علامة على الصفحة ' + page + '.')
   }
 

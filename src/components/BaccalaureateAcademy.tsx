@@ -8,7 +8,8 @@ import { enrichBaccalaureateLessons } from '../data/baccalaureate-curriculum-ext
 import { BookOpen, CheckCircle2, ChevronDown, CircleAlert, FileQuestion, FileText, GraduationCap, LoaderCircle, RefreshCw, Sparkles } from 'lucide-react'
 import type { ExamAttempt } from './ProgressCenter'
 import ExamRecords from './ExamRecords'
-import { addExamRecord, createExamRecordId } from '../lib/examRecords'
+import { addExamRecord, createExamRecordId, readExamRecords } from '../lib/examRecords'
+import { previousBaccalaureateExamPrompts } from '../lib/baccalaureate-exam-history'
 import { gradeAbortController, gradeExam } from '../lib/examGrading'
 import { readResumeState, saveResumeEntry } from '../data/resume-state'
 import { lessonKey, noteLessonOpened, noteLessonQuestionAnswered } from '../data/completion-store'
@@ -83,6 +84,14 @@ function lessonContext(lesson: SchoolLesson, compact = false): string {
       : example.title + ': ' + example.case + ' ' + example.reasoning.join('؛ ') + ' ' + example.conclusion).join('\n'),
     'أخطاء شائعة: ' + lesson.mistakes.map(item => compact ? shorten(item, 100) : item).join(' | '),
   ].join('\n\n')
+}
+
+function buildSelectedLessonText(lessonIds: readonly string[]): string {
+  return lessons
+    .filter(item => lessonIds.includes(item.id))
+    .map(item => item.title + ': ' + item.sections.map(section => section.title + ' — ' + section.explanation).join(' '))
+    .join('\n')
+    .slice(0, 8000)
 }
 
 function validateGeneratedExam(raw: string, expected: number): GeneratedExam {
@@ -224,7 +233,7 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
   // never comes back, whether it repeats exactly, in different words, or across
   // the two halves. The prompts already written are sent with every call so the
   // model avoids them instead of relying on us to drop them.
-  const collectExamQuestions = async (lessonPayload: Array<{ id: string; title: string; content: string }>) => {
+  const collectExamQuestions = async (lessonPayload: Array<{ id: string; title: string; content: string }>, previousPrompts: string[] = []) => {
     const need = count / 2
     const size = Math.min(2, need)
     const accepted: ExamQuestion[] = []
@@ -236,12 +245,14 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
         const missing = need - mine
         const plan: number[] = []
         for (let left = missing; left > 0; left -= size) plan.push(Math.min(size, left))
-        const avoid = accepted.map(question => question.prompt)
+        const avoid = [...accepted.map(question => question.prompt), ...previousPrompts].slice(0, 40)
         const settled = await Promise.allSettled(plan.map(batch => requestQuestions(type, lessonPayload, batch, avoid)))
         for (const result of settled) {
           if (result.status === 'rejected') { firstError ??= result.reason; continue }
           for (const question of result.value) {
-            if (accepted.some(existing => isSameExamQuestion(existing.prompt, question.prompt))) continue
+            const wasAskedBefore = previousPrompts.some(prompt => isSameExamQuestion(prompt, question.prompt))
+            const repeatsInThisPaper = accepted.some(existing => isSameExamQuestion(existing.prompt, question.prompt))
+            if (wasAskedBefore || repeatsInThisPaper) continue
             accepted.push(question)
           }
         }
@@ -262,6 +273,8 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
     if (busy) return
     if (!selected.length) { setError('اختر درسًا واحدًا على الأقل.'); return }
     const chosenLessons = lessons.filter(item => selected.includes(item.id))
+    const selectedLessonText = buildSelectedLessonText(selected)
+    const previousPrompts = previousBaccalaureateExamPrompts(readExamRecords(), selectedLessonText, 40)
     const maxExamContextChars = 70000
     let lessonPayload = chosenLessons.map(item => ({ id: item.id, title: item.title, content: lessonContext(item) }))
     let sourceLength = lessonPayload.reduce((sum, item) => sum + item.content.length, 0)
@@ -276,7 +289,7 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
     try {
       // One half per request. The Worker finishes a single batch well inside the
       // two minute abort window, where both halves in one request did not.
-      const { mcq, essay } = await collectExamQuestions(lessonPayload)
+      const { mcq, essay } = await collectExamQuestions(lessonPayload, previousPrompts)
       const questions: ExamQuestion[] = []
       for (let index = 0; index < Math.max(mcq.length, essay.length); index += 1) {
         if (mcq[index]) questions.push(mcq[index])
@@ -316,11 +329,7 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
         : (essayDrafts[question.id] ?? '').trim(),
     }))
     const incomplete = paper.some(item => item.studentAnswer === '')
-    const lessonText = lessons
-      .filter(item => selected.includes(item.id))
-      .map(item => item.title + ': ' + item.sections.map(section => section.title + ' — ' + section.explanation).join(' '))
-      .join('\n')
-      .slice(0, 8000)
+    const lessonText = buildSelectedLessonText(selected)
     const gradeAttempt = gradeAbortController()
     const outcome = await gradeExam(exam.title, lessonText, paper, gradeAttempt.controller.signal).finally(gradeAttempt.clear)
     setGrading(false)
