@@ -210,6 +210,7 @@
      additions.push(...languageQuestions(course.id, bundle.lessons, baseCounts))
    }
    additions.push(...cyberQuestions(cyber, baseCounts))
+   additions.sort((left, right) => left.id.localeCompare(right.id))
    const expected = [...baseBank, ...additions]
    const seenIds = new Set()
    const seenQuestions = new Set()
