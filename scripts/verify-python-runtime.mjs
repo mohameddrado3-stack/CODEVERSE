@@ -25,7 +25,21 @@ for (const file of requiredFiles) {
 }
 
 if (missing.length) {
-  throw new Error('The offline Python runtime is incomplete in dist/assets/pyodide: ' + missing.join(', '))
+  const discovered = []
+  const walk = async (directory, prefix = '') => {
+    let entries = []
+    try { entries = await readdir(directory, { withFileTypes: true }) } catch { return }
+    for (const entry of entries) {
+      const relative = join(prefix, entry.name)
+      if (entry.isDirectory()) await walk(join(directory, entry.name), relative)
+      else discovered.push(relative)
+    }
+  }
+  await walk(runtimeDirectory)
+  throw new Error(
+    'The offline Python runtime is incomplete in dist/assets/pyodide. Missing: ' +
+    missing.join(', ') + '. Files copied by Vite: ' + (discovered.slice(0, 80).join(', ') || '(none)'),
+  )
 }
 
 const entries = await readdir(runtimeDirectory)
