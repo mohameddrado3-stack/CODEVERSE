@@ -10,10 +10,10 @@ export default defineConfig({
   worker: { format: 'es' },
   optimizeDeps: { exclude: ['pyodide'] },
   build: {
-    // Keep the production JavaScript target aligned with the runtime guard in
-    // src/lib/webview-check.ts. The app intentionally requires Chrome/WebView 111+
-    // for CSS features such as color-mix().
-    target: 'chrome111',
+    // The bootstrap must parse even on old Android WebViews so React can render
+    // the explicit update screen. The app itself still requires WebView 111+ for
+    // CSS features such as color-mix(), enforced by src/lib/webview-check.ts.
+    target: 'chrome74',
     rollupOptions: {
       output: {
         manualChunks(id) {
