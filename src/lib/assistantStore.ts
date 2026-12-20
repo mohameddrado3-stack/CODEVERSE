@@ -136,6 +136,38 @@ export async function deleteAllThreads(): Promise<void> {
   } catch { /* nothing stored */ }
 }
 
+/** Clear every local assistant record, including consent/device metadata and legacy thread copies. */
+export async function clearAllAssistantData(): Promise<void> {
+  const db = await openDb()
+  if (!db && typeof indexedDB !== 'undefined') {
+    throw new Error('The assistant database could not be opened, so its data was not confirmed cleared.')
+  }
+  if (db) {
+    await new Promise<void>((resolve, reject) => {
+      try {
+        const transaction = db.transaction([THREADS, META], 'readwrite')
+        transaction.objectStore(THREADS).clear()
+        transaction.objectStore(META).clear()
+        transaction.oncomplete = () => resolve()
+        transaction.onerror = () => reject(transaction.error ?? new Error('Could not clear assistant data'))
+        transaction.onabort = () => reject(transaction.error ?? new Error('Assistant data clear was aborted'))
+      } catch (error) { reject(error) }
+    })
+  }
+  memory.threads.clear()
+  memory.meta.clear()
+  try {
+    const keys: string[] = []
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i)
+      if (key?.startsWith(LEGACY_PREFIX)) keys.push(key)
+    }
+    for (const key of keys) localStorage.removeItem(key)
+  } catch {
+    throw new Error('Legacy assistant conversations could not be fully cleared.')
+  }
+}
+
 export async function storageUsage(): Promise<{ bytes: number; threads: number; limit: number }> {
   const records = await allRecords().catch(() => [])
   return { bytes: records.reduce((sum, record) => sum + record.bytes, 0), threads: records.length, limit: MAX_TOTAL_BYTES }
