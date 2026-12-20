@@ -71,8 +71,8 @@ jobs:
       - name: Accessibility (axe, both themes)
         run: |
           npm install --no-save --no-audit --no-fund puppeteer-core axe-core
-          npx vite preview --port 4173 --strictPort &
-          sleep 5
+          # Reuse the preview server started by the previous validation step.
+          curl --fail --silent --show-error http://localhost:4173/ > /dev/null
           node scripts/verify-a11y.mjs
 
   verify-ai-worker:
