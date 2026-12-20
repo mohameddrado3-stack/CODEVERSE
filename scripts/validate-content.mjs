@@ -357,6 +357,9 @@ async function main() {
   stats.questions = (bank ?? []).length
   if (thin.length) {
     warn('W_COVERAGE', bankPath, '', thin.length + ' lesson(s) have fewer than 5 questions (target is 5 per published lesson); see the report for the list')
+    if ((courses ?? []).length >= 14) {
+      fail('E_LESSON_QUESTION_TARGET', bankPath, 'coverage', thin.length + ' published lesson(s) still have fewer than 5 linked assessment questions')
+    }
   }
 
   // ---- the book --------------------------------------------------------
