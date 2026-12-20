@@ -12,7 +12,7 @@ CODEVERSE is an Arabic-first, local-first developer learning and workspace appli
 - Authored lessons are linked from their matching syllabus modules, and each phase-one, phase-two, phase-three, phase-four, phase-five, phase-six, and phase-seven lesson shows practical tasks, acceptance criteria, and common mistakes.
 - Defensive cybersecurity learning categories and safe practice direction.
 - A working JSON formatter and compact mode that run locally in the browser.
-- A randomized assessment bank with 366 language-track questions, per-language or mixed exams, scoring, and answer explanations. The full bank currently has 456 items: 366 language-track, 70 Baccalaureate, and 20 Cyber.
+- A randomized assessment bank with 434 language-track questions, per-language or mixed exams, scoring, and answer explanations. The full bank currently has 524 items: 434 language-track, 70 Baccalaureate, and 20 Cyber.
 - A searchable starter technical glossary.
 - A personal workspace with local notes, saved code snippets, and a project organizer.
 - A multi-file Code Studio powered by CodeMirror, with language-aware editing, local autosave, project import/export, file tabs, and isolated HTML/CSS/JavaScript preview. Other language editors are available, but their execution runtimes are not connected yet.
@@ -73,7 +73,7 @@ The browser app never stores a model API key. The Worker uses a server-side Work
 
 ## Curriculum structure
 
-CODEVERSE currently contains **238 authored lessons across 14 language tracks** (17 lessons per track) and **456 assessment-bank questions** (366 across the language tracks, 70 for Baccalaureate, and 20 for Cyber). The HTML track now has five linked questions for each of its 17 lessons; question coverage in the remaining tracks is still being expanded. The phase-one, phase-two, phase-three, phase-four, phase-five, phase-six, and phase-seven lessons are mapped to module IDs and lesson stages, and include multi-paragraph explanations, code examples, key points, practical exercises, a scored question with explanation, practice tasks with acceptance criteria, and common mistakes to review.
+CODEVERSE currently contains **238 authored lessons across 14 language tracks** (17 lessons per track) and **524 assessment-bank questions** (434 across the language tracks, 70 for Baccalaureate, and 20 for Cyber). The HTML and CSS tracks each have five linked questions for every one of their 17 lessons; question coverage in the remaining tracks is still being expanded. The phase-one, phase-two, phase-three, phase-four, phase-five, phase-six, and phase-seven lessons are mapped to module IDs and lesson stages, and include multi-paragraph explanations, code examples, key points, practical exercises, a scored question with explanation, practice tasks with acceptance criteria, and common mistakes to review.
 
 Each track is organized around a progressive path: fundamentals, application, advanced concepts, and a project-oriented checkpoint. The module map provides the broader subject scope and links to its published lessons. This is an actively expanding curriculum, not a claim that every ecosystem, framework, version, or specialization in each language has already been exhaustively documented.
 
