@@ -145,9 +145,36 @@ echo "screen: ${width}x${height}"
 # screens, so close it first and start from home.
 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
 if adb shell cat /sdcard/ui.xml 2>/dev/null | grep -q "LOCAL MOBILE PROFILE"; then
-  echo "closing the first-run profile dialog"
-  adb shell input tap $((width * 14 / 100)) $((height * 11 / 100)) || true
+  echo "closing the first-run profile dialog using its actual accessibility bounds"
+  close_bounds="$(adb shell cat /sdcard/ui.xml 2>/dev/null | python3 -c '
+import re, sys, xml.etree.ElementTree as ET
+try:
+    root = ET.fromstring(sys.stdin.read())
+except Exception:
+    print("")
+    raise SystemExit(0)
+for node in root.iter("node"):
+    if node.attrib.get("text") == "إغلاق" and node.attrib.get("clickable") == "true":
+        match = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.attrib.get("bounds", ""))
+        if match:
+            left, top, right, bottom = map(int, match.groups())
+            if right > left and bottom > top:
+                print((left + right) // 2, (top + bottom) // 2)
+                break
+')"
+  if [ -n "$close_bounds" ]; then
+    read -r close_x close_y <<< "$close_bounds"
+  else
+    # The measured first-run close control is centred near 59x62 on the 320x640 reference image.
+    close_x=$((width * 18 / 100))
+    close_y=$((height * 10 / 100))
+  fi
+  adb shell input tap "$close_x" "$close_y" || true
   settle_screen 20 "$OUT/api-$API-0-profile-closed.png" || true
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+  if adb shell cat /sdcard/ui.xml 2>/dev/null | grep -q "LOCAL MOBILE PROFILE"; then
+    fail "the first-run profile dialog did not close on API $API"
+  fi
 fi
 
 settle_screen 20 "$OUT/api-$API-1-home.png" || true
