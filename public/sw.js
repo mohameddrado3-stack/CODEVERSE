@@ -6,7 +6,7 @@ const MAX_CACHED_ASSETS = 80
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME)
-    await Promise.all(SHELL_URLS.map(url => cache.add(url).catch(() => undefined)))
+    await Promise.allSettled(SHELL_URLS.map(url => cache.add(url)))
     await self.skipWaiting()
   })())
 })
