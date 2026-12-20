@@ -14,7 +14,16 @@ OUT="${SCREENSHOT_DIR:-screenshots}"
 API="${API_LEVEL:-unknown}"
 mkdir -p "$OUT"
 
-fail() { echo "FAIL: $*" >&2; exit 1; }
+capture_diagnostics() {
+  adb shell dumpsys webviewupdate > "webview-provider-$API.txt" 2>&1 || true
+  adb logcat -d | grep -iE "chromium|webview|Uncaught|SyntaxError|ReferenceError|Failed to load module" > "webview-$API.txt" || true
+}
+
+fail() {
+  echo "FAIL: $*" >&2
+  capture_diagnostics
+  exit 1
+}
 
 # Which activity is on top? Android has moved this around: API 23 to 28 print mResumedActivity
 # under `dumpsys activity activities`, API 29+ added topResumedActivity, and newer releases
@@ -57,6 +66,30 @@ app_focused() {
     *"$PACKAGE"*) return 0 ;;
   esac
   return 1
+}
+
+read_accessibility_tree() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+  adb shell cat /sdcard/ui.xml 2>/dev/null | tr -d '\r' || true
+}
+
+# Activity focus only proves that the native shell opened. The HTML boot splash can
+# remain visible when the WebView never executes the bundled module, so require React labels.
+wait_for_react_ui() { # $1 timeout in seconds
+  local timeout="${1:-90}"
+  local deadline=$(( $(date +%s) + timeout ))
+  local ui=""
+  while [ "$(date +%s)" -lt "$deadline" ]; do
+    ui="$(read_accessibility_tree)"
+    if [[ "$ui" == *"البكالوريا"* || "$ui" == *"LOCAL MOBILE PROFILE"* ]]; then
+      printf '%s' "$ui"
+      return 0
+    fi
+    sleep 3
+  done
+  printf '%s' "$ui" > "$OUT/api-$API-boot-timeout.xml"
+  adb exec-out screencap -p > "$OUT/api-$API-boot-timeout.png" 2>/dev/null || true
+  fail "the WebView did not replace the HTML boot splash with the React app within ${timeout}s on API $API"
 }
 
 echo "== waiting for the device"
@@ -140,17 +173,11 @@ size="$(adb shell wm size | tr -d '\r' | awk -F' ' '{print $NF}')"
 width="${size%x*}"; height="${size#*x}"
 echo "screen: ${width}x${height}"
 
-# On a first launch the app asks for the local profile before it shows anything else. That
-# dialog is an internal layer too, but the back-button check is meant to be about the app's own
-# screens, so close it first and start from home.
-adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-# API 35 sometimes exposes only the WebView node to uiautomator. On a fresh emulator
-# the local profile is always shown, so the missing Baccalaureate tab in that tree is
-# also a reason to perform the measured close tap.
-# Capture the XML once before inspecting it. With `set -o pipefail`, piping adb
-# directly into grep -q can report adb's SIGPIPE as a script failure when grep exits early.
-ui_xml="$(adb shell cat /sdcard/ui.xml 2>/dev/null | tr -d '\r' || true)"
-if [[ "$ui_xml" == *"LOCAL MOBILE PROFILE"* || "$ui_xml" != *"البكالوريا"* ]]; then
+# Wait for React to mount before handling first-run profile UI. A stable HTML boot splash
+# is not a successful app launch and must not be mistaken for a dismissible profile dialog.
+echo "== waiting for the React app and its navigation"
+ui_xml="$(wait_for_react_ui 90)"
+if [[ "$ui_xml" == *"LOCAL MOBILE PROFILE"* ]]; then
   echo "closing the first-run profile dialog using its actual accessibility bounds"
   close_bounds="$(printf '%s' "$ui_xml" | python3 -c '
 import re, sys, xml.etree.ElementTree as ET
@@ -161,7 +188,7 @@ except Exception:
     raise SystemExit(0)
 for node in root.iter("node"):
     if node.attrib.get("text") == "إغلاق" and node.attrib.get("clickable") == "true":
-        match = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.attrib.get("bounds", ""))
+        match = re.fullmatch(r"\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]", node.attrib.get("bounds", ""))
         if match:
             left, top, right, bottom = map(int, match.groups())
             if right > left and bottom > top:
@@ -171,21 +198,27 @@ for node in root.iter("node"):
   if [ -n "$close_bounds" ]; then
     read -r close_x close_y <<< "$close_bounds"
   else
-    # The measured first-run close control is centred near 59x62 on the 320x640 reference image.
     close_x=$((width * 18 / 100))
     close_y=$((height * 10 / 100))
   fi
   echo "profile close tap: $close_x,$close_y"
   adb shell input tap "$close_x" "$close_y" || true
-  settle_screen 20 "$OUT/api-$API-0-profile-closed.png" || true
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-  ui_xml="$(adb shell cat /sdcard/ui.xml 2>/dev/null | tr -d '\r' || true)"
+  settle_screen 10 "$OUT/api-$API-0-profile-closed.png" || true
+  ui_xml="$(wait_for_react_ui 45)"
   if [[ "$ui_xml" == *"LOCAL MOBILE PROFILE"* ]]; then
     fail "the first-run profile dialog did not close on API $API"
   fi
 fi
 
-settle_screen 20 "$OUT/api-$API-1-home.png" || true
+# Require the actual RTL Baccalaureate navigation label before this test may pass.
+if [[ "$ui_xml" != *"البكالوريا"* ]]; then
+  ui_xml="$(wait_for_react_ui 30)"
+fi
+if [[ "$ui_xml" != *"البكالوريا"* ]]; then
+  fail "the React app is mounted but the Baccalaureate tab is missing on API $API"
+fi
+
+settle_screen 10 "$OUT/api-$API-1-home.png" || true
 
 echo "== accessibility tree on the home screen"
 # What a screen reader depends on, asserted as facts. uiautomator needs an idle window and sometimes
@@ -287,7 +320,7 @@ for node in root.iter("node"):
 fi
 
 if [ "$reached_internal" = "0" ]; then
-  echo "WARN: Baccalaureate tab was not reached on API $API, so the back-button check below is about the home screen"
+  fail "the Baccalaureate screen did not open on API $API"
 fi
 
 echo "== back button"
