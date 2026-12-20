@@ -1,7 +1,7 @@
 import { access, readdir, stat } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 
-const runtimeDirectory = resolve('dist/assets/pyodide')
+const runtimeDirectory = resolve('dist/assets/pyodide/node_modules/pyodide')
 const requiredFiles = [
   'pyodide.mjs',
   'pyodide.asm.mjs',
@@ -35,13 +35,13 @@ if (missing.length) {
       else discovered.push(relative)
     }
   }
-  await walk(runtimeDirectory)
+  await walk(resolve('dist/assets/pyodide'))
   throw new Error(
-    'The offline Python runtime is incomplete in dist/assets/pyodide. Missing: ' +
+    'The offline Python runtime is incomplete in ' + runtimeDirectory + '. Missing: ' +
     missing.join(', ') + '. Files copied by Vite: ' + (discovered.slice(0, 80).join(', ') || '(none)'),
   )
 }
 
 const entries = await readdir(runtimeDirectory)
 const megabytes = (totalBytes / 1024 / 1024).toFixed(1)
-console.log('Offline Python runtime verified: ' + requiredFiles.length + ' required files, ' + megabytes + ' MB, ' + entries.length + ' total entries.')
+console.log('Offline Python runtime verified: ' + requiredFiles.length + ' required files, ' + megabytes + ' MB, ' + entries.length + ' runtime entries.')
