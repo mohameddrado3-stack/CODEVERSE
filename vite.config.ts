@@ -10,9 +10,10 @@ export default defineConfig({
   worker: { format: 'es' },
   optimizeDeps: { exclude: ['pyodide'] },
   build: {
-    // Android 10's bundled WebView in CI is Chromium 74. Keep native ESM, but
-    // transpile newer JavaScript syntax down to the oldest supported app WebView.
-    target: 'chrome74',
+    // Keep the production JavaScript target aligned with the runtime guard in
+    // src/lib/webview-check.ts. The app intentionally requires Chrome/WebView 111+
+    // for CSS features such as color-mix().
+    target: 'chrome111',
     rollupOptions: {
       output: {
         manualChunks(id) {
