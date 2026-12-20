@@ -6,6 +6,7 @@ import { readFlashcardMarks } from '../data/completion-store'
 import { buildReviewPlan, cairoToday, dayLabel, shiftDay, weekdayName, type ReviewTask } from '../lib/review-plan'
 import { useCompletionReport } from '../lib/use-completion-report'
 import { appStorage } from '../lib/appStorage'
+import { readDueCustomFlashcardMarks } from '../data/due-custom-flashcards'
 
 const STORE_KEY = 'codeverse-review-plan-v1'
 
@@ -37,7 +38,15 @@ const iconFor = (task: ReviewTask) => {
 export default function ReviewPlanScreen() {
   const { report, failed } = useCompletionReport()
   const mistakes = useMemo(() => readMistakes(), [])
-  const marks = useMemo(() => readFlashcardMarks(), [])
+  const marks = useMemo(() => {
+    const existing = readFlashcardMarks()
+    const customDue = readDueCustomFlashcardMarks()
+    const merged: Record<string, Record<string, 'known' | 'review'>> = { ...existing }
+    for (const [lessonId, cards] of Object.entries(customDue)) {
+      merged[lessonId] = { ...(merged[lessonId] ?? {}), ...cards }
+    }
+    return merged
+  }, [])
   const stored = useMemo(readStored, [])
   const today = cairoToday()
   const [targetDate, setTargetDate] = useState(() => stored?.targetDate ?? shiftDay(today, 6))
@@ -62,7 +71,7 @@ export default function ReviewPlanScreen() {
 
   return <div className="plan-screen">
     <section className="plan-intro">
-      <span className="section-kicker">REVIEW PLAN</span>
+      <span className="section-kicker">خطة المراجعة</span>
       <h2>خطة المراجعة لآخر أسبوع</h2>
       <p>اختار تاريخ الامتحان أو آخر الوحدة، والخطة هتترتب بالعكس منه يوم بيوم. بتتبني من بياناتك انت: الأسئلة اللي أخطأت فيها، والبطاقات اللي علّمتها للمراجعة، والدروس اللي لسه ما خلصتهاش. مفيش نموذج ولا إنترنت.</p>
     </section>

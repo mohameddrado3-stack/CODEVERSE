@@ -237,3 +237,25 @@
 
 .bac-book-pages { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
 .bac-book-pages button { min-height: 44px; padding: 0 14px; }
+
+.bac-original-guide { display: grid; gap: var(--sp-4); }
+.bac-original-intro { display: grid; gap: var(--sp-3); }
+.bac-original-intro h2 { margin: 0; color: var(--text); font-size: var(--fs-xl); }
+.bac-original-intro p { max-width: 72ch; margin: 0; color: var(--text-muted); line-height: var(--lh-body); }
+.bac-original-intro > a { justify-self: start; display: inline-flex; align-items: center; gap: var(--sp-2); text-decoration: none; }
+.bac-original-lessons { display: grid; gap: var(--sp-2); }
+.bac-original-lessons > button {
+  display: flex; width: 100%; min-width: 0; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-3); border: 1px solid var(--border-subtle); border-radius: var(--r-card);
+  background: var(--surface-raised); color: var(--text); text-align: start;
+}
+.bac-original-lessons > button:hover { border-color: var(--accent-line); background: var(--surface-hover); }
+.bac-original-lessons > button > span:nth-child(2) { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.bac-original-lessons strong { font-size: var(--fs-sm); line-height: var(--lh-snug); }
+.bac-original-lessons small { color: var(--text-dim); font-size: var(--fs-xs); }
+.bac-original-number {
+  display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center;
+  border-radius: var(--r-control); color: var(--accent); background: var(--accent-soft);
+  font-family: var(--font-display); font-size: var(--fs-sm); font-weight: var(--fw-bold);
+}
+.bac-original-lessons > button > svg { flex: 0 0 auto; color: var(--accent); }

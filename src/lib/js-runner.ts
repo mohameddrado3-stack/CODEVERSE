@@ -1,4 +1,5 @@
 // Running the learner's JavaScript in a Worker with a time limit.
+import { JS_SANDBOX_NETWORK_GUARD } from './js-network-guard'
 //
 // It used to live inside the sandboxed preview frame, which has an opaque origin; Chrome refuses to
 // start a blob Worker from one, so nothing ran at all. The worker is created on the app's own page,
@@ -13,6 +14,7 @@ export type RunOptions = {
 }
 
 const WORKER_BODY = `
+${JS_SANDBOX_NETWORK_GUARD}
 const format = value => { try { return typeof value === 'string' ? value : JSON.stringify(value) ?? String(value) } catch { return String(value) } }
 const emit = (level, values) => self.postMessage({ type: 'log', value: level + values.map(format).join(' ') })
 const console = { log: (...v) => emit('', v), info: (...v) => emit('', v), warn: (...v) => emit('WARN: ', v), error: (...v) => emit('ERROR: ', v) }

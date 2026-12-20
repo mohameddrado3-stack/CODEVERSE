@@ -7,7 +7,7 @@ keystore path and passwords from the environment. What is left is the two things
 change on every build and must never be committed:
 
 1. The keystore itself, decoded from the ANDROID_KEYSTORE_B64 secret into
-   android/app/debug.keystore. It is the same certificate the installed build was signed with
+   android/app/release.keystore. It is the same certificate the installed build was signed with
    (SHA256 76:A0:8A:72:...:34:95), which is what lets the new APK install over it.
 2. versionCode from the CI run number, and versionName as semver, so no two builds collide.
 """
@@ -26,15 +26,15 @@ if not run.isdigit():
 # versionName reads 0.1.<run> and versionCode is the same number. Both increase monotonically.
 root = pathlib.Path(__file__).resolve().parent.parent
 gradle = root / "android" / "app" / "build.gradle"
-keystore = root / "android-ci" / "debug.keystore"
+keystore = root / "android-ci" / "release.keystore"
 
 if not gradle.exists():
     sys.exit("android/app/build.gradle is missing; the Android project must be committed")
 
 if not keystore.exists():
-    sys.exit("android-ci/debug.keystore is missing; decode ANDROID_KEYSTORE_B64 first")
+    sys.exit("android-ci/release.keystore is missing; decode ANDROID_KEYSTORE_B64 first")
 
-shutil.copyfile(keystore, root / "android" / "app" / "debug.keystore")
+shutil.copyfile(keystore, root / "android" / "app" / "release.keystore")
 source = gradle.read_text(encoding="utf-8")
 
 # The major.minor comes from package.json, the CI run number is the patch position. The

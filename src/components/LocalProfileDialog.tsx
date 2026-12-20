@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ShieldCheck, UserRound, X } from 'lucide-react'
-import { GMAIL_PATTERN, normaliseLocalProfile, type LocalProfile } from '../data/local-profile'
+import { EMAIL_PATTERN, normaliseLocalProfile, type LocalProfile } from '../data/local-profile'
 
 type Props = {
   open: boolean
@@ -28,16 +28,16 @@ export default function LocalProfileDialog({ open, profile, onClose, onSave }: P
     const cleanName = name.trim().replace(/\s+/g, ' ')
     const cleanEmail = email.trim().toLowerCase()
     if (cleanName.length < 2 || cleanName.length > 50) {
-      setError('اكتب اسمًا شخصيًا من حرفين إلى 50 حرفًا.')
+      setError('اكتب اسمك من حرفين لحد 50 حرف.')
       return
     }
-    if (!GMAIL_PATTERN.test(cleanEmail) || cleanEmail.length > 254) {
-      setError('اكتب عنوان Gmail صحيحًا ينتهي بـ @gmail.com.')
+    if (cleanEmail && (cleanEmail.length > 254 || !EMAIL_PATTERN.test(cleanEmail))) {
+      setError('راجع البريد الإلكتروني أو سيبه فاضي لو مش محتاجه.')
       return
     }
     const candidate = normaliseLocalProfile({ name: cleanName, email: cleanEmail, updatedAt: Date.now() })
     if (!candidate) {
-      setError('راجع الاسم والبريد ثم حاول مرة أخرى.')
+      setError('راجع البيانات وحاول تاني.')
       return
     }
     // The save is only finished when the profile can be read back; a failed
@@ -55,14 +55,14 @@ export default function LocalProfileDialog({ open, profile, onClose, onSave }: P
         </header>
         <span className="profile-dialog-kicker">LOCAL MOBILE PROFILE</span>
         <h2 id="profile-dialog-title">{profile ? 'تعديل ملفك الشخصي' : 'جهّز ملفك الشخصي'}</h2>
-        <p className="profile-dialog-lead">اسمك الشخصي وبريد Gmail فقط. من غير كلمة مرور أو قاعدة بيانات أو مزامنة سحابية.</p>
+        <p className="profile-dialog-lead">اسمك كفاية، والبريد الإلكتروني اختياري. بياناتك بتفضل محفوظة على الجهاز ده.</p>
         <form onSubmit={submit} className="profile-dialog-form">
-          <label htmlFor="profile-name">الاسم الشخصي</label>
+          <label htmlFor="profile-name">اسمك</label>
           <input id="profile-name" autoComplete="name" maxLength={50} value={name} onChange={event => setName(event.target.value)} placeholder="اكتب اسمك" />
-          <label htmlFor="profile-gmail">Gmail</label>
-          <input id="profile-gmail" type="email" inputMode="email" autoComplete="email" maxLength={254} value={email} onChange={event => setEmail(event.target.value)} placeholder="name@gmail.com" dir="ltr" />
+          <label htmlFor="profile-gmail">البريد الإلكتروني (اختياري)</label>
+          <input id="profile-gmail" type="email" inputMode="email" autoComplete="email" maxLength={254} value={email} onChange={event => setEmail(event.target.value)} placeholder="name@example.com" dir="ltr" />
           {error && <p className="profile-dialog-error" role="alert">{error}</p>}
-          <div className="profile-dialog-notice"><ShieldCheck size={17} /><p>يُحفظ الملف داخل التطبيق على هذا الموبايل فقط. هذه نسخة ملف محلي وليست تسجيل دخول Google موثّقًا؛ لا يتم التحقق من ملكية البريد أو إرسال البيانات إلى خادم.</p></div>
+          <div className="profile-dialog-notice"><ShieldCheck size={17} /><p>بياناتك بتتحفظ جوه التطبيق على الموبايل ده بس. ده ملف محلي مش تسجيل دخول Google، ومفيش تحقق من ملكية البريد أو إرسال لبياناتك لخادم.</p></div>
           <div className="profile-dialog-actions">
             <button type="submit" className="primary-button">حفظ الملف الشخصي</button>
             <button type="button" className="secondary-button" onClick={onClose}>لاحقًا</button>

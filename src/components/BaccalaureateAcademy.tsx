@@ -1,11 +1,9 @@
-import { pagesForLesson } from '../data/page-lesson-map'
-import { openBookAt } from '../data/book-link'
 import { proxyUrl as getProxyUrl } from '../lib/assistantConfig'
 import '../styles/academy.css'
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { baccalaureateLessons, schoolChapters, type SchoolLesson, type SchoolQuestion } from '../data/baccalaureate-curriculum'
 import { enrichBaccalaureateLessons } from '../data/baccalaureate-curriculum-extensions'
-import { BookOpen, CheckCircle2, ChevronDown, CircleAlert, FileQuestion, FileText, GraduationCap, LoaderCircle, RefreshCw, Sparkles } from 'lucide-react'
+import { ArrowLeft, BookOpen, CheckCircle2, ChevronDown, CircleAlert, FileQuestion, FileText, GraduationCap, LoaderCircle, RefreshCw, Sparkles } from 'lucide-react'
 import type { ExamAttempt } from './ProgressCenter'
 import ExamRecords from './ExamRecords'
 import { addExamRecord, createExamRecordId } from '../lib/examRecords'
@@ -15,7 +13,6 @@ import { lessonKey, noteLessonOpened, noteLessonQuestionAnswered } from '../data
 import { EXAMS_SERVICE_DOWN, serviceFailure } from '../lib/service-errors'
 import { appStorage } from '../lib/appStorage'
 
-const LocalBookViewer = lazy(() => import('./LocalBookViewer'))
 
 type ExamQuestion = {
   id: string; type: 'mcq' | 'essay'; prompt: string; options?: string[]; answerIndex?: number
@@ -130,7 +127,7 @@ function PracticeQuestion({ question, index, onAnswered }: { question: SchoolQue
   </article>
 }
 
-export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinished?: (attempt: ExamAttempt) => void }) {
+export default function BaccalaureateAcademy({ initialLessonId, onExamFinished }: { initialLessonId?: string; onExamFinished?: (attempt: ExamAttempt) => void }) {
   const [tab, setTab] = useState<'lessons' | 'exam' | 'book'>('lessons')
   // Resume: the lesson he stopped on is the one the page opens with, so
   // "أكمل من حيث توقفت" lands inside the lesson rather than at lesson 1-1.
@@ -159,6 +156,14 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
   // A lesson counts as opened once he is actually looking at it, not when the
   // section loads behind the lesson list. The completion store credits it only
   // after something inside the lesson is finished too.
+  useEffect(() => {
+    if (!initialLessonId || !lessons.some(item => item.id === initialLessonId)) return
+    setActiveId(initialLessonId)
+    setTab('lessons')
+    setLessonListOpen(false)
+    setQuestionsOpen(false)
+  }, [initialLessonId])
+
   useEffect(() => {
     if (!lessonListOpen) noteLessonOpened(lessonKey.baccalaureate(activeId))
   }, [activeId, lessonListOpen])
@@ -385,14 +390,14 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
   const currentIndex = lessons.findIndex(item => item.id === lesson.id)
 
   return <section className={'content-page bac-page' + (tab === 'lessons' && !lessonListOpen ? ' lesson-open' : '')}>
-    <header className="bac-hero"><div><span className="section-kicker">EGYPTIAN BACCALAUREATE · TERM ONE</span><h1>البرمجة والذكاء الاصطناعي<span>.</span></h1>
+    <header className="bac-hero"><div><span className="section-kicker">البكالوريا المصرية · الفصل الدراسي الأول</span><h1>البرمجة والذكاء الاصطناعي<span>.</span></h1>
       <p>شرح منهجي للجزء الأول: الفصول الأربعة، أمثلة محلولة، تدريب متدرج، واختبارات تراكمية تختار دروسها بنفسك.</p></div>
       <div className="bac-hero-icon"><GraduationCap size={35}/><strong>14</strong><small>درسًا</small></div></header>
-    <div className="bac-source-note"><BookOpen size={17}/><span>الشرح والأمثلة والأسئلة صياغة تعليمية أصلية مبنية على موضوعات الجزء الأول من الكتاب الرسمي، مع إمكانية فتح صفحات الكتاب من داخل CODEVERSE.</span></div>
+    <div className="bac-source-note"><BookOpen size={17}/><span>الشرح والأمثلة والأسئلة مكتوبة بصياغة تعليمية أصلية داخل CODEVERSE. استخدمنا خريطة موضوعات المنهج لتنظيم الدروس، وتقدر تراجع المرجع الرسمي من موقع الوزارة.</span></div>
     <div className="bac-tabs" role="tablist" aria-label="أقسام المنهج">
       <button type="button" role="tab" aria-selected={tab === 'lessons'} className={tab === 'lessons' ? 'active' : ''} onClick={() => setTab('lessons')}><BookOpen size={16}/> شرح الدروس والتدريب</button>
       <button type="button" role="tab" aria-selected={tab === 'exam'} className={tab === 'exam' ? 'active' : ''} onClick={() => setTab('exam')}><FileQuestion size={16}/> امتحان تراكمي بالذكاء الاصطناعي</button>
-      <button type="button" role="tab" aria-selected={tab === 'book'} className={tab === 'book' ? 'active' : ''} onClick={() => setTab('book')}><FileText size={16}/> كتاب الوزارة داخل التطبيق</button>
+      <button type="button" role="tab" aria-selected={tab === 'book'} className={tab === 'book' ? 'active' : ''} onClick={() => setTab('book')}><FileText size={16}/> خريطة المحتوى الأصلي</button>
     </div>
 
     {tab === 'lessons' && <div className={'bac-learning-layout' + (lessonListOpen ? ' lesson-list-open' : '')}>
@@ -407,8 +412,7 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
       </aside>
       <article className="bac-lesson-content">
         <button type="button" className="bac-lesson-back" onClick={() => setLessonListOpen(true)}><ChevronDown size={17} className="bac-back-icon"/> كل الدروس</button>
-        <div className="bac-lesson-heading"><span className="section-kicker">LESSON {lesson.id}</span><h2>{lesson.title}</h2><p>ادرس المحاور بالترتيب، وحاول شرح كل فكرة بلغتك قبل حل الأسئلة.</p></div>
-        {pagesForLesson(lesson.id).length > 0 && <div className="bac-book-pages"><span>الدرس ده في كتاب الوزارة:</span>{pagesForLesson(lesson.id).slice(0, 4).map(page => <button type="button" key={page} onClick={() => openBookAt(page)}>اقرأ صفحة {page}</button>)}</div>}
+        <div className="bac-lesson-heading"><span className="section-kicker">الدرس {lesson.id}</span><h2>{lesson.title}</h2><p>ادرس المحاور بالترتيب، وحاول شرح كل فكرة بلغتك قبل حل الأسئلة.</p></div>
         <section className="bac-panel"><h3>أهداف التعلم</h3><ul className="bac-objectives">{lesson.objectives.map((item, i) => <li key={i}><CheckCircle2 size={16}/>{item}</li>)}</ul></section>
         <div className="bac-sections">{lesson.sections.map((section, i) => <section className="bac-explain-card" key={i}><div className="bac-explain-index">{String(i + 1).padStart(2, '0')}</div><div><h3>{section.title}</h3><p>{section.explanation}</p><div className="bac-example"><strong>مثال توضيحي</strong><p>{section.example}</p></div></div></section>)}</div>
         <section className="bac-panel"><h3>أمثلة محلولة خطوة بخطوة</h3>{lesson.workedExamples.map((item, i) => <div className="bac-worked-example" key={i}><h4>{i + 1}. {item.title}</h4><p><strong>الموقف:</strong> {item.case}</p><ol>{item.reasoning.map((step, j) => <li key={j}>{step}</li>)}</ol><div className="bac-conclusion"><strong>الاستنتاج:</strong> {item.conclusion}</div></div>)}</section>
@@ -422,7 +426,27 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
       </article>
     </div>}
 
-    {tab === 'book' && <Suspense fallback={<div className="book-empty-state"><LoaderCircle className="ai-spin" size={20}/> جارٍ تحميل قارئ الكتاب...</div>}><LocalBookViewer /></Suspense>}
+    {tab === 'book' && <section className="bac-original-guide">
+      <div className="bac-panel bac-original-intro">
+        <span className="section-kicker">محتوى CODEVERSE الأصلي</span>
+        <h2>خريطة دروس المنهج</h2>
+        <p>بدل عرض صور صفحات الكتاب، بنرتّب المحتوى في دروس أصلية فيها أهداف وشرح وأمثلة محلولة ومصطلحات وأسئلة. اختار الفصل وبعده الدرس عشان تفتحه مباشرة.</p>
+        <a className="bac-inline-button" href="https://ellibrary.moe.gov.eg/EgyptianBaccalaureate/" target="_blank" rel="noreferrer">افتح المصدر الرسمي للوزارة <ArrowLeft size={15}/></a>
+      </div>
+      {schoolChapters.map(chapter => {
+        const chapterLessons = lessons.filter(item => item.chapter === chapter.id)
+        return <section className="bac-exam-chapter bac-original-chapter" key={chapter.id}>
+          <h3>الفصل {chapter.id}: {chapter.title}</h3>
+          <div className="bac-original-lessons">
+            {chapterLessons.map(item => <button type="button" key={item.id} onClick={() => { selectLesson(item.id); setTab('lessons'); setLessonListOpen(false) }}>
+              <span className="bac-original-number">{item.id}</span>
+              <span><strong>{item.title}</strong><small>{item.objectives.length} أهداف · {item.sections.length} محاور شرح · {item.mcq.length + item.essay.length} سؤال</small></span>
+              <ArrowLeft size={16}/>
+            </button>)}
+          </div>
+        </section>
+      })}
+    </section>}
 
     {tab === 'exam' && <div className="bac-exam-builder">
       <div className="bac-exam-intro"><Sparkles size={22}/><div><h2>كوّن امتحانك التراكمي</h2><p>محتوى الدروس التي تختارها يُرسل إلى النموذج لبناء امتحان جديد. يتم فحص عدد الأسئلة ونوعها وبنية الاختيارات والتصحيح قبل العرض.</p></div></div>
@@ -432,7 +456,7 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
       <div className="bac-generate-row"><span>{selected.length} درس محدد · {count / 2} اختيار + {count / 2} مقالي</span><button type="button" className="primary-button" onClick={() => void createExam()} disabled={busy || !selected.length}>{busy ? <><LoaderCircle size={17} className="bac-spin"/> جارٍ إعداد الأسئلة...</> : <><Sparkles size={17}/> إنشاء الامتحان</>}</button></div>
       {error && <div className="bac-exam-error" role="alert"><CircleAlert size={17}/>{error}</div>}
       {restored && exam && !submitted && <p className="bac-exam-restored">تم استعادة الامتحان وإجاباتك من الجلسة السابقة.</p>}
-      {exam && <section className="bac-generated-exam"><div className="bac-generated-heading"><div><span className="section-kicker">GENERATED EXAM</span><h2>{exam.title}</h2><p>{mcqTotal} اختيار من متعدد · {essayTotal} مقالي · {selected.length} درس</p></div><button type="button" className="bac-inline-button" onClick={resetExam}><RefreshCw size={15}/> امتحان جديد</button></div>
+      {exam && <section className="bac-generated-exam"><div className="bac-generated-heading"><div><span className="section-kicker">امتحان متولّد</span><h2>{exam.title}</h2><p>{mcqTotal} اختيار من متعدد · {essayTotal} مقالي · {selected.length} درس</p></div><button type="button" className="bac-inline-button" onClick={resetExam}><RefreshCw size={15}/> امتحان جديد</button></div>
         {!submitted && <p className="bac-exam-reminder">لن تظهر صحة الإجابات أو عناصر التصحيح قبل تسليم الامتحان.</p>}
         {exam.questions.map((question, index) => <article className="bac-generated-question" key={question.id}><div className="bac-question-meta"><span>{question.type === 'mcq' ? 'اختيار من متعدد' : 'مقالي'}</span>{question.lessonId ? <span>الدرس {question.lessonId}</span> : null}<span className={'bac-level ' + (question.level === 'عليا' ? 'advanced' : '')}>{question.level}</span><span>{index + 1}</span></div><h3>{question.prompt}</h3>
           {question.type === 'mcq' && question.options && <div className="bac-options">{question.options.map((option, i) => <button type="button" key={i} disabled={submitted || grading} className={'bac-option' + (!submitted && answers[question.id] === i ? ' selected' : '') + (submitted && i === question.answerIndex ? ' correct' : '') + (submitted && answers[question.id] === i && i !== question.answerIndex ? ' wrong' : '')} aria-pressed={answers[question.id] === i} onClick={() => setAnswers(current => ({ ...current, [question.id]: i }))}><span>{['أ', 'ب', 'ج', 'د'][i]}</span>{option}</button>)}</div>}
@@ -445,6 +469,6 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
       </section>}
       <ExamRecords refreshKey={recordsKey} openRecordId={openRecordId} />
     </div>}
-    <footer className="bac-footer">الكتاب هو مرجع الإطار الدراسي. راجع نص الوزارة عند التعارض، وأبلغ عن أي نقطة علمية تحتاج مراجعة.</footer>
+    <footer className="bac-footer">المحتوى التعليمي هنا مكتوب بصياغة أصلية. المرجع الرسمي متاح من مكتبة الوزارة، وعند وجود تعارض يُقدّم المصدر الرسمي.</footer>
   </section>
 }

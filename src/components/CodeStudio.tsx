@@ -15,6 +15,7 @@ import { checkCssRuleTask } from '../lib/studio-css-task'
 import { findTemplate, studioTemplates } from '../lib/studio-templates'
 import { buildAssertionScript, deriveDomExpectation } from '../lib/studio-dom-check'
 import { runJavaScript } from '../lib/js-runner'
+import { JS_SANDBOX_NETWORK_GUARD } from '../lib/js-network-guard'
 import { lessonKey, noteStudioTaskPassed } from '../data/completion-store'
 
 type StudioFile = { id: string; name: string; language: string; content: string; folder?: string }
@@ -448,6 +449,7 @@ export default function CodeStudio({ onBackToLesson, onAskAssistant }: CodeStudi
   const runJavaScriptSandbox = (sourceCode: string, label: string) => {
     jsWorkerRef.current?.terminate()
     const workerSource = [
+      JS_SANDBOX_NETWORK_GUARD,
       'const format = value => { try { return typeof value === "string" ? value : JSON.stringify(value) ?? String(value) } catch { return String(value) } };',
       'const emit = (level, values) => self.postMessage({ type: "log", value: level + values.map(format).join(" ") });',
       'const console = { log: (...values) => emit("", values), info: (...values) => emit("", values), warn: (...values) => emit("WARN: ", values), error: (...values) => emit("ERROR: ", values) };',

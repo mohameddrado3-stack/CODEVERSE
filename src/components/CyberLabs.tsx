@@ -1,6 +1,7 @@
 import '../styles/cyber-academy.css'
 import { useState } from 'react'
 import { Activity, AlertTriangle, Check, CheckCircle2, ClipboardCheck, RotateCcw, ShieldCheck, Target } from 'lucide-react'
+import { calculateRisk, canChooseIncidentStep, classifyTrainingEvents, incidentOrder, nextIncidentStep } from '../lib/cyber-labs'
 
 type LabTab = 'logs' | 'risk' | 'incident'
 
@@ -18,7 +19,6 @@ const incidentSteps = [
   { id: 'recover', title: 'معالجة السبب واستعادة الخدمة والتحقق من سلامتها' },
   { id: 'preserve', title: 'حفظ السجلات والأدلة المتاحة وتوثيق من تعامل معها' }
 ]
-const incidentOrder = ['record', 'preserve', 'contain', 'recover', 'review']
 
 export default function CyberLabs() {
   const [tab, setTab] = useState<LabTab>('logs')
@@ -28,14 +28,14 @@ export default function CyberLabs() {
   const [sequence, setSequence] = useState<string[]>([])
   const [sequenceError, setSequenceError] = useState('')
 
-  const riskScore = likelihood * impact
-  const riskLevel = riskScore >= 15 ? 'high' : riskScore >= 7 ? 'medium' : 'low'
+  const { score: riskScore, level: riskLevel } = calculateRisk(likelihood, impact)
   const riskLabel = riskLevel === 'high' ? 'مرتفع — يحتاج معالجة ذات أولوية' : riskLevel === 'medium' ? 'متوسط — يحتاج خطة متابعة' : 'منخفض — استمر في المراقبة'
-  const nextIncidentStep = incidentOrder[sequence.length]
+  const nextStep = nextIncidentStep(sequence)
+  const flaggedEvents = classifyTrainingEvents(events)
 
   const chooseIncidentStep = (id: string) => {
     if (sequence.includes(id) || sequence.length === incidentOrder.length) return
-    if (id === nextIncidentStep) {
+    if (canChooseIncidentStep(sequence, id)) {
       setSequence(current => [...current, id])
       setSequenceError('')
     } else {
@@ -70,7 +70,7 @@ export default function CyberLabs() {
         </div>)}
       </div>
       {!logsAnalyzed ? <button type="button" className="primary-button cyber-practice-action" onClick={() => setLogsAnalyzed(true)}>حلّل الأحداث <Activity size={15} /></button> : <div className="cyber-practice-result warning" role="status">
-        <strong><AlertTriangle size={17} /> النتيجة: نمط يستحق التحقق — وليس إثباتًا قاطعًا على اختراق</strong>
+        <strong><AlertTriangle size={17} /> النتيجة: {flaggedEvents.length} إشارات تستحق التحقق — وليست إثباتًا قاطعًا على اختراق</strong>
         <p>هناك محاولتا دخول مرفوضتان، ثم نجاح من جهاز غير معتاد، ثم تغيير في الملف. اجتماع هذه الإشارات يرفع أولوية المراجعة، لكنه قد يكون نشاطًا مشروعًا؛ يلزم التحقق من صاحب الحساب والسياق.</p>
         <div className="cyber-practice-checklist"><span>الإجراء الدفاعي المقترح</span><p><CheckCircle2 size={14} /> تحقق من المستخدم عبر قناة موثوقة.</p><p><CheckCircle2 size={14} /> احتفظ بالسجلات وراجع الجلسة والتغييرات المرتبطة.</p><p><CheckCircle2 size={14} /> صعّد وفق خطة المؤسسة إذا تعذر التحقق أو استمر النشاط.</p></div>
         <button type="button" className="secondary-button" onClick={() => setLogsAnalyzed(false)}><RotateCcw size={14} /> إعادة التجربة</button>
@@ -106,7 +106,7 @@ export default function CyberLabs() {
         })}
       </div>
       {sequenceError && <p className="cyber-practice-error" role="alert">{sequenceError}</p>}
-      {sequence.length === incidentOrder.length ? <div className="cyber-practice-result success" role="status"><strong><CheckCircle2 size={17} /> أحسنت — اكتمل التسلسل</strong><p>وثّق البلاغ، حافظ على الأدلة، احتوِ الضرر وفق الصلاحية، عالج السبب واستعد الخدمة، ثم راجع الدروس المستفادة.</p><button type="button" className="secondary-button" onClick={resetIncident}><RotateCcw size={14} /> إعادة التمرين</button></div> : <p className="cyber-practice-hint">الخطوة التالية المطلوبة: {sequence.length === 0 ? 'تسجيل الوقائع الأولية' : sequence.length === 1 ? 'حفظ الأدلة' : sequence.length === 2 ? 'الاحتواء وفق الخطة' : sequence.length === 3 ? 'المعالجة والتعافي' : 'المراجعة والتحسين'}.</p>}
+      {sequence.length === incidentOrder.length ? <div className="cyber-practice-result success" role="status"><strong><CheckCircle2 size={17} /> أحسنت — اكتمل التسلسل</strong><p>وثّق البلاغ، حافظ على الأدلة، احتوِ الضرر وفق الصلاحية، عالج السبب واستعد الخدمة، ثم راجع الدروس المستفادة.</p><button type="button" className="secondary-button" onClick={resetIncident}><RotateCcw size={14} /> إعادة التمرين</button></div> : <p className="cyber-practice-hint">الخطوة التالية المطلوبة: {incidentSteps.find(step => step.id === nextStep)?.title ?? 'اكتمل التمرين'}.</p>}
       <p className="cyber-practice-footnote">ترتيب التمرين مبسط. القرارات الفعلية تعتمد على نوع الحادث وخطة المؤسسة وصلاحيات فريق الاستجابة.</p>
     </div>}
   </section>

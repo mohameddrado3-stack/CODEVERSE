@@ -16,6 +16,9 @@ mkdir -p "$OUT"
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
+# Keep the accessibility-tree parser honest: wrapped Arabic labels must be ordered by X, not Y.
+python3 android-ci/test-a11y-assert.py
+
 # Which activity is on top? Android has moved this around: API 23 to 28 print mResumedActivity
 # under `dumpsys activity activities`, API 29+ added topResumedActivity, and newer releases
 # dropped mCurrentFocus from `dumpsys window windows`. Ask all of them and take the first answer.

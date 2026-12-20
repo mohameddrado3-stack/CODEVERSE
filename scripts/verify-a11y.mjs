@@ -17,6 +17,7 @@ const PAGES = [
   { id: 'academy', nav: 'البكالوريا' },
   { id: 'studio', nav: 'المحرر' },
   { id: 'assistant', nav: 'المساعد' },
+  { id: 'privacy', nav: 'الخصوصية' },
 ]
 
 const runAxe = async page => page.evaluate(async () => {
@@ -54,6 +55,13 @@ try {
 
     for (const entry of PAGES) {
       if (entry.nav) {
+        if (entry.id === 'privacy') {
+          await page.evaluate(() => {
+            const more = document.querySelector('.tab-bar button[aria-label="بقية الأقسام"]')
+            more?.click()
+          })
+          await sleep(250)
+        }
         await page.evaluate(label => {
           const button = [...document.querySelectorAll('button, a')].find(item => item.textContent?.trim() === label)
           button?.click()
@@ -118,6 +126,45 @@ try {
           seen.push({ theme, page: 'assistant-layout', layout })
         }
       }
+      if (entry.id === 'privacy') {
+        const openedDialog = await page.evaluate(() => {
+          const trigger = document.querySelector('.privacy-delete-trigger')
+          if (!trigger) return false
+          trigger.click()
+          return true
+        })
+        if (!openedDialog) {
+          failed = true
+          findings.push({ theme, page: 'privacy-delete-dialog', problem: 'delete confirmation trigger is missing' })
+        }
+        await sleep(100)
+        const dialog = await page.evaluate(() => {
+          const element = document.querySelector('.privacy-delete-dialog[role="alertdialog"][aria-modal="true"]')
+          if (!element) return { exists: false, buttons: [] }
+          return {
+            exists: true,
+            title: (element.querySelector('h2')?.textContent ?? '').trim(),
+            description: (element.getAttribute('aria-describedby') ?? ''),
+            buttons: [...element.querySelectorAll('button')].map(button => (button.textContent ?? '').trim()),
+          }
+        })
+        if (!dialog.exists || !dialog.title || !dialog.description || dialog.buttons.length !== 2) {
+          failed = true
+          findings.push({ theme, page: 'privacy-delete-dialog', problem: 'confirmation dialog is missing its accessible title, description or actions', dialog })
+        } else {
+          seen.push({ theme, page: 'privacy-delete-dialog', dialog })
+          const dialogViolations = await runAxe(page)
+          const dialogBlocking = dialogViolations.filter(violation => violation.impact === 'serious' || violation.impact === 'critical')
+          if (dialogBlocking.length) {
+            failed = true
+            findings.push({ theme, page: 'privacy-delete-dialog', blocking: dialogBlocking })
+          }
+        }
+        await page.evaluate(() => {
+          const cancel = [...document.querySelectorAll('.privacy-delete-dialog button')].find(button => (button.textContent ?? '').includes('إلغاء') || (button.textContent ?? '').includes('Cancel'))
+          cancel?.click()
+        })
+      }
       const violations = await runAxe(page)
       const blocking = violations.filter(violation => violation.impact === 'serious' || violation.impact === 'critical')
       if (blocking.length) {
@@ -136,6 +183,6 @@ if (findings.length) {
   console.error(JSON.stringify(findings, null, 1))
   process.exitCode = 1
 } else {
-  console.log('axe: no serious or critical violations in dark or light theme across ' + PAGES.length + ' screens')
+  console.log('axe: no serious or critical violations in dark or light theme across ' + PAGES.length + ' screens and the privacy deletion dialog')
   console.log(JSON.stringify(seen, null, 1))
 }

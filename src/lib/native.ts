@@ -60,7 +60,7 @@ export const initNativeShell = async (options: { onBack?: () => void } = {}): Pr
     // The app is dark by default, so the status bar text has to be light. The theme toggle
     // updates this through setStatusBarTheme.
     await StatusBar.setStyle({ style: Style.Dark })
-    await StatusBar.setBackgroundColor({ color: '#0b111a' }).catch(() => undefined)
+    await StatusBar.setBackgroundColor({ color: '#0b0a11' }).catch(() => undefined)
     await SplashScreen.hide().catch(() => undefined)
     await App.addListener('backButton', ({ canGoBack }) => {
       // Every layer the app opens pushes a history entry, so going back in the WebView closes
@@ -83,7 +83,7 @@ export const setStatusBarTheme = async (theme: 'dark' | 'light'): Promise<void> 
   try {
     const { StatusBar, Style } = await import('@capacitor/status-bar')
     await StatusBar.setStyle({ style: theme === 'dark' ? Style.Dark : Style.Light })
-    await StatusBar.setBackgroundColor({ color: theme === 'dark' ? '#0b111a' : '#f2f6f8' })
+    await StatusBar.setBackgroundColor({ color: theme === 'dark' ? '#0b0a11' : '#faf5ec' })
   } catch {
     // Cosmetic only.
   }

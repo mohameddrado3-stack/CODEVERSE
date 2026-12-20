@@ -25,7 +25,7 @@ export default function CompletionSummary({ onOpen }: { onOpen: () => void }) {
 
   return <section className="completion-summary" aria-labelledby="completion-summary-title">
     <div className="completion-summary-head">
-      <span className="section-kicker">WHAT YOU ACTUALLY FINISHED</span>
+      <span className="section-kicker">إنجازك لحد دلوقتي</span>
       <h2 id="completion-summary-title">نسبة الإنجاز</h2>
     </div>
     {!report

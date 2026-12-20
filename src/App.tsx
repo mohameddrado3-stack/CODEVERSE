@@ -15,6 +15,7 @@ import { dismissProfileDialog, profileDialogDismissed, readLocalProfile, writeLo
 import { CURRICULUM_STATS, loadCourseDirectory } from './data/course-directory'
 import { readOfflineLearningPayload } from './data/offline-learning-store'
 import { readExamProgress } from './lib/exam-progress'
+import { getWeakestTopics } from './lib/weakest-topics'
 const CodeStudio = lazy(() => import('./components/CodeStudio'))
 const BaccalaureateAcademy = lazy(() => import('./components/BaccalaureateAcademy'))
 const LearningSuite = lazy(() => import('./components/LearningSuite'))
@@ -43,6 +44,20 @@ import {
 } from 'lucide-react'
 import { isNative, readSetting, setStatusBarTheme, writeSetting } from './lib/native'
 import { appStorage } from './lib/appStorage'
+
+
+const WEAK_TOPIC_STYLES = `
+.weak-topic-summary { display:grid; gap:10px; margin:16px 0; padding:14px; border:1px solid var(--accent-line); border-radius:14px; background:var(--accent-softer); }
+.weak-topic-summary h3 { margin:0; color:var(--text); font-size:var(--fs-md); }
+.weak-topic-summary ol { display:grid; gap:8px; margin:0; padding-inline-start:22px; }
+.weak-topic-summary li { display:flex; align-items:center; justify-content:space-between; gap:12px; min-width:0; padding:9px 10px; border-radius:10px; background:var(--surface-raised); }
+.weak-topic-summary li > div { display:grid; gap:3px; min-width:0; }
+.weak-topic-summary li strong { color:var(--text); font-size:var(--fs-sm); }
+.weak-topic-summary li small { color:var(--text-dim); font-size:var(--fs-xs); }
+.weak-topic-summary li button { display:inline-flex; flex:0 0 auto; align-items:center; gap:5px; min-height:42px; padding:7px 9px; border:1px solid var(--accent-line); border-radius:9px; color:var(--accent); background:var(--accent-soft); font-size:var(--fs-xs); font-weight:700; }
+.weak-topic-perfect { margin:10px 0; color:var(--success); font-weight:700; }
+@media(max-width:540px) { .weak-topic-summary li { align-items:flex-start; flex-wrap:wrap; } .weak-topic-summary li button { width:100%; justify-content:center; } }
+`
 
 function RouteLoading() {
   return <div className="route-skeleton" role="status" aria-live="polite" aria-busy="true">
@@ -88,15 +103,22 @@ const getCairoDateKey = () => {
 const navigation: { id: PageId; title: string; icon: typeof Compass }[] = [
   { id: 'home', title: 'الرئيسية', icon: Compass },
   { id: 'academy', title: 'أكاديمية البرمجة', icon: GraduationCap },
-  { id: 'learning', title: 'مركز التعلم الذكي', icon: BrainCircuit },
+  { id: 'learning', title: 'مركز التعلّم', icon: BrainCircuit },
   { id: 'cards', title: 'بطاقات المصطلحات', icon: GraduationCap },
   { id: 'baccalaureate', title: 'منهج البكالوريا', icon: BookOpen },
-  { id: 'studio', title: 'المحرر الرئيسي', icon: Code2 }, 
+  { id: 'studio', title: 'المحرر', icon: Code2 }, 
   { id: 'cyber', title: 'الأمن السيبراني', icon: LockKeyhole },
   { id: 'ai', title: 'مساعد الذكاء الاصطناعي', icon: Bot },
-  { id: 'challenges', title: 'التحديات والمسابقات', icon: Trophy },
+  { id: 'challenges', title: 'التحديات', icon: Trophy },
   { id: 'study', title: 'دراستي', icon: Activity },
   { id: 'privacy', title: 'الخصوصية', icon: ShieldCheck },
+]
+
+const navigationGroups: Array<{ title: string; items: PageId[] }> = [
+  { title: 'التعلّم', items: ['academy', 'learning', 'baccalaureate', 'cards'] },
+  { title: 'التدريب والتطبيق', items: ['challenges', 'cyber'] },
+  { title: 'الأدوات', items: ['studio', 'ai'] },
+  { title: 'حسابك وتقدّمك', items: ['study', 'privacy'] },
 ]
 
 // Phone navigation: the four screens a learner opens all day, plus the rest of
@@ -110,13 +132,13 @@ const tabBarItems: Array<{ id: PageId; title: string; icon: typeof Home }> = [
 
 const sections = [
   { page: 'academy' as const, icon: GraduationCap, title: 'أكاديمية البرمجة', description: 'اتعلم من الصفر لحد بناء مشاريع حقيقية', tag: 'تعلّم', color: 'mint' },
-  { page: 'learning' as const, icon: BrainCircuit, title: 'مركز التعلم الذكي', description: 'مدرس شخصي ومراجع كود وخريطة معرفة ومراجعة دون إنترنت', tag: 'طوّر', color: 'blue' },
-  { page: 'cards' as const, icon: GraduationCap, title: 'بطاقات المصطلحات', description: 'مصطلحات كل درس كبطاقات تقلبها وتعلّم ما تعرفه منها', tag: 'راجع', color: 'mint' },
-  { page: 'baccalaureate' as const, icon: BookOpen, title: 'منهج البرمجة والذكاء الاصطناعي', description: 'شرح الجزء الأول من منهج الصف الثاني بكالوريا مع امتحانات تراكمية', tag: 'ذاكر', color: 'gold' },
+  { page: 'learning' as const, icon: BrainCircuit, title: 'مركز التعلّم', description: 'مدرّس معاك، ومراجع للكود، وخريطة تساعدك تتابع تقدّمك', tag: 'طوّر', color: 'blue' },
+  { page: 'cards' as const, icon: GraduationCap, title: 'بطاقات المصطلحات', description: 'راجع مصطلحات كل درس بكروت تقدر تقلبها وتختبر نفسك بيها', tag: 'راجع', color: 'mint' },
+  { page: 'baccalaureate' as const, icon: BookOpen, title: 'منهج البرمجة والذكاء الاصطناعي', description: 'شرح منهج البرمجة والذكاء الاصطناعي مع امتحانات تراكمية', tag: 'ذاكر', color: 'gold' },
   { page: 'studio' as const, icon: Code2, title: 'المحرر الرئيسي', description: 'اكتب ملفات متعددة وشغّل معاينة مشاريع الويب واحفظ عملك', tag: 'ابنِ', color: 'blue' }, 
   { page: 'cyber' as const, icon: ShieldCheck, title: 'الأمن السيبراني', description: 'مسارات دفاعية ومختبرات تدريب آمنة', tag: 'احمِ', color: 'blue' },
   { page: 'ai' as const, icon: Bot, title: 'مساعد الذكاء الاصطناعي', description: 'مساحة مخصصة لمساعد برمجي ذكي', tag: 'اسأل', color: 'violet' },
-  { page: 'challenges' as const, icon: Trophy, title: 'التحديات والمسابقات', description: 'اختبر مهاراتك وتدرّج في مستوياتك', tag: 'تحدَّ', color: 'gold' },
+  { page: 'challenges' as const, icon: Trophy, title: 'التحديات', description: 'اختبر نفسك وطوّر مستواك خطوة بخطوة', tag: 'تحدَّ', color: 'gold' },
 ]
 
 
@@ -190,6 +212,7 @@ function App() {
   const [activityDays, setActivityDays] = useState<string[]>(readActivityDays)
   const [resume, setResume] = useState(() => readResumeState())
   const [bookPage, setBookPage] = useState<number | null>(null)
+  const [pendingBaccalaureateLessonId, setPendingBaccalaureateLessonId] = useState<string | null>(null)
   const [mistakes, setMistakes] = useState<MistakeEntry[]>(readMistakes)
   const [retryQuestions, setRetryQuestions] = useState<AssessmentQuestion[] | null>(null)
   const [examRestartPrompt, setExamRestartPrompt] = useState<string | null>(null)
@@ -259,7 +282,7 @@ function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     const themeColor = document.querySelector('meta[name="theme-color"]')
-    themeColor?.setAttribute('content', theme === 'dark' ? '#0b111a' : '#f2f6f8')
+    themeColor?.setAttribute('content', theme === 'dark' ? '#0b0a11' : '#faf5ec')
     try { localStorage.setItem('codeverse-theme-v1', theme) } catch { /* Theme remains available for this session. */ }
     // The durable copy for the native app, where clearing WebView storage would otherwise take
     // the setting with it, and the status bar has to follow the theme.
@@ -359,6 +382,13 @@ function App() {
   const filteredSections = sections.filter((section) =>
     (section.title + section.description).toLowerCase().includes(homeQuery.trim().toLowerCase()),
   )
+  const primaryHomeSections = filteredSections.filter(section => ['baccalaureate', 'academy', 'challenges'].includes(section.page))
+  const homeMoreGroups = [
+    { title: 'اتعلّم وراجع', pages: ['learning', 'cards'] },
+    { title: 'ابنِ وجرّب', pages: ['studio', 'cyber'] },
+    { title: 'اسأل واستكشف', pages: ['ai'] },
+  ].map(group => ({ ...group, items: filteredSections.filter(section => group.pages.includes(section.page)) }))
+    .filter(group => group.items.length > 0)
   const navigate = (page: PageId) => {
     const order = navigation.map((item) => item.id)
     setNavDirection(order.indexOf(page) >= order.indexOf(activePage) ? 'fwd' : 'back')
@@ -541,6 +571,12 @@ function App() {
     setHomeQuery('')
   }
 
+  const openBaccalaureateLesson = (lessonId: string) => {
+    setPendingBaccalaureateLessonId(lessonId)
+    navigate('baccalaureate')
+    setHomeQuery('')
+  }
+
   // Re-attempting the mistakes reuses the exam screen with only those questions,
   // and answering one right takes it off the list.
   const retryMistakes = (entries: MistakeEntry[]) => {
@@ -665,6 +701,7 @@ function App() {
 
   const score = answers.reduce((total, answer, index) => total + (answer === questions[index]?.answer ? 1 : 0), 0)
   const quizFinished = questionIndex >= questions.length
+  const weakestTopics = quizFinished ? getWeakestTopics(questions, answers, 3) : []
 
   // The phone's own WebView draws every screen. If it is older than the stylesheet needs, say so
   // once, in words, instead of shipping a layout that half-renders.
@@ -676,7 +713,7 @@ function App() {
       <aside id="primary-sidebar" className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`} aria-label="القائمة الرئيسية">
         <div className="brand">
           <div className="brand-mark"><img src="/codeverse-icon.svg" alt="" /></div>
-          <div><strong>CODE<span>VERSE</span></strong><small>YOUR DEVELOPER SPACE</small><small className="brand-author">DEV MOHAMED SAMIR</small></div>
+          <div><strong>CODE<span>VERSE</span></strong><small>مساحتك للبرمجة</small><small className="brand-author">DEV MOHAMED SAMIR</small></div>
           <button className="icon-button close-menu" onClick={() => setMenuOpen(false)} aria-label="إغلاق القائمة"><X size={19} /></button>
         </div>
 
@@ -694,16 +731,25 @@ function App() {
 
         <p className="nav-caption">القائمة الرئيسية</p>
         <nav className="side-nav" aria-label="التنقل الرئيسي">
-          {navigation.map(({ id, title, icon: Icon }) => (
-            <button type="button" key={id} className={activePage === id || (id === 'ai' && assistantOpen) ? 'nav-item active' : 'nav-item'} onClick={() => navigate(id)} aria-current={activePage === id || (id === 'ai' && assistantOpen) ? 'page' : undefined}>
-              <Icon size={18} /><span>{title}</span>{activePage === id && <span className="active-mark" />}
-            </button>
+          {navigationGroups.map(group => (
+            <section className="side-nav-group" key={group.title} aria-label={group.title}>
+              <h2 className="side-nav-group-title">{group.title}</h2>
+              {group.items.map(id => {
+                const item = navigation.find(entry => entry.id === id)
+                if (!item) return null
+                const Icon = item.icon
+                const active = activePage === id || (id === 'ai' && assistantOpen)
+                return <button type="button" key={id} className={active ? 'nav-item active' : 'nav-item'} onClick={() => navigate(id)} aria-current={active ? 'page' : undefined}>
+                  <Icon size={18} /><span>{item.title}</span>{activePage === id && <span className="active-mark" />}
+                </button>
+              })}
+            </section>
           ))}
         </nav>
 
         <div className="sidebar-bottom">
-          <div className="version-chip"><span /> الإصدار التأسيسي <b>0.2.0</b></div>
-          <p>ابنِ مهارتك. فكرة وراء فكرة.</p>
+          <div className="version-chip"><span /> الإصدار <b>1.0.0</b></div>
+          <p>طوّر مهارتك خطوة بخطوة.</p>
         </div>
       </aside>
 
@@ -738,10 +784,10 @@ function App() {
               <section className="hero">
                 <div className="hero-grid" />
                 <div className="hero-content">
-                  <div className="eyebrow"><Sparkles size={14} /> مساحة واحدة لعالم التقنية</div>
+                  <div className="eyebrow"><Sparkles size={14} /> اتعلّم وطبّق وابني مشاريعك</div>
                   <h1>أهلاً بك في<br /><span>CODEVERSE</span></h1>
                   <p>مش مجرد مكان تتعلم فيه كود؛ دي مساحتك عشان تفهم، تجرّب،<br className="desktop-break" /> وتبني أدوات ومشاريع تقدر تفتخر بيها.</p>
-                  <button className="primary-button" onClick={() => navigate('academy')}>ابدأ رحلتك <ArrowLeft size={17} /></button>
+                  <button className="primary-button" onClick={() => navigate('academy')}>يلا نبدأ <ArrowLeft size={17} /></button>
                 </div>
                 <div className="hero-art" aria-hidden="true">
                   <div className="orbit orbit-one" /><div className="orbit orbit-two" />
@@ -751,7 +797,7 @@ function App() {
                   <div className="float-card float-activity"><Activity size={19} /></div>
                   <div className="spark spark-one">✦</div><div className="spark spark-two">✧</div>
                 </div>
-                <div className="hero-foot"><span>01 / 06</span><div className="hero-progress"><i /></div><span>EXPLORE YOUR POTENTIAL</span></div>
+                <div className="hero-foot"><span>01 / 06</span><div className="hero-progress"><i /></div><span>استكشف قدراتك</span></div>
               </section>
 
               <CompletionSummary onOpen={() => navigate('study')} />
@@ -784,22 +830,40 @@ function App() {
               <Suspense fallback={<RouteLoading />}><ProgressCenter completedLessons={completedLessons.length} examHistory={examHistory} activityDays={activityDays} progress={examProgress} /></Suspense>
 
               <section className="welcome-row">
-                <div><span className="section-kicker">اكتشف إمكانياتك</span><h2>كل أدواتك في مكان واحد<span>.</span></h2><p>اختار نقطة البداية، والباقي هيتبني خطوة بخطوة.</p></div>
+                <div><span className="section-kicker">استكشف CODEVERSE</span><h2>كل اللي تحتاجه في مكان واحد<span>.</span></h2><p>اختار نقطة البداية، والباقي هيتبني خطوة بخطوة.</p></div>
                 <label className="search-box"><Search size={18} /><input type="search" aria-label="ابحث في أقسام CODEVERSE" value={homeQuery} onChange={(event) => setHomeQuery(event.target.value)} placeholder="ابحث في أقسام CODEVERSE..." /><kbd>⌕</kbd></label>
               </section>
 
-              {homeQuery.trim().length >= 2 && <SmartSearch query={homeQuery} onOpenBookPage={openBookPage} onOpenAcademyLesson={openAcademyLesson} />}
-              {homeQuery.trim().length < 2 && <section className="section-grid">
-                {filteredSections.map(({ page, icon: Icon, title, description, tag, color }, index) => (
-                  <button className="feature-card" key={page} onClick={() => navigate(page)}>
-                    <div className={`feature-icon ${color}`}><Icon size={22} strokeWidth={1.8} /></div>
-                    <div className="feature-copy"><span className="feature-tag">{tag}</span><h3>{title}</h3><p>{description}</p></div>
-                    <span className="card-arrow"><ArrowLeft size={17} /></span>
-                    <span className="card-index">0{index + 1}</span>
-                  </button>
-                ))}
+              {homeQuery.trim().length >= 2 && <SmartSearch query={homeQuery} onOpenAcademyLesson={openAcademyLesson} onOpenBaccalaureateLesson={openBaccalaureateLesson} />}
+              {homeQuery.trim().length < 2 && <div className="home-shortcuts">
+                <section className="home-shortcut-group" aria-labelledby="home-primary-heading">
+                  <div className="home-shortcut-heading"><div><span className="section-kicker">اختار خطوتك الجاية</span><h3 id="home-primary-heading">ابدأ من هنا</h3></div><span>٣ طرق واضحة للتقدّم</span></div>
+                  <div className="section-grid">
+                    {primaryHomeSections.map(({ page, icon: Icon, title, description, tag, color }, index) => (
+                      <button className="feature-card" key={page} onClick={() => navigate(page)}>
+                        <div className={`feature-icon ${color}`}><Icon size={22} strokeWidth={1.8} /></div>
+                        <div className="feature-copy"><span className="feature-tag">{tag}</span><h3>{title}</h3><p>{description}</p></div>
+                        <span className="card-arrow"><ArrowLeft size={17} /></span>
+                        <span className="card-index">0{index + 1}</span>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+                {homeMoreGroups.map(group => <section className="home-shortcut-group" key={group.title} aria-label={group.title}>
+                  <div className="home-shortcut-heading"><h3>{group.title}</h3><span>{group.items.length} أقسام</span></div>
+                  <div className="section-grid">
+                    {group.items.map(({ page, icon: Icon, title, description, tag, color }, index) => (
+                      <button className="feature-card" key={page} onClick={() => navigate(page)}>
+                        <div className={`feature-icon ${color}`}><Icon size={22} strokeWidth={1.8} /></div>
+                        <div className="feature-copy"><span className="feature-tag">{tag}</span><h3>{title}</h3><p>{description}</p></div>
+                        <span className="card-arrow"><ArrowLeft size={17} /></span>
+                        <span className="card-index">0{index + 1}</span>
+                      </button>
+                    ))}
+                  </div>
+                </section>)}
                 {filteredSections.length === 0 && <div className="empty-state">مفيش نتائج مطابقة للبحث ده.</div>}
-              </section>}
+              </div>}
 
               <section className="bottom-banner">
                 <div className="banner-icon"><Terminal size={22} /></div>
@@ -811,11 +875,11 @@ function App() {
 
           {activePage === 'learning' && <Suspense fallback={<RouteLoading />}><LearningSuite completedLessonIds={completedLessons} examHistory={examHistory} activityDays={activityDays} /></Suspense>}
 
-          {activePage === 'baccalaureate' && <Suspense fallback={<RouteLoading />}><BaccalaureateAcademy onExamFinished={recordBaccalaureateExam} /></Suspense>}
+          {activePage === 'baccalaureate' && <Suspense fallback={<RouteLoading />}><BaccalaureateAcademy initialLessonId={pendingBaccalaureateLessonId ?? undefined} onExamFinished={recordBaccalaureateExam} /></Suspense>}
 
           {activePage === 'academy' && (
             <section className="content-page">
-              <div className="page-heading"><span className="section-kicker">MULTI-LANGUAGE ACADEMY</span><h1>أكاديمية البرمجة<span>.</span></h1><p>مناهج منظمة للغات وتقنيات مختلفة، مع شرح وأمثلة وتمارين واختبارات قصيرة. تقدمك يُحفظ محليًا على جهازك.</p></div>
+              <div className="page-heading"><span className="section-kicker">أكاديمية البرمجة</span><h1>أكاديمية البرمجة<span>.</span></h1><p>مناهج منظمة للغات وتقنيات مختلفة، مع شرح وأمثلة وتمارين واختبارات قصيرة. تقدمك يُحفظ محليًا على جهازك.</p></div>
               {!courseDataReady && (courseDataLoading ? <RouteLoading /> : <SectionError message="تعذر تحميل المنهج." onRetry={() => setReloadNonce(value => value + 1)} retrying={courseDataLoading} />)}
               {dataLoadError && <SectionError message={dataLoadError} onRetry={() => setReloadNonce(value => value + 1)} />}
               {courseDataReady && <div className="academy-summary">
@@ -830,7 +894,7 @@ function App() {
                       <button className="back-link" onClick={() => { setLessonOpen(false); setLessonAnswer(null) }}><ArrowLeft size={16} /> العودة إلى {selectedCourse.name}</button>
                       {lesson && (
                         <article>
-                          <div className="lesson-meta"><span className="feature-tag">{selectedCourse.name.toUpperCase()} · LESSON {String(courseLessons.findIndex((item) => item.id === lesson.id) + 1).padStart(2, '0')}</span><span className="level-badge">{lesson.duration}</span></div>
+                          <div className="lesson-meta"><span className="feature-tag">{selectedCourse.name.toUpperCase()} · الدرس {String(courseLessons.findIndex((item) => item.id === lesson.id) + 1).padStart(2, '0')}</span><span className="level-badge">{lesson.duration}</span></div>
                           <h2>{lesson.title}</h2>
                           <p className="lesson-lead">{lesson.objective}</p>
                           <div className="lesson-callout"><strong>قبل أن تبدأ</strong><p>{selectedCourse.prerequisites}</p></div>
@@ -848,7 +912,7 @@ function App() {
                               <div className="lesson-practice-grid">
                                 {lesson.practiceTasks.map((task, taskIndex) => (
                                   <article className="lesson-practice-card" key={task.title}>
-                                    <span className="section-kicker">TASK {String(taskIndex + 1).padStart(2, '0')}</span>
+                                    <span className="section-kicker">مهمة {String(taskIndex + 1).padStart(2, '0')}</span>
                                     <h4>{task.title}</h4>
                                     <p>{task.brief}</p>
                                     <ul>{task.acceptance.map((criterion) => <li key={criterion}>{criterion}</li>)}</ul>
@@ -864,7 +928,7 @@ function App() {
                             </section>
                           )}
                           <div className="lesson-check">
-                            <span className="section-kicker">KNOWLEDGE CHECK</span>
+                            <span className="section-kicker">اختبر فهمك</span>
                             <h3>{lesson.quiz.question}</h3>
                             <div className="lesson-answers">
                               {lesson.quiz.options.map((answer, index) => (
@@ -958,7 +1022,7 @@ function App() {
 
           {activePage === 'cyber' && (
             <section className="content-page">
-              <div className="page-heading"><span className="section-kicker">CYBER SECURITY</span><h1>الأمن السيبراني<span>.</span></h1><p>منهج دفاعي متدرج يجمع المفاهيم الأساسية والتطبيق الآمن وتحليل الأدلة والاستجابة للحوادث.</p></div>
+              <div className="page-heading"><span className="section-kicker">الأمن السيبراني</span><h1>الأمن السيبراني<span>.</span></h1><p>منهج دفاعي متدرج يجمع المفاهيم الأساسية والتطبيق الآمن وتحليل الأدلة والاستجابة للحوادث.</p></div>
               <div className="info-callout">التجارب تعمل على بيانات مصطنعة داخل التطبيق. لا توجد عمليات فحص لأهداف خارجية أو اتصال بأجهزة لا تملكها.</div>
               <Suspense fallback={<RouteLoading />}><CyberLab /></Suspense>
             </section>
@@ -973,7 +1037,7 @@ function App() {
 
           {activePage === 'challenges' && (
             <section className="content-page">
-              <div className="page-heading"><span className="section-kicker">ASSESSMENT CENTER</span><h1>الاختبارات والتحديات<span>.</span></h1><p>بنك أسئلة متعدد اللغات. اختر مسارًا أو اختبارًا شاملًا، وستُسحب الأسئلة عشوائيًا مع تفسير الإجابات.</p></div>
+              <div className="page-heading"><span className="section-kicker">مركز الاختبارات</span><h1>الاختبارات والتحديات<span>.</span></h1><p>بنك أسئلة متعدد اللغات. اختر مسارًا أو اختبارًا شاملًا، وستُسحب الأسئلة عشوائيًا مع تفسير الإجابات.</p></div>
               {!assessmentReady && (assessmentLoading ? <RouteLoading /> : <div className="empty-state">تعذر تحميل بنك الأسئلة.</div>)}
               {dataLoadError && <SectionError message={dataLoadError} onRetry={() => setReloadNonce(value => value + 1)} />}
               {examRestartPrompt !== null && <div className="exam-restart-confirm" role="alertdialog" aria-label="تأكيد بدء اختبار جديد">
@@ -1004,9 +1068,18 @@ function App() {
                 ) : (
                   <div className="quiz-result" role="status" aria-live="polite" aria-label="نتيجة الاختبار">
                     <div className="result-icon"><Trophy size={30} /></div>
-                    <span className="section-kicker">ASSESSMENT COMPLETED</span>
+                    <span className="section-kicker">خلصت التقييم</span>
                     <h2>نتيجتك {score} من {questions.length}</h2>
                     <p>{Math.round((score / Math.max(questions.length, 1)) * 100)}% · {score === questions.length ? 'ممتاز! كل إجاباتك صحيحة.' : 'راجع تفسير كل سؤال ثم أعد الاختبار.'}</p>
+                    <style>{WEAK_TOPIC_STYLES}</style>
+                    {weakestTopics.length > 0 && <section className="weak-topic-summary" aria-label="أضعف ثلاثة موضوعات في الاختبار">
+                      <h3>3 موضوعات محتاجة مراجعة</h3>
+                      <ol>{weakestTopics.map(topic => <li key={topic.key}>
+                        <div><strong>{topic.label}</strong><small>{topic.wrongCount} إجابات غلط</small></div>
+                        {topic.courseId === 'baccalaureate' && topic.lessonIds[0] && <button type="button" onClick={() => openBaccalaureateLesson(topic.lessonIds[0])}>راجع الدرس <ArrowLeft size={14}/></button>}
+                      </li>)}</ol>
+                    </section>}
+                    {weakestTopics.length === 0 && <p className="weak-topic-perfect">مفيش موضوعات ضعيفة في الاختبار ده. نتيجة ممتازة!</p>}
                     <button className="primary-button" onClick={restartQuiz}><RotateCcw size={15} /> اختبار جديد بأسئلة مختلفة</button>
                     <div className="quiz-review-list">
                       {questions.map((question, index) => (

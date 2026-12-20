@@ -88,13 +88,19 @@ def main() -> int:
         if label not in lowest or bottom > lowest[label][0]:
             lowest[label] = (bottom, x)
     if len(lowest) >= 2:
-        ordered = sorted(lowest.items(), key=lambda item: item[1][0], reverse=True)
+        # Text labels can wrap to two lines on a 320px screen or at large font scales. Their
+        # bottom coordinates then differ, so vertical order is not the tab order. Keep the
+        # lowest occurrence per label to avoid headings/cards, then compare physical X positions.
+        ordered = sorted(lowest.items(), key=lambda item: item[1][1], reverse=True)
         names = [name for name, _ in ordered]
         xs = [value[1] for _, value in ordered]
-        if xs == sorted(xs, reverse=True):
-            print("a11y: tab bar exposed and right-to-left: %s" % ", ".join(names))
+        if len(lowest) != len(labels):
+            missing = [label for label in labels if label not in lowest]
+            fail("tab bar is missing accessible labels: %s" % missing)
+        elif names != list(labels):
+            fail("tab order is not right-to-left: expected %s, found %s at %s" % (list(labels), names, xs))
         else:
-            fail("tab order in the tree is not right-to-left: %s at %s" % (names, xs))
+            print("a11y: tab bar exposed and right-to-left: %s at %s" % (", ".join(names), xs))
     else:
         print("a11y: this dump does not expose the tab bar (WebView content is walked only once a "
               "screen reader asks); the tab names and RTL order are asserted in scripts/verify-a11y.mjs")

@@ -38,9 +38,9 @@ export default function ResumeCard({ entries, onResume, onForget }: Props) {
   return <section className="resume-panel" aria-labelledby="resume-title">
     <div className="resume-head">
       <div>
-        <span className="section-kicker">CONTINUE WHERE YOU STOPPED</span>
+        <span className="section-kicker">كمّل من آخر مكان</span>
         <h2 id="resume-title">أكمل من حيث توقفت</h2>
-        <p>كل مادة محفوظة عند آخر موضع فيها: الدرس، أو صفحة الكتاب، أو سؤال الاختبار.</p>
+        <p>مكانك محفوظ في آخر درس أو سؤال اختبار وصلت له.</p>
       </div>
     </div>
     <div className="resume-grid">

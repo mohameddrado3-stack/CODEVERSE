@@ -40,6 +40,8 @@ const SHAPES: Record<string, Shape> = {
   'codeverse-mistakes-v1': 'array',
   'codeverse-spaced-repetition-v1': 'object',
   'codeverse-flashcards-v1': 'object',
+  'codeverse-custom-flashcards-v1': 'object',
+  'codeverse-flashcard-review-v1': 'object',
   'codeverse-exam-selfmark-ticks-v1': 'object',
   'codeverse-completion-signals-v1': 'object',
   'codeverse-resume-v1': 'object',
@@ -52,6 +54,7 @@ const SHAPES: Record<string, Shape> = {
   'codeverse-exam-window-v1': 'array',
   'codeverse-book-last-page-v1': 'number',
   'codeverse-book-bookmark-v1': 'number',
+  'codeverse-weekly-study-goal-v1': 'number',
 }
 
 export const checkShape = (key: string, raw: string): string | null => {
@@ -236,5 +239,36 @@ export async function storageStatus(): Promise<StorageStatus> {
 export async function requestPersistence(): Promise<boolean | null> {
   try { return (await navigator.storage?.persist?.()) ?? null } catch { return null }
 }
+/** Permanently clear app-owned local data, including the main KV store and quarantined raw values. */
+export async function clearAllLocalData(): Promise<void> {
+  await flushStorage()
+  if (db) {
+    await new Promise<void>((resolve, reject) => {
+      try {
+        const transaction = db!.transaction([KV, QUARANTINE, META], 'readwrite')
+        transaction.objectStore(KV).clear()
+        transaction.objectStore(QUARANTINE).clear()
+        transaction.objectStore(META).clear()
+        transaction.oncomplete = () => resolve()
+        transaction.onerror = () => reject(transaction.error ?? new Error('Could not clear local app storage'))
+        transaction.onabort = () => reject(transaction.error ?? new Error('Local app storage clear was aborted'))
+      } catch (error) { reject(error) }
+    })
+  }
+  memory.clear()
+  const store = ls()
+  if (!store) return
+  const owned: string[] = []
+  try {
+    for (let i = 0; i < store.length; i += 1) {
+      const key = store.key(i)
+      if (key?.startsWith(PREFIX)) owned.push(key)
+    }
+    for (const key of owned) store.removeItem(key)
+  } catch {
+    throw new Error('Not all CODEVERSE localStorage keys could be cleared')
+  }
+}
+
 export const currentReport = () => report
 export const resetStorageForTests = () => { db?.close(); db = null; memory.clear(); pending.clear(); writeFailures = 0; report = { backend: 'localStorage', schemaVersion: STORAGE_SCHEMA_VERSION, migrated: [], corrupt: [], conflicts: [], failed: [] } }

@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { IDBFactory } from 'fake-indexeddb'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { appStorage, checksum, flushStorage, hydrateStorage, resetStorageForTests, storageStatus } from '../appStorage'
+import { appStorage, checksum, clearAllLocalData, flushStorage, hydrateStorage, resetStorageForTests, storageStatus } from '../appStorage'
 
 const fakeLocalStorage = () => {
   const data = new Map<string, string>()
@@ -150,6 +150,43 @@ describe('migration from 0.1.202: five scenarios', () => {
     expect(ls.getItem('codeverse-theme-v1')).toBe('light')
     expect(ls.getItem('codeverse-assistant-thread-v1:default')).toBe('[]')
     expect(ls.getItem('somebody-elses-key')).toBe('x')
+  })
+})
+
+describe('full local data clearing', () => {
+  it('clears app-owned IndexedDB keys, quarantined raw values, metadata and legacy localStorage keys', async () => {
+    ls.setItem('codeverse-learning-progress-v1', j(['lesson-1']))
+    ls.setItem('codeverse-exam-history-v1', '[{"id":')
+    ls.setItem('codeverse-theme-v1', 'light')
+    ls.setItem('codeverse-privacy-language-v1', 'en')
+    ls.setItem('somebody-elses-key', 'keep')
+    const report = await hydrateStorage()
+    expect(report.corrupt).toHaveLength(1)
+    appStorage.setItem('codeverse-custom-flashcards-v1', j({ '1-1': [{ term: 'API', meaning: 'meaning' }] }))
+    await flushStorage()
+
+    await clearAllLocalData()
+
+    expect(await readKv()).toEqual({})
+    expect(await readQuarantine()).toEqual({})
+    expect(appStorage.getItem('codeverse-learning-progress-v1')).toBeNull()
+    expect(ls.getItem('codeverse-theme-v1')).toBeNull()
+    expect(ls.getItem('codeverse-privacy-language-v1')).toBeNull()
+    expect(ls.getItem('somebody-elses-key')).toBe('keep')
+  })
+
+  it('clears CODEVERSE localStorage keys when IndexedDB is unavailable', async () => {
+    vi.stubGlobal('indexedDB', undefined)
+    await hydrateStorage()
+    appStorage.setItem('codeverse-learning-progress-v1', j(['lesson-1']))
+    ls.setItem('codeverse-theme-v1', 'dark')
+    ls.setItem('unrelated-key', 'keep')
+
+    await clearAllLocalData()
+
+    expect(ls.getItem('codeverse-learning-progress-v1')).toBeNull()
+    expect(ls.getItem('codeverse-theme-v1')).toBeNull()
+    expect(ls.getItem('unrelated-key')).toBe('keep')
   })
 })
 

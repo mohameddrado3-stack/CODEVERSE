@@ -73,13 +73,40 @@ jobs:
       - name: Sync web assets into the committed Android project
         run: npx cap sync android
 
-      - name: Decode the signing key
+      - name: Keep the PWA service worker out of the native APK
+        run: |
+          NATIVE_PUBLIC=android/app/src/main/assets/public
+          rm -f "$NATIVE_PUBLIC/sw.js"
+          test ! -e "$NATIVE_PUBLIC/sw.js"
+          echo "PWA service worker remains web-only."
+
+      - name: Decode and validate the release signing key
         env:
           ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_STORE_PASS: ${{ secrets.ANDROID_STORE_PASS }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
         run: |
-          mkdir -p android-ci
-          printf '%s' "$ANDROID_KEYSTORE_B64" | base64 -d > android-ci/debug.keystore
-          test -s android-ci/debug.keystore
+          python3 - <<'PY'
+          import base64, binascii, os, pathlib, sys
+          encoded = os.environ.get("ANDROID_KEYSTORE_B64", "")
+          if not encoded.strip():
+              sys.exit("Missing GitHub Actions secret: ANDROID_KEYSTORE_B64.")
+          compact = "".join(encoded.split())
+          try:
+              decoded = base64.b64decode(compact, validate=True)
+          except (binascii.Error, ValueError):
+              sys.exit("ANDROID_KEYSTORE_B64 is not valid base64. Re-encode the existing PKCS12 release keystore as one base64 value.")
+          if len(decoded) < 256:
+              sys.exit("The decoded release keystore is unexpectedly small; check the ANDROID_KEYSTORE_B64 secret.")
+          for name in ("ANDROID_STORE_PASS", "ANDROID_KEY_ALIAS", "ANDROID_KEY_PASS"):
+              if not os.environ.get(name, "").strip():
+                  sys.exit("Missing GitHub Actions secret: " + name + ".")
+          path = pathlib.Path("android-ci/release.keystore")
+          path.parent.mkdir(parents=True, exist_ok=True)
+          path.write_bytes(decoded)
+          print("Release keystore decoded successfully (" + str(len(decoded)) + " bytes).")
+          PY
 
       - name: Pin the signing key and the build number
         env:
@@ -89,7 +116,7 @@ jobs:
       - name: Build the release APK
         working-directory: android
         env:
-          CODEVERSE_KEYSTORE_FILE: debug.keystore
+          CODEVERSE_KEYSTORE_FILE: release.keystore
           ANDROID_STORE_PASS: ${{ secrets.ANDROID_STORE_PASS }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
@@ -127,6 +154,13 @@ jobs:
           "$AAPT2" dump xmltree --file AndroidManifest.xml "$APK" > manifest-tree.txt
           if grep -i "debuggable" manifest-tree.txt; then echo "debuggable attribute present in the manifest"; exit 1; fi
           echo "not debuggable: OK"
+          "$AAPT2" dump permissions "$APK" > permissions.txt
+          if grep -Fq "android.permission.DUMP" permissions.txt; then
+            echo "The release APK still requests android.permission.DUMP"
+            cat permissions.txt
+            exit 1
+          fi
+          echo "no DUMP permission: OK"
           grep -E "package: name|versionCode|versionName|sdkVersion|targetSdkVersion" badging.txt || true
 
       - name: Fail if a key or secret is inside the APK

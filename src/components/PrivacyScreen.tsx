@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { ShieldCheck } from 'lucide-react'
+import { LoaderCircle, ShieldCheck, Trash2 } from 'lucide-react'
+import { clearAllLocalData } from '../lib/appStorage'
+import { clearAllAssistantData } from '../lib/assistantStore'
 
 // The privacy policy, on one page, inside the app, offline.
 //
@@ -41,7 +43,7 @@ const Arabic = () => (
     <p>لا تسجيل دخول، ولا بريد إلكتروني مطلوب، ولا كلمة مرور. الملف الشخصي اختياري ويُحفظ محليًا فقط، ولا يتم التحقق من ملكية البريد.</p>
 
     <h2>كيف تمسح كل حاجة</h2>
-    <p>من إعدادات الموبايل: التطبيقات ← CODEVERSE ← التخزين ← مسح البيانات. أو احذف التطبيق. الاثنان يمسحان كل ما حفظه التطبيق على الجهاز نهائيًا، ولا يبقى شيء يمكن استرجاعه.</p>
+    <p>تقدر تستخدم زر المسح النهائي أسفل السياسة، أو من إعدادات الموبايل: التطبيقات ← CODEVERSE ← التخزين ← مسح البيانات. المسح يحذف تقدمك ومشاريعك وبطاقاتك ومحادثات المساعد المحفوظة على الجهاز.</p>
 
     <h2>الأذونات</h2>
     <p>التطبيق يطلب الإشعارات فقط لو شغّلت التذكيرات بنفسك. لا يطلب الموقع ولا الكاميرا ولا جهات الاتصال.</p>
@@ -50,6 +52,27 @@ const Arabic = () => (
     <p>لأي سؤال عن الخصوصية، استخدم بيانات التواصل المنشورة مع نسخة التطبيق التي حمّلتها.</p>
   </>
 )
+
+
+const PRIVACY_DELETE_STYLES = `
+.privacy-delete-card { display:grid; gap:10px; margin-top:24px; padding:16px; border:1px solid var(--danger); border-radius:16px; background:var(--danger-soft); }
+.privacy-delete-card h2 { margin:0; color:var(--text); font-size:var(--fs-md); }
+.privacy-delete-card p { margin:0; color:var(--text-muted); font-size:var(--fs-sm); line-height:1.8; }
+.privacy-delete-card .privacy-delete-note { color:var(--text-dim); font-size:var(--fs-xs); }
+.privacy-delete-trigger { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:10px 14px; border:1px solid var(--danger); border-radius:10px; color:var(--danger); background:var(--surface); font-weight:700; }
+.privacy-delete-status { margin:0; color:var(--text-muted); font-size:var(--fs-sm); }
+.privacy-delete-status.failed { color:var(--danger); }
+.privacy-delete-overlay { position:fixed; inset:0; z-index:10000; display:grid; place-items:center; padding:18px; background:rgba(0,0,0,.68); }
+.privacy-delete-dialog { display:grid; gap:14px; width:min(100%,460px); max-height:min(85vh,720px); overflow:auto; padding:20px; border:1px solid var(--border-strong); border-radius:18px; background:var(--surface-raised); box-shadow:var(--shadow-lg); }
+.privacy-delete-dialog h2 { margin:0; color:var(--text); font-size:var(--fs-lg); }
+.privacy-delete-dialog p { margin:0; color:var(--text-muted); font-size:var(--fs-sm); line-height:1.8; }
+.privacy-delete-dialog .privacy-delete-warning { color:var(--danger); font-weight:700; }
+.privacy-delete-dialog .privacy-delete-actions { display:flex; flex-wrap:wrap; gap:10px; }
+.privacy-delete-dialog button { min-height:48px; flex:1 1 130px; padding:10px 12px; border:1px solid var(--border); border-radius:10px; color:var(--text); background:var(--surface); font-weight:700; }
+.privacy-delete-dialog button.danger { border-color:var(--danger); color:#fff; background:var(--danger); }
+.privacy-delete-dialog button:disabled { opacity:.65; cursor:wait; }
+@media(prefers-reduced-motion:reduce) { .privacy-delete-overlay * { animation:none!important; transition:none!important; } }
+`
 
 const English = () => (
   <>
@@ -69,7 +92,7 @@ const English = () => (
     <p>No sign-in, no email required, no password. The profile is optional, stored locally only, and the email address is never verified.</p>
 
     <h2>How to delete everything</h2>
-    <p>From the phone's settings: Apps, then CODEVERSE, then Storage, then Clear data. Or uninstall the app. Either one erases everything it stored on the device, and nothing is recoverable.</p>
+    <p>Use the final-delete button below, or open your phone settings: Apps, CODEVERSE, Storage, Clear data. This removes your progress, projects, flashcards, and locally stored assistant conversations.</p>
 
     <h2>Permissions</h2>
     <p>The app asks for notifications only if you turn reminders on yourself. It does not ask for location, camera or contacts.</p>
@@ -81,13 +104,42 @@ const English = () => (
 
 export default function PrivacyScreen() {
   const [lang, setLang] = useState<Lang>(readLang)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteMessage, setDeleteMessage] = useState('')
+  const [deleteFailed, setDeleteFailed] = useState(false)
 
   useEffect(() => {
     try { window.localStorage.setItem(STORAGE_KEY, lang) } catch { /* the choice lasts this session */ }
   }, [lang])
 
+  const confirmLocalDeletion = async () => {
+    if (deleting) return
+    setDeleting(true)
+    setDeleteMessage('')
+    setDeleteFailed(false)
+    try {
+      await clearAllAssistantData()
+      await clearAllLocalData()
+      try { window.sessionStorage.clear() } catch { /* no session data to clear */ }
+      setConfirmDelete(false)
+      setDeleteMessage(lang === 'ar'
+        ? 'تم مسح بيانات CODEVERSE المحلية. جاري تحديث التطبيق...'
+        : 'CODEVERSE local data has been cleared. Reloading the app...')
+      window.setTimeout(() => window.location.reload(), 800)
+    } catch {
+      setDeleteFailed(true)
+      setDeleteMessage(lang === 'ar'
+        ? 'لم نقدر نأكد اكتمال المسح. قد يكون جزء من البيانات اتمسح بالفعل. استخدم إعدادات الهاتف لمسح بيانات التطبيق بالكامل.'
+        : 'We could not confirm that all data was cleared. Some data may already have been removed. Use your phone settings to clear the app data completely.')
+      setDeleting(false)
+    }
+  }
+
   return (
     <section className="content-page privacy-page" dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang}>
+      <style>{PRIVACY_DELETE_STYLES}</style>
+
       <div className="privacy-head">
         <span className="privacy-badge"><ShieldCheck size={16} /> الخصوصية / Privacy</span>
         <div className="privacy-switch" role="group" aria-label="اللغة / Language">
@@ -98,6 +150,34 @@ export default function PrivacyScreen() {
       <article className="privacy-body">
         {lang === 'ar' ? <Arabic /> : <English />}
       </article>
+      <section className="privacy-delete-card" aria-labelledby="privacy-delete-heading">
+        <h2 id="privacy-delete-heading">{lang === 'ar' ? 'مسح كل بياناتك من هذا الجهاز' : 'Delete all your data from this device'}</h2>
+        <p>{lang === 'ar'
+          ? 'يمسح التقدم والدروس والبطاقات ومشاريع المحرر والملف الشخصي ومحادثات المساعد المحفوظة محليًا.'
+          : 'This clears learning progress, flashcards, editor projects, your local profile, and locally saved assistant conversations.'}</p>
+        <p className="privacy-delete-note">{lang === 'ar'
+          ? 'قبل المسح، احفظ نسخة من صفحة «تقدّمك». ملف النسخة يحفظ التقدم والمشاريع، لكنه لا يتضمن محادثات المساعد.'
+          : 'Before deleting, export a backup from Progress. The progress backup includes progress and projects, but not assistant conversations.'}</p>
+        <button type="button" className="privacy-delete-trigger" onClick={() => { setConfirmDelete(true); setDeleteMessage('') }} disabled={deleting}>
+          <Trash2 size={16}/>{lang === 'ar' ? 'مسح كل البيانات نهائيًا' : 'Permanently delete all data'}
+        </button>
+        {deleteMessage && <p className={'privacy-delete-status' + (deleteFailed ? ' failed' : '')} role={deleteFailed ? 'alert' : 'status'}>{deleteMessage}</p>}
+      </section>
+      {confirmDelete && <div className="privacy-delete-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !deleting) setConfirmDelete(false) }}>
+        <section className="privacy-delete-dialog" role="alertdialog" aria-modal="true" aria-labelledby="privacy-delete-dialog-title" aria-describedby="privacy-delete-dialog-description">
+          <h2 id="privacy-delete-dialog-title">{lang === 'ar' ? 'تأكيد المسح النهائي؟' : 'Confirm permanent deletion?'}</h2>
+          <p id="privacy-delete-dialog-description">{lang === 'ar'
+            ? 'سيتم مسح كل بيانات التطبيق المحلية، بما فيها قواعد البيانات المنفصلة ومحادثات المساعد وموافقة استخدامه. لا يمكن التراجع عن العملية.'
+            : 'All local app data will be removed, including separate databases, assistant conversations, and assistant consent. This cannot be undone.'}</p>
+          <p className="privacy-delete-warning">{lang === 'ar' ? 'المسح نهائي. تأكد أنك حفظت نسخة تقدمك أولًا.' : 'This is permanent. Make sure you have exported your progress backup first.'}</p>
+          <div className="privacy-delete-actions">
+            <button type="button" onClick={() => setConfirmDelete(false)} disabled={deleting}>{lang === 'ar' ? 'إلغاء' : 'Cancel'}</button>
+            <button type="button" className="danger" onClick={() => void confirmLocalDeletion()} disabled={deleting}>
+              {deleting ? <><LoaderCircle size={15} className="ai-spin"/>{lang === 'ar' ? 'بيتم المسح...' : 'Deleting...'}</> : <><Trash2 size={15}/>{lang === 'ar' ? 'امسح نهائيًا' : 'Delete permanently'}</>}
+            </button>
+          </div>
+        </section>
+      </div>}
     </section>
   )
 }
