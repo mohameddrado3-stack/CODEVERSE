@@ -803,7 +803,7 @@
         "طبّق الفكرة على حالة مختلفة عن المثال، ثم اختبر حالة حدّية. دوّن ما تتوقع حدوثه وقارن ذلك بالنتيجة الفعلية حتى تتأكد من فهم السلوك وحدوده."
       ],
       "codeLabel": "span.cpp",
-      "code": "#include <iostream>\n#include <span>\n#include <vector>\n\nint total(std::span<const int> values) {\n    int sum = 0;\n    for (int value : values) sum += value;\n    return sum;\n}\n\nint main() {\n    std::vector<int> scores{10, 20, 30};\n    std::cout << total(scores) << '\\\\n';\n}",
+      "code": "#include <iostream>\n#include <span>\n#include <vector>\n\nint total(std::span<const int> values) {\n    int sum = 0;\n    for (int value : values) sum += value;\n    return sum;\n}\n\nint main() {\n    std::vector<int> scores{10, 20, 30};\n    std::cout << total(scores) << '\\n';\n}",
       "keyPoints": [
         "std::span يمثل عرضًا متجاورًا لعناصر موجودة، ويجمع المؤشر والطول معًا. يسمح للدالة بقبول array أو vector أو جزء من ذاكرة متجاورة دون نسخ العناصر أو امتلاكها.",
         "اختر الأداة لأنها تناسب المشكلة، لا لمجرد أنها أحدث أو أقصر.",
@@ -858,7 +858,7 @@
         "طبّق الفكرة على حالة مختلفة عن المثال، ثم اختبر حالة حدّية. دوّن ما تتوقع حدوثه وقارن ذلك بالنتيجة الفعلية حتى تتأكد من فهم السلوك وحدوده."
       ],
       "codeLabel": "format.cpp",
-      "code": "#include <format>\n#include <iostream>\n#include <string>\n\nint main() {\n    std::string name = \"Mona\";\n    double score = 92.5;\n    std::cout << std::format(\"{} scored {:.1f}%\\\\n\", name, score);\n}",
+      "code": "#include <format>\n#include <iostream>\n#include <string>\n\nint main() {\n    std::string name = \"Mona\";\n    double score = 92.5;\n    std::cout << std::format(\"{} scored {:.1f}%\\n\", name, score);\n}",
       "keyPoints": [
         "std::format يقدم تنسيقًا بأنماط مثل {} ويطابق أنواع المعاملات وقت الترجمة في سياقات مناسبة. يقلل ذلك أخطاء تركيب النصوص يدويًا ويسمح بتحديد عرض ومحاذاة ودقة الأرقام.",
         "اختر الأداة لأنها تناسب المشكلة، لا لمجرد أنها أحدث أو أقصر.",
@@ -1475,7 +1475,7 @@
         "طبّق الفكرة على حالة مختلفة عن المثال، ثم اختبر حالة حدّية. دوّن ما تتوقع حدوثه وقارن ذلك بالنتيجة الفعلية حتى تتأكد من فهم السلوك وحدوده."
       ],
       "codeLabel": "read-ifs.sh",
-      "code": "while IFS= read -r line || [[ -n \"$line\" ]]; do\n  printf 'record: <%s>\\\\n' \"$line\"\ndone < \"${1:?input file required}\"",
+      "code": "while IFS= read -r line || [[ -n \"$line\" ]]; do\n  printf 'record: <%s>\\n' \"$line\"\ndone < \"${1:?input file required}\"",
       "keyPoints": [
         "read -r يمنع تفسير backslashes كـ escapes، وIFS= يطلب عدم إزالة المسافات الطرفية أو تقسيم السطر إلى حقول تلقائيًا. يمكن استخدام IFS مخصص عندما يكون للسجل فاصل معروف.",
         "اختر الأداة لأنها تناسب المشكلة، لا لمجرد أنها أحدث أو أقصر.",
@@ -1530,7 +1530,7 @@
         "طبّق الفكرة على حالة مختلفة عن المثال، ثم اختبر حالة حدّية. دوّن ما تتوقع حدوثه وقارن ذلك بالنتيجة الفعلية حتى تتأكد من فهم السلوك وحدوده."
       ],
       "codeLabel": "umask.sh",
-      "code": "#!/usr/bin/env bash\nset -euo pipefail\nold_umask=\"$(umask)\"\ntrap 'umask \"$old_umask\"' EXIT\numask 077\nsecret_file=\"$(mktemp)\"\nprintf '%s\\\\n' 'local-only' > \"$secret_file\"\nls -l \"$secret_file\"\nrm -f -- \"$secret_file\"",
+      "code": "#!/usr/bin/env bash\nset -euo pipefail\nold_umask=\"$(umask)\"\ntrap 'umask \"$old_umask\"' EXIT\numask 077\nsecret_file=\"$(mktemp)\"\nprintf '%s\\n' 'local-only' > \"$secret_file\"\nls -l \"$secret_file\"\nrm -f -- \"$secret_file\"",
       "keyPoints": [
         "umask يحدد الأذونات التي تُزال من الأذونات الافتراضية عند إنشاء ملف أو مجلد. قيمة مثل 077 تمنع المجموعة والآخرين من الوصول عادة، بينما تختلف الصلاحيات النهائية حسب نمط الإنشاء والتطبيق.",
         "اختر الأداة لأنها تناسب المشكلة، لا لمجرد أنها أحدث أو أقصر.",
