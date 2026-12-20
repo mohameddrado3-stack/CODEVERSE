@@ -10018,5 +10018,1365 @@
     ],
     "answer": 3,
     "explanation": "المكوّن القابل لإعادة الاستخدام ينبغي ألا يعتمد على سلسلة parent خاصة إلا إذا كان ذلك عقدًا مقصودًا وموثقًا."
+  },
+  {
+    "id": "javascript-bank-js-01-01",
+    "courseId": "javascript",
+    "difficulty": "easy",
+    "topic": "javascript",
+    "skill": "primitive-types",
+    "lessonIds": [
+      "js-01"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما نوع القيمة التي تمثل true أو false في JavaScript؟",
+    "options": [
+      "boolean",
+      "string",
+      "number",
+      "symbol"
+    ],
+    "answer": 0,
+    "explanation": "boolean هو النوع البدائي المستخدم لتمثيل القيم المنطقية true وfalse."
+  },
+  {
+    "id": "javascript-bank-js-01-02",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "const-reference",
+    "lessonIds": [
+      "js-01"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما العبارة الصحيحة عن const عند تخزين كائن؟",
+    "options": [
+      "يمنع تعديل كل خصائص الكائن",
+      "يمنع إعادة إسناد المتغير لكنه لا يمنع تعديل خصائص الكائن نفسه",
+      "يحوّل الكائن إلى JSON تلقائيًا",
+      "يجعل الكائن متغيرًا عالميًا"
+    ],
+    "answer": 1,
+    "explanation": "const يمنع إعادة إسناد binding، لكنه لا يجعل الكائن المشار إليه immutable تلقائيًا."
+  },
+  {
+    "id": "javascript-bank-js-01-03",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "null-undefined",
+    "lessonIds": [
+      "js-01"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الفرق الأقرب بين null وundefined؟",
+    "options": [
+      "كلاهما يعني صفرًا",
+      "undefined سلسلة نصية فارغة",
+      "null قيمة غياب مقصودة، وundefined غالبًا تعني أن القيمة لم تُسند أو غير متاحة",
+      "null وundefined نوع واحد"
+    ],
+    "answer": 2,
+    "explanation": "null قيمة تمثل غيابًا مقصودًا، بينما undefined تظهر مثلًا لمتغير لم تُسند له قيمة."
+  },
+  {
+    "id": "javascript-bank-js-01-04",
+    "courseId": "javascript",
+    "difficulty": "hard",
+    "topic": "javascript",
+    "skill": "typeof-arrays",
+    "lessonIds": [
+      "js-01"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي ينتج عادة من typeof [] في JavaScript؟",
+    "options": [
+      "array",
+      "undefined",
+      "null",
+      "object"
+    ],
+    "answer": 3,
+    "explanation": "المصفوفات كائنات في JavaScript، لذلك typeof [] يعيد object؛ ويمكن استخدام Array.isArray للتحقق منها."
+  },
+  {
+    "id": "javascript-bank-javascript-02-05",
+    "courseId": "javascript",
+    "difficulty": "easy",
+    "topic": "javascript",
+    "skill": "truthiness",
+    "lessonIds": [
+      "javascript-02"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما القيمة التي تعتبر falsy في شرط JavaScript؟",
+    "options": [
+      "0",
+      "\"hello\"",
+      "[]",
+      "{}"
+    ],
+    "answer": 0,
+    "explanation": "الصفر قيمة falsy، بينما النص غير الفارغ والمصفوفتان والكائنان قيم truthy."
+  },
+  {
+    "id": "javascript-bank-javascript-02-06",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "strict-comparison",
+    "lessonIds": [
+      "javascript-02"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما نتيجة 5 === \"5\"؟",
+    "options": [
+      "true بسبب تطابق القيمة",
+      "false لاختلاف النوع",
+      "5",
+      "يرمي خطأ"
+    ],
+    "answer": 1,
+    "explanation": "المقارنة الصارمة لا تحول الأنواع ضمنيًا؛ الرقم 5 ليس النص \"5\"."
+  },
+  {
+    "id": "javascript-bank-javascript-02-07",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "while-termination",
+    "lessonIds": [
+      "javascript-02"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا يجب تحديث متغير التحكم داخل while عند الحاجة؟",
+    "options": [
+      "حتى تتحول الحلقة إلى دالة",
+      "حتى تصبح المتغيرات global",
+      "حتى يتغير الشرط ويمكن للحلقة الوصول إلى حالة خروج",
+      "حتى تعمل CSS"
+    ],
+    "answer": 2,
+    "explanation": "إذا لم تتغير حالة الشرط فقد تستمر while بلا نهاية وتمنع الصفحة من الاستجابة."
+  },
+  {
+    "id": "javascript-bank-javascript-02-08",
+    "courseId": "javascript",
+    "difficulty": "hard",
+    "topic": "javascript",
+    "skill": "loop-control",
+    "lessonIds": [
+      "javascript-02"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الفرق بين continue وbreak داخل الحلقة؟",
+    "options": [
+      "كلاهما ينهي البرنامج كله",
+      "continue يوقف المتصفح وbreak يعيد تشغيل الحلقة",
+      "break يتخطى التكرار الحالي فقط",
+      "continue يتخطى بقية التكرار الحالي، وbreak يخرج من الحلقة"
+    ],
+    "answer": 3,
+    "explanation": "continue ينتقل إلى التكرار التالي، أما break فينهي أقرب حلقة أو switch."
+  },
+  {
+    "id": "javascript-bank-javascript-03-09",
+    "courseId": "javascript",
+    "difficulty": "easy",
+    "topic": "javascript",
+    "skill": "function-return",
+    "lessonIds": [
+      "javascript-03"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما قيمة الإرجاع الافتراضية لدالة لا تحتوي على return؟",
+    "options": [
+      "undefined",
+      "null",
+      "false",
+      "0"
+    ],
+    "answer": 0,
+    "explanation": "إذا انتهت الدالة دون return صريحة تكون القيمة المعادة undefined."
+  },
+  {
+    "id": "javascript-bank-javascript-03-10",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "block-scope",
+    "lessonIds": [
+      "javascript-03"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما النطاق الذي تمتلكه let المعلنة داخل كتلة if؟",
+    "options": [
+      "نطاق عالمي دائم",
+      "نطاق الكتلة التي أعلنت فيها",
+      "نطاق كل الملفات المفتوحة",
+      "نطاق CSS فقط"
+    ],
+    "answer": 1,
+    "explanation": "let وconst لهما block scope، فلا تكون القيمة متاحة خارج الكتلة التي أعلنت فيها."
+  },
+  {
+    "id": "javascript-bank-javascript-03-11",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "closure-environment",
+    "lessonIds": [
+      "javascript-03"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يجعل الدالة الداخلية تحتفظ بإمكانية الوصول إلى متغير خارجي؟",
+    "options": [
+      "أن المتغير اسمه global",
+      "أن الدالة تعمل داخل setTimeout فقط",
+      "الـ lexical environment الذي تحتفظ به closure",
+      "أن المتصفح يمنع جمع القمامة دائمًا"
+    ],
+    "answer": 2,
+    "explanation": "Closure تحتفظ بإمكانية الوصول إلى bindings في البيئة المعجمية التي أُنشئت فيها الدالة."
+  },
+  {
+    "id": "javascript-bank-javascript-03-12",
+    "courseId": "javascript",
+    "difficulty": "hard",
+    "topic": "javascript",
+    "skill": "closure-counter",
+    "lessonIds": [
+      "javascript-03"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي تصميم يستفيد من closure لإنشاء عدّاد ذي حالة خاصة؟",
+    "options": [
+      "متغير global يمكن لأي ملف تغييره",
+      "إعادة تحميل الصفحة بعد كل زيادة",
+      "تخزين العدد في اسم الدالة",
+      "دالة خارجية تنشئ count محليًا وتعيد دالة داخلية تزيده وتقرأه"
+    ],
+    "answer": 3,
+    "explanation": "الدالة المعادة تحتفظ بمتغير count في النطاق الخارجي، دون إتاحته مباشرة لكل أجزاء التطبيق."
+  },
+  {
+    "id": "javascript-bank-js-07-13",
+    "courseId": "javascript",
+    "difficulty": "easy",
+    "topic": "javascript",
+    "skill": "module-export",
+    "lessonIds": [
+      "js-07"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما فائدة export في ES Modules؟",
+    "options": [
+      "إتاحة قيمة أو دالة لوحدات أخرى",
+      "تشغيل ملف CSS",
+      "إنشاء عنصر DOM تلقائيًا",
+      "تشفير الوحدة"
+    ],
+    "answer": 0,
+    "explanation": "export يحدد القيم التي تشكل الواجهة العامة للوحدة ويمكن استيرادها من ملف آخر."
+  },
+  {
+    "id": "javascript-bank-js-07-14",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "package-dependencies",
+    "lessonIds": [
+      "js-07"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الفرق بين dependencies وdevDependencies في package.json؟",
+    "options": [
+      "كلاهما يستخدم فقط في المتصفح",
+      "dependencies مطلوبة لتشغيل التطبيق عادة، وdevDependencies لأدوات التطوير والاختبار والبناء",
+      "devDependencies تشفر الاعتمادات",
+      "dependencies لا يمكن تثبيتها عبر npm"
+    ],
+    "answer": 1,
+    "explanation": "تقسيم الاعتمادات يساعد في توضيح ما يحتاجه التطبيق وقت التشغيل وما يحتاجه سير العمل أثناء التطوير."
+  },
+  {
+    "id": "javascript-bank-js-07-15",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "lockfile",
+    "lessonIds": [
+      "js-07"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الغرض من package-lock.json؟",
+    "options": [
+      "تخزين الكود المصدري للمشروع",
+      "تحديد ألوان واجهة المستخدم",
+      "تسجيل شجرة الإصدارات المحلولة لتثبيت أكثر اتساقًا",
+      "منع npm من تنزيل أي حزمة"
+    ],
+    "answer": 2,
+    "explanation": "lockfile يسجل الإصدارات الدقيقة والاعتماديات المتداخلة التي تم حلها حتى تتقارب بيئات التثبيت."
+  },
+  {
+    "id": "javascript-bank-js-07-16",
+    "courseId": "javascript",
+    "difficulty": "hard",
+    "topic": "javascript",
+    "skill": "circular-dependencies",
+    "lessonIds": [
+      "js-07"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الخطر المحتمل من وجود circular imports معتمدة على تهيئة متبادلة؟",
+    "options": [
+      "أن جميع أسماء الملفات تصبح lowercase",
+      "أن المشروع لا يستطيع استخدام CSS",
+      "أن كل الوحدات تتحول إلى ملف واحد",
+      "قد تُقرأ bindings قبل اكتمال تهيئتها ويصبح تدفق الاعتماد أصعب في الفهم"
+    ],
+    "answer": 3,
+    "explanation": "الاعتمادات الدائرية قد تخلق حالات تهيئة معقدة، لذا الأفضل فصل المسؤوليات وكسر الدائرة عند الإمكان."
+  },
+  {
+    "id": "javascript-bank-js-08-17",
+    "courseId": "javascript",
+    "difficulty": "easy",
+    "topic": "javascript",
+    "skill": "unit-tests",
+    "lessonIds": [
+      "js-08"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي ينبغي أن يتحقق منه اختبار الوحدة عادة؟",
+    "options": [
+      "سلوك محدد لدالة أو وحدة في ظروف معروفة",
+      "سرعة الإنترنت في كل دولة",
+      "لون المتصفح الافتراضي",
+      "اسم جهاز المستخدم"
+    ],
+    "answer": 0,
+    "explanation": "اختبار الوحدة يثبت سلوكًا محددًا لجزء صغير من النظام بمعزل نسبيًا عن بقية التطبيق."
+  },
+  {
+    "id": "javascript-bank-js-08-18",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "boundary-tests",
+    "lessonIds": [
+      "js-08"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي مجموعة تمثل حالات اختبار أكثر اكتمالًا لدالة تقبل رقمًا؟",
+    "options": [
+      "قيمة واحدة عادية فقط",
+      "قيمة عادية وحد أدنى وحد أقصى ومدخل غير صالح",
+      "حالة فشل الشبكة فقط",
+      "حالة CSS فقط"
+    ],
+    "answer": 1,
+    "explanation": "الاختبار الجيد يشمل المسار الطبيعي والحدود والمدخلات غير الصالحة حتى يكشف الافتراضات الخاطئة."
+  },
+  {
+    "id": "javascript-bank-js-08-19",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "user-errors",
+    "lessonIds": [
+      "js-08"
+    ],
+    "origin": "lesson-quiz",
+    "question": "كيف ينبغي عرض خطأ تقني متوقع للمستخدم النهائي؟",
+    "options": [
+      "عرض stack trace الكامل دائمًا",
+      "إخفاء أي رسالة وعدم إعطاء تفسير",
+      "رسالة واضحة تصف ما يمكن فعله دون كشف تفاصيل داخلية حساسة",
+      "عرض كلمة Error فقط"
+    ],
+    "answer": 2,
+    "explanation": "رسالة المستخدم تشرح المشكلة أو الخطوة التالية، بينما تبقى التفاصيل التقنية في سجلات التطوير المحمية."
+  },
+  {
+    "id": "javascript-bank-js-08-20",
+    "courseId": "javascript",
+    "difficulty": "hard",
+    "topic": "javascript",
+    "skill": "safe-logging",
+    "lessonIds": [
+      "js-08"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي معلومة لا ينبغي تضمينها في سجل أخطاء عام؟",
+    "options": [
+      "رمز مرحلة التنفيذ",
+      "اسم الدالة التي فشلت",
+      "رمز HTTP ووقت الطلب",
+      "كلمة مرور أو رمز جلسة أو بيانات شخصية حساسة"
+    ],
+    "answer": 3,
+    "explanation": "السجلات يجب أن تساعد في التشخيص دون تسريب أسرار اعتماد أو بيانات المستخدم."
+  },
+  {
+    "id": "javascript-bank-js-09-21",
+    "courseId": "javascript",
+    "difficulty": "easy",
+    "topic": "javascript",
+    "skill": "fetch-status",
+    "lessonIds": [
+      "js-09"
+    ],
+    "origin": "lesson-quiz",
+    "question": "بعد استدعاء fetch، ما الخاصية المناسبة لفحص نجاح حالة HTTP؟",
+    "options": [
+      "response.ok",
+      "response.json فقط",
+      "response.url.length",
+      "response.type === \"css\""
+    ],
+    "answer": 0,
+    "explanation": "response.ok تكون true عندما تكون حالة HTTP ضمن نطاق النجاح، ويجب فحصها قبل اعتماد المحتوى."
+  },
+  {
+    "id": "javascript-bank-js-09-22",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "response-json",
+    "lessonIds": [
+      "js-09"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا تعيد response.json()؟",
+    "options": [
+      "كائنًا متزامنًا دائمًا",
+      "Promise يقرأ جسم الاستجابة ويحاول تحليله كـ JSON",
+      "حالة HTTP فقط",
+      "عنصر form"
+    ],
+    "answer": 1,
+    "explanation": "قراءة الجسم وتحليل JSON عملية غير متزامنة، لذلك response.json() تعيد Promise."
+  },
+  {
+    "id": "javascript-bank-js-09-23",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "abort-controller",
+    "lessonIds": [
+      "js-09"
+    ],
+    "origin": "lesson-quiz",
+    "question": "كيف تلغي طلب fetch عند مغادرة المستخدم للصفحة؟",
+    "options": [
+      "باستخدام clearInterval فقط",
+      "بحذف عنصر button",
+      "باستخدام AbortController وإرسال signal إلى fetch ثم استدعاء abort",
+      "بتغيير لون الرابط"
+    ],
+    "answer": 2,
+    "explanation": "AbortController يوفر signal يمكن تمريرها للطلب، واستدعاء abort يطلب إلغاء العملية."
+  },
+  {
+    "id": "javascript-bank-js-09-24",
+    "courseId": "javascript",
+    "difficulty": "hard",
+    "topic": "javascript",
+    "skill": "http-vs-network-errors",
+    "lessonIds": [
+      "js-09"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا يجب فصل فشل الشبكة عن استجابة HTTP مثل 500؟",
+    "options": [
+      "لأن 500 تعني أن fetch لا يعيد Response",
+      "لأن كل أخطاء HTTP تعني JSON صالحًا",
+      "لأن الشبكة لا تفشل أثناء fetch",
+      "لأن fetch قد ينجح في استلام Response حتى عندما يكون status غير ناجح، بينما فشل الشبكة يرفض Promise غالبًا"
+    ],
+    "answer": 3,
+    "explanation": "استجابة 4xx أو 5xx ليست رفض شبكة بحد ذاتها؛ افحص response.ok، وتعامل مع أخطاء النقل بصورة منفصلة."
+  },
+  {
+    "id": "javascript-bank-js-10-25",
+    "courseId": "javascript",
+    "difficulty": "easy",
+    "topic": "javascript",
+    "skill": "local-storage-strings",
+    "lessonIds": [
+      "js-10"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما نوع القيم التي يخزنها localStorage مباشرة؟",
+    "options": [
+      "سلاسل نصية",
+      "كائنات JavaScript دون تحويل",
+      "دوال قابلة للتنفيذ",
+      "عناصر DOM"
+    ],
+    "answer": 0,
+    "explanation": "localStorage تخزن قيمًا نصية؛ تحتاج عادة إلى JSON.stringify وJSON.parse للكائنات."
+  },
+  {
+    "id": "javascript-bank-js-10-26",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "session-storage",
+    "lessonIds": [
+      "js-10"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي وصف صحيح لـ sessionStorage؟",
+    "options": [
+      "تخزن البيانات دائمًا على كل الأجهزة",
+      "ترتبط بجلسة التبويب وتختلف عن بقاء localStorage عادة بعد إغلاقه",
+      "تعمل فقط في Web Workers",
+      "هي بديل عن IndexedDB في كل الاستخدامات"
+    ],
+    "answer": 1,
+    "explanation": "sessionStorage مرتبطة بسياق التبويب، بينما localStorage تستمر عادة بين جلسات المتصفح للأصل نفسه."
+  },
+  {
+    "id": "javascript-bank-js-10-27",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "browser-storage-security",
+    "lessonIds": [
+      "js-10"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما سبب عدم تخزين كلمة مرور نصية في localStorage؟",
+    "options": [
+      "لأن localStorage لا يقبل أحرفًا",
+      "لأنه يمسح البيانات كل ثانية",
+      "لأن شيفرة تعمل على نفس أصل الصفحة قد تصل إلى البيانات ولا يوجد تشفير تلقائي",
+      "لأن JSON لا يدعم النصوص"
+    ],
+    "answer": 2,
+    "explanation": "تخزين الأسرار في Web Storage يعرضها لأي شيفرة قادرة على الوصول إلى الأصل؛ ولا يقدم التخزين تشفيرًا تلقائيًا."
+  },
+  {
+    "id": "javascript-bank-js-10-28",
+    "courseId": "javascript",
+    "difficulty": "hard",
+    "topic": "javascript",
+    "skill": "storage-selection",
+    "lessonIds": [
+      "js-10"
+    ],
+    "origin": "lesson-quiz",
+    "question": "متى تكون IndexedDB خيارًا أنسب من localStorage؟",
+    "options": [
+      "عندما تحتاج إلى تخزين لون واحد فقط",
+      "عندما تحتاج إلى متغير مؤقت واحد",
+      "عندما تريد كتابة مفتاح وقيمة نصية صغيرة فقط",
+      "عندما تحتاج إلى بيانات منظمة أكبر وعمليات غير متزامنة وفهارس"
+    ],
+    "answer": 3,
+    "explanation": "IndexedDB مناسبة لبيانات منظمة أو أكبر وتدعم object stores ومعاملات وعمليات غير متزامنة."
+  },
+  {
+    "id": "javascript-bank-js-11-29",
+    "courseId": "javascript",
+    "difficulty": "easy",
+    "topic": "javascript",
+    "skill": "lexical-scope",
+    "lessonIds": [
+      "js-11"
+    ],
+    "origin": "lesson-quiz",
+    "question": "في lexical scope، ما الذي يحدد المتغيرات المتاحة للدالة؟",
+    "options": [
+      "مكان تعريف الدالة في الشيفرة",
+      "آخر ملف تم فتحه في المحرر",
+      "عدد مرات استدعاء الدالة فقط",
+      "لون العنصر الذي يستدعيها"
+    ],
+    "answer": 0,
+    "explanation": "النطاق المعجمي يعتمد على مكان تعريف الدالة والعلاقات النصية بين النطاقات."
+  },
+  {
+    "id": "javascript-bank-js-11-30",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "scope-resolution",
+    "lessonIds": [
+      "js-11"
+    ],
+    "origin": "lesson-quiz",
+    "question": "هل يحدد مكان استدعاء الدالة المتغيرات الحرة التي تراها؟",
+    "options": [
+      "نعم، دائمًا",
+      "لا، يحددها نطاق التعريف المعجمي للدالة",
+      "فقط إذا كانت async",
+      "فقط في Node.js"
+    ],
+    "answer": 1,
+    "explanation": "JavaScript تستخدم lexical scope، لذلك لا يتغير نطاق الدالة الحرة لمجرد استدعائها من مكان مختلف."
+  },
+  {
+    "id": "javascript-bank-js-11-31",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "private-state",
+    "lessonIds": [
+      "js-11"
+    ],
+    "origin": "lesson-quiz",
+    "question": "كيف يمكن أن تساعد closures في إخفاء حالة خاصة؟",
+    "options": [
+      "بجعل كل المتغيرات على window",
+      "بإضافة id إلى المتغير",
+      "بحفظ المتغير في نطاق خارجي وعدم إرجاعه إلا عبر دوال متحكمة",
+      "باستخدام eval"
+    ],
+    "answer": 2,
+    "explanation": "يمكن للدالة الخارجية إنشاء حالة خاصة، ثم إرجاع واجهة صغيرة تتعامل معها دون كشف binding مباشرة."
+  },
+  {
+    "id": "javascript-bank-js-11-32",
+    "courseId": "javascript",
+    "difficulty": "hard",
+    "topic": "javascript",
+    "skill": "closure-memory",
+    "lessonIds": [
+      "js-11"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما سبب محتمل لبقاء ذاكرة مستخدمة بعد انتهاء وظيفة مرتبطة بـ closure؟",
+    "options": [
+      "أن كل closure تمنع جمع القمامة للأبد",
+      "أن JavaScript لا تحذف متغيرات أبدًا",
+      "أن المتصفح يعيد تشغيل كل الدوال",
+      "أن مرجعًا ما زال محتفظًا بالدالة، وهي بدورها تحتفظ بكائنات من النطاق الخارجي"
+    ],
+    "answer": 3,
+    "explanation": "البيانات التي يمكن الوصول إليها عبر مراجع حية تظل قابلة للوصول؛ لذلك راجع عمر callbacks والمستمعين والمراجع المحتفظ بها."
+  },
+  {
+    "id": "javascript-bank-js-12-33",
+    "courseId": "javascript",
+    "difficulty": "easy",
+    "topic": "javascript",
+    "skill": "event-bubbling",
+    "lessonIds": [
+      "js-12"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما المقصود بـ event bubbling؟",
+    "options": [
+      "انتقال الحدث من العنصر المستهدف إلى أسلافه في شجرة DOM",
+      "إرسال الحدث إلى الخادم تلقائيًا",
+      "تحويل الحدث إلى CSS",
+      "منع الحدث من الوصول إلى العنصر"
+    ],
+    "answer": 0,
+    "explanation": "في مرحلة bubbling ينتقل الحدث من target صعودًا إلى عناصره الأب، ما يتيح التفويض."
+  },
+  {
+    "id": "javascript-bank-js-12-34",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "closest-target",
+    "lessonIds": [
+      "js-12"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما فائدة element.closest(\"button\") عند استخدام Event Delegation؟",
+    "options": [
+      "حذف الزر من DOM",
+      "العثور على أقرب عنصر مطابق من العنصر المستهدف أو أسلافه",
+      "إيقاف انتشار الحدث تلقائيًا",
+      "إرسال النموذج"
+    ],
+    "answer": 1,
+    "explanation": "closest تساعد في تحديد الزر المقصود حتى لو كان target عنصرًا داخليًا مثل svg أو span داخل الزر."
+  },
+  {
+    "id": "javascript-bank-js-12-35",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "prevent-default",
+    "lessonIds": [
+      "js-12"
+    ],
+    "origin": "lesson-quiz",
+    "question": "متى تستخدم preventDefault()؟",
+    "options": [
+      "لإزالة كل listeners",
+      "لمنع bubbling فقط",
+      "لمنع السلوك الافتراضي للحدث عندما يتطلب تصميمك ذلك",
+      "لتغيير قيمة event.target"
+    ],
+    "answer": 2,
+    "explanation": "preventDefault يمنع السلوك الافتراضي مثل إرسال نموذج أو الانتقال برابط، ولا يوقف انتشار الحدث بحد ذاته."
+  },
+  {
+    "id": "javascript-bank-js-12-36",
+    "courseId": "javascript",
+    "difficulty": "hard",
+    "topic": "javascript",
+    "skill": "non-bubbling-events",
+    "lessonIds": [
+      "js-12"
+    ],
+    "origin": "lesson-quiz",
+    "question": "هل كل أحداث DOM تنتشر عبر bubbling؟",
+    "options": [
+      "نعم، كل الأحداث دون استثناء",
+      "نعم، إلا أحداث click",
+      "لا، بعض الأحداث مثل focus وblur لا تنتشر بالطريقة المعتادة، ولها بدائل مثل focusin وfocusout",
+      "لا يوجد bubbling في المتصفح"
+    ],
+    "answer": 3,
+    "explanation": "بعض الأحداث لا تعمل بنمط bubbling المعتاد؛ تحقق من سلوك الحدث واختر event مناسبًا للتفويض."
+  },
+  {
+    "id": "javascript-bank-js-13-37",
+    "courseId": "javascript",
+    "difficulty": "easy",
+    "topic": "javascript",
+    "skill": "promise-all",
+    "lessonIds": [
+      "js-13"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا يحدث لقيمة Promise.all عند رفض أحد الوعود الداخلة؟",
+    "options": [
+      "يرفض الوعد المجمع عند أول رفض تتم ملاحظته",
+      "يتجاهل كل حالات الرفض دائمًا",
+      "يعيد مصفوفة فارغة",
+      "يلغي تلقائيًا كل الوعود الأخرى"
+    ],
+    "answer": 0,
+    "explanation": "Promise.all ترفض عند أول رفض، لكنها لا تلغي العمليات الأخرى تلقائيًا."
+  },
+  {
+    "id": "javascript-bank-js-13-38",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "promise-allsettled",
+    "lessonIds": [
+      "js-13"
+    ],
+    "origin": "lesson-quiz",
+    "question": "متى يكون Promise.allSettled مناسبًا؟",
+    "options": [
+      "عندما تريد أول نتيجة فقط",
+      "عندما تريد نتيجة كل عملية سواء fulfilled أو rejected",
+      "عندما تريد إنشاء Promise بلا عمليات",
+      "عندما تريد إلغاء الطلبات"
+    ],
+    "answer": 1,
+    "explanation": "allSettled تنتظر جميع العمليات وتعيد نتيجة مستقلة لكل واحدة حتى عند وجود رفض."
+  },
+  {
+    "id": "javascript-bank-js-13-39",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "promise-race",
+    "lessonIds": [
+      "js-13"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي تعيده Promise.race؟",
+    "options": [
+      "نتيجة كل الوعود في مصفوفة",
+      "أبطأ وعد",
+      "نتيجة أول Promise يستقر سواء بالنجاح أو الرفض",
+      "وعدًا جديدًا غير قابل للرفض"
+    ],
+    "answer": 2,
+    "explanation": "race تستقر مع أول عملية تنتهي، سواء fulfilled أو rejected؛ ولا تلغي بقية العمليات تلقائيًا."
+  },
+  {
+    "id": "javascript-bank-js-13-40",
+    "courseId": "javascript",
+    "difficulty": "hard",
+    "topic": "javascript",
+    "skill": "promise-cancellation",
+    "lessonIds": [
+      "js-13"
+    ],
+    "origin": "lesson-quiz",
+    "question": "هل استخدام Promise.race مع مؤقت timeout يلغي طلب fetch الخاسر؟",
+    "options": [
+      "نعم، دائمًا يوقف الشبكة",
+      "نعم، لأنه يحذف الوعد",
+      "نعم، بشرط أن تكون async",
+      "لا؛ يلزم AbortController لإلغاء fetch فعليًا عند انتهاء المهلة"
+    ],
+    "answer": 3,
+    "explanation": "race تنظم أي نتيجة تُستخدم أولًا، لكنها لا توقف الطلب الجاري؛ الإلغاء يتطلب signal وabort."
+  },
+  {
+    "id": "javascript-bank-js-14-41",
+    "courseId": "javascript",
+    "difficulty": "easy",
+    "topic": "javascript",
+    "skill": "worker-thread",
+    "lessonIds": [
+      "js-14"
+    ],
+    "origin": "lesson-quiz",
+    "question": "على أي خيط تعمل أعمال Web Worker بالنسبة إلى واجهة الصفحة؟",
+    "options": [
+      "في سياق منفصل عن main thread",
+      "داخل DOM مباشرة",
+      "داخل CSS parser",
+      "داخل عنصر canvas فقط"
+    ],
+    "answer": 0,
+    "explanation": "Web Worker يعمل في global scope منفصل، ويمكنه أداء عمل دون حجب main thread بالقدر نفسه."
+  },
+  {
+    "id": "javascript-bank-js-14-42",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "worker-messaging",
+    "lessonIds": [
+      "js-14"
+    ],
+    "origin": "lesson-quiz",
+    "question": "كيف تتبادل الصفحة والـ Worker الرسائل؟",
+    "options": [
+      "عبر document.querySelector",
+      "باستخدام postMessage ومستمع الرسائل",
+      "عبر localStorage فقط",
+      "باستخدام CSS custom properties"
+    ],
+    "answer": 1,
+    "explanation": "postMessage يرسل البيانات بين السياقين، ويستقبل الطرف الآخر رسالة عبر الحدث المناسب."
+  },
+  {
+    "id": "javascript-bank-js-14-43",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "transferable-objects",
+    "lessonIds": [
+      "js-14"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الفائدة الممكنة من نقل ArrayBuffer إلى Worker بدل نسخه؟",
+    "options": [
+      "تحويله إلى string",
+      "منع تشغيل العامل",
+      "نقل ملكية المورد عبر transfer list لتجنب نسخ بيانات كبيرة",
+      "تشفير البايتات تلقائيًا"
+    ],
+    "answer": 2,
+    "explanation": "قائمة النقل قد تنقل ملكية بيانات قابلة للنقل بدل نسخها، مع فقدان الطرف الأصلي إمكانية استخدامها بعد النقل."
+  },
+  {
+    "id": "javascript-bank-js-14-44",
+    "courseId": "javascript",
+    "difficulty": "hard",
+    "topic": "javascript",
+    "skill": "worker-use-cases",
+    "lessonIds": [
+      "js-14"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما نوع المهمة المناسبة غالبًا لـ Web Worker؟",
+    "options": [
+      "تغيير عنوان h1 مباشرة",
+      "التعامل المباشر مع عنصر DOM",
+      "تنسيق CSS على زر محدد",
+      "تحليل بيانات كبير أو حساب مستقل لا يحتاج وصولًا مباشرًا إلى DOM"
+    ],
+    "answer": 3,
+    "explanation": "Workers تفيد في الحسابات والتحليل المستقل، بينما تحديث DOM يجب أن يتم من سياق الصفحة."
+  },
+  {
+    "id": "javascript-bank-js-15-45",
+    "courseId": "javascript",
+    "difficulty": "easy",
+    "topic": "javascript",
+    "skill": "dynamic-import",
+    "lessonIds": [
+      "js-15"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما نوع القيمة التي تعيدها import(\"./feature.js\")؟",
+    "options": [
+      "Promise",
+      "DOM Node",
+      "String",
+      "CSSStyleSheet فقط"
+    ],
+    "answer": 0,
+    "explanation": "import() تحميل ديناميكي غير متزامن يعيد Promise يحل إلى كائن الوحدة."
+  },
+  {
+    "id": "javascript-bank-js-15-46",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "named-imports",
+    "lessonIds": [
+      "js-15"
+    ],
+    "origin": "lesson-quiz",
+    "question": "كيف تستورد export باسمها من وحدة؟",
+    "options": [
+      "import default فقط دائمًا",
+      "import { namedValue } from \"./module.js\"",
+      "require CSS من المتصفح",
+      "import * بدون from"
+    ],
+    "answer": 1,
+    "explanation": "الـ named export يستورد بين أقواس معقوفة بالاسم المطابق، ما لم يستخدم alias."
+  },
+  {
+    "id": "javascript-bank-js-15-47",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "code-splitting",
+    "lessonIds": [
+      "js-15"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الفائدة من تحميل لوحة إحصاءات عبر import() عند فتح تبويبها فقط؟",
+    "options": [
+      "منع المستخدم من فتحها",
+      "إلغاء كل ملفات JavaScript",
+      "تأجيل تنزيل جزء غير ضروري في بداية التشغيل وتقليل العمل الأولي",
+      "جعل الوحدة تعمل دون أخطاء شبكة دائمًا"
+    ],
+    "answer": 2,
+    "explanation": "التحميل الديناميكي يمكن أن يقسم الكود ويؤخر أجزاء لا تحتاجها الشاشة الأولى."
+  },
+  {
+    "id": "javascript-bank-js-15-48",
+    "courseId": "javascript",
+    "difficulty": "hard",
+    "topic": "javascript",
+    "skill": "dynamic-import-errors",
+    "lessonIds": [
+      "js-15"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يجب أن تتعامل معه الواجهة عند فشل import()؟",
+    "options": [
+      "افتراض أن الوحدة أصبحت محملة",
+      "تجاهل أي خطأ وعدم السماح بإعادة المحاولة",
+      "إعادة تشغيل المتصفح تلقائيًا",
+      "إظهار حالة فشل مفهومة أو مسار إعادة المحاولة عند الحاجة"
+    ],
+    "answer": 3,
+    "explanation": "التحميل الديناميكي قد يرفض عند مشكلة شبكة أو ملف، لذا تحتاج الواجهة إلى معالجة الفشل بدل تعليق المستخدم."
+  },
+  {
+    "id": "javascript-bank-js-16-49",
+    "courseId": "javascript",
+    "difficulty": "easy",
+    "topic": "javascript",
+    "skill": "performance-api",
+    "lessonIds": [
+      "js-16"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما وظيفة performance.now()؟",
+    "options": [
+      "إرجاع توقيت عالي الدقة لقياس مدد التنفيذ",
+      "قراءة التاريخ المحلي كنص",
+      "إيقاف event loop",
+      "قياس حجم ملفات CSS"
+    ],
+    "answer": 0,
+    "explanation": "performance.now تقدم توقيتًا عالي الدقة مناسبًا لقياس الفواصل الزمنية داخل جلسة الصفحة."
+  },
+  {
+    "id": "javascript-bank-js-16-50",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "performance-measurement",
+    "lessonIds": [
+      "js-16"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا يفضل قياس البطء قبل إعادة كتابة جزء من التطبيق؟",
+    "options": [
+      "لأن القياس يزيد حجم التطبيق",
+      "لتحديد موضع الاختناق بدل تغيير أجزاء لا تسبب المشكلة",
+      "لأنه يمنع كل الأخطاء",
+      "لأن التوقيت لا يتأثر بالجهاز"
+    ],
+    "answer": 1,
+    "explanation": "القياس يساعد على اختيار إصلاح يستهدف مصدر التأخير الفعلي بدل التخمين."
+  },
+  {
+    "id": "javascript-bank-js-16-51",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "performance-marks",
+    "lessonIds": [
+      "js-16"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما فائدة performance.mark وperformance.measure؟",
+    "options": [
+      "إضافة أحداث click",
+      "تغيير ترتيب DOM",
+      "تسمية نقاط زمنية وقياس المدة بينها",
+      "إنشاء cache للصور"
+    ],
+    "answer": 2,
+    "explanation": "marks تسجل علامات زمنية، وmeasure تنشئ قياسًا بين علامات أو أوقات محددة."
+  },
+  {
+    "id": "javascript-bank-js-16-52",
+    "courseId": "javascript",
+    "difficulty": "hard",
+    "topic": "javascript",
+    "skill": "performance-variability",
+    "lessonIds": [
+      "js-16"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا ينبغي اختبار تحسين الأداء على أجهزة أو ظروف مختلفة؟",
+    "options": [
+      "لأن كل الأجهزة تعطي نتائج متطابقة",
+      "لأن DevTools لا يمكن استخدامها",
+      "لأن الأداء يعتمد على لون الواجهة فقط",
+      "لأن المعالج والذاكرة والشبكة وحجم البيانات تختلف وتغير زمن التنفيذ"
+    ],
+    "answer": 3,
+    "explanation": "النتائج على جهاز مطور سريع قد لا تمثل تجربة هاتف متوسط أو اتصال بطيء."
+  },
+  {
+    "id": "javascript-bank-js-17-53",
+    "courseId": "javascript",
+    "difficulty": "easy",
+    "topic": "javascript",
+    "skill": "microtasks",
+    "lessonIds": [
+      "js-17"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي عملية تُجدول عادة كـ microtask؟",
+    "options": [
+      "معالج then لوعد Promise",
+      "حدث click مباشرة",
+      "تحميل ملف صورة",
+      "مؤقت setTimeout نفسه"
+    ],
+    "answer": 0,
+    "explanation": "callbacks الخاصة بالـ Promise توضع في microtask queue بعد استقرار الوعد."
+  },
+  {
+    "id": "javascript-bank-js-17-54",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "timers",
+    "lessonIds": [
+      "js-17"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما المتوقع بشأن setTimeout(callback, 0)؟",
+    "options": [
+      "تنفذ callback قبل انتهاء السطر الحالي",
+      "تُجدول مهمة لاحقة ولا تضمن تنفيذًا فوريًا في نفس اللحظة",
+      "تعمل قبل Promise.then دائمًا",
+      "تلغي microtask queue"
+    ],
+    "answer": 1,
+    "explanation": "صفر في setTimeout لا يعني تنفيذًا فوريًا؛ يتم جدولة callback لمهمة لاحقة بعد توفر فرصة."
+  },
+  {
+    "id": "javascript-bank-js-17-55",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "microtask-order",
+    "lessonIds": [
+      "js-17"
+    ],
+    "origin": "lesson-quiz",
+    "question": "متى تنفذ callbacks الخاصة بـ Promise.then عادة مقارنة بالمهمة الحالية؟",
+    "options": [
+      "قبل تنفيذ بقية التعليمات المتزامنة",
+      "بعد إغلاق التبويب",
+      "بعد انتهاء المهمة الحالية عند تفريغ microtask queue وقبل مهمة لاحقة عادة",
+      "داخل CSS rendering فقط"
+    ],
+    "answer": 2,
+    "explanation": "microtasks تفرغ بعد انتهاء المهمة الحالية وقبل انتقال event loop إلى مهمة تالية وفق نقاط الجدولة."
+  },
+  {
+    "id": "javascript-bank-js-17-56",
+    "courseId": "javascript",
+    "difficulty": "hard",
+    "topic": "javascript",
+    "skill": "microtask-starvation",
+    "lessonIds": [
+      "js-17"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الخطر من إنشاء microtasks جديدة بلا توقف داخل microtask callback؟",
+    "options": [
+      "أن المتصفح يحولها إلى صور",
+      "أنها تغير لغة الصفحة",
+      "أنها تلغي جميع Promise",
+      "قد تجوع المهام الأخرى وتؤخر الرسم وأحداث المستخدم"
+    ],
+    "answer": 3,
+    "explanation": "استمرار تفريغ microtasks قد يؤخر task queue والرسم، ما يضر استجابة الواجهة."
+  },
+  {
+    "id": "javascript-bank-js-18-57",
+    "courseId": "javascript",
+    "difficulty": "easy",
+    "topic": "javascript",
+    "skill": "indexeddb-object-store",
+    "lessonIds": [
+      "js-18"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما دور object store في IndexedDB؟",
+    "options": [
+      "حفظ سجلات البيانات المنظمة ضمن قاعدة البيانات",
+      "تخزين ملفات CSS فقط",
+      "تعريف route في React",
+      "تحديد لون قاعدة البيانات"
+    ],
+    "answer": 0,
+    "explanation": "object store هو الحاوية الأساسية للسجلات في IndexedDB ويشبه جدولًا بصورة عامة لكنه يخزن كائنات."
+  },
+  {
+    "id": "javascript-bank-js-18-58",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "indexeddb-upgrade",
+    "lessonIds": [
+      "js-18"
+    ],
+    "origin": "lesson-quiz",
+    "question": "متى ينفذ onupgradeneeded غالبًا؟",
+    "options": [
+      "مع كل قراءة عادية",
+      "عند إنشاء قاعدة البيانات أو طلب فتحها بإصدار أعلى",
+      "عند حذف عنصر DOM",
+      "بعد كل setTimeout"
+    ],
+    "answer": 1,
+    "explanation": "يستخدم onupgradeneeded لتحديث schema مثل إنشاء object stores أو indexes عند ترقية الإصدار."
+  },
+  {
+    "id": "javascript-bank-js-18-59",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "indexeddb-transactions",
+    "lessonIds": [
+      "js-18"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما وظيفة transaction في IndexedDB؟",
+    "options": [
+      "تغيير إعدادات CSS",
+      "إرسال بريد إلكتروني",
+      "تنظيم مجموعة عمليات قراءة أو كتابة ضمن نطاق تخزين محدد",
+      "تشفير قاعدة البيانات تلقائيًا"
+    ],
+    "answer": 2,
+    "explanation": "transaction تنظم العمليات على object stores وتحدد نمط الوصول وتضمن قواعد الاتساق المناسبة."
+  },
+  {
+    "id": "javascript-bank-js-18-60",
+    "courseId": "javascript",
+    "difficulty": "hard",
+    "topic": "javascript",
+    "skill": "indexeddb-trust",
+    "lessonIds": [
+      "js-18"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا ينبغي ألا يفترض التطبيق أن بيانات IndexedDB موثوقة دائمًا؟",
+    "options": [
+      "لأن IndexedDB لا تسمح بالتخزين",
+      "لأن كل القيم تتحول إلى CSS",
+      "لأن المتصفح يوقع كل سجل تلقائيًا",
+      "لأن البيانات قد تتلف أو تتغير أو يعدلها مستخدم أو شيفرة تعمل على الأصل نفسه"
+    ],
+    "answer": 3,
+    "explanation": "التخزين المحلي ليس مصدر ثقة أمنية؛ تحقق من البيانات عند القراءة ولا تضع أسرارًا فيه دون تصميم مناسب."
+  },
+  {
+    "id": "javascript-bank-js-19-61",
+    "courseId": "javascript",
+    "difficulty": "easy",
+    "topic": "javascript",
+    "skill": "service-worker-activate",
+    "lessonIds": [
+      "js-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الدور الشائع لحدث activate في Service Worker؟",
+    "options": [
+      "تنظيف caches قديمة وتجهيز نسخة العامل النشطة",
+      "إرسال نموذج HTML",
+      "إضافة CSS إلى DOM",
+      "تسجيل click لكل زر"
+    ],
+    "answer": 0,
+    "explanation": "activate مرحلة مناسبة لتفعيل العامل الجديد وتنظيف الموارد القديمة عند اعتماد نسخة جديدة."
+  },
+  {
+    "id": "javascript-bank-js-19-62",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "service-worker-fetch",
+    "lessonIds": [
+      "js-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يفعله مستمع fetch داخل Service Worker؟",
+    "options": [
+      "يغير كل عناصر الصفحة",
+      "يتعامل مع طلبات الشبكة ضمن نطاق العامل ويمكنه تطبيق استراتيجية استجابة",
+      "ينشئ ملف package.json",
+      "يعدل عناصر DOM"
+    ],
+    "answer": 1,
+    "explanation": "fetch event يسمح للعامل بالتدخل في طلبات الموارد ضمن scope وإرجاع استجابة من الشبكة أو cache وفق السياسة."
+  },
+  {
+    "id": "javascript-bank-js-19-63",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "cache-versioning",
+    "lessonIds": [
+      "js-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا تستخدم أسماء cache مرتبطة بإصدار التطبيق؟",
+    "options": [
+      "لإخفاء قائمة الملفات",
+      "لزيادة حجم الذاكرة",
+      "لتسهيل التمييز بين النسخ وحذف caches القديمة عند التحديث",
+      "لمنع Service Worker من التثبيت"
+    ],
+    "answer": 2,
+    "explanation": "Versioned cache names تسهل ترحيل الموارد وتنظيف النسخ القديمة عند تفعيل نسخة جديدة."
+  },
+  {
+    "id": "javascript-bank-js-19-64",
+    "courseId": "javascript",
+    "difficulty": "hard",
+    "topic": "javascript",
+    "skill": "service-worker-security",
+    "lessonIds": [
+      "js-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الشرط المعتاد لتسجيل Service Worker في بيئة إنتاج؟",
+    "options": [
+      "وجود عنصر video",
+      "استخدام صفحة HTML واحدة فقط",
+      "أن تكون كل الصور بصيغة WebP",
+      "العمل ضمن secure context مثل HTTPS أو localhost أثناء التطوير"
+    ],
+    "answer": 3,
+    "explanation": "Service Workers تتطلب secure context في الاستخدام المعتاد، مع استثناء localhost للتطوير."
+  },
+  {
+    "id": "javascript-bank-js-20-65",
+    "courseId": "javascript",
+    "difficulty": "easy",
+    "topic": "javascript",
+    "skill": "formdata",
+    "lessonIds": [
+      "js-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي حقول FormData يتم تضمينها غالبًا في بيانات النموذج؟",
+    "options": [
+      "الحقول القابلة للإرسال التي تحمل name وليست disabled",
+      "كل عناصر div",
+      "كل الحقول التي تحمل id فقط",
+      "الحقول المخفية وحدها"
+    ],
+    "answer": 0,
+    "explanation": "FormData يعتمد على عناصر النموذج القابلة للإرسال، ويحتاج الحقل إلى name ولا يكون disabled."
+  },
+  {
+    "id": "javascript-bank-js-20-66",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "disabled-controls",
+    "lessonIds": [
+      "js-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا يحدث لحقل input إذا كان disabled عند إنشاء FormData من النموذج؟",
+    "options": [
+      "تُرسل قيمته مرتين",
+      "لا يُدرج عادة ضمن بيانات النموذج",
+      "يتحول إلى textarea",
+      "يُرسل id بدل value"
+    ],
+    "answer": 1,
+    "explanation": "الحقول المعطلة disabled ليست successful controls ولا تدخل عادة في بيانات النموذج المرسلة."
+  },
+  {
+    "id": "javascript-bank-js-20-67",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "javascript",
+    "skill": "constraint-api",
+    "lessonIds": [
+      "js-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الفرق بين checkValidity() وreportValidity()؟",
+    "options": [
+      "كلاهما يرسل النموذج للخادم",
+      "reportValidity يحذف الحقول",
+      "checkValidity يفحص القيود، وreportValidity يفحص ويطلب عرض رسائل المتصفح عند الفشل",
+      "checkValidity يعمل على CSS فقط"
+    ],
+    "answer": 2,
+    "explanation": "كلتا الدالتين تتحققان من قيود النموذج، بينما reportValidity تعرض رسائل التحقق للمستخدم عند الفشل."
+  },
+  {
+    "id": "javascript-bank-js-20-68",
+    "courseId": "javascript",
+    "difficulty": "hard",
+    "topic": "javascript",
+    "skill": "custom-validity",
+    "lessonIds": [
+      "js-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "بعد setCustomValidity(\"القيمة غير صالحة\") ثم تصحيح المستخدم القيمة، ماذا يجب أن تفعل؟",
+    "options": [
+      "ترك الرسالة حتى إغلاق الصفحة",
+      "حذف عنصر input",
+      "إعادة تحميل المتصفح دائمًا",
+      "مسح رسالة التحقق المخصصة باستخدام setCustomValidity(\"\")"
+    ],
+    "answer": 3,
+    "explanation": "رسالة custom validity تبقى حتى تمسحها؛ يجب إزالة الخطأ عند تصحيح المدخل حتى يصبح الحقل صالحًا."
   }
 ]
