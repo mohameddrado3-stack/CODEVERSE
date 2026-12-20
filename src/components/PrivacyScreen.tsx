@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AlertTriangle, LoaderCircle, ShieldCheck, Trash2, X } from 'lucide-react'
+import { LoaderCircle, ShieldCheck, Trash2 } from 'lucide-react'
 import { clearAllLocalData } from '../lib/appStorage'
 import { clearAllAssistantData } from '../lib/assistantStore'
 
