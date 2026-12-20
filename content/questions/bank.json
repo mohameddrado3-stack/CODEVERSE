@@ -7697,5 +7697,2245 @@
     ],
     "answer": 0,
     "explanation": "umask يزيل بتات أذونات من القيمة الافتراضية عند إنشاء موارد جديدة، ولا يعدل الملفات الموجودة بالفعل."
+  },
+  {
+    "id": "html-lesson-html-18-phase-eight",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html-18",
+    "skill": "html",
+    "lessonIds": [
+      "html-18"
+    ],
+    "origin": "lesson-quiz",
+    "question": "متى يكون article اختيارًا مناسبًا؟",
+    "options": [
+      "عندما يكون المحتوى مستقلًا نسبيًا ويمكن فهمه خارج الصفحة",
+      "عندما نحتاج عنصرًا لتغيير اللون فقط",
+      "كل مرة نحتاج فيها مسافة بين عنصرين",
+      "لإخفاء المحتوى عن قارئ الشاشة"
+    ],
+    "answer": 0,
+    "explanation": "article يمثل وحدة محتوى مستقلة مثل مقال أو بطاقة خبر يمكن إعادة استخدامها أو توزيعها منفردة."
+  },
+  {
+    "id": "html-lesson-html-19-phase-eight",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html-19",
+    "skill": "html",
+    "lessonIds": [
+      "html-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما دور img داخل picture؟",
+    "options": [
+      "توفير الصورة الاحتياطية والنص البديل",
+      "اختيار لون الخلفية",
+      "تعطيل جميع مصادر source",
+      "تحديد ارتفاع الصفحة"
+    ],
+    "answer": 0,
+    "explanation": "img هو العنصر الأساسي الذي يعرض الصورة ويوفر alt، بينما source يرشح ملفات بديلة."
+  },
+  {
+    "id": "html-lesson-html-20-phase-eight",
+    "courseId": "html",
+    "difficulty": "hard",
+    "topic": "html-20",
+    "skill": "html",
+    "lessonIds": [
+      "html-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا يصف sizes في الصورة المتجاوبة؟",
+    "options": [
+      "العرض المتوقع للصورة داخل التخطيط",
+      "عدد الصور في الصفحة",
+      "صيغة الملف فقط",
+      "لون الصورة بعد التحميل"
+    ],
+    "answer": 0,
+    "explanation": "sizes يقدّر عرض العنصر في نقاط توقف التخطيط ليساعد المتصفح على اختيار ملف srcset المناسب."
+  },
+  {
+    "id": "html-lesson-html-21-phase-eight",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html-21",
+    "skill": "html",
+    "lessonIds": [
+      "html-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما وظيفة legend داخل fieldset؟",
+    "options": [
+      "تسمية مجموعة الحقول وشرح موضوعها",
+      "إرسال النموذج تلقائيًا",
+      "إخفاء الحقول عند الطباعة",
+      "تغيير نوع لوحة المفاتيح"
+    ],
+    "answer": 0,
+    "explanation": "legend يوفر عنوانًا لمجموعة الحقول، ويقرأه قارئ الشاشة مع عناصر المجموعة."
+  },
+  {
+    "id": "html-lesson-html-22-phase-eight",
+    "courseId": "html",
+    "difficulty": "hard",
+    "topic": "html-22",
+    "skill": "html",
+    "lessonIds": [
+      "html-22"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا تفعل setCustomValidity('')؟",
+    "options": [
+      "تمسح رسالة الخطأ المخصصة",
+      "ترسل النموذج للخادم",
+      "تعطل التحقق الأصلي نهائيًا",
+      "تغير نوع الحقل"
+    ],
+    "answer": 0,
+    "explanation": "تمرير نص فارغ يزيل الخطأ المخصص، فيعود الحقل إلى التحقق وفق قيوده الأصلية."
+  },
+  {
+    "id": "html-lesson-html-23-phase-eight",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "html-23",
+    "skill": "html",
+    "lessonIds": [
+      "html-23"
+    ],
+    "origin": "lesson-quiz",
+    "question": "متى نستخدم progress بدل meter؟",
+    "options": [
+      "عندما نعرض تقدم مهمة نحو الاكتمال",
+      "عندما نصف مستوى ثابتًا ضمن نطاق",
+      "لعرض تاريخ النشر",
+      "لتنسيق النص بخط عريض"
+    ],
+    "answer": 0,
+    "explanation": "progress يعبر عن اكتمال عملية جارية، أما meter فيعرض قياسًا داخل نطاق معروف."
+  },
+  {
+    "id": "html-lesson-html-24-phase-eight",
+    "courseId": "html",
+    "difficulty": "hard",
+    "topic": "html-24",
+    "skill": "html",
+    "lessonIds": [
+      "html-24"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي صورة لا يناسبها lazy غالبًا؟",
+    "options": [
+      "الصورة الرئيسية الظاهرة فور فتح الصفحة",
+      "صورة في نهاية مقال طويل",
+      "صورة داخل قسم أسفل الصفحة",
+      "صورة مصغرة أسفل قائمة طويلة"
+    ],
+    "answer": 0,
+    "explanation": "تأجيل الصورة الرئيسية قد يؤخر ظهور أهم محتوى للمستخدم؛ اتركها للتحميل المبكر وحدد أولويتها عند الحاجة."
+  },
+  {
+    "id": "html-lesson-html-25-phase-eight",
+    "courseId": "html",
+    "difficulty": "hard",
+    "topic": "html-25",
+    "skill": "html",
+    "lessonIds": [
+      "html-25"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما وظيفة connectedCallback؟",
+    "options": [
+      "تنفيذ منطق العنصر عند اتصاله بمستند DOM",
+      "تحميل ملف CSS من الخادم",
+      "تحويل HTML إلى JSON",
+      "حذف تعريف العنصر"
+    ],
+    "answer": 0,
+    "explanation": "المتصفح يستدعي connectedCallback عندما يضاف العنصر المخصص إلى المستند أو يصبح متصلًا به."
+  },
+  {
+    "id": "css-lesson-css-18-phase-eight",
+    "courseId": "css",
+    "difficulty": "hard",
+    "topic": "css-18",
+    "skill": "css",
+    "lessonIds": [
+      "css-18"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الفرق الأساسي بين :is() و:where()؟",
+    "options": [
+      "خصوصية :where() تساوي صفرًا بينما :is() تأخذ أعلى خصوصية بين بدائلها",
+      ":where() لا تقبل أكثر من محدد واحد",
+      ":is() تعمل على عناصر HTML فقط",
+      "لا فرق إطلاقًا"
+    ],
+    "answer": 0,
+    "explanation": "تؤثر :where() بخصوصية صفر، ما يجعل تجاوز قواعدها أسهل، بينما تتبع :is() أعلى خصوصية من قائمة المحددات."
+  },
+  {
+    "id": "css-lesson-css-19-phase-eight",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css-19",
+    "skill": "css",
+    "lessonIds": [
+      "css-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يمثله الرمز & داخل CSS Nesting؟",
+    "options": [
+      "المحدد الأب داخل القاعدة المتداخلة",
+      "وحدة قياس للنص",
+      "لون النظام الافتراضي",
+      "عنصرًا زائفًا جديدًا"
+    ],
+    "answer": 0,
+    "explanation": "& يربط القاعدة المتداخلة بالمحدد الخارجي، مثل إضافة pseudo-class أو modifier class."
+  },
+  {
+    "id": "css-lesson-css-20-phase-eight",
+    "courseId": "css",
+    "difficulty": "hard",
+    "topic": "css-20",
+    "skill": "css",
+    "lessonIds": [
+      "css-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما فائدة syntax داخل @property؟",
+    "options": [
+      "تحديد نوع القيم المقبولة للخاصية",
+      "تحديد مكان تحميل ملف CSS",
+      "فرض لون الخلفية",
+      "إلغاء الوراثة لكل خصائص الصفحة"
+    ],
+    "answer": 0,
+    "explanation": "syntax يقيّد شكل القيمة مثل percentage أو length، فيستطيع المتصفح التحقق والتعامل معها بنوع معروف."
+  },
+  {
+    "id": "css-lesson-css-21-phase-eight",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css-21",
+    "skill": "css",
+    "lessonIds": [
+      "css-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا يفعل object-fit: contain؟",
+    "options": [
+      "يحافظ على ظهور المحتوى كاملًا داخل الإطار",
+      "يقص المحتوى ليملأ الإطار دائمًا",
+      "يمدد الصورة بلا تناسب",
+      "يخفي عنصر الصورة"
+    ],
+    "answer": 0,
+    "explanation": "contain يحافظ على نسبة المحتوى ويجعله كاملًا داخل المساحة، وقد تظهر مساحة فارغة حوله."
+  },
+  {
+    "id": "css-lesson-css-22-phase-eight",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css-22",
+    "skill": "css",
+    "lessonIds": [
+      "css-22"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما دور scroll-margin-block-start؟",
+    "options": [
+      "إضافة مسافة حول العنصر المستهدف عند التمرير إليه",
+      "زيادة عرض الصفحة",
+      "تحديد سرعة تحميل الصورة",
+      "إلغاء التمرير بلوحة المفاتيح"
+    ],
+    "answer": 0,
+    "explanation": "هذه الخاصية تترك مساحة قبل العنصر المستهدف عند استخدام fragment navigation أو scrollIntoView."
+  },
+  {
+    "id": "css-lesson-css-23-phase-eight",
+    "courseId": "css",
+    "difficulty": "hard",
+    "topic": "css-23",
+    "skill": "css",
+    "lessonIds": [
+      "css-23"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي تحدده clip-path؟",
+    "options": [
+      "المنطقة المرئية من العنصر",
+      "نوع الخط المستخدم",
+      "ترتيب العناصر في DOM",
+      "سياسة التخزين المؤقت"
+    ],
+    "answer": 0,
+    "explanation": "clip-path يحدد حدود القص المرئي؛ المحتوى خارج المسار لا يظهر بصريًا لكنه لا يُحذف من DOM."
+  },
+  {
+    "id": "css-lesson-css-24-phase-eight",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css-24",
+    "skill": "css",
+    "lessonIds": [
+      "css-24"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي شرط يناسب جهازًا لا يملك وسيلة hover؟",
+    "options": [
+      "(hover: none)",
+      "(pointer: fine)",
+      "(orientation: landscape)",
+      "(min-width: 900px)"
+    ],
+    "answer": 0,
+    "explanation": "hover: none يعبّر عن جهاز الإدخال الأساسي الذي لا يستطيع التحويم بسهولة مثل كثير من الشاشات اللمسية."
+  },
+  {
+    "id": "css-lesson-css-25-phase-eight",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css-25",
+    "skill": "css",
+    "lessonIds": [
+      "css-25"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الغرض من @media print؟",
+    "options": [
+      "تطبيق قواعد خاصة عند طباعة الصفحة",
+      "تفعيل الوضع الليلي",
+      "تحديد سرعة الانتقال",
+      "تحميل الخطوط قبل DOM"
+    ],
+    "answer": 0,
+    "explanation": "@media print يسمح ببناء نسخة مخصصة للطباعة دون التأثير على العرض العادي."
+  },
+  {
+    "id": "javascript-lesson-js-21-phase-eight",
+    "courseId": "javascript",
+    "difficulty": "hard",
+    "topic": "js-21",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "كيف نمرر إشارة الإلغاء إلى fetch؟",
+    "options": [
+      "داخل خيار signal في إعدادات الطلب",
+      "داخل عنوان URL",
+      "في ترويسة Content-Type",
+      "باستخدام innerHTML"
+    ],
+    "answer": 0,
+    "explanation": "يستقبل fetch كائن AbortSignal عبر الخاصية signal في كائن الإعدادات."
+  },
+  {
+    "id": "javascript-lesson-js-22-phase-eight",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "js-22",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-22"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما فائدة URLSearchParams؟",
+    "options": [
+      "قراءة وتحديث معاملات query دون تحليل النص يدويًا",
+      "ضغط ملفات JavaScript",
+      "إنشاء عنصر DOM",
+      "تخزين كلمات المرور"
+    ],
+    "answer": 0,
+    "explanation": "URLSearchParams يوفر واجهة منظمة للتعامل مع معاملات العنوان وترميز القيم."
+  },
+  {
+    "id": "javascript-lesson-js-23-phase-eight",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "js-23",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-23"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا نحتفظ بالقيمة كرقم قبل تنسيقها؟",
+    "options": [
+      "لأن النص المنسق مخصص للعرض وقد لا يصلح للحساب",
+      "لأن Intl يحذف الكسور دائمًا",
+      "لأن التاريخ لا يمكن تخزينه",
+      "لأن المتصفح يمنع الأرقام كنص"
+    ],
+    "answer": 0,
+    "explanation": "افصل البيانات عن طريقة عرضها حتى تظل العمليات الحسابية والمقارنات دقيقة عند تغيير اللغة."
+  },
+  {
+    "id": "javascript-lesson-js-24-phase-eight",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "js-24",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-24"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما معنى threshold: 0.15؟",
+    "options": [
+      "استدعاء المراقب عندما تتقاطع نسبة 15% تقريبًا من العنصر",
+      "الانتظار 15 ثانية",
+      "مراقبة 15 عنصرًا فقط",
+      "إخفاء أول 15 بكسل"
+    ],
+    "answer": 0,
+    "explanation": "threshold يحدد نسب التقاطع التي تهم المراقب، وهنا تكون عتبة الاهتمام 15 بالمئة."
+  },
+  {
+    "id": "javascript-lesson-js-25-phase-eight",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "js-25",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-25"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي تمثله File داخل المتصفح؟",
+    "options": [
+      "ملف اختاره المستخدم ويمكن قراءة بياناته عبر واجهات المتصفح",
+      "مسار مطلق إلى أي ملف في الجهاز",
+      "صلاحية لقراءة كل ملفات الهاتف",
+      "قاعدة بيانات كاملة"
+    ],
+    "answer": 0,
+    "explanation": "File يمثل بيانات ملف تم اختياره أو الحصول عليه عبر واجهة مسموح بها، ولا يمنح وصولًا عامًا إلى نظام الملفات."
+  },
+  {
+    "id": "javascript-lesson-js-26-phase-eight",
+    "courseId": "javascript",
+    "difficulty": "hard",
+    "topic": "js-26",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-26"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي واجهة مناسبة لتوليد قيم عشوائية تشفيرية؟",
+    "options": [
+      "crypto.getRandomValues",
+      "Math.random",
+      "Date.now",
+      "parseInt"
+    ],
+    "answer": 0,
+    "explanation": "Web Crypto يوفر مولدًا عشوائيًا تشفيريًا، بينما Math.random غير مخصص للرموز الأمنية."
+  },
+  {
+    "id": "javascript-lesson-js-27-phase-eight",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "js-27",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-27"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أين توضع البيانات الإضافية في CustomEvent؟",
+    "options": [
+      "داخل الخاصية detail",
+      "داخل style",
+      "داخل id للعنصر",
+      "داخل عنوان الصفحة"
+    ],
+    "answer": 0,
+    "explanation": "detail يحمل البيانات المخصصة التي يقرأها مستمع الحدث."
+  },
+  {
+    "id": "javascript-lesson-js-28-phase-eight",
+    "courseId": "javascript",
+    "difficulty": "hard",
+    "topic": "js-28",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-28"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي عنوان يستخدم اتصال WebSocket مشفرًا؟",
+    "options": [
+      "wss://",
+      "wsx://",
+      "https:// فقط",
+      "file://"
+    ],
+    "answer": 0,
+    "explanation": "wss يستخدم WebSocket فوق TLS، وهو الخيار المناسب عند نقل البيانات عبر شبكة غير موثوقة."
+  },
+  {
+    "id": "typescript-lesson-ts-19-phase-eight",
+    "courseId": "typescript",
+    "difficulty": "medium",
+    "topic": "ts-19",
+    "skill": "typescript",
+    "lessonIds": [
+      "ts-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يضمنه K extends keyof T؟",
+    "options": [
+      "أن K لا يكون إلا مفتاحًا موجودًا في T",
+      "أن كل قيم T نصوص",
+      "أن T يجب أن يكون مصفوفة",
+      "أن الدالة تعمل وقت التشغيل فقط"
+    ],
+    "answer": 0,
+    "explanation": "القيد يربط K بالمفاتيح الصحيحة للكائن، فيرفض المفاتيح غير الموجودة أثناء فحص الأنواع."
+  },
+  {
+    "id": "typescript-lesson-ts-20-phase-eight",
+    "courseId": "typescript",
+    "difficulty": "hard",
+    "topic": "ts-20",
+    "skill": "typescript",
+    "lessonIds": [
+      "ts-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي قيمة يقبلها EventName؟",
+    "options": [
+      "user:deleted",
+      "course:updated",
+      "lesson:archived",
+      "system:started"
+    ],
+    "answer": 0,
+    "explanation": "EventName يجمع فقط القيم الموجودة في Entity وAction، لذلك user:deleted قيمة صحيحة."
+  },
+  {
+    "id": "typescript-lesson-ts-21-phase-eight",
+    "courseId": "typescript",
+    "difficulty": "hard",
+    "topic": "ts-21",
+    "skill": "typescript",
+    "lessonIds": [
+      "ts-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا نستخدم never في الفرع الأخير؟",
+    "options": [
+      "لكشف الحالات الجديدة التي لم تُعالج",
+      "لتحويل النص إلى رقم",
+      "لتعطيل strict mode",
+      "لإنشاء قيمة افتراضية وقت التشغيل"
+    ],
+    "answer": 0,
+    "explanation": "إذا ظهرت حالة جديدة في الاتحاد، لن يعود المتبقي never وسيظهر خطأ عند إسناده إليه."
+  },
+  {
+    "id": "typescript-lesson-ts-22-phase-eight",
+    "courseId": "typescript",
+    "difficulty": "medium",
+    "topic": "ts-22",
+    "skill": "typescript",
+    "lessonIds": [
+      "ts-22"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا يحقق توقيع value is Lesson؟",
+    "options": [
+      "يضيق نوع value بعد نجاح الدالة",
+      "يحوّل البيانات تلقائيًا إلى Lesson",
+      "ينفذ تحققًا على الخادم",
+      "يضيف خصائص مفقودة"
+    ],
+    "answer": 0,
+    "explanation": "Type predicate يساعد المدقق على تضييق النوع في الفرع الذي تكون فيه الدالة صحيحة."
+  },
+  {
+    "id": "typescript-lesson-ts-23-phase-eight",
+    "courseId": "typescript",
+    "difficulty": "hard",
+    "topic": "ts-23",
+    "skill": "typescript",
+    "lessonIds": [
+      "ts-23"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الفائدة من Events[K]؟",
+    "options": [
+      "ربط نوع البيانات بمفتاح الحدث المختار",
+      "تحويل كل الأحداث إلى نصوص",
+      "منع تعريف أحداث جديدة",
+      "التحقق من JSON وقت التشغيل"
+    ],
+    "answer": 0,
+    "explanation": "Indexed access يجعل نوع payload مشتقًا من اسم الحدث بدل استخدام شكل واحد لكل الأحداث."
+  },
+  {
+    "id": "typescript-lesson-ts-24-phase-eight",
+    "courseId": "typescript",
+    "difficulty": "medium",
+    "topic": "ts-24",
+    "skill": "typescript",
+    "lessonIds": [
+      "ts-24"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي تضمنه Result union؟",
+    "options": [
+      "تمييز مسار النجاح عن مسار الفشل صراحةً",
+      "أن fetch لا يفشل",
+      "تحويل كل الأخطاء إلى صفر",
+      "أن البيانات لا تحتاج تحققًا وقت التشغيل"
+    ],
+    "answer": 0,
+    "explanation": "الاتحاد يفرض على المستهلك فحص ok قبل الوصول إلى data أو message."
+  },
+  {
+    "id": "typescript-lesson-ts-25-phase-eight",
+    "courseId": "typescript",
+    "difficulty": "medium",
+    "topic": "ts-25",
+    "skill": "typescript",
+    "lessonIds": [
+      "ts-25"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما أهمية توافق moduleResolution مع بيئة البناء؟",
+    "options": [
+      "لجعل TypeScript يحل مسارات الوحدات كما ستحلها بيئة التشغيل",
+      "لتغيير لون المحرر",
+      "لتوليد قاعدة بيانات",
+      "لإلغاء فحص الأنواع"
+    ],
+    "answer": 0,
+    "explanation": "طريقة حل الوحدات تؤثر في تفسير exports وimports وشروط package exports، لذلك يجب أن تتسق مع بيئة المشروع."
+  },
+  {
+    "id": "typescript-lesson-ts-26-phase-eight",
+    "courseId": "typescript",
+    "difficulty": "hard",
+    "topic": "ts-26",
+    "skill": "typescript",
+    "lessonIds": [
+      "ts-26"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الشرط المهم للمشروع المشار إليه في Project References؟",
+    "options": [
+      "تجهيزه كـ composite project",
+      "أن يكون ملف HTML",
+      "أن يستخدم any في كل الملفات",
+      "أن يلغي package.json"
+    ],
+    "answer": 0,
+    "explanation": "المشروع المشار إليه يحتاج إعداد composite حتى يستطيع TypeScript إدارة مخرجاته وبيانات البناء التزايدي."
+  },
+  {
+    "id": "python-lesson-py-19-phase-eight",
+    "courseId": "python",
+    "difficulty": "medium",
+    "topic": "py-19",
+    "skill": "python",
+    "lessonIds": [
+      "py-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يوفره argparse تلقائيًا؟",
+    "options": [
+      "تحليل المعاملات ورسالة --help والتحقق من بعض الأنواع",
+      "إنشاء واجهة رسومية",
+      "تشغيل الملف بصلاحيات مدير",
+      "تشفير الملف قبل قراءته"
+    ],
+    "answer": 0,
+    "explanation": "argparse يوفر محللًا منظمًا للمعاملات ويولد المساعدة ورسائل الأخطاء الأساسية."
+  },
+  {
+    "id": "python-lesson-py-20-phase-eight",
+    "courseId": "python",
+    "difficulty": "medium",
+    "topic": "py-20",
+    "skill": "python",
+    "lessonIds": [
+      "py-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا نستخدم csv.DictWriter بدل تقسيم النص يدويًا؟",
+    "options": [
+      "لأنه يتعامل مع الاقتباس والفواصل وترتيب الأعمدة",
+      "لأنه يشفر البيانات تلقائيًا",
+      "لأنه يمنع كل أخطاء الملفات",
+      "لأنه يحول CSV إلى قاعدة بيانات"
+    ],
+    "answer": 0,
+    "explanation": "مكتبة csv تعرف قواعد الاقتباس والفواصل والحقول، وتتفادى أخطاء التقسيم اليدوي."
+  },
+  {
+    "id": "python-lesson-py-21-phase-eight",
+    "courseId": "python",
+    "difficulty": "medium",
+    "topic": "py-21",
+    "skill": "python",
+    "lessonIds": [
+      "py-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "كيف تمرر قيمة إلى استعلام sqlite3 بأمان؟",
+    "options": [
+      "باستخدام placeholders مثل ? مع tuple للقيم",
+      "بدمج القيمة داخل SQL باستخدام +",
+      "بإضافة القيمة في اسم الجدول",
+      "باستخدام eval على النص"
+    ],
+    "answer": 0,
+    "explanation": "الـ placeholders تفصل بيانات المستخدم عن نص SQL وتقلل خطر SQL injection."
+  },
+  {
+    "id": "python-lesson-py-22-phase-eight",
+    "courseId": "python",
+    "difficulty": "medium",
+    "topic": "py-22",
+    "skill": "python",
+    "lessonIds": [
+      "py-22"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا نحدد timeout في طلب HTTP؟",
+    "options": [
+      "حتى لا ينتظر البرنامج إلى أجل غير محدد",
+      "لزيادة حجم الاستجابة",
+      "لإلغاء التحقق من TLS",
+      "لتحويل GET إلى POST"
+    ],
+    "answer": 0,
+    "explanation": "تحديد مهلة يمنع الطلب من تعليق البرنامج بلا حدود عند بطء الشبكة أو تعطل الطرف الآخر."
+  },
+  {
+    "id": "python-lesson-py-23-phase-eight",
+    "courseId": "python",
+    "difficulty": "hard",
+    "topic": "py-23",
+    "skill": "python",
+    "lessonIds": [
+      "py-23"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي نموذج يناسب غالبًا عدة طلبات شبكة تنتظر الاستجابة؟",
+    "options": [
+      "threading أو ThreadPoolExecutor",
+      "حلقة حسابية واحدة فقط",
+      "multiprocessing دائمًا",
+      "eval"
+    ],
+    "answer": 0,
+    "explanation": "مهام I/O تنتظر الشبكة، ولذلك يمكن للخيوط أن تستغل وقت الانتظار لتنفيذ طلب آخر."
+  },
+  {
+    "id": "python-lesson-py-24-phase-eight",
+    "courseId": "python",
+    "difficulty": "hard",
+    "topic": "py-24",
+    "skill": "python",
+    "lessonIds": [
+      "py-24"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا يصف Protocol؟",
+    "options": [
+      "واجهة سلوكية يمكن لأنواع مختلفة تحقيقها",
+      "قاعدة بيانات",
+      "ملف تنفيذي",
+      "تحققًا تلقائيًا من JSON وقت التشغيل"
+    ],
+    "answer": 0,
+    "explanation": "Protocol يصف الخصائص أو الدوال المطلوبة، ويتيح توافقًا بنيويًا دون وراثة صريحة."
+  },
+  {
+    "id": "python-lesson-py-25-phase-eight",
+    "courseId": "python",
+    "difficulty": "medium",
+    "topic": "py-25",
+    "skill": "python",
+    "lessonIds": [
+      "py-25"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما فائدة pyproject.toml؟",
+    "options": [
+      "توحيد إعدادات المشروع وأدوات البناء والبيانات الوصفية",
+      "تخزين كلمات مرور المستخدمين",
+      "تشغيل Python دون مفسر",
+      "تحويل الملفات إلى HTML"
+    ],
+    "answer": 0,
+    "explanation": "يجمع pyproject.toml إعدادات المشروع وأدواته في ملف قياسي تدعمه منظومة Python الحديثة."
+  },
+  {
+    "id": "python-lesson-py-26-phase-eight",
+    "courseId": "python",
+    "difficulty": "hard",
+    "topic": "py-26",
+    "skill": "python",
+    "lessonIds": [
+      "py-26"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي أداة توفر ملفًا/تقريرًا عن استدعاءات الدوال؟",
+    "options": [
+      "cProfile",
+      "json",
+      "argparse",
+      "pathlib"
+    ],
+    "answer": 0,
+    "explanation": "cProfile يجمع بيانات زمن الاستدعاءات وعدد مرات تشغيل الدوال للمساعدة في تحديد مواضع التكلفة."
+  },
+  {
+    "id": "java-lesson-java-19-phase-eight",
+    "courseId": "java",
+    "difficulty": "medium",
+    "topic": "java-19",
+    "skill": "java",
+    "lessonIds": [
+      "java-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا تعني Optional.empty؟",
+    "options": [
+      "عدم وجود قيمة داخل Optional",
+      "وجود نص فارغ بالضرورة",
+      "فشل JVM",
+      "إلغاء الدالة"
+    ],
+    "answer": 0,
+    "explanation": "Optional.empty تمثل غياب القيمة، ويمكن للمستدعي التعامل مع الحالة عبر orElse أو طرق أخرى."
+  },
+  {
+    "id": "java-lesson-java-20-phase-eight",
+    "courseId": "java",
+    "difficulty": "medium",
+    "topic": "java-20",
+    "skill": "java",
+    "lessonIds": [
+      "java-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي صنف يستخدم لتمثيل مسار في NIO.2؟",
+    "options": [
+      "Path",
+      "Thread",
+      "Optional",
+      "Scanner"
+    ],
+    "answer": 0,
+    "explanation": "Path يمثل مسار ملف أو مجلد، بينما تنفذ Files العمليات على هذا المسار."
+  },
+  {
+    "id": "java-lesson-java-21-phase-eight",
+    "courseId": "java",
+    "difficulty": "medium",
+    "topic": "java-21",
+    "skill": "java",
+    "lessonIds": [
+      "java-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما شرط الواجهة الوظيفية؟",
+    "options": [
+      "أن تحتوي على دالة abstract واحدة",
+      "أن تكون class نهائية",
+      "أن لا تحتوي أي دوال default",
+      "أن ترث من Thread"
+    ],
+    "answer": 0,
+    "explanation": "الواجهة الوظيفية لها دالة abstract واحدة يمكن تمثيلها بتعبير lambda، ويمكن أن تحتوي دوالًا افتراضية أو static أيضًا."
+  },
+  {
+    "id": "java-lesson-java-22-phase-eight",
+    "courseId": "java",
+    "difficulty": "hard",
+    "topic": "java-22",
+    "skill": "java",
+    "lessonIds": [
+      "java-22"
+    ],
+    "origin": "lesson-quiz",
+    "question": "متى يمكن قراءة annotation عبر reflection؟",
+    "options": [
+      "عندما تكون retention هي RUNTIME",
+      "عندما تكون retention هي SOURCE فقط",
+      "عندما يكون الصنف interface فقط",
+      "لا يمكن قراءتها مطلقًا"
+    ],
+    "answer": 0,
+    "explanation": "الاحتفاظ من نوع RUNTIME يجعل بيانات annotation متاحة أثناء التشغيل عبر reflection."
+  },
+  {
+    "id": "java-lesson-java-23-phase-eight",
+    "courseId": "java",
+    "difficulty": "medium",
+    "topic": "java-23",
+    "skill": "java",
+    "lessonIds": [
+      "java-23"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما فائدة ParameterizedTest؟",
+    "options": [
+      "تشغيل الاختبار نفسه على حالات إدخال متعددة",
+      "تشغيل الاختبارات على خادم خارجي",
+      "تجاوز Assertions",
+      "توليد كود الإنتاج"
+    ],
+    "answer": 0,
+    "explanation": "الاختبار المعلمي يعيد تنفيذ نفس المنطق على مجموعة حالات منظمة."
+  },
+  {
+    "id": "java-lesson-java-24-phase-eight",
+    "courseId": "java",
+    "difficulty": "medium",
+    "topic": "java-24",
+    "skill": "java",
+    "lessonIds": [
+      "java-24"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي مستوى يناسب فشلًا منع تنفيذ العملية؟",
+    "options": [
+      "SEVERE",
+      "FINEST فقط",
+      "CONFIG دائمًا",
+      "OFF"
+    ],
+    "answer": 0,
+    "explanation": "SEVERE مناسب للأخطاء الشديدة التي تمنع تنفيذ العملية أو تتطلب تدخلًا."
+  },
+  {
+    "id": "java-lesson-java-25-phase-eight",
+    "courseId": "java",
+    "difficulty": "medium",
+    "topic": "java-25",
+    "skill": "java",
+    "lessonIds": [
+      "java-25"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يحدده Main-Class في manifest؟",
+    "options": [
+      "الصنف الذي يحتوي نقطة الدخول للتطبيق",
+      "نسخة JVM المطلوبة فقط",
+      "اسم قاعدة البيانات",
+      "عنوان الخادم"
+    ],
+    "answer": 0,
+    "explanation": "Main-Class يحدد الصنف الذي يبدأ منه تشغيل التطبيق عند استخدام java -jar."
+  },
+  {
+    "id": "java-lesson-java-26-phase-eight",
+    "courseId": "java",
+    "difficulty": "medium",
+    "topic": "java-26",
+    "skill": "java",
+    "lessonIds": [
+      "java-26"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أين تحفظ قيمة سرية في تطبيق منشور؟",
+    "options": [
+      "في متغير بيئة أو مدير أسرار مناسب",
+      "داخل ملف Java committed",
+      "في اسم الصنف",
+      "في تعليق داخل الكود"
+    ],
+    "answer": 0,
+    "explanation": "الأسرار لا ينبغي أن تدخل مستودع المصدر؛ توفر البيئة أو مدير الأسرار آلية لإدارتها خارج الكود."
+  },
+  {
+    "id": "kotlin-lesson-kt-19-phase-eight",
+    "courseId": "kotlin",
+    "difficulty": "medium",
+    "topic": "kt-19",
+    "skill": "kotlin",
+    "lessonIds": [
+      "kt-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي scope function تعيد نفس الكائن وتستخدم it افتراضيًا؟",
+    "options": [
+      "also",
+      "let",
+      "run",
+      "with"
+    ],
+    "answer": 0,
+    "explanation": "also تعيد الكائن الأصلي وتوفره داخل lambda بالاسم it، وهي مناسبة للأعمال الجانبية مثل التسجيل."
+  },
+  {
+    "id": "kotlin-lesson-kt-20-phase-eight",
+    "courseId": "kotlin",
+    "difficulty": "hard",
+    "topic": "kt-20",
+    "skill": "kotlin",
+    "lessonIds": [
+      "kt-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يوفره sealed interface مقارنة بواجهة مفتوحة؟",
+    "options": [
+      "حصر الأنواع المعروفة وتحسين فحص الحالات",
+      "تنفيذ الشبكة تلقائيًا",
+      "تحويل كل الحقول إلى nullable",
+      "إلغاء الوراثة من كل الأصناف"
+    ],
+    "answer": 0,
+    "explanation": "الأنواع المسموح بها تكون محددة وفق قواعد sealed، ما يجعل فروع when قابلة للفحص الشامل."
+  },
+  {
+    "id": "kotlin-lesson-kt-21-phase-eight",
+    "courseId": "kotlin",
+    "difficulty": "medium",
+    "topic": "kt-21",
+    "skill": "kotlin",
+    "lessonIds": [
+      "kt-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي لا يضمنه ViewModel وحده؟",
+    "options": [
+      "استعادة البيانات بعد قتل عملية التطبيق",
+      "الاحتفاظ بالحالة عند إعادة إنشاء Activity بسبب التدوير",
+      "فصل منطق الشاشة عن Activity",
+      "توفير StateFlow عند تصميمه"
+    ],
+    "answer": 0,
+    "explanation": "قد تنتهي العملية بالكامل؛ يلزم تخزين دائم أو SavedStateHandle بحسب طبيعة البيانات."
+  },
+  {
+    "id": "kotlin-lesson-kt-22-phase-eight",
+    "courseId": "kotlin",
+    "difficulty": "medium",
+    "topic": "kt-22",
+    "skill": "kotlin",
+    "lessonIds": [
+      "kt-22"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا نمرر lessonId بدل كائن Lesson كامل في route؟",
+    "options": [
+      "لأن route مخصصة لمعاملات صغيرة قابلة للتسلسل ويمكن إعادة تحميل التفاصيل",
+      "لأن الكائنات ممنوعة في Kotlin",
+      "لأن المعرف يشفّر كل بيانات الدرس",
+      "لأن NavController لا يدعم Strings"
+    ],
+    "answer": 0,
+    "explanation": "تمرير معرف واضح أخف وأسهل لاستعادة التنقل ومشاركة الرابط، بينما يتم تحميل البيانات من مصدرها."
+  },
+  {
+    "id": "kotlin-lesson-kt-23-phase-eight",
+    "courseId": "kotlin",
+    "difficulty": "medium",
+    "topic": "kt-23",
+    "skill": "kotlin",
+    "lessonIds": [
+      "kt-23"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي نوع بيانات يناسب Preferences DataStore غالبًا؟",
+    "options": [
+      "إعدادات وتفضيلات صغيرة",
+      "قوائم ضخمة بعلاقات متعددة",
+      "صور فيديو كبيرة",
+      "كائنات واجهة غير قابلة للتسلسل"
+    ],
+    "answer": 0,
+    "explanation": "Preferences DataStore مناسب لقيم الإعدادات الصغيرة، أما البيانات المنظمة والعلاقات فتناسب Room."
+  },
+  {
+    "id": "kotlin-lesson-kt-24-phase-eight",
+    "courseId": "kotlin",
+    "difficulty": "hard",
+    "topic": "kt-24",
+    "skill": "kotlin",
+    "lessonIds": [
+      "kt-24"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما نتيجة destructive migration؟",
+    "options": [
+      "حذف قاعدة البيانات وإعادة إنشائها عند الحاجة",
+      "نقل كل البيانات إلى عمود جديد",
+      "تشفير كل الجداول تلقائيًا",
+      "إلغاء تحديث التطبيق"
+    ],
+    "answer": 0,
+    "explanation": "الترحيل التدميري قد يمسح البيانات القديمة، لذلك لا يناسب تطبيقًا يجب أن يحافظ على تقدم المستخدم."
+  },
+  {
+    "id": "kotlin-lesson-kt-25-phase-eight",
+    "courseId": "kotlin",
+    "difficulty": "medium",
+    "topic": "kt-25",
+    "skill": "kotlin",
+    "lessonIds": [
+      "kt-25"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا يفضل العثور على العنصر عبر semantics؟",
+    "options": [
+      "لأن الاختبار يرتبط بالمعنى بدل إحداثيات الشاشة",
+      "لأن semantics أسرع دائمًا في التشغيل",
+      "لأنه يتجاوز Compose runtime",
+      "لأنه يضمن نجاح الشبكة"
+    ],
+    "answer": 0,
+    "explanation": "semantics يربط الاختبار باسم أو دور العنصر، فيكون أقل هشاشة عند تغيّر القياسات والتخطيط."
+  },
+  {
+    "id": "kotlin-lesson-kt-26-phase-eight",
+    "courseId": "kotlin",
+    "difficulty": "hard",
+    "topic": "kt-26",
+    "skill": "kotlin",
+    "lessonIds": [
+      "kt-26"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا نفصل DTO عن نموذج المجال؟",
+    "options": [
+      "لعزل شكل API عن منطق التطبيق",
+      "لمنع استخدام Kotlin classes",
+      "لإلغاء الحاجة إلى الاختبارات",
+      "لجعل كل الحقول nullable"
+    ],
+    "answer": 0,
+    "explanation": "فصل النموذجين يقلل أثر تغييرات الخادم على بقية التطبيق ويسمح بقواعد داخلية أوضح."
+  },
+  {
+    "id": "cpp-lesson-cpp-19-phase-eight",
+    "courseId": "cpp",
+    "difficulty": "hard",
+    "topic": "cpp-19",
+    "skill": "cpp",
+    "lessonIds": [
+      "cpp-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما أهم قيد في std::string_view؟",
+    "options": [
+      "لا يمتلك البيانات ويعتمد على عمر المصدر",
+      "يخصص نسخة مستقلة دائمًا",
+      "يضيف null terminator تلقائيًا",
+      "لا يمكن تمريره إلى دالة"
+    ],
+    "answer": 0,
+    "explanation": "string_view مجرد عرض للذاكرة، لذلك يجب أن يبقى المصدر صالحًا طوال استخدام العرض."
+  },
+  {
+    "id": "cpp-lesson-cpp-20-phase-eight",
+    "courseId": "cpp",
+    "difficulty": "hard",
+    "topic": "cpp-20",
+    "skill": "cpp",
+    "lessonIds": [
+      "cpp-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا يضمن consteval للدالة؟",
+    "options": [
+      "أن استدعاءها يجري كتقييم وقت الترجمة",
+      "أنها تعمل على GPU",
+      "أنها لا تستقبل معاملات",
+      "أن نتيجتها تتغير وقت التشغيل"
+    ],
+    "answer": 0,
+    "explanation": "consteval يفرض أن يكون استدعاء الدالة تعبيرًا ثابتًا قابلًا للتقييم أثناء الترجمة."
+  },
+  {
+    "id": "cpp-lesson-cpp-21-phase-eight",
+    "courseId": "cpp",
+    "difficulty": "medium",
+    "topic": "cpp-21",
+    "skill": "cpp",
+    "lessonIds": [
+      "cpp-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما المقصود بأن بعض views كسولة؟",
+    "options": [
+      "أن العمليات قد تتأخر حتى استهلاك النتائج",
+      "أنها تنسخ كل العناصر فورًا",
+      "أنها تعمل دون ذاكرة نهائيًا",
+      "أنها لا تدعم التكرار"
+    ],
+    "answer": 0,
+    "explanation": "view قد تصف سلسلة عمليات ولا تنفذها كلها إلا عندما يبدأ المرور على النتائج."
+  },
+  {
+    "id": "cpp-lesson-cpp-22-phase-eight",
+    "courseId": "cpp",
+    "difficulty": "medium",
+    "topic": "cpp-22",
+    "skill": "cpp",
+    "lessonIds": [
+      "cpp-22"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يقدمه std::filesystem::path؟",
+    "options": [
+      "تمثيلًا منظمًا لمسار ملف أو مجلد",
+      "قاعدة بيانات داخل الذاكرة",
+      "كائنًا لإدارة الخيوط",
+      "مؤشرًا إلى أي عنوان"
+    ],
+    "answer": 0,
+    "explanation": "path يمثل المسار ويتيح تركيبه ومقارنته والتعامل معه دون جمع النصوص يدويًا."
+  },
+  {
+    "id": "cpp-lesson-cpp-23-phase-eight",
+    "courseId": "cpp",
+    "difficulty": "medium",
+    "topic": "cpp-23",
+    "skill": "cpp",
+    "lessonIds": [
+      "cpp-23"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي ساعة أنسب لقياس مدة تنفيذ؟",
+    "options": [
+      "steady_clock",
+      "system_clock فقط",
+      "ساعة الحائط من نظام التشغيل يدويًا",
+      "time_t دون clock"
+    ],
+    "answer": 0,
+    "explanation": "steady_clock لا يتراجع بسبب تعديل ساعة النظام، لذلك يناسب قياس الفترات الزمنية."
+  },
+  {
+    "id": "cpp-lesson-cpp-24-phase-eight",
+    "courseId": "cpp",
+    "difficulty": "hard",
+    "topic": "cpp-24",
+    "skill": "cpp",
+    "lessonIds": [
+      "cpp-24"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يضمنه lock_guard؟",
+    "options": [
+      "تحرير القفل تلقائيًا عند الخروج من النطاق",
+      "إنشاء خيط جديد",
+      "منع كل الاستثناءات",
+      "نسخ المورد المحمي"
+    ],
+    "answer": 0,
+    "explanation": "lock_guard يأخذ القفل عند إنشائه ويحرره عند تدميره، فيدعم RAII حتى عند حدوث استثناء."
+  },
+  {
+    "id": "cpp-lesson-cpp-25-phase-eight",
+    "courseId": "cpp",
+    "difficulty": "hard",
+    "topic": "cpp-25",
+    "skill": "cpp",
+    "lessonIds": [
+      "cpp-25"
+    ],
+    "origin": "lesson-quiz",
+    "question": "كيف يتعامل jthread مع طلب الإيقاف؟",
+    "options": [
+      "طلب تعاوني يفحصه الخيط وينفذه بنفسه",
+      "قتل الخيط فورًا مهما كان موضعه",
+      "إيقاف نظام التشغيل",
+      "حذف الذاكرة المشتركة تلقائيًا"
+    ],
+    "answer": 0,
+    "explanation": "request_stop يرسل طلبًا؛ يجب أن يفحص الخيط stop_token ويتوقف عند نقطة آمنة."
+  },
+  {
+    "id": "cpp-lesson-cpp-26-phase-eight",
+    "courseId": "cpp",
+    "difficulty": "medium",
+    "topic": "cpp-26",
+    "skill": "cpp",
+    "lessonIds": [
+      "cpp-26"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما فائدة CMake Presets؟",
+    "options": [
+      "توحيد إعدادات البناء القابلة للمشاركة والتكرار",
+      "استبدال المترجم",
+      "تحويل C++ إلى JavaScript",
+      "حذف ملفات المشروع"
+    ],
+    "answer": 0,
+    "explanation": "presets تسجل خيارات البناء المتكررة في ملف مشترك، فيصبح بناء المشروع أكثر قابلية للتكرار."
+  },
+  {
+    "id": "csharp-lesson-cs-19-phase-eight",
+    "courseId": "csharp",
+    "difficulty": "medium",
+    "topic": "cs-19",
+    "skill": "csharp",
+    "lessonIds": [
+      "cs-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي ينتجه GroupBy؟",
+    "options": [
+      "مجموعات من العناصر تشترك في مفتاح",
+      "عنصر واحد فقط لكل مفتاح",
+      "ترتيبًا أبجديًا دائمًا",
+      "ملف JSON"
+    ],
+    "answer": 0,
+    "explanation": "GroupBy ينتج تسلسلاً من مجموعات، وكل مجموعة تحتوي المفتاح والعناصر المرتبطة به."
+  },
+  {
+    "id": "csharp-lesson-cs-20-phase-eight",
+    "courseId": "csharp",
+    "difficulty": "hard",
+    "topic": "cs-20",
+    "skill": "csharp",
+    "lessonIds": [
+      "cs-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الهدف الأساسي من IHttpClientFactory؟",
+    "options": [
+      "إدارة وإنشاء عملاء HTTP بإعدادات وعمر اتصالات مناسبين",
+      "تحويل REST إلى SQL",
+      "تخزين كل الاستجابات إلى الأبد",
+      "تجاوز TLS"
+    ],
+    "answer": 0,
+    "explanation": "المصنع يركّز إعداد العملاء وإدارة handlers ويقلل أخطاء عمر الاتصالات."
+  },
+  {
+    "id": "csharp-lesson-cs-21-phase-eight",
+    "courseId": "csharp",
+    "difficulty": "medium",
+    "topic": "cs-21",
+    "skill": "csharp",
+    "lessonIds": [
+      "cs-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا تفعل ValidateOnStart؟",
+    "options": [
+      "تشغيل التحقق من الإعدادات عند بدء التطبيق",
+      "إعادة تشغيل التطبيق كل دقيقة",
+      "تشفير كل القيم تلقائيًا",
+      "تحميل الإعدادات من الإنترنت"
+    ],
+    "answer": 0,
+    "explanation": "هذا الخيار يجعل التطبيق يتحقق من إعداداته عند البداية بدل اكتشاف الخطأ عند أول استخدام للخدمة."
+  },
+  {
+    "id": "csharp-lesson-cs-22-phase-eight",
+    "courseId": "csharp",
+    "difficulty": "hard",
+    "topic": "cs-22",
+    "skill": "csharp",
+    "lessonIds": [
+      "cs-22"
+    ],
+    "origin": "lesson-quiz",
+    "question": "من أين يمكن أن يحصل handler في ASP.NET Core على CancellationToken للطلب؟",
+    "options": [
+      "من معامل CancellationToken المرتبط بإلغاء الطلب",
+      "من DateTime.Now",
+      "من اسم المسار",
+      "من Console.ReadLine"
+    ],
+    "answer": 0,
+    "explanation": "يمكن لـ ASP.NET Core ربط معامل CancellationToken بإشارة إلغاء طلب HTTP الحالي."
+  },
+  {
+    "id": "csharp-lesson-cs-23-phase-eight",
+    "courseId": "csharp",
+    "difficulty": "medium",
+    "topic": "cs-23",
+    "skill": "csharp",
+    "lessonIds": [
+      "cs-23"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الصيغة المستخدمة لاستهلاك IAsyncEnumerable؟",
+    "options": [
+      "await foreach",
+      "foreach عادية فقط",
+      "lock",
+      "yield break داخل المستهلك"
+    ],
+    "answer": 0,
+    "explanation": "await foreach ينتظر كل عنصر أثناء القراءة غير المتزامنة من المصدر."
+  },
+  {
+    "id": "csharp-lesson-cs-24-phase-eight",
+    "courseId": "csharp",
+    "difficulty": "hard",
+    "topic": "cs-24",
+    "skill": "csharp",
+    "lessonIds": [
+      "cs-24"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي استثناء مناسب عند مواجهة قيمة JSON لا يطابق العقد؟",
+    "options": [
+      "JsonException",
+      "OutOfMemoryException دائمًا",
+      "ThreadAbortException",
+      "FormatProviderException"
+    ],
+    "answer": 0,
+    "explanation": "JsonException يعبّر عن فشل قراءة أو كتابة JSON وفق العقد المتوقع."
+  },
+  {
+    "id": "csharp-lesson-cs-25-phase-eight",
+    "courseId": "csharp",
+    "difficulty": "medium",
+    "topic": "cs-25",
+    "skill": "csharp",
+    "lessonIds": [
+      "cs-25"
+    ],
+    "origin": "lesson-quiz",
+    "question": "متى يكون Endpoint Filter مفيدًا؟",
+    "options": [
+      "عند وجود منطق مشترك حول تنفيذ عدة endpoints",
+      "لتخزين البيانات بدل قاعدة البيانات",
+      "لإلغاء HTTP",
+      "لإخفاء كل أخطاء التطبيق"
+    ],
+    "answer": 0,
+    "explanation": "الفلتر مناسب للسياسات المشتركة مثل التحقق أو القياس أو تسجيل الطلبات حول handler."
+  },
+  {
+    "id": "csharp-lesson-cs-26-phase-eight",
+    "courseId": "csharp",
+    "difficulty": "hard",
+    "topic": "cs-26",
+    "skill": "csharp",
+    "lessonIds": [
+      "cs-26"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا نستخدم عدة جولات في BenchmarkDotNet؟",
+    "options": [
+      "لتقليل أثر الضوضاء وتقدير الأداء بصورة أكثر ثباتًا",
+      "لتغيير نتيجة الدالة",
+      "لمنع المترجم من التحسين دائمًا",
+      "لإجراء اختبار وحدة بدل القياس"
+    ],
+    "answer": 0,
+    "explanation": "التكرار والتهيئة يجعلان القياس أقل اعتمادًا على تشغيل منفرد قد يتأثر بعوامل عابرة."
+  },
+  {
+    "id": "sql-lesson-sql-19-phase-eight",
+    "courseId": "sql",
+    "difficulty": "medium",
+    "topic": "sql-19",
+    "skill": "sql",
+    "lessonIds": [
+      "sql-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا يحدث عند عدم وجود ELSE وعدم تحقق أي WHEN؟",
+    "options": [
+      "تكون قيمة CASE هي NULL",
+      "يتوقف الاستعلام دائمًا",
+      "تُستخدم أول قيمة في الجدول",
+      "تتحول القيمة إلى صفر"
+    ],
+    "answer": 0,
+    "explanation": "عند غياب ELSE ترجع CASE القيمة NULL إذا لم يتحقق أي شرط."
+  },
+  {
+    "id": "sql-lesson-sql-20-phase-eight",
+    "courseId": "sql",
+    "difficulty": "medium",
+    "topic": "sql-20",
+    "skill": "sql",
+    "lessonIds": [
+      "sql-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يتحقق منه EXISTS؟",
+    "options": [
+      "وجود صف واحد على الأقل من الاستعلام الفرعي",
+      "عدد الصفوف بالتحديد",
+      "ترتيب الصفوف",
+      "أن الاستعلام الفرعي يرجع عمودًا واحدًا فقط"
+    ],
+    "answer": 0,
+    "explanation": "EXISTS لا يهتم بالقيم المعادة؛ يكفي وجود صف مطابق واحد على الأقل."
+  },
+  {
+    "id": "sql-lesson-sql-21-phase-eight",
+    "courseId": "sql",
+    "difficulty": "medium",
+    "topic": "sql-21",
+    "skill": "sql",
+    "lessonIds": [
+      "sql-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا نحدد محرك قاعدة البيانات قبل كتابة دوال JSON؟",
+    "options": [
+      "لأن أسماء الدوال وتفاصيل التنفيذ تختلف بين المحركات",
+      "لأن JSON لا يعمل مع SQL",
+      "لأن JSON يمنع الفهارس دائمًا",
+      "لأن كل المحركات تستخدم نفس الصياغة"
+    ],
+    "answer": 0,
+    "explanation": "دعم JSON موجود في عدة محركات لكن الصياغة والأنواع والفهارس ليست موحدة تمامًا."
+  },
+  {
+    "id": "sql-lesson-sql-22-phase-eight",
+    "courseId": "sql",
+    "difficulty": "hard",
+    "topic": "sql-22",
+    "skill": "sql",
+    "lessonIds": [
+      "sql-22"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يميز partial index؟",
+    "options": [
+      "يضم فقط الصفوف التي تحقق شرطًا محددًا",
+      "يخزن نسخة كاملة من الجدول دائمًا",
+      "يمنع UPDATE",
+      "يعمل على عمود واحد فقط في كل المحركات"
+    ],
+    "answer": 0,
+    "explanation": "الفهرس الجزئي يقيد الصفوف المفهرسة بشرط، فيمكن أن يقل حجمه عندما تكون المجموعة المستهدفة صغيرة."
+  },
+  {
+    "id": "sql-lesson-sql-23-phase-eight",
+    "courseId": "sql",
+    "difficulty": "medium",
+    "topic": "sql-23",
+    "skill": "sql",
+    "lessonIds": [
+      "sql-23"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الفرق الرئيسي بين UNION وUNION ALL؟",
+    "options": [
+      "UNION يزيل الصفوف المتكررة وUNION ALL يحتفظ بها",
+      "UNION ALL يرتب النتائج دائمًا",
+      "UNION يضيف عمودًا جديدًا",
+      "لا يوجد فرق"
+    ],
+    "answer": 0,
+    "explanation": "UNION ينفذ إزالة التكرارات، بينما UNION ALL يضم النتائج كما هي."
+  },
+  {
+    "id": "sql-lesson-sql-24-phase-eight",
+    "courseId": "sql",
+    "difficulty": "hard",
+    "topic": "sql-24",
+    "skill": "sql",
+    "lessonIds": [
+      "sql-24"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا لا يكفي تخزين ساعة محلية بلا منطقة زمنية لحدث عالمي؟",
+    "options": [
+      "لأن نفس الساعة قد تشير إلى لحظات مختلفة في مناطق مختلفة",
+      "لأن SQL لا يدعم التاريخ",
+      "لأن UTC لا يحتوي دقائق",
+      "لأن التاريخ لا يتغير"
+    ],
+    "answer": 0,
+    "explanation": "الوقت المحلي وحده لا يحدد الإزاحة أو المنطقة، ولذلك قد يفسر الحدث على نحو مختلف."
+  },
+  {
+    "id": "sql-lesson-sql-25-phase-eight",
+    "courseId": "sql",
+    "difficulty": "hard",
+    "topic": "sql-25",
+    "skill": "sql",
+    "lessonIds": [
+      "sql-25"
+    ],
+    "origin": "lesson-quiz",
+    "question": "متى يعمل Trigger؟",
+    "options": [
+      "عند وقوع حدث محدد مثل INSERT أو UPDATE أو DELETE",
+      "عند فتح محرر SQL فقط",
+      "كل ثانية تلقائيًا",
+      "عند تغيير لون قاعدة البيانات"
+    ],
+    "answer": 0,
+    "explanation": "Trigger مرتبط بحدث محدد في قاعدة البيانات ويُنفذ وفق توقيت وشرط تعريفه."
+  },
+  {
+    "id": "sql-lesson-sql-26-phase-eight",
+    "courseId": "sql",
+    "difficulty": "medium",
+    "topic": "sql-26",
+    "skill": "sql",
+    "lessonIds": [
+      "sql-26"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما المقصود بمبدأ أقل امتياز؟",
+    "options": [
+      "منح المستخدم الصلاحيات الضرورية فقط لأداء مهمته",
+      "منح كل حساب صلاحيات المدير",
+      "استخدام كلمة مرور واحدة لكل الأدوار",
+      "إخفاء أسماء الجداول"
+    ],
+    "answer": 0,
+    "explanation": "تقليل الصلاحيات يحد من الضرر المحتمل إذا وقع خطأ أو استُخدم الحساب بشكل غير مصرح به."
+  },
+  {
+    "id": "php-lesson-php-19-phase-eight",
+    "courseId": "php",
+    "difficulty": "medium",
+    "topic": "php-19",
+    "skill": "php",
+    "lessonIds": [
+      "php-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا تعيد tryFrom عند عدم وجود قيمة مطابقة؟",
+    "options": [
+      "null",
+      "أول حالة دائمًا",
+      "استثناء في كل الأحوال",
+      "قيمة نصية فارغة"
+    ],
+    "answer": 0,
+    "explanation": "tryFrom يعيد null عند عدم وجود قيمة backing مطابقة، بدل رمي ValueError."
+  },
+  {
+    "id": "php-lesson-php-20-phase-eight",
+    "courseId": "php",
+    "difficulty": "medium",
+    "topic": "php-20",
+    "skill": "php",
+    "lessonIds": [
+      "php-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الفرق بين validation وsanitization؟",
+    "options": [
+      "التحقق يقرر قبول القيمة، والتنقية قد تعدل تمثيلها",
+      "كلاهما يحذف كل الرموز دائمًا",
+      "validation يشفّر البيانات",
+      "sanitization يمنح صلاحيات"
+    ],
+    "answer": 0,
+    "explanation": "التحقق يختبر مطابقة القيمة للقواعد، أما التنقية فقد تغير القيمة لتناسب سياقًا معينًا."
+  },
+  {
+    "id": "php-lesson-php-21-phase-eight",
+    "courseId": "php",
+    "difficulty": "medium",
+    "topic": "php-21",
+    "skill": "php",
+    "lessonIds": [
+      "php-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي واجهة تشمل Exception وError في PHP؟",
+    "options": [
+      "Throwable",
+      "Iterator",
+      "ArrayAccess",
+      "JsonSerializable"
+    ],
+    "answer": 0,
+    "explanation": "كل من Exception وError يطبق Throwable، ويمكن التقاطهما عند الحاجة إلى معالجة عامة مدروسة."
+  },
+  {
+    "id": "php-lesson-php-22-phase-eight",
+    "courseId": "php",
+    "difficulty": "medium",
+    "topic": "php-22",
+    "skill": "php",
+    "lessonIds": [
+      "php-22"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما فائدة yield داخل Generator؟",
+    "options": [
+      "إيقاف الدالة مؤقتًا وإرجاع قيمة للمستهلك",
+      "إنهاء البرنامج نهائيًا",
+      "تخزين كل القيم في قاعدة بيانات",
+      "تحويل الحلقة إلى SQL"
+    ],
+    "answer": 0,
+    "explanation": "yield يعيد عنصرًا ويتيح للدالة أن تستأنف لاحقًا من الموضع نفسه."
+  },
+  {
+    "id": "php-lesson-php-23-phase-eight",
+    "courseId": "php",
+    "difficulty": "medium",
+    "topic": "php-23",
+    "skill": "php",
+    "lessonIds": [
+      "php-23"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا نستخدم DateTimeImmutable؟",
+    "options": [
+      "لأن العمليات تعيد كائنًا جديدًا بدل تعديل الأصل",
+      "لأنه لا يدعم المناطق الزمنية",
+      "لأنه يخزن الوقت كنص فقط",
+      "لأنه أسرع دائمًا في كل حالة"
+    ],
+    "answer": 0,
+    "explanation": "immutability تجعل التغييرات صريحة وتقلل الآثار الجانبية عند مشاركة قيمة التاريخ."
+  },
+  {
+    "id": "php-lesson-php-24-phase-eight",
+    "courseId": "php",
+    "difficulty": "medium",
+    "topic": "php-24",
+    "skill": "php",
+    "lessonIds": [
+      "php-24"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا نعزل Mailer خلف interface؟",
+    "options": [
+      "لاختبار منطق التطبيق واستبدال المزود دون تغيير المستهلك",
+      "لإرسال الرسائل دون إنترنت دائمًا",
+      "لإخفاء كل الأخطاء",
+      "لضمان وصول البريد إلى Inbox"
+    ],
+    "answer": 0,
+    "explanation": "الواجهة تفصل التطبيق عن تفاصيل المزود وتسمح ببديل وهمي للاختبار."
+  },
+  {
+    "id": "php-lesson-php-25-phase-eight",
+    "courseId": "php",
+    "difficulty": "hard",
+    "topic": "php-25",
+    "skill": "php",
+    "lessonIds": [
+      "php-25"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما المقصود بـ stream wrapper؟",
+    "options": [
+      "طبقة تحدد طريقة الوصول إلى مصدر بيانات",
+      "نوعًا من أنواع الجداول",
+      "مفتاح تشفير",
+      "قالب HTML"
+    ],
+    "answer": 0,
+    "explanation": "wrapper يحدد البروتوكول أو الطريقة التي يستخدمها PHP للتعامل مع مصدر البيانات."
+  },
+  {
+    "id": "php-lesson-php-26-phase-eight",
+    "courseId": "php",
+    "difficulty": "medium",
+    "topic": "php-26",
+    "skill": "php",
+    "lessonIds": [
+      "php-26"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يصفه OpenAPI؟",
+    "options": [
+      "عقد واجهة HTTP مثل المسارات والمعاملات والاستجابات",
+      "كود قاعدة البيانات الداخلي فقط",
+      "لغة برمجة جديدة",
+      "أداة لإدارة ملفات النظام"
+    ],
+    "answer": 0,
+    "explanation": "OpenAPI يصف واجهة HTTP بشكل منظم يساعد المطورين والأدوات على فهم طريقة التفاعل."
+  },
+  {
+    "id": "go-lesson-go-19-phase-eight",
+    "courseId": "go",
+    "difficulty": "medium",
+    "topic": "go-19",
+    "skill": "go",
+    "lessonIds": [
+      "go-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي تفعله //go:embed؟",
+    "options": [
+      "تضمين ملفات محددة داخل البرنامج وقت البناء",
+      "تحميل كل ملفات الجهاز",
+      "تشفير الملف بمفتاح تلقائي",
+      "إنشاء قاعدة بيانات"
+    ],
+    "answer": 0,
+    "explanation": "directive يختار ملفات أو مجلدات ليتم تضمينها ضمن ناتج البناء."
+  },
+  {
+    "id": "go-lesson-go-20-phase-eight",
+    "courseId": "go",
+    "difficulty": "medium",
+    "topic": "go-20",
+    "skill": "go",
+    "lessonIds": [
+      "go-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يمثله sql.DB عادةً؟",
+    "options": [
+      "مجموعة اتصالات مُدارة وليست اتصالًا منفردًا بالضرورة",
+      "صفًا واحدًا من نتيجة SQL",
+      "معاملة مفتوحة دائمًا",
+      "ملف JSON"
+    ],
+    "answer": 0,
+    "explanation": "sql.DB يمثل handle يدير pool من الاتصالات ويستخدم عبر التطبيق."
+  },
+  {
+    "id": "go-lesson-go-21-phase-eight",
+    "courseId": "go",
+    "difficulty": "medium",
+    "topic": "go-21",
+    "skill": "go",
+    "lessonIds": [
+      "go-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما وظيفة DisallowUnknownFields؟",
+    "options": [
+      "رفض مفاتيح JSON التي لا يقابلها حقل معروف",
+      "حذف كل الحقول الاختيارية",
+      "ترتيب مفاتيح JSON",
+      "تشفير الاستجابة"
+    ],
+    "answer": 0,
+    "explanation": "الخيار يجعل decoder يبلغ عن مفاتيح لا يعرفها نوع الوجهة بدل تجاهلها."
+  },
+  {
+    "id": "go-lesson-go-22-phase-eight",
+    "courseId": "go",
+    "difficulty": "hard",
+    "topic": "go-22",
+    "skill": "go",
+    "lessonIds": [
+      "go-22"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي عملية تسمح بقراءات متزامنة عبر RWMutex؟",
+    "options": [
+      "RLock",
+      "Lock",
+      "Unlock",
+      "TryLock فقط"
+    ],
+    "answer": 0,
+    "explanation": "RLock يسمح لعدة قراء بالدخول، بينما Lock يحتاج حصرية."
+  },
+  {
+    "id": "go-lesson-go-23-phase-eight",
+    "courseId": "go",
+    "difficulty": "medium",
+    "topic": "go-23",
+    "skill": "go",
+    "lessonIds": [
+      "go-23"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما ميزة قبول io.Reader بدل *os.File؟",
+    "options": [
+      "يسمح للدالة بالعمل مع مصادر متعددة تحقق الواجهة",
+      "يجعل الدالة أسرع دائمًا",
+      "يمنع أخطاء القراءة",
+      "يحول المصدر إلى قاعدة بيانات"
+    ],
+    "answer": 0,
+    "explanation": "الاعتماد على واجهة صغيرة يقلل الاقتران ويسهل الاختبار بمصادر وهمية أو buffer."
+  },
+  {
+    "id": "go-lesson-go-24-phase-eight",
+    "courseId": "go",
+    "difficulty": "medium",
+    "topic": "go-24",
+    "skill": "go",
+    "lessonIds": [
+      "go-24"
+    ],
+    "origin": "lesson-quiz",
+    "question": "متى يستخدم Go ملفًا يحمل build tag مطابقًا؟",
+    "options": [
+      "عندما تتوافق قيود البناء مع البيئة أو tags المحددة",
+      "في كل الأنظمة دون استثناء",
+      "فقط عند تشغيل gofmt",
+      "بعد نشر البرنامج لا قبل البناء"
+    ],
+    "answer": 0,
+    "explanation": "قيود البناء تحدد ملفات المصدر التي تدخل في بناء الهدف الحالي."
+  },
+  {
+    "id": "go-lesson-go-25-phase-eight",
+    "courseId": "go",
+    "difficulty": "hard",
+    "topic": "go-25",
+    "skill": "go",
+    "lessonIds": [
+      "go-25"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا يجب تقييد منفذ pprof؟",
+    "options": [
+      "لأنه يعرض بيانات تشخيص داخلية وقد يستهلك موارد",
+      "لأنه يوقف TLS دائمًا",
+      "لأنه يحذف سجلات قاعدة البيانات",
+      "لأنه يمنع goroutines"
+    ],
+    "answer": 0,
+    "explanation": "واجهات profiling ليست واجهات عامة للمستخدم، وينبغي حمايتها أو ربطها بواجهة محلية فقط."
+  },
+  {
+    "id": "go-lesson-go-26-phase-eight",
+    "courseId": "go",
+    "difficulty": "medium",
+    "topic": "go-26",
+    "skill": "go",
+    "lessonIds": [
+      "go-26"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يميز LookupEnv عن Getenv؟",
+    "options": [
+      "يعيد أيضًا معلومة عن وجود المتغير",
+      "يعيد الرقم بدل النص تلقائيًا",
+      "يقرأ ملفات YAML فقط",
+      "يخزن المتغير في الذاكرة الدائمة"
+    ],
+    "answer": 0,
+    "explanation": "LookupEnv يعيد القيمة وboolean يبين هل المتغير موجود فعلًا."
+  },
+  {
+    "id": "rust-lesson-rust-19-phase-eight",
+    "courseId": "rust",
+    "difficulty": "medium",
+    "topic": "rust-19",
+    "skill": "rust",
+    "lessonIds": [
+      "rust-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يقدمه derive Deserialize؟",
+    "options": [
+      "تنفيذ منطق تحويل البيانات من تمثيل خارجي إلى النوع",
+      "تشفير الذاكرة",
+      "إضافة قاعدة بيانات",
+      "تنفيذ HTTP تلقائيًا"
+    ],
+    "answer": 0,
+    "explanation": "derive يولد تنفيذ trait الذي يحتاجه serde لفك تمثيل البيانات إلى struct أو enum."
+  },
+  {
+    "id": "rust-lesson-rust-20-phase-eight",
+    "courseId": "rust",
+    "difficulty": "medium",
+    "topic": "rust-20",
+    "skill": "rust",
+    "lessonIds": [
+      "rust-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يوفره clap عند تعريف Args؟",
+    "options": [
+      "تحليل المعاملات والتحقق الأساسي ورسالة المساعدة",
+      "تنفيذ الاستعلامات داخل قاعدة البيانات",
+      "إنشاء واجهة رسومية",
+      "تشفير الملف تلقائيًا"
+    ],
+    "answer": 0,
+    "explanation": "clap يحول الوسائط إلى struct مضبوط ويولد مساعدة مفهومة بناءً على التعريف."
+  },
+  {
+    "id": "rust-lesson-rust-21-phase-eight",
+    "courseId": "rust",
+    "difficulty": "hard",
+    "topic": "rust-21",
+    "skill": "rust",
+    "lessonIds": [
+      "rust-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا تعني optional = true في dependency؟",
+    "options": [
+      "أن الاعتماد لا يفعّل إلا عند طلب feature مرتبطة به",
+      "أن Cargo لا ينزله أبدًا",
+      "أن الإصدار غير محدد",
+      "أن المكتبة تعمل وقت التشغيل فقط"
+    ],
+    "answer": 0,
+    "explanation": "الاعتماد الاختياري لا يدخل التفعيل الافتراضي ما لم تربطه ميزة مطلوبة."
+  },
+  {
+    "id": "rust-lesson-rust-22-phase-eight",
+    "courseId": "rust",
+    "difficulty": "hard",
+    "topic": "rust-22",
+    "skill": "rust",
+    "lessonIds": [
+      "rust-22"
+    ],
+    "origin": "lesson-quiz",
+    "question": "متى تكون Cow::Owned مناسبة؟",
+    "options": [
+      "عندما نحتاج نسخة مملوكة بعد تعديل البيانات",
+      "عندما نريد دائمًا استعارة قيمة مؤقتة",
+      "لإلغاء lifetime",
+      "لتخزين بيانات على القرص"
+    ],
+    "answer": 0,
+    "explanation": "Owned يمثل قيمة تملكها Cow، وتستخدم عند الحاجة إلى تحويل المدخل أو امتلاك نسخة منفصلة."
+  },
+  {
+    "id": "rust-lesson-rust-23-phase-eight",
+    "courseId": "rust",
+    "difficulty": "hard",
+    "topic": "rust-23",
+    "skill": "rust",
+    "lessonIds": [
+      "rust-23"
+    ],
+    "origin": "lesson-quiz",
+    "question": "متى نستخدم macro_rules! بدل دالة عادية؟",
+    "options": [
+      "عندما نحتاج توليد صياغة أو قبول بنية نحوية مرنة",
+      "عند كل عملية جمع",
+      "لأن الدوال لا تقبل معاملات",
+      "لمنع فحص الأنواع"
+    ],
+    "answer": 0,
+    "explanation": "الماكرو مناسب للتوسع النحوي والتوليد وقت الترجمة، بينما الدالة أنسب للسلوك الاعتيادي."
+  },
+  {
+    "id": "rust-lesson-rust-24-phase-eight",
+    "courseId": "rust",
+    "difficulty": "medium",
+    "topic": "rust-24",
+    "skill": "rust",
+    "lessonIds": [
+      "rust-24"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أين توضع اختبارات التكامل الافتراضية في Rust؟",
+    "options": [
+      "داخل مجلد tests/",
+      "داخل target/debug فقط",
+      "في Cargo.lock",
+      "داخل ملف README فقط"
+    ],
+    "answer": 0,
+    "explanation": "Cargo يتعرف افتراضيًا على ملفات الاختبار داخل tests بوصفها أهداف اختبار تكامل."
+  },
+  {
+    "id": "rust-lesson-rust-25-phase-eight",
+    "courseId": "rust",
+    "difficulty": "hard",
+    "topic": "rust-25",
+    "skill": "rust",
+    "lessonIds": [
+      "rust-25"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا قد تحتاج FFI إلى unsafe؟",
+    "options": [
+      "لأن المترجم لا يستطيع التحقق من كل شروط الذاكرة والـ ABI الخارجية",
+      "لأن كل دوال C مشفرة",
+      "لأن Rust لا يدعم الدوال",
+      "لأن unsafe يعطل Cargo"
+    ],
+    "answer": 0,
+    "explanation": "الحدود الخارجية قد تتضمن مؤشرات خام وعقود ذاكرة لا يستطيع مدقق Rust إثباتها وحده."
+  },
+  {
+    "id": "rust-lesson-rust-26-phase-eight",
+    "courseId": "rust",
+    "difficulty": "medium",
+    "topic": "rust-26",
+    "skill": "rust",
+    "lessonIds": [
+      "rust-26"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا نستخدم black_box في قياسات الأداء؟",
+    "options": [
+      "لتقليل احتمال حذف المترجم للعمل باعتباره غير مستخدم",
+      "لإضافة ذاكرة عشوائية",
+      "لتشفير النتيجة",
+      "لجعل كل القياسات متطابقة"
+    ],
+    "answer": 0,
+    "explanation": "black_box يجعل قيمة ما تبدو غير متوقعة للمحسن، فيقل احتمال إزالة العمل المقاس."
+  },
+  {
+    "id": "bash-lesson-bash-19-phase-eight",
+    "courseId": "bash",
+    "difficulty": "medium",
+    "topic": "bash-19",
+    "skill": "bash",
+    "lessonIds": [
+      "bash-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا mktemp أفضل من اسم ثابت داخل /tmp؟",
+    "options": [
+      "لأنه ينشئ اسمًا فريدًا ويقلل تعارض الملفات",
+      "لأنه يشفر الملف تلقائيًا",
+      "لأنه يمنع امتلاء القرص نهائيًا",
+      "لأنه يحذف مجلد المستخدم"
+    ],
+    "answer": 0,
+    "explanation": "الأسماء الفريدة تقلل احتمالات التصادم أو استبدال ملف موجود، وهي ممارسة أكثر أمانًا."
+  },
+  {
+    "id": "bash-lesson-bash-20-phase-eight",
+    "courseId": "bash",
+    "difficulty": "medium",
+    "topic": "bash-20",
+    "skill": "bash",
+    "lessonIds": [
+      "bash-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا نستخدم -print0 مع -0؟",
+    "options": [
+      "للفصل بمحرف NUL الذي لا يمكن أن يظهر داخل اسم الملف",
+      "لإضافة سطر جديد بين كل حرف",
+      "لإخفاء أسماء الملفات",
+      "لضغط الملفات قبل البحث"
+    ],
+    "answer": 0,
+    "explanation": "محرف NUL هو الفاصل الآمن بين أسماء الملفات لأنه لا يمكن أن يكون جزءًا من اسم ملف Unix."
+  },
+  {
+    "id": "bash-lesson-bash-21-phase-eight",
+    "courseId": "bash",
+    "difficulty": "medium",
+    "topic": "bash-21",
+    "skill": "bash",
+    "lessonIds": [
+      "bash-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يميز associative array؟",
+    "options": [
+      "الوصول إلى القيمة باستخدام مفتاح نصي",
+      "أن عناصرها أرقام متتالية فقط",
+      "أنها لا تحتاج declare",
+      "أنها تعمل في كل POSIX shell"
+    ],
+    "answer": 0,
+    "explanation": "المصفوفة الترابطية تستخدم مفتاحًا نصيًا بدل فهرس عددي متسلسل."
+  },
+  {
+    "id": "bash-lesson-bash-22-phase-eight",
+    "courseId": "bash",
+    "difficulty": "medium",
+    "topic": "bash-22",
+    "skill": "bash",
+    "lessonIds": [
+      "bash-22"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي تعيده return في Bash؟",
+    "options": [
+      "حالة خروج رقمية من 0 إلى 255",
+      "أي سلسلة نصية",
+      "مصفوفة كاملة",
+      "قيمة من نوع JSON"
+    ],
+    "answer": 0,
+    "explanation": "return يحدد status للدالة، ويمكن للمستدعي استخدامه في if أو && أو ||."
+  },
+  {
+    "id": "bash-lesson-bash-23-phase-eight",
+    "courseId": "bash",
+    "difficulty": "medium",
+    "topic": "bash-23",
+    "skill": "bash",
+    "lessonIds": [
+      "bash-23"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما فائدة النقطة في سلسلة getopts مثل ':o:n:'؟",
+    "options": [
+      "تغيير سلوك اكتشاف الخيار الناقص ليتم التعامل معه داخل case",
+      "تفعيل long options تلقائيًا",
+      "تحديد عدد الملفات",
+      "إخفاء كل رسائل الخطأ"
+    ],
+    "answer": 0,
+    "explanation": "النقطتان في بداية optstring تجعل getopts يعيد حالة خاصة عند غياب قيمة خيار يتطلب معاملًا."
+  },
+  {
+    "id": "bash-lesson-bash-24-phase-eight",
+    "courseId": "bash",
+    "difficulty": "medium",
+    "topic": "bash-24",
+    "skill": "bash",
+    "lessonIds": [
+      "bash-24"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما أثر source مقارنة بتشغيل الملف كعملية منفصلة؟",
+    "options": [
+      "ينفذ الملف داخل shell الحالي ويشارك متغيراته",
+      "ينشئ shell جديدًا دائمًا",
+      "يعطل صلاحيات الملف",
+      "يحوله إلى برنامج ثنائي"
+    ],
+    "answer": 0,
+    "explanation": "source يحمل التعريفات والتغييرات إلى سياق shell الحالي، بخلاف تشغيل برنامج مستقل."
+  },
+  {
+    "id": "bash-lesson-bash-25-phase-eight",
+    "courseId": "bash",
+    "difficulty": "hard",
+    "topic": "bash-25",
+    "skill": "bash",
+    "lessonIds": [
+      "bash-25"
+    ],
+    "origin": "lesson-quiz",
+    "question": "متى يجب نسخ PIPESTATUS؟",
+    "options": [
+      "مباشرة بعد انتهاء pipeline وقبل تنفيذ أمر آخر",
+      "في نهاية السكربت فقط",
+      "قبل تشغيل pipeline",
+      "بعد إعادة تشغيل shell"
+    ],
+    "answer": 0,
+    "explanation": "PIPESTATUS تشير إلى آخر pipeline، وأي أمر لاحق قد يستبدل محتواها، لذا يجب حفظها فورًا."
+  },
+  {
+    "id": "bash-lesson-bash-26-phase-eight",
+    "courseId": "bash",
+    "difficulty": "medium",
+    "topic": "bash-26",
+    "skill": "bash",
+    "lessonIds": [
+      "bash-26"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الفرق بين ${VAR:-default} و${VAR-default}؟",
+    "options": [
+      "الأولى تستخدم default إذا كانت القيمة غائبة أو فارغة، والثانية إذا كانت غائبة فقط",
+      "الأولى تحذف المتغير دائمًا",
+      "الثانية تحول النص إلى رقم",
+      "لا يوجد فرق"
+    ],
+    "answer": 0,
+    "explanation": "الشرطة مع النقطتين تشمل القيمة الفارغة أيضًا، أما بدون النقطتين فيكون الشرط على عدم التعريف فقط."
   }
 ]
