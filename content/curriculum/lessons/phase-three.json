@@ -1399,7 +1399,9 @@
       },
       "moduleId": "rust-m8",
       "stage": "تطبيق",
-      "commonMistakes": "قياس أداء نسخة Debug ثم الحكم على أداء الإنتاج.",
+      "commonMistakes": [
+        "قياس أداء نسخة Debug ثم الحكم على أداء الإنتاج."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
