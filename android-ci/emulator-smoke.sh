@@ -184,7 +184,7 @@ ui_xml="$(wait_for_initial_ui 90)"
 if [[ "$ui_xml" == *"متصفح النظام على موبايلك قديم"* ]]; then
   [[ "$ui_xml" == *"إصدار 111 أو أحدث"* ]] || fail "the unsupported-WebView screen omitted the required minimum version on API $API"
   [[ "$ui_xml" == *"افتح صفحة التحديث"* ]] || fail "the unsupported-WebView screen omitted its update action on API $API"
-  detected_major="$(printf '%s' "$ui_xml" | python3 -c 'import re,sys; m=re.search(r"النسخة اللي على موبايلك \\(إصدار (\\d+)\\)", sys.stdin.read()); print(m.group(1) if m else "")')"
+  detected_major="$(printf '%s' "$ui_xml" | python3 -c 'import re,sys; m=re.search("إصدار ([0-9]+)", sys.stdin.read()); print(m.group(1) if m else "")')"
   [[ "$detected_major" =~ ^[0-9]+$ ]] || fail "the unsupported-WebView screen did not expose its detected browser version on API $API"
   [ "$detected_major" -lt 111 ] || fail "the update gate appeared for supported WebView $detected_major on API $API"
   settle_screen 10 "$OUT/api-$API-unsupported-webview.png" || true
