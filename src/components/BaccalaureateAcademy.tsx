@@ -246,7 +246,6 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
         const plan: number[] = []
         for (let left = missing; left > 0; left -= size) plan.push(Math.min(size, left))
         const settled = await Promise.allSettled(plan.map(batch => requestQuestions(type, lessonPayload, batch, avoid)))
-        const settled = await Promise.allSettled(plan.map(batch => requestQuestions(type, lessonPayload, batch, avoid)))
         for (const result of settled) {
           if (result.status === 'rejected') { firstError ??= result.reason; continue }
           for (const question of result.value) {
