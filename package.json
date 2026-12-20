@@ -11,14 +11,15 @@
     "test": "vitest run",
     "android:sync": "cap sync android",
     "content:validate": "node scripts/validate-content.mjs",
-    "content:check": "node scripts/split-curriculum.mjs --check && node scripts/content-readiness.mjs --check && node scripts/build-search-index.mjs --check",
+    "content:check": "node scripts/build-lesson-assessment-expansion.mjs --check && node scripts/split-curriculum.mjs --check && node scripts/content-readiness.mjs --check && node scripts/build-search-index.mjs --check",
     "content:index": "node scripts/build-search-index.mjs",
     "content:readiness": "node scripts/content-readiness.mjs",
     "content:map": "node scripts/build-page-lesson-map.mjs",
     "content:normalize-book": "node scripts/normalize-book-text.mjs --write",
     "content:migrate": "node scripts/migrate-content.mjs",
     "size:report": "node scripts/report-bundle-size.mjs",
-    "content:split": "node scripts/split-curriculum.mjs"
+    "content:split": "node scripts/split-curriculum.mjs",
+    "content:questions": "node scripts/build-lesson-assessment-expansion.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.0",
