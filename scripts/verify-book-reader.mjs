@@ -91,11 +91,16 @@ try {
   await waitForLoadedPage(page, 6)
 
   await page.click('button[aria-label="علامة على هذه الصفحة"]')
+  await page.waitForFunction(() =>
+    document.querySelector('.local-book-viewer .book-local-status')?.textContent?.includes('تم حفظ علامة على الصفحة 6.'),
+    { timeout: 10000 },
+  )
   const savedBookmark = await page.$('button[aria-label="إزالة العلامة"]')
   assert(Boolean(savedBookmark), 'The page bookmark was not saved.')
 
-  // A full reload is the important part: the page and its bookmark must survive
-  // a WebView/process restart, not merely a React state update.
+  // Wait for the reader's save confirmation before simulating a WebView/process
+  // restart. IndexedDB writes are asynchronous; reloading before the transaction
+  // commits would interrupt a real write rather than test persistence.
   await page.reload({ waitUntil: 'networkidle2', timeout: 60000 })
   await openBaccalaureateBook(page)
   await waitForLoadedPage(page, 6)
