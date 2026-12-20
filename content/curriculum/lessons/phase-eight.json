@@ -3105,7 +3105,7 @@
         "ابدأ بتجربة المثال على الحالة الأساسية، ثم غيّر قيمة واحدة أو أدخل حالة حدّية ولاحظ أثرها. اربط النتيجة بالهدف التعليمي بدل حفظ الصياغة فقط."
       ],
       "codeLabel": "string-view.cpp",
-      "code": "#include <iostream>\n#include <string>\n#include <string_view>\n\nvoid print_label(std::string_view value) {\n    std::cout << value << '\\\\n';\n}\n\nint main() {\n    std::string title = \"C++ Modern APIs\";\n    print_label(title);\n}",
+      "code": "#include <iostream>\n#include <string>\n#include <string_view>\n\nvoid print_label(std::string_view value) {\n    std::cout << value << '\\n';\n}\n\nint main() {\n    std::string title = \"C++ Modern APIs\";\n    print_label(title);\n}",
       "keyPoints": [
         "std::string_view يقدم عرضًا غير مالك لمجموعة محارف، لذلك يمكن تمريره بكفاءة إلى دوال لا تحتاج إلى امتلاك النص. لكنه لا يمدد عمر السلسلة الأصلية؛ إذا انتهى عمر المصدر يصبح العرض معلقًا وخطرًا.",
         "اختر الأداة وفق المشكلة وحدودها، وافصل بين صحة المثال وصحة التطبيق الكامل.",
@@ -3215,7 +3215,7 @@
         "ابدأ بتجربة المثال على الحالة الأساسية، ثم غيّر قيمة واحدة أو أدخل حالة حدّية ولاحظ أثرها. اربط النتيجة بالهدف التعليمي بدل حفظ الصياغة فقط."
       ],
       "codeLabel": "ranges.cpp",
-      "code": "#include <iostream>\n#include <ranges>\n#include <vector>\n\nint main() {\n    std::vector<int> scores{42, 88, 73, 95};\n    auto passed = scores\n        | std::views::filter([](int score) { return score >= 70; })\n        | std::views::transform([](int score) { return score + 5; });\n    for (int score : passed) std::cout << score << '\\\\n';\n}",
+      "code": "#include <iostream>\n#include <ranges>\n#include <vector>\n\nint main() {\n    std::vector<int> scores{42, 88, 73, 95};\n    auto passed = scores\n        | std::views::filter([](int score) { return score >= 70; })\n        | std::views::transform([](int score) { return score + 5; });\n    for (int score : passed) std::cout << score << '\\n';\n}",
       "keyPoints": [
         "Ranges توفر واجهات موحدة للمجموعات والخوارزميات، وviews تسمح بتركيب عمليات مثل filter وtransform بطريقة كسولة غالبًا دون إنشاء حاوية وسيطة لكل خطوة.",
         "اختر الأداة وفق المشكلة وحدودها، وافصل بين صحة المثال وصحة التطبيق الكامل.",
@@ -3270,7 +3270,7 @@
         "ابدأ بتجربة المثال على الحالة الأساسية، ثم غيّر قيمة واحدة أو أدخل حالة حدّية ولاحظ أثرها. اربط النتيجة بالهدف التعليمي بدل حفظ الصياغة فقط."
       ],
       "codeLabel": "filesystem.cpp",
-      "code": "#include <filesystem>\n#include <iostream>\nnamespace fs = std::filesystem;\n\nint main() {\n    fs::path folder = fs::path(\"data\") / \"lessons\";\n    std::error_code error;\n    fs::create_directories(folder, error);\n    if (error) {\n        std::cerr << error.message() << '\\\\n';\n        return 1;\n    }\n    std::cout << fs::absolute(folder) << '\\\\n';\n}",
+      "code": "#include <filesystem>\n#include <iostream>\nnamespace fs = std::filesystem;\n\nint main() {\n    fs::path folder = fs::path(\"data\") / \"lessons\";\n    std::error_code error;\n    fs::create_directories(folder, error);\n    if (error) {\n        std::cerr << error.message() << '\\n';\n        return 1;\n    }\n    std::cout << fs::absolute(folder) << '\\n';\n}",
       "keyPoints": [
         "std::filesystem يوفر path وexists وcreate_directories وdirectory_iterator وغيرها. يفصل ذلك منطق المسارات عن تركيب النصوص يدويًا ويقدم أخطاء نظام الملفات عبر error_code أو exceptions.",
         "اختر الأداة وفق المشكلة وحدودها، وافصل بين صحة المثال وصحة التطبيق الكامل.",
@@ -3380,7 +3380,7 @@
         "ابدأ بتجربة المثال على الحالة الأساسية، ثم غيّر قيمة واحدة أو أدخل حالة حدّية ولاحظ أثرها. اربط النتيجة بالهدف التعليمي بدل حفظ الصياغة فقط."
       ],
       "codeLabel": "mutex.cpp",
-      "code": "#include <iostream>\n#include <mutex>\n#include <thread>\n\nint counter = 0;\nstd::mutex counter_mutex;\nvoid add_many() {\n    for (int i = 0; i < 1000; ++i) {\n        std::lock_guard<std::mutex> lock(counter_mutex);\n        ++counter;\n    }\n}\nint main() {\n    std::thread a(add_many), b(add_many);\n    a.join(); b.join();\n    std::cout << counter << '\\\\n';\n}",
+      "code": "#include <iostream>\n#include <mutex>\n#include <thread>\n\nint counter = 0;\nstd::mutex counter_mutex;\nvoid add_many() {\n    for (int i = 0; i < 1000; ++i) {\n        std::lock_guard<std::mutex> lock(counter_mutex);\n        ++counter;\n    }\n}\nint main() {\n    std::thread a(add_many), b(add_many);\n    a.join(); b.join();\n    std::cout << counter << '\\n';\n}",
       "keyPoints": [
         "عند مشاركة بيانات قابلة للتغيير بين threads قد تحدث data race إذا قرأ أو كتب أكثر من خيط دون تنسيق. mutex يسمح لخيط واحد بالدخول إلى المنطقة المحمية، وlock_guard يضمن تحرير القفل عند الخروج من النطاق.",
         "اختر الأداة وفق المشكلة وحدودها، وافصل بين صحة المثال وصحة التطبيق الكامل.",
@@ -3435,7 +3435,7 @@
         "ابدأ بتجربة المثال على الحالة الأساسية، ثم غيّر قيمة واحدة أو أدخل حالة حدّية ولاحظ أثرها. اربط النتيجة بالهدف التعليمي بدل حفظ الصياغة فقط."
       ],
       "codeLabel": "jthread.cpp",
-      "code": "#include <chrono>\n#include <iostream>\n#include <thread>\n\nint main() {\n    std::jthread worker([](std::stop_token stop) {\n        while (!stop.stop_requested()) {\n            std::this_thread::sleep_for(std::chrono::milliseconds(50));\n        }\n        std::cout << \"stopped\\\\n\";\n    });\n    std::this_thread::sleep_for(std::chrono::milliseconds(180));\n    worker.request_stop();\n}",
+      "code": "#include <chrono>\n#include <iostream>\n#include <thread>\n\nint main() {\n    std::jthread worker([](std::stop_token stop) {\n        while (!stop.stop_requested()) {\n            std::this_thread::sleep_for(std::chrono::milliseconds(50));\n        }\n        std::cout << \"stopped\\n\";\n    });\n    std::this_thread::sleep_for(std::chrono::milliseconds(180));\n    worker.request_stop();\n}",
       "keyPoints": [
         "std::jthread ينضم تلقائيًا عند تدميره، ويدعم stop_source وstop_token لطلب إيقاف تعاوني. الخيط لا يتوقف بالقوة؛ يجب أن يفحص stop_token دوريًا أو يستخدم انتظارًا يمكن إيقاظه.",
         "اختر الأداة وفق المشكلة وحدودها، وافصل بين صحة المثال وصحة التطبيق الكامل.",
@@ -5757,7 +5757,7 @@
         "ابدأ بتجربة المثال كما هو، ثم غيّر مدخلًا واحدًا في كل مرة. سجّل النتيجة المتوقعة والفعلية، واختبر حالة حدّية حتى تتأكد أن الفكرة مفهومة وليست مجرد صياغة محفوظة."
       ],
       "codeLabel": "mktemp.sh",
-      "code": "#!/usr/bin/env bash\nset -euo pipefail\numask 077\ntmp_file=\"$(mktemp)\"\ncleanup() { rm -f -- \"$tmp_file\"; }\ntrap cleanup EXIT\nprintf '%s\\\\n' \"نتيجة مؤقتة\" > \"$tmp_file\"\ncat -- \"$tmp_file\"",
+      "code": "#!/usr/bin/env bash\nset -euo pipefail\numask 077\ntmp_file=\"$(mktemp)\"\ncleanup() { rm -f -- \"$tmp_file\"; }\ntrap cleanup EXIT\nprintf '%s\\n' \"نتيجة مؤقتة\" > \"$tmp_file\"\ncat -- \"$tmp_file\"",
       "keyPoints": [
         "mktemp ينشئ موردًا مؤقتًا باسم فريد بدل تخمين اسم ملف داخل /tmp. يمكن استخدام trap للتنظيف عند الخروج، بما في ذلك حالات الإنهاء المعتادة، مع الحفاظ على ملفات المستخدم الأصلية دون لمسها.",
         "اربط الأداة بهدفها وحدودها بدل استخدامها لمجرد أنها متاحة.",
@@ -5867,7 +5867,7 @@
         "ابدأ بتجربة المثال كما هو، ثم غيّر مدخلًا واحدًا في كل مرة. سجّل النتيجة المتوقعة والفعلية، واختبر حالة حدّية حتى تتأكد أن الفكرة مفهومة وليست مجرد صياغة محفوظة."
       ],
       "codeLabel": "assoc-array.sh",
-      "code": "#!/usr/bin/env bash\nset -euo pipefail\ndeclare -A counts=()\nfor word in apple orange apple pear orange apple; do\n  counts[\"$word\"]=$(( ${counts[\"$word\"]:-0} + 1 ))\ndone\nfor key in \"${!counts[@]}\"; do\n  printf '%s: %s\\\\n' \"$key\" \"${counts[$key]}\"\ndone",
+      "code": "#!/usr/bin/env bash\nset -euo pipefail\ndeclare -A counts=()\nfor word in apple orange apple pear orange apple; do\n  counts[\"$word\"]=$(( ${counts[\"$word\"]:-0} + 1 ))\ndone\nfor key in \"${!counts[@]}\"; do\n  printf '%s: %s\\n' \"$key\" \"${counts[$key]}\"\ndone",
       "keyPoints": [
         "المصفوفة الترابطية تربط مفاتيح نصية بقيم، وتُعرّف باستخدام declare -A. تفيد في عدّ مرات الظهور أو ربط أسماء بحالات بدل إنشاء عدة متغيرات مستقلة.",
         "اربط الأداة بهدفها وحدودها بدل استخدامها لمجرد أنها متاحة.",
@@ -5922,7 +5922,7 @@
         "ابدأ بتجربة المثال كما هو، ثم غيّر مدخلًا واحدًا في كل مرة. سجّل النتيجة المتوقعة والفعلية، واختبر حالة حدّية حتى تتأكد أن الفكرة مفهومة وليست مجرد صياغة محفوظة."
       ],
       "codeLabel": "function-contract.sh",
-      "code": "#!/usr/bin/env bash\nset -euo pipefail\nfind_lesson() {\n  local lesson_id=\"$1\"\n  [[ -f \"lessons/${lesson_id}.json\" ]] || {\n    printf 'Lesson not found: %s\\\\n' \"$lesson_id\" >&2\n    return 1\n  }\n  printf '%s\\\\n' \"lessons/${lesson_id}.json\"\n}\npath=\"$(find_lesson \"${1:?lesson id required}\")\"",
+      "code": "#!/usr/bin/env bash\nset -euo pipefail\nfind_lesson() {\n  local lesson_id=\"$1\"\n  [[ -f \"lessons/${lesson_id}.json\" ]] || {\n    printf 'Lesson not found: %s\\n' \"$lesson_id\" >&2\n    return 1\n  }\n  printf '%s\\n' \"lessons/${lesson_id}.json\"\n}\npath=\"$(find_lesson \"${1:?lesson id required}\")\"",
       "keyPoints": [
         "المتغير المحلي عبر local يمنع تسرب الاسم إلى بقية السكربت، بينما return يعبر عن حالة خروج رقمية وليس قيمة نصية عامة. يمكن إعادة النص عبر stdout أو تمريره في متغير معروف.",
         "اربط الأداة بهدفها وحدودها بدل استخدامها لمجرد أنها متاحة.",
@@ -5977,7 +5977,7 @@
         "ابدأ بتجربة المثال كما هو، ثم غيّر مدخلًا واحدًا في كل مرة. سجّل النتيجة المتوقعة والفعلية، واختبر حالة حدّية حتى تتأكد أن الفكرة مفهومة وليست مجرد صياغة محفوظة."
       ],
       "codeLabel": "getopts.sh",
-      "code": "#!/usr/bin/env bash\nset -euo pipefail\noutput=\"\"\nlimit=10\nwhile getopts ':o:n:' option; do\n  case \"$option\" in\n    o) output=\"$OPTARG\" ;;\n    n) limit=\"$OPTARG\" ;;\n    :) echo \"Missing value for -$OPTARG\" >&2; exit 2 ;;\n    \\?) echo \"Unknown option: -$OPTARG\" >&2; exit 2 ;;\n  esac\ndone\nprintf 'output=%s limit=%s\\\\n' \"$output\" \"$limit\"",
+      "code": "#!/usr/bin/env bash\nset -euo pipefail\noutput=\"\"\nlimit=10\nwhile getopts ':o:n:' option; do\n  case \"$option\" in\n    o) output=\"$OPTARG\" ;;\n    n) limit=\"$OPTARG\" ;;\n    :) echo \"Missing value for -$OPTARG\" >&2; exit 2 ;;\n    \\?) echo \"Unknown option: -$OPTARG\" >&2; exit 2 ;;\n  esac\ndone\nprintf 'output=%s limit=%s\\n' \"$output\" \"$limit\"",
       "keyPoints": [
         "getopts يمر على الخيارات مثل -f و-n ويضع اسم الخيار في متغير، ويمكنه قراءة القيمة التالية عندما يتطلب الخيار معاملًا. يساعد على بناء CLI متوقع بدل تحليل $1 يدويًا في كل فرع.",
         "اربط الأداة بهدفها وحدودها بدل استخدامها لمجرد أنها متاحة.",
@@ -6032,7 +6032,7 @@
         "ابدأ بتجربة المثال كما هو، ثم غيّر مدخلًا واحدًا في كل مرة. سجّل النتيجة المتوقعة والفعلية، واختبر حالة حدّية حتى تتأكد أن الفكرة مفهومة وليست مجرد صياغة محفوظة."
       ],
       "codeLabel": "source-lib.sh",
-      "code": "# lib/common.sh\nlog_info() { printf '[INFO] %s\\\\n' \"$*\"; }\n\n# bin/report.sh\n#!/usr/bin/env bash\nset -euo pipefail\nSCRIPT_DIR=\"$(cd -- \"$(dirname -- \"${BASH_SOURCE[0]}\")\" && pwd)\"\nsource \"$SCRIPT_DIR/../lib/common.sh\"\nlog_info \"Starting report\"",
+      "code": "# lib/common.sh\nlog_info() { printf '[INFO] %s\\n' \"$*\"; }\n\n# bin/report.sh\n#!/usr/bin/env bash\nset -euo pipefail\nSCRIPT_DIR=\"$(cd -- \"$(dirname -- \"${BASH_SOURCE[0]}\")\" && pwd)\"\nsource \"$SCRIPT_DIR/../lib/common.sh\"\nlog_info \"Starting report\"",
       "keyPoints": [
         "source أو النقطة . تنفذ أوامر الملف داخل shell الحالي، لذلك يمكن أن توفر دوالًا ومتغيرات مشتركة. لكن الملف المحمّل يملك نفس صلاحيات السكربت، ويمكنه تغيير المتغيرات وخيارات shell الحالية.",
         "اربط الأداة بهدفها وحدودها بدل استخدامها لمجرد أنها متاحة.",
@@ -6087,7 +6087,7 @@
         "ابدأ بتجربة المثال كما هو، ثم غيّر مدخلًا واحدًا في كل مرة. سجّل النتيجة المتوقعة والفعلية، واختبر حالة حدّية حتى تتأكد أن الفكرة مفهومة وليست مجرد صياغة محفوظة."
       ],
       "codeLabel": "pipestatus.sh",
-      "code": "#!/usr/bin/env bash\nset -o pipefail\nproducer | transformer | consumer\nstatuses=(\"${PIPESTATUS[@]}\")\nprintf 'producer=%s transformer=%s consumer=%s\\\\n' \\\n  \"${statuses[0]}\" \"${statuses[1]}\" \"${statuses[2]}\"",
+      "code": "#!/usr/bin/env bash\nset -o pipefail\nproducer | transformer | consumer\nstatuses=(\"${PIPESTATUS[@]}\")\nprintf 'producer=%s transformer=%s consumer=%s\\n' \\\n  \"${statuses[0]}\" \"${statuses[1]}\" \"${statuses[2]}\"",
       "keyPoints": [
         "PIPESTATUS مصفوفة Bash تحتوي حالات الخروج للأوامر في آخر pipeline. مع set -o pipefail يصبح status الكلي غير صفري إذا فشل أحد الأوامر، لكن قد تحتاج PIPESTATUS لتحديد أي مرحلة فشلت.",
         "اربط الأداة بهدفها وحدودها بدل استخدامها لمجرد أنها متاحة.",
@@ -6142,7 +6142,7 @@
         "ابدأ بتجربة المثال كما هو، ثم غيّر مدخلًا واحدًا في كل مرة. سجّل النتيجة المتوقعة والفعلية، واختبر حالة حدّية حتى تتأكد أن الفكرة مفهومة وليست مجرد صياغة محفوظة."
       ],
       "codeLabel": "env-config.sh",
-      "code": "#!/usr/bin/env bash\nset -euo pipefail\n: \"${APP_ENV:=development}\"\nAPP_PORT=\"${APP_PORT:-8080}\"\n[[ \"$APP_PORT\" =~ ^[0-9]+$ ]] || { echo \"APP_PORT must be numeric\" >&2; exit 2; }\n(( APP_PORT >= 1 && APP_PORT <= 65535 )) || { echo \"APP_PORT out of range\" >&2; exit 2; }\nprintf 'environment=%s port=%s\\\\n' \"$APP_ENV\" \"$APP_PORT\"",
+      "code": "#!/usr/bin/env bash\nset -euo pipefail\n: \"${APP_ENV:=development}\"\nAPP_PORT=\"${APP_PORT:-8080}\"\n[[ \"$APP_PORT\" =~ ^[0-9]+$ ]] || { echo \"APP_PORT must be numeric\" >&2; exit 2; }\n(( APP_PORT >= 1 && APP_PORT <= 65535 )) || { echo \"APP_PORT out of range\" >&2; exit 2; }\nprintf 'environment=%s port=%s\\n' \"$APP_ENV\" \"$APP_PORT\"",
       "keyPoints": [
         "توسعات مثل ${VAR:-default} تختار قيمة افتراضية عندما تكون القيمة غير موجودة أو فارغة، بينما ${VAR-default} تميز بين الغياب والقيمة الفارغة. ومع set -u يجب تحديد السلوك المقصود للمتغيرات غير المعرفة.",
         "اربط الأداة بهدفها وحدودها بدل استخدامها لمجرد أنها متاحة.",
