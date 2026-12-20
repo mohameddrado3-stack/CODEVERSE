@@ -58,12 +58,13 @@ jobs:
       # blocked by the app's CSP, because nothing asserted that a script in the preview ran. This does:
       # it serves the built app, opens the editor on a lesson project, and fails if the learner's
       # script did not run or the page check does not report on what the browser rendered.
-      - name: Preview frame runs the learner's script
+      - name: Verify isolated preview and offline Python runtime in Chromium
         run: |
           npm install --no-save --no-audit --no-fund puppeteer-core
           npx vite preview --port 4173 --strictPort &
           sleep 5
           node scripts/verify-preview-frame.mjs
+          node scripts/verify-python-runtime-browser.mjs
 
       # axe on the built app in both themes. The plan asks for an axe or Lighthouse pass; this is the
       # part a machine can do, and it fails the job on serious or critical violations.
