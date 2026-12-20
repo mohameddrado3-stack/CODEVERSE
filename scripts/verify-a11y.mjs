@@ -131,7 +131,7 @@ try {
         await sleep(100)
         const dialog = await page.evaluate(() => {
           const element = document.querySelector('.privacy-delete-dialog[role="alertdialog"][aria-modal="true"]')
-          if (!element) return { exists: false, buttons: [] as string[] }
+          if (!element) return { exists: false, buttons: [] }
           return {
             exists: true,
             title: (element.querySelector('h2')?.textContent ?? '').trim(),
