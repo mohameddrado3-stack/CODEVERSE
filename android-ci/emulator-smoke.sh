@@ -297,12 +297,13 @@ for offset in 0 16 32; do
   fi
 done
 
-# When the WebView accessibility tree exposes the in-page tabs, open the ministry
-# book too. The dedicated browser smoke test and APK asset check cover exact image
-# decoding even on Android images whose tree is WebView-only.
+# Scroll the Baccalaureate page until its in-page tabs are actually visible, then open
+# the ministry book. The old test looked only at the initial viewport and silently skipped
+# the reader, which meant the APK's in-app book was never exercised on Android.
 if [ "$reached_internal" = "1" ]; then
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-  book_bounds="$(adb shell cat /sdcard/ui.xml 2>/dev/null | python3 -c '
+  find_book_tab() {
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+    adb shell cat /sdcard/ui.xml 2>/dev/null | python3 -c '
 import re, sys, xml.etree.ElementTree as ET
 try:
     root = ET.fromstring(sys.stdin.read())
@@ -317,21 +318,43 @@ for node in root.iter("node"):
             if right > left and bottom > top:
                 print((left + right) // 2, (top + bottom) // 2)
                 break
-' || true)"
-  if [ -n "$book_bounds" ]; then
-    read -r book_x book_y <<< "$book_bounds"
-    echo "opening the ministry book through its accessibility bounds at $book_x,$book_y"
-    adb shell input tap "$book_x" "$book_y" || true
-    settle_screen 20 "$OUT/api-$API-3-book.png" || true
-    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-    if adb shell cat /sdcard/ui.xml 2>/dev/null | grep -q "95 صفحة"; then
-      echo "ministry book reports its full 95-page index on API $API"
-    else
-      echo "WARN: the book tab opened, but its full page-count text was not in the accessibility tree"
-    fi
-  else
-    echo "WARN: WebView accessibility did not expose the book tab on API $API; browser and APK payload checks cover the book"
+' || true
+  }
+
+  book_bounds=""
+  for attempt in 1 2 3 4; do
+    book_bounds="$(find_book_tab)"
+    [ -n "$book_bounds" ] && break
+    echo "book tab is below the current viewport; scrolling Baccalaureate page (attempt $attempt/4)"
+    adb shell input swipe "$((width / 2))" "$((height * 76 / 100))" "$((width / 2))" "$((height * 28 / 100))" 450 || true
+    settle_screen 4 "/tmp/api-$API-book-tab-scroll.png" || true
+  done
+
+  if [ -z "$book_bounds" ]; then
+    adb exec-out screencap -p > "$OUT/api-$API-3-book-tab-missing.png" 2>/dev/null || true
+    fail "the ministry-book tab could not be reached by scrolling the Baccalaureate page on API $API"
   fi
+
+  read -r book_x book_y <<< "$book_bounds"
+  echo "opening the ministry book at $book_x,$book_y"
+  adb shell input tap "$book_x" "$book_y" || fail "the ministry-book tab could not be tapped on API $API"
+
+  echo "== waiting for the embedded 95-page book and its first page image"
+  book_deadline=$(( $(date +%s) + 45 ))
+  book_ready=0
+  book_ui=""
+  while [ "$(date +%s)" -lt "$book_deadline" ]; do
+    book_ui="$(read_accessibility_tree)"
+    if [[ "$book_ui" == *"الكتاب جاهز"* && "$book_ui" == *"95 صفحة"* && "$book_ui" == *"صفحة 5 من كتاب الوزارة"* ]]; then
+      book_ready=1
+      break
+    fi
+    sleep 2
+  done
+  printf '%s' "$book_ui" > "$OUT/api-$API-3-book.xml"
+  settle_screen 10 "$OUT/api-$API-3-book.png" || true
+  [ "$book_ready" = "1" ] || fail "the in-app reader did not load its 95-page text index and page 5 image on API $API"
+  echo "PASS: the in-app ministry reader loaded its 95-page index and page 5 image on API $API"
 fi
 
 if [ "$reached_internal" = "0" ]; then
