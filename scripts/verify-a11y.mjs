@@ -127,7 +127,16 @@ try {
         }
       }
       if (entry.id === 'privacy') {
-        await page.click('.privacy-delete-trigger')
+        const openedDialog = await page.evaluate(() => {
+          const trigger = document.querySelector('.privacy-delete-trigger')
+          if (!trigger) return false
+          trigger.click()
+          return true
+        })
+        if (!openedDialog) {
+          failed = true
+          findings.push({ theme, page: 'privacy-delete-dialog', problem: 'delete confirmation trigger is missing' })
+        }
         await sleep(100)
         const dialog = await page.evaluate(() => {
           const element = document.querySelector('.privacy-delete-dialog[role="alertdialog"][aria-modal="true"]')
