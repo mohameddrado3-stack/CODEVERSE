@@ -31,7 +31,9 @@
       },
       "moduleId": "html-m1",
       "stage": "تطبيق",
-      "commonMistakes": "استخدام section لمجرد التنسيق بدل تجميع موضوع له عنوان.",
+      "commonMistakes": [
+        "استخدام section لمجرد التنسيق بدل تجميع موضوع له عنوان."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -84,7 +86,9 @@
       },
       "moduleId": "html-m2",
       "stage": "تطبيق",
-      "commonMistakes": "نسيان img والاعتماد على source وحده.",
+      "commonMistakes": [
+        "نسيان img والاعتماد على source وحده."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -137,7 +141,9 @@
       },
       "moduleId": "html-m2",
       "stage": "متقدم",
-      "commonMistakes": "وضع عرض الشاشة في sizes بدل عرض العنصر المتوقع.",
+      "commonMistakes": [
+        "وضع عرض الشاشة في sizes بدل عرض العنصر المتوقع."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -190,7 +196,9 @@
       },
       "moduleId": "html-m4",
       "stage": "تطبيق",
-      "commonMistakes": "استخدام fieldset لكل حقل منفرد دون حاجة.",
+      "commonMistakes": [
+        "استخدام fieldset لكل حقل منفرد دون حاجة."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -243,7 +251,9 @@
       },
       "moduleId": "html-m4",
       "stage": "متقدم",
-      "commonMistakes": "ترك رسالة الخطأ بعد تصحيح القيمة.",
+      "commonMistakes": [
+        "ترك رسالة الخطأ بعد تصحيح القيمة."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -296,7 +306,9 @@
       },
       "moduleId": "html-m3",
       "stage": "تطبيق",
-      "commonMistakes": "استخدام progress لعرض تقييم ثابت لا يتغير.",
+      "commonMistakes": [
+        "استخدام progress لعرض تقييم ثابت لا يتغير."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -349,7 +361,9 @@
       },
       "moduleId": "html-m2",
       "stage": "متقدم",
-      "commonMistakes": "تأجيل كل الصور بما فيها الصورة الرئيسية.",
+      "commonMistakes": [
+        "تأجيل كل الصور بما فيها الصورة الرئيسية."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -402,7 +416,9 @@
       },
       "moduleId": "html-m6",
       "stage": "متقدم",
-      "commonMistakes": "تعريف اسم عنصر مخصص بلا شرطة.",
+      "commonMistakes": [
+        "تعريف اسم عنصر مخصص بلا شرطة."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -457,7 +473,9 @@
       },
       "moduleId": "css-m1",
       "stage": "متقدم",
-      "commonMistakes": "استخدام :is() مع محدد شديد الخصوصية دون الانتباه لأثره.",
+      "commonMistakes": [
+        "استخدام :is() مع محدد شديد الخصوصية دون الانتباه لأثره."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -510,7 +528,9 @@
       },
       "moduleId": "css-m6",
       "stage": "تطبيق",
-      "commonMistakes": "تداخل عدد كبير من المستويات لمجرد تقليل عدد الأسطر.",
+      "commonMistakes": [
+        "تداخل عدد كبير من المستويات لمجرد تقليل عدد الأسطر."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -563,7 +583,9 @@
       },
       "moduleId": "css-m2",
       "stage": "متقدم",
-      "commonMistakes": "كتابة initial-value لا تطابق نوع syntax.",
+      "commonMistakes": [
+        "كتابة initial-value لا تطابق نوع syntax."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -616,7 +638,9 @@
       },
       "moduleId": "css-m3",
       "stage": "تطبيق",
-      "commonMistakes": "استخدام cover لصورة تعليمية يؤدي قصها إلى فقد معلومة.",
+      "commonMistakes": [
+        "استخدام cover لصورة تعليمية يؤدي قصها إلى فقد معلومة."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -669,7 +693,9 @@
       },
       "moduleId": "css-m5",
       "stage": "تطبيق",
-      "commonMistakes": "استخدام قيمة ثابتة لا تطابق ارتفاع الشريط.",
+      "commonMistakes": [
+        "استخدام قيمة ثابتة لا تطابق ارتفاع الشريط."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -722,7 +748,9 @@
       },
       "moduleId": "css-m6",
       "stage": "متقدم",
-      "commonMistakes": "قص زر مهم بحيث يصبح غير مرئي أو صعب الوصول.",
+      "commonMistakes": [
+        "قص زر مهم بحيث يصبح غير مرئي أو صعب الوصول."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -775,7 +803,9 @@
       },
       "moduleId": "css-m5",
       "stage": "تطبيق",
-      "commonMistakes": "إخفاء معلومة أساسية لأنها تظهر بالتحويم فقط.",
+      "commonMistakes": [
+        "إخفاء معلومة أساسية لأنها تظهر بالتحويم فقط."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -828,7 +858,9 @@
       },
       "moduleId": "css-m6",
       "stage": "تطبيق",
-      "commonMistakes": "إخفاء المحتوى الرئيسي مع عناصر التحكم.",
+      "commonMistakes": [
+        "إخفاء المحتوى الرئيسي مع عناصر التحكم."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -883,7 +915,9 @@
       },
       "moduleId": "js-m6",
       "stage": "متقدم",
-      "commonMistakes": "عدم تنظيف المؤقت بعد اكتمال الطلب.",
+      "commonMistakes": [
+        "عدم تنظيف المؤقت بعد اكتمال الطلب."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -936,7 +970,9 @@
       },
       "moduleId": "js-m5",
       "stage": "تطبيق",
-      "commonMistakes": "تركيب query string بإضافة النصوص دون ترميز.",
+      "commonMistakes": [
+        "تركيب query string بإضافة النصوص دون ترميز."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -989,7 +1025,9 @@
       },
       "moduleId": "js-m5",
       "stage": "تطبيق",
-      "commonMistakes": "تحويل الرقم إلى نص محلي ثم استخدامه في الجمع.",
+      "commonMistakes": [
+        "تحويل الرقم إلى نص محلي ثم استخدامه في الجمع."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -1042,7 +1080,9 @@
       },
       "moduleId": "js-m5",
       "stage": "تطبيق",
-      "commonMistakes": "عدم إيقاف مراقبة العناصر بعد انتهاء الحاجة.",
+      "commonMistakes": [
+        "عدم إيقاف مراقبة العناصر بعد انتهاء الحاجة."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -1095,7 +1135,9 @@
       },
       "moduleId": "js-m5",
       "stage": "تطبيق",
-      "commonMistakes": "الثقة في امتداد الملف دون فحص النوع والحجم.",
+      "commonMistakes": [
+        "الثقة في امتداد الملف دون فحص النوع والحجم."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -1148,7 +1190,9 @@
       },
       "moduleId": "js-m5",
       "stage": "متقدم",
-      "commonMistakes": "استخدام Math.random لإنشاء رمز أمني.",
+      "commonMistakes": [
+        "استخدام Math.random لإنشاء رمز أمني."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -1201,7 +1245,9 @@
       },
       "moduleId": "js-m3",
       "stage": "تطبيق",
-      "commonMistakes": "اختيار اسم حدث عام قد يتعارض مع أجزاء أخرى.",
+      "commonMistakes": [
+        "اختيار اسم حدث عام قد يتعارض مع أجزاء أخرى."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -1254,7 +1300,9 @@
       },
       "moduleId": "js-m6",
       "stage": "متقدم",
-      "commonMistakes": "إرسال رسائل قبل حدث open.",
+      "commonMistakes": [
+        "إرسال رسائل قبل حدث open."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -1309,7 +1357,9 @@
       },
       "moduleId": "ts-m4",
       "stage": "تطبيق",
-      "commonMistakes": "استخدام K دون قيد يسمح بمفاتيح غير صحيحة.",
+      "commonMistakes": [
+        "استخدام K دون قيد يسمح بمفاتيح غير صحيحة."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -1362,7 +1412,9 @@
       },
       "moduleId": "ts-m4",
       "stage": "متقدم",
-      "commonMistakes": "كتابة سلسلة لا تطابق أي اتحاد فرعي.",
+      "commonMistakes": [
+        "كتابة سلسلة لا تطابق أي اتحاد فرعي."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -1415,7 +1467,9 @@
       },
       "moduleId": "ts-m2",
       "stage": "متقدم",
-      "commonMistakes": "حذف default دون وجود اختبار يغطي الحالات.",
+      "commonMistakes": [
+        "حذف default دون وجود اختبار يغطي الحالات."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -1468,7 +1522,9 @@
       },
       "moduleId": "ts-m2",
       "stage": "تطبيق",
-      "commonMistakes": "فحص وجود الخاصية دون التأكد من نوعها.",
+      "commonMistakes": [
+        "فحص وجود الخاصية دون التأكد من نوعها."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -1521,7 +1577,9 @@
       },
       "moduleId": "ts-m3",
       "stage": "متقدم",
-      "commonMistakes": "إعادة استخدام نوع payload نفسه لكل الأحداث دون تمييز.",
+      "commonMistakes": [
+        "إعادة استخدام نوع payload نفسه لكل الأحداث دون تمييز."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -1574,7 +1632,9 @@
       },
       "moduleId": "ts-m3",
       "stage": "تطبيق",
-      "commonMistakes": "الوصول إلى data قبل فحص ok.",
+      "commonMistakes": [
+        "الوصول إلى data قبل فحص ok."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -1627,7 +1687,9 @@
       },
       "moduleId": "ts-m1",
       "stage": "تطبيق",
-      "commonMistakes": "نسخ إعدادات مشروع آخر دون فهم أداة البناء.",
+      "commonMistakes": [
+        "نسخ إعدادات مشروع آخر دون فهم أداة البناء."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -1680,7 +1742,9 @@
       },
       "moduleId": "ts-m6",
       "stage": "متقدم",
-      "commonMistakes": "إضافة references دون إعداد composite.",
+      "commonMistakes": [
+        "إضافة references دون إعداد composite."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -1735,7 +1799,9 @@
       },
       "moduleId": "py-m7",
       "stage": "تطبيق",
-      "commonMistakes": "قراءة sys.argv داخل كل دالة بدل فصل التحليل.",
+      "commonMistakes": [
+        "قراءة sys.argv داخل كل دالة بدل فصل التحليل."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -1788,7 +1854,9 @@
       },
       "moduleId": "py-m5",
       "stage": "تطبيق",
-      "commonMistakes": "نسيان newline='' عند فتح ملف CSV للكتابة في بعض البيئات.",
+      "commonMistakes": [
+        "نسيان newline='' عند فتح ملف CSV للكتابة في بعض البيئات."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -1841,7 +1909,9 @@
       },
       "moduleId": "py-m5",
       "stage": "تطبيق",
-      "commonMistakes": "دمج مدخل المستخدم داخل SQL نصيًا.",
+      "commonMistakes": [
+        "دمج مدخل المستخدم داخل SQL نصيًا."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -1894,7 +1964,9 @@
       },
       "moduleId": "py-m5",
       "stage": "تطبيق",
-      "commonMistakes": "تجاهل رموز HTTP غير الناجحة.",
+      "commonMistakes": [
+        "تجاهل رموز HTTP غير الناجحة."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -1947,7 +2019,9 @@
       },
       "moduleId": "py-m7",
       "stage": "متقدم",
-      "commonMistakes": "استخدام عدد خيوط كبير بلا حدود.",
+      "commonMistakes": [
+        "استخدام عدد خيوط كبير بلا حدود."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -2000,7 +2074,9 @@
       },
       "moduleId": "py-m7",
       "stage": "متقدم",
-      "commonMistakes": "استخدام Protocol لإخفاء عقد غير واضح.",
+      "commonMistakes": [
+        "استخدام Protocol لإخفاء عقد غير واضح."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -2053,7 +2129,9 @@
       },
       "moduleId": "py-m7",
       "stage": "تطبيق",
-      "commonMistakes": "تثبيت إصدارات غير متوافقة دون اختبار.",
+      "commonMistakes": [
+        "تثبيت إصدارات غير متوافقة دون اختبار."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -2106,7 +2184,9 @@
       },
       "moduleId": "py-m8",
       "stage": "متقدم",
-      "commonMistakes": "تحسين الكود قبل تحديد موضع البطء.",
+      "commonMistakes": [
+        "تحسين الكود قبل تحديد موضع البطء."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -2161,7 +2241,9 @@
       },
       "moduleId": "java-m5",
       "stage": "تطبيق",
-      "commonMistakes": "استدعاء get دون التأكد من وجود قيمة.",
+      "commonMistakes": [
+        "استدعاء get دون التأكد من وجود قيمة."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -2214,7 +2296,9 @@
       },
       "moduleId": "java-m6",
       "stage": "تطبيق",
-      "commonMistakes": "تركيب المسار يدويًا باستخدام / أو \\ بدل resolve.",
+      "commonMistakes": [
+        "تركيب المسار يدويًا باستخدام / أو \\ بدل resolve."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -2267,7 +2351,9 @@
       },
       "moduleId": "java-m3",
       "stage": "تطبيق",
-      "commonMistakes": "وضع أكثر من abstract method في واجهة يراد استخدامها كـ lambda.",
+      "commonMistakes": [
+        "وضع أكثر من abstract method في واجهة يراد استخدامها كـ lambda."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -2320,7 +2406,9 @@
       },
       "moduleId": "java-m4",
       "stage": "متقدم",
-      "commonMistakes": "نسيان تحديد retention المناسبة.",
+      "commonMistakes": [
+        "نسيان تحديد retention المناسبة."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -2373,7 +2461,9 @@
       },
       "moduleId": "java-m8",
       "stage": "تطبيق",
-      "commonMistakes": "اختيار حالات كلها متشابهة ولا تغطي الحدود.",
+      "commonMistakes": [
+        "اختيار حالات كلها متشابهة ولا تغطي الحدود."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -2426,7 +2516,9 @@
       },
       "moduleId": "java-m8",
       "stage": "تطبيق",
-      "commonMistakes": "تسجيل أسرار المستخدم ضمن الرسالة.",
+      "commonMistakes": [
+        "تسجيل أسرار المستخدم ضمن الرسالة."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -2479,7 +2571,9 @@
       },
       "moduleId": "java-m8",
       "stage": "مشروع",
-      "commonMistakes": "نسيان نقطة الدخول في manifest.",
+      "commonMistakes": [
+        "نسيان نقطة الدخول في manifest."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -2532,7 +2626,9 @@
       },
       "moduleId": "java-m8",
       "stage": "مشروع",
-      "commonMistakes": "تحويل قيمة مفقودة إلى صفر دون توضيح.",
+      "commonMistakes": [
+        "تحويل قيمة مفقودة إلى صفر دون توضيح."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -2587,7 +2683,9 @@
       },
       "moduleId": "kt-m3",
       "stage": "تطبيق",
-      "commonMistakes": "استخدام extension function باعتبارها تعديلًا للصنف الأصلي.",
+      "commonMistakes": [
+        "استخدام extension function باعتبارها تعديلًا للصنف الأصلي."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -2640,7 +2738,9 @@
       },
       "moduleId": "kt-m4",
       "stage": "متقدم",
-      "commonMistakes": "نسيان حالة جديدة عند تحديث النموذج.",
+      "commonMistakes": [
+        "نسيان حالة جديدة عند تحديث النموذج."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -2693,7 +2793,9 @@
       },
       "moduleId": "kt-m8",
       "stage": "تطبيق",
-      "commonMistakes": "وضع Context طويل العمر داخل ViewModel دون حاجة.",
+      "commonMistakes": [
+        "وضع Context طويل العمر داخل ViewModel دون حاجة."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -2746,7 +2848,9 @@
       },
       "moduleId": "kt-m8",
       "stage": "تطبيق",
-      "commonMistakes": "وضع JSON كبير داخل route.",
+      "commonMistakes": [
+        "وضع JSON كبير داخل route."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -2799,7 +2903,9 @@
       },
       "moduleId": "kt-m8",
       "stage": "تطبيق",
-      "commonMistakes": "استخدام DataStore كسجل لكل حدث في التطبيق.",
+      "commonMistakes": [
+        "استخدام DataStore كسجل لكل حدث في التطبيق."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -2852,7 +2958,9 @@
       },
       "moduleId": "kt-m8",
       "stage": "متقدم",
-      "commonMistakes": "رفع version دون Migration عند وجود بيانات يجب الاحتفاظ بها.",
+      "commonMistakes": [
+        "رفع version دون Migration عند وجود بيانات يجب الاحتفاظ بها."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -2905,7 +3013,9 @@
       },
       "moduleId": "kt-m7",
       "stage": "تطبيق",
-      "commonMistakes": "اختيار العناصر بإحداثيات ثابتة.",
+      "commonMistakes": [
+        "اختيار العناصر بإحداثيات ثابتة."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -2958,7 +3068,9 @@
       },
       "moduleId": "kt-m8",
       "stage": "متقدم",
-      "commonMistakes": "افتراض أن كل حقل من الخادم موجود دائمًا.",
+      "commonMistakes": [
+        "افتراض أن كل حقل من الخادم موجود دائمًا."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -3013,7 +3125,9 @@
       },
       "moduleId": "cpp-m3",
       "stage": "متقدم",
-      "commonMistakes": "إرجاع string_view إلى string محلية.",
+      "commonMistakes": [
+        "إرجاع string_view إلى string محلية."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -3066,7 +3180,9 @@
       },
       "moduleId": "cpp-m2",
       "stage": "متقدم",
-      "commonMistakes": "استخدام constexpr مع عملية غير مسموح بها في سياق ثابت.",
+      "commonMistakes": [
+        "استخدام constexpr مع عملية غير مسموح بها في سياق ثابت."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -3119,7 +3235,9 @@
       },
       "moduleId": "cpp-m6",
       "stage": "تطبيق",
-      "commonMistakes": "الاحتفاظ بـ view بعد انتهاء عمر الحاوية الأصلية.",
+      "commonMistakes": [
+        "الاحتفاظ بـ view بعد انتهاء عمر الحاوية الأصلية."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -3172,7 +3290,9 @@
       },
       "moduleId": "cpp-m7",
       "stage": "تطبيق",
-      "commonMistakes": "جمع أجزاء المسار باستخدام فواصل ثابتة لكل الأنظمة.",
+      "commonMistakes": [
+        "جمع أجزاء المسار باستخدام فواصل ثابتة لكل الأنظمة."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -3225,7 +3345,9 @@
       },
       "moduleId": "cpp-m7",
       "stage": "تطبيق",
-      "commonMistakes": "استخدام system_clock لقياس أداء حساس لتغير الوقت.",
+      "commonMistakes": [
+        "استخدام system_clock لقياس أداء حساس لتغير الوقت."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -3278,7 +3400,9 @@
       },
       "moduleId": "cpp-m7",
       "stage": "متقدم",
-      "commonMistakes": "حماية القراءة والكتابة بقفل غير موحد.",
+      "commonMistakes": [
+        "حماية القراءة والكتابة بقفل غير موحد."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -3331,7 +3455,9 @@
       },
       "moduleId": "cpp-m7",
       "stage": "متقدم",
-      "commonMistakes": "توقع أن request_stop يوقف الخيط بالقوة.",
+      "commonMistakes": [
+        "توقع أن request_stop يوقف الخيط بالقوة."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -3384,7 +3510,9 @@
       },
       "moduleId": "cpp-m8",
       "stage": "مشروع",
-      "commonMistakes": "تضمين مسار جهاز شخصي في preset مشترك.",
+      "commonMistakes": [
+        "تضمين مسار جهاز شخصي في preset مشترك."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -3439,7 +3567,9 @@
       },
       "moduleId": "cs-m5",
       "stage": "تطبيق",
-      "commonMistakes": "تجميع العناصر بمفتاح غير مستقر أو غير مناسب.",
+      "commonMistakes": [
+        "تجميع العناصر بمفتاح غير مستقر أو غير مناسب."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -3492,7 +3622,9 @@
       },
       "moduleId": "cs-m7",
       "stage": "متقدم",
-      "commonMistakes": "إنشاء عميل جديد لكل طلب دون حاجة.",
+      "commonMistakes": [
+        "إنشاء عميل جديد لكل طلب دون حاجة."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -3545,7 +3677,9 @@
       },
       "moduleId": "cs-m1",
       "stage": "تطبيق",
-      "commonMistakes": "تكرار أسماء مفاتيح الإعدادات في جميع الطبقات.",
+      "commonMistakes": [
+        "تكرار أسماء مفاتيح الإعدادات في جميع الطبقات."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -3598,7 +3732,9 @@
       },
       "moduleId": "cs-m7",
       "stage": "متقدم",
-      "commonMistakes": "عدم تمرير token إلى المستودع أو عميل HTTP.",
+      "commonMistakes": [
+        "عدم تمرير token إلى المستودع أو عميل HTTP."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -3651,7 +3787,9 @@
       },
       "moduleId": "cs-m7",
       "stage": "تطبيق",
-      "commonMistakes": "تجميع كل النتائج في قائمة ثم تسميتها streaming.",
+      "commonMistakes": [
+        "تجميع كل النتائج في قائمة ثم تسميتها streaming."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -3704,7 +3842,9 @@
       },
       "moduleId": "cs-m6",
       "stage": "متقدم",
-      "commonMistakes": "قبول قيمة مجهولة وتحويلها بصمت إلى قيمة افتراضية.",
+      "commonMistakes": [
+        "قبول قيمة مجهولة وتحويلها بصمت إلى قيمة افتراضية."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -3757,7 +3897,9 @@
       },
       "moduleId": "cs-m7",
       "stage": "تطبيق",
-      "commonMistakes": "حشر كل منطق العمل في filter عام.",
+      "commonMistakes": [
+        "حشر كل منطق العمل في filter عام."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -3810,7 +3952,9 @@
       },
       "moduleId": "cs-m8",
       "stage": "متقدم",
-      "commonMistakes": "قياس Debug ثم استنتاج أداء Release.",
+      "commonMistakes": [
+        "قياس Debug ثم استنتاج أداء Release."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -3865,7 +4009,9 @@
       },
       "moduleId": "sql-m2",
       "stage": "تطبيق",
-      "commonMistakes": "ترتيب الحدود بطريقة تجعل فرعًا يحجب فرعًا آخر.",
+      "commonMistakes": [
+        "ترتيب الحدود بطريقة تجعل فرعًا يحجب فرعًا آخر."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -3918,7 +4064,9 @@
       },
       "moduleId": "sql-m4",
       "stage": "تطبيق",
-      "commonMistakes": "نسيان ربط الاستعلام الفرعي بالصف الخارجي.",
+      "commonMistakes": [
+        "نسيان ربط الاستعلام الفرعي بالصف الخارجي."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -3971,7 +4119,9 @@
       },
       "moduleId": "sql-m7",
       "stage": "تطبيق",
-      "commonMistakes": "افتراض أن JSON_VALUE متاح بالصورة نفسها في كل محرك.",
+      "commonMistakes": [
+        "افتراض أن JSON_VALUE متاح بالصورة نفسها في كل محرك."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -4024,7 +4174,9 @@
       },
       "moduleId": "sql-m6",
       "stage": "متقدم",
-      "commonMistakes": "اختيار ترتيب أعمدة لا يناسب بادئة شروط الاستعلام.",
+      "commonMistakes": [
+        "اختيار ترتيب أعمدة لا يناسب بادئة شروط الاستعلام."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -4077,7 +4229,9 @@
       },
       "moduleId": "sql-m7",
       "stage": "تطبيق",
-      "commonMistakes": "استخدام UNION ALL عندما تحتاج إزالة التكرار.",
+      "commonMistakes": [
+        "استخدام UNION ALL عندما تحتاج إزالة التكرار."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -4130,7 +4284,9 @@
       },
       "moduleId": "sql-m2",
       "stage": "متقدم",
-      "commonMistakes": "خلط timestamp بدون timezone مع قيمة ذات timezone.",
+      "commonMistakes": [
+        "خلط timestamp بدون timezone مع قيمة ذات timezone."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -4183,7 +4339,9 @@
       },
       "moduleId": "sql-m5",
       "stage": "متقدم",
-      "commonMistakes": "تسجيل بيانات حساسة لا حاجة لها في سجل التدقيق.",
+      "commonMistakes": [
+        "تسجيل بيانات حساسة لا حاجة لها في سجل التدقيق."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -4236,7 +4394,9 @@
       },
       "moduleId": "sql-m6",
       "stage": "تطبيق",
-      "commonMistakes": "منح التطبيق صلاحيات إدارة قاعدة البيانات بالكامل.",
+      "commonMistakes": [
+        "منح التطبيق صلاحيات إدارة قاعدة البيانات بالكامل."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -4291,7 +4451,9 @@
       },
       "moduleId": "php-m4",
       "stage": "تطبيق",
-      "commonMistakes": "استخدام from على بيانات غير موثوقة دون توقع الخطأ.",
+      "commonMistakes": [
+        "استخدام from على بيانات غير موثوقة دون توقع الخطأ."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -4344,7 +4506,9 @@
       },
       "moduleId": "php-m3",
       "stage": "تطبيق",
-      "commonMistakes": "استخدام التنقية لإخفاء قيمة غير صالحة بدل رفضها.",
+      "commonMistakes": [
+        "استخدام التنقية لإخفاء قيمة غير صالحة بدل رفضها."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -4397,7 +4561,9 @@
       },
       "moduleId": "php-m3",
       "stage": "تطبيق",
-      "commonMistakes": "استخدام catch عام ثم تجاهل الخطأ.",
+      "commonMistakes": [
+        "استخدام catch عام ثم تجاهل الخطأ."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -4450,7 +4616,9 @@
       },
       "moduleId": "php-m2",
       "stage": "تطبيق",
-      "commonMistakes": "تحويل generator إلى array بلا حاجة وفقدان فائدة الذاكرة.",
+      "commonMistakes": [
+        "تحويل generator إلى array بلا حاجة وفقدان فائدة الذاكرة."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -4503,7 +4671,9 @@
       },
       "moduleId": "php-m2",
       "stage": "تطبيق",
-      "commonMistakes": "الاعتماد على منطقة الخادم الزمنية ضمنيًا.",
+      "commonMistakes": [
+        "الاعتماد على منطقة الخادم الزمنية ضمنيًا."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -4556,7 +4726,9 @@
       },
       "moduleId": "php-m7",
       "stage": "تطبيق",
-      "commonMistakes": "اعتبار نتيجة send دليلًا قطعيًا على وصول الرسالة.",
+      "commonMistakes": [
+        "اعتبار نتيجة send دليلًا قطعيًا على وصول الرسالة."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -4609,7 +4781,9 @@
       },
       "moduleId": "php-m5",
       "stage": "متقدم",
-      "commonMistakes": "فتح URL حر من المستخدم دون تقييد الوجهة.",
+      "commonMistakes": [
+        "فتح URL حر من المستخدم دون تقييد الوجهة."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -4662,7 +4836,9 @@
       },
       "moduleId": "php-m7",
       "stage": "تطبيق",
-      "commonMistakes": "توثيق استجابة لا يرسلها الخادم بالفعل.",
+      "commonMistakes": [
+        "توثيق استجابة لا يرسلها الخادم بالفعل."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -4717,7 +4893,9 @@
       },
       "moduleId": "go-m8",
       "stage": "تطبيق",
-      "commonMistakes": "تضمين ملفات سرية داخل binary منشور.",
+      "commonMistakes": [
+        "تضمين ملفات سرية داخل binary منشور."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -4770,7 +4948,9 @@
       },
       "moduleId": "go-m5",
       "stage": "تطبيق",
-      "commonMistakes": "إنشاء sql.DB جديد لكل عملية دون حاجة.",
+      "commonMistakes": [
+        "إنشاء sql.DB جديد لكل عملية دون حاجة."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -4823,7 +5003,9 @@
       },
       "moduleId": "go-m5",
       "stage": "تطبيق",
-      "commonMistakes": "قبول جسم طلب بلا حد للحجم.",
+      "commonMistakes": [
+        "قبول جسم طلب بلا حد للحجم."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -4876,7 +5058,9 @@
       },
       "moduleId": "go-m3",
       "stage": "متقدم",
-      "commonMistakes": "تعديل map أثناء قراءة دون قفل.",
+      "commonMistakes": [
+        "تعديل map أثناء قراءة دون قفل."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -4929,7 +5113,9 @@
       },
       "moduleId": "go-m5",
       "stage": "تطبيق",
-      "commonMistakes": "افتراض أن Read يملأ كل buffer في استدعاء واحد.",
+      "commonMistakes": [
+        "افتراض أن Read يملأ كل buffer في استدعاء واحد."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -4982,7 +5168,9 @@
       },
       "moduleId": "go-m7",
       "stage": "تطبيق",
-      "commonMistakes": "كتابة تنفيذين متطابقين دون توثيق الغرض.",
+      "commonMistakes": [
+        "كتابة تنفيذين متطابقين دون توثيق الغرض."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -5035,7 +5223,9 @@
       },
       "moduleId": "go-m7",
       "stage": "متقدم",
-      "commonMistakes": "فتح pprof على كل الواجهات العامة بلا مصادقة.",
+      "commonMistakes": [
+        "فتح pprof على كل الواجهات العامة بلا مصادقة."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -5088,7 +5278,9 @@
       },
       "moduleId": "go-m1",
       "stage": "تطبيق",
-      "commonMistakes": "اعتبار السلسلة الفارغة قيمة إعداد صالحة دائمًا.",
+      "commonMistakes": [
+        "اعتبار السلسلة الفارغة قيمة إعداد صالحة دائمًا."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -5143,7 +5335,9 @@
       },
       "moduleId": "rust-m7",
       "stage": "تطبيق",
-      "commonMistakes": "اعتبار نجاح deserialization تحققًا كاملًا من قواعد المجال.",
+      "commonMistakes": [
+        "اعتبار نجاح deserialization تحققًا كاملًا من قواعد المجال."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -5196,7 +5390,9 @@
       },
       "moduleId": "rust-m8",
       "stage": "تطبيق",
-      "commonMistakes": "قراءة argv يدويًا رغم وجود parser مناسب.",
+      "commonMistakes": [
+        "قراءة argv يدويًا رغم وجود parser مناسب."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -5249,7 +5445,9 @@
       },
       "moduleId": "rust-m8",
       "stage": "متقدم",
-      "commonMistakes": "إضافة feature دون ربط الاعتماد الاختياري.",
+      "commonMistakes": [
+        "إضافة feature دون ربط الاعتماد الاختياري."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -5302,7 +5500,9 @@
       },
       "moduleId": "rust-m2",
       "stage": "متقدم",
-      "commonMistakes": "إرجاع Borrowed يشير إلى متغير محلي انتهى عمره.",
+      "commonMistakes": [
+        "إرجاع Borrowed يشير إلى متغير محلي انتهى عمره."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -5355,7 +5555,9 @@
       },
       "moduleId": "rust-m5",
       "stage": "متقدم",
-      "commonMistakes": "كتابة ماكرو لمنطق بسيط يمكن أن يكون دالة.",
+      "commonMistakes": [
+        "كتابة ماكرو لمنطق بسيط يمكن أن يكون دالة."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -5408,7 +5610,9 @@
       },
       "moduleId": "rust-m7",
       "stage": "تطبيق",
-      "commonMistakes": "اختبار دالة داخلية بدل الواجهة العامة عند اختبار التكامل.",
+      "commonMistakes": [
+        "اختبار دالة داخلية بدل الواجهة العامة عند اختبار التكامل."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -5461,7 +5665,9 @@
       },
       "moduleId": "rust-m6",
       "stage": "متقدم",
-      "commonMistakes": "كتابة unsafe دون تحديد شروط السلامة.",
+      "commonMistakes": [
+        "كتابة unsafe دون تحديد شروط السلامة."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -5514,7 +5720,9 @@
       },
       "moduleId": "rust-m7",
       "stage": "تطبيق",
-      "commonMistakes": "قياس build debug بدل release دون ذكر ذلك.",
+      "commonMistakes": [
+        "قياس build debug بدل release دون ذكر ذلك."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -5569,7 +5777,9 @@
       },
       "moduleId": "bash-m5",
       "stage": "تطبيق",
-      "commonMistakes": "استخدام اسم مؤقت متوقع يمكن لمستخدم آخر إنشاؤه مسبقًا.",
+      "commonMistakes": [
+        "استخدام اسم مؤقت متوقع يمكن لمستخدم آخر إنشاؤه مسبقًا."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -5622,7 +5832,9 @@
       },
       "moduleId": "bash-m5",
       "stage": "تطبيق",
-      "commonMistakes": "استخدام find ... | xargs دون -0 لأسماء قد تحتوي مسافات.",
+      "commonMistakes": [
+        "استخدام find ... | xargs دون -0 لأسماء قد تحتوي مسافات."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -5675,7 +5887,9 @@
       },
       "moduleId": "bash-m2",
       "stage": "تطبيق",
-      "commonMistakes": "استخدامها في shell لا يدعم هذه الميزة.",
+      "commonMistakes": [
+        "استخدامها في shell لا يدعم هذه الميزة."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -5728,7 +5942,9 @@
       },
       "moduleId": "bash-m6",
       "stage": "تطبيق",
-      "commonMistakes": "استخدام return لإرجاع نص ثم توقع تخزينه في متغير.",
+      "commonMistakes": [
+        "استخدام return لإرجاع نص ثم توقع تخزينه في متغير."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -5781,7 +5997,9 @@
       },
       "moduleId": "bash-m6",
       "stage": "تطبيق",
-      "commonMistakes": "نسيان التعامل مع الخيارات المجهولة.",
+      "commonMistakes": [
+        "نسيان التعامل مع الخيارات المجهولة."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -5834,7 +6052,9 @@
       },
       "moduleId": "bash-m6",
       "stage": "تطبيق",
-      "commonMistakes": "تحميل ملف مصدر من مسار يتغير حسب مجلد العمل.",
+      "commonMistakes": [
+        "تحميل ملف مصدر من مسار يتغير حسب مجلد العمل."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -5887,7 +6107,9 @@
       },
       "moduleId": "bash-m5",
       "stage": "متقدم",
-      "commonMistakes": "قراءة PIPESTATUS بعد تنفيذ printf أو echo.",
+      "commonMistakes": [
+        "قراءة PIPESTATUS بعد تنفيذ printf أو echo."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
@@ -5940,7 +6162,9 @@
       },
       "moduleId": "bash-m2",
       "stage": "تطبيق",
-      "commonMistakes": "افتراض أن المتغير الفارغ يعامل دائمًا كغير موجود.",
+      "commonMistakes": [
+        "افتراض أن المتغير الفارغ يعامل دائمًا كغير موجود."
+      ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
