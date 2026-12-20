@@ -8658,5 +8658,1365 @@
     ],
     "answer": 3,
     "explanation": "viewBox يحدد مستطيل الإحداثيات الداخلية، ويسمح للمتصفح بملاءمة الرسم داخل أبعاد العرض."
+  },
+  {
+    "id": "css-bank-css-01-01",
+    "courseId": "css",
+    "difficulty": "easy",
+    "topic": "css",
+    "skill": "selectors",
+    "lessonIds": [
+      "css-01"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما معنى المحدد #menu في CSS؟",
+    "options": [
+      "استهداف العنصر الذي يحمل id=\"menu\"",
+      "استهداف كل العناصر ذات class=\"menu\"",
+      "استهداف عنصر HTML اسمه menu",
+      "استهداف كل الروابط داخل menu"
+    ],
+    "answer": 0,
+    "explanation": "الرمز # يختار قيمة id، بينما النقطة . تختار class."
+  },
+  {
+    "id": "css-bank-css-01-02",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "declarations",
+    "lessonIds": [
+      "css-01"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي تصريح CSS يغيّر لون النص داخل كل عناصر p؟",
+    "options": [
+      "p { background: red; }",
+      "p { color: red; }",
+      "p { font: red; }",
+      "p { text: red; }"
+    ],
+    "answer": 1,
+    "explanation": "الخاصية color تحدد لون النص، أما background فتحدد الخلفية."
+  },
+  {
+    "id": "css-bank-css-01-03",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "external-stylesheet",
+    "lessonIds": [
+      "css-01"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أين يوضع غالبًا عنصر link الذي يربط ملف CSS خارجيًا؟",
+    "options": [
+      "داخل كل فقرة p",
+      "بعد إغلاق html",
+      "داخل head مع href يشير إلى ملف CSS",
+      "داخل ملف JavaScript"
+    ],
+    "answer": 2,
+    "explanation": "يوضع link في head لربط مورد خارجي مثل stylesheet وفصل التنسيق عن بنية المحتوى."
+  },
+  {
+    "id": "css-bank-css-01-04",
+    "courseId": "css",
+    "difficulty": "hard",
+    "topic": "css",
+    "skill": "cascade-order",
+    "lessonIds": [
+      "css-01"
+    ],
+    "origin": "lesson-quiz",
+    "question": "إذا طُبقت قاعدة من ملف CSS خارجي على عنصر ثم أضيفت قاعدة أخرى مطابقة في ملف لاحق وبنفس الأهمية والخصوصية، فما العامل المرجح؟",
+    "options": [
+      "اسم الملف الأطول",
+      "عدد المسافات في القاعدة",
+      "وجود تعليق قبل المحدد",
+      "ترتيب المصدر؛ القاعدة اللاحقة تفوز عند تساوي العوامل السابقة"
+    ],
+    "answer": 3,
+    "explanation": "عند تساوي origin والأهمية والطبقة والخصوصية، يحسم ترتيب المصدر التعارض."
+  },
+  {
+    "id": "css-bank-css-02-05",
+    "courseId": "css",
+    "difficulty": "easy",
+    "topic": "css",
+    "skill": "box-model",
+    "lessonIds": [
+      "css-02"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي خاصية تضيف مساحة بين محتوى العنصر وحدوده؟",
+    "options": [
+      "padding",
+      "margin",
+      "outline",
+      "gap فقط"
+    ],
+    "answer": 0,
+    "explanation": "padding هو الحشو الداخلي بين content وborder."
+  },
+  {
+    "id": "css-bank-css-02-06",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "content-box-calculation",
+    "lessonIds": [
+      "css-02"
+    ],
+    "origin": "lesson-quiz",
+    "question": "إذا كان width: 300px مع box-sizing: content-box وpadding أفقي 20px وحد 2px لكل جانب، فما العرض الخارجي؟",
+    "options": [
+      "300px",
+      "344px",
+      "340px",
+      "320px"
+    ],
+    "answer": 1,
+    "explanation": "في content-box يضاف إلى عرض المحتوى الحشو والحدود: 300 + 40 + 4 = 344 بكسل."
+  },
+  {
+    "id": "css-bank-css-02-07",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "spacing",
+    "lessonIds": [
+      "css-02"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الفرق الأساسي بين margin وpadding؟",
+    "options": [
+      "كلاهما داخل الحد",
+      "margin يغير لون الحد",
+      "padding داخلي وmargin مساحة خارج الحد",
+      "padding لا يؤثر في حجم الصندوق أبدًا"
+    ],
+    "answer": 2,
+    "explanation": "padding يقع بين المحتوى والحد، أما margin فيقع خارج الحد ويفصل العنصر عن جيرانه."
+  },
+  {
+    "id": "css-bank-css-02-08",
+    "courseId": "css",
+    "difficulty": "hard",
+    "topic": "css",
+    "skill": "margin-collapsing",
+    "lessonIds": [
+      "css-02"
+    ],
+    "origin": "lesson-quiz",
+    "question": "بطاقتان block متجاورتان رأسيًا ولكل منهما margin-bottom وmargin-top. ما الذي قد يحدث في التدفق العادي؟",
+    "options": [
+      "يتم دائمًا جمع الهوامش أفقيًا",
+      "تتحول الهوامش إلى padding",
+      "تُحذف كل الهوامش تلقائيًا",
+      "قد تنهار الهوامش الرأسية في بعض السياقات بدل جمعها حسابيًا"
+    ],
+    "answer": 3,
+    "explanation": "margin collapsing سلوك خاص لبعض الهوامش الرأسية في التدفق العادي، ويجب فهم السياق قبل تعديل القيم."
+  },
+  {
+    "id": "css-bank-css-03-09",
+    "courseId": "css",
+    "difficulty": "easy",
+    "topic": "css",
+    "skill": "flex-container",
+    "lessonIds": [
+      "css-03"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي قيمة لـ display تفعّل Flexbox على عنصر حاوٍ؟",
+    "options": [
+      "display: flex",
+      "position: flex",
+      "layout: flex",
+      "flex: display"
+    ],
+    "answer": 0,
+    "explanation": "display:flex يجعل العنصر حاوية flex ويوزع أبناءه على محور رئيسي."
+  },
+  {
+    "id": "css-bank-css-03-10",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "flex-axis",
+    "lessonIds": [
+      "css-03"
+    ],
+    "origin": "lesson-quiz",
+    "question": "عند flex-direction: row، أي محور تتحكم فيه justify-content؟",
+    "options": [
+      "المحور المتعامد عموديًا",
+      "المحور الرئيسي وهو الصف أفقيًا",
+      "محور z",
+      "عرض الشاشة دائمًا"
+    ],
+    "answer": 1,
+    "explanation": "justify-content يوزع العناصر على المحور الرئيسي، ويتغير اتجاهه وفق flex-direction."
+  },
+  {
+    "id": "css-bank-css-03-11",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "grid-fr",
+    "lessonIds": [
+      "css-03"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا تعني وحدة 1fr في تعريف أعمدة CSS Grid؟",
+    "options": [
+      "بكسل واحد",
+      "واحد بالمئة دائمًا",
+      "جزء من المساحة المتاحة الموزعة بين مسارات fr",
+      "عرض ثابت يساوي عرض المحتوى"
+    ],
+    "answer": 2,
+    "explanation": "fr وحدة توزع المساحة المتبقية بين المسارات وفق نسبها."
+  },
+  {
+    "id": "css-bank-css-03-12",
+    "courseId": "css",
+    "difficulty": "hard",
+    "topic": "css",
+    "skill": "grid-minmax",
+    "lessonIds": [
+      "css-03"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما فائدة minmax(220px, 1fr) في تعريف عمود Grid؟",
+    "options": [
+      "يجعل العمود دائمًا 220px بالضبط",
+      "يمنع العمود من التمدد",
+      "يجعل العمود يختفي عند صغر الشاشة",
+      "يضع حدًا أدنى 220px ويسمح له بالتمدد ضمن المساحة المتاحة"
+    ],
+    "answer": 3,
+    "explanation": "minmax يحدد حدًا أدنى وحدًا أقصى أو مرنًا للمسار، ما يساعد على شبكة قابلة للتكيف."
+  },
+  {
+    "id": "css-bank-css-04-13",
+    "courseId": "css",
+    "difficulty": "easy",
+    "topic": "css",
+    "skill": "layout-gap",
+    "lessonIds": [
+      "css-04"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما وظيفة gap في Flexbox أو Grid؟",
+    "options": [
+      "تحديد المسافة بين عناصر التخطيط",
+      "تغيير شفافية الحاوية",
+      "ترتيب العناصر هجائيًا",
+      "إنشاء stacking context"
+    ],
+    "answer": 0,
+    "explanation": "gap يحدد المسافات بين الصفوف أو الأعمدة أو عناصر flex دون إضافة هوامش لكل عنصر."
+  },
+  {
+    "id": "css-bank-css-04-14",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "flex-sizing",
+    "lessonIds": [
+      "css-04"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما المقصود بـ flex-grow؟",
+    "options": [
+      "حذف العنصر عند ضيق المساحة",
+      "تحديد كيفية مشاركة العنصر في المساحة الإضافية المتاحة",
+      "تحديد ارتفاع العنصر فقط",
+      "إجبار جميع العناصر على العرض نفسه"
+    ],
+    "answer": 1,
+    "explanation": "flex-grow يحدد نسبة مشاركة العنصر في المساحة الحرة عندما تتوفر مساحة إضافية."
+  },
+  {
+    "id": "css-bank-css-04-15",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "responsive-grid",
+    "lessonIds": [
+      "css-04"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما وظيفة grid-template-columns: repeat(auto-fit, minmax(220px, 1fr))؟",
+    "options": [
+      "إنشاء عمود واحد ثابت دائمًا",
+      "تحديد عدد صفوف يساوي 220",
+      "تكوين أعمدة مرنة يتغير عددها حسب المساحة مع حد أدنى لكل عمود",
+      "منع التفاف البطاقات"
+    ],
+    "answer": 2,
+    "explanation": "auto-fit وminmax يسمحان بتكرار أكبر عدد مناسب من المسارات ضمن العرض مع حد أدنى للعمود."
+  },
+  {
+    "id": "css-bank-css-04-16",
+    "courseId": "css",
+    "difficulty": "hard",
+    "topic": "css",
+    "skill": "flex-wrap",
+    "lessonIds": [
+      "css-04"
+    ],
+    "origin": "lesson-quiz",
+    "question": "متى يكون flex-wrap: wrap مفيدًا؟",
+    "options": [
+      "عندما يجب أن تبقى العناصر على صف واحد مهما ضاقت المساحة",
+      "عندما تريد تحويل flex إلى grid",
+      "عندما تريد قص المحتوى الزائد",
+      "عندما تسمح للعناصر بالانتقال إلى صف جديد إذا لم تكفِ المساحة"
+    ],
+    "answer": 3,
+    "explanation": "wrap يسمح لعناصر Flexbox بالانتقال إلى سطر أو عمود إضافي بدل الضغط الشديد أو overflow."
+  },
+  {
+    "id": "css-bank-css-05-17",
+    "courseId": "css",
+    "difficulty": "easy",
+    "topic": "css",
+    "skill": "responsive-design",
+    "lessonIds": [
+      "css-05"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما المقصود بنهج mobile-first في CSS؟",
+    "options": [
+      "كتابة الأساس للشاشات الصغيرة ثم إضافة تحسينات للشاشات الأوسع",
+      "إنشاء تطبيق للهاتف فقط",
+      "منع استعلامات الوسائط",
+      "استخدام px فقط"
+    ],
+    "answer": 0,
+    "explanation": "mobile-first يبدأ بتخطيط بسيط يناسب المساحة الصغيرة، ثم يوسعه عند توفر مساحة أكبر."
+  },
+  {
+    "id": "css-bank-css-05-18",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "viewport-units",
+    "lessonIds": [
+      "css-05"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي وحدة تتأثر مباشرة بعرض viewport؟",
+    "options": [
+      "rem",
+      "vw",
+      "em فقط",
+      "ch"
+    ],
+    "answer": 1,
+    "explanation": "vw تساوي واحدًا بالمئة من عرض نافذة العرض، وتناسب بعض القيم المرنة مع مراعاة الحدود."
+  },
+  {
+    "id": "css-bank-css-05-19",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "reduced-motion",
+    "lessonIds": [
+      "css-05"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي ينبغي أن يحدث عند تفعيل prefers-reduced-motion؟",
+    "options": [
+      "إزالة كل المحتوى التفاعلي",
+      "إخفاء كل الصور",
+      "تقليل أو إلغاء الحركة غير الضرورية مع بقاء الوظيفة مفهومة",
+      "إلغاء media queries"
+    ],
+    "answer": 2,
+    "explanation": "احترام تفضيل تقليل الحركة يحسّن الراحة وإمكانية الوصول دون إزالة الوظيفة الأساسية."
+  },
+  {
+    "id": "css-bank-css-05-20",
+    "courseId": "css",
+    "difficulty": "hard",
+    "topic": "css",
+    "skill": "responsive-overflow",
+    "lessonIds": [
+      "css-05"
+    ],
+    "origin": "lesson-quiz",
+    "question": "تخطيط صفحة يفرض min-width كبيرًا على body في شاشة ضيقة. ما الخطر الأرجح؟",
+    "options": [
+      "زيادة دقة الصور",
+      "اختفاء قواعد CSS",
+      "تحول النص إلى اتجاه LTR",
+      "ظهور تمرير أفقي للصفحة وصعوبة الوصول للمحتوى"
+    ],
+    "answer": 3,
+    "explanation": "الأبعاد الدنيا الثابتة الكبيرة قد تتجاوز عرض الشاشة وتسبب overflow أفقيًا."
+  },
+  {
+    "id": "css-bank-css-06-21",
+    "courseId": "css",
+    "difficulty": "easy",
+    "topic": "css",
+    "skill": "custom-properties",
+    "lessonIds": [
+      "css-06"
+    ],
+    "origin": "lesson-quiz",
+    "question": "كيف تعرّف Custom Property باسم accent؟",
+    "options": [
+      "--accent: teal;",
+      "$accent: teal;",
+      "@accent teal;",
+      "accent := teal;"
+    ],
+    "answer": 0,
+    "explanation": "المتغيرات المخصصة في CSS تبدأ بشرطتين مثل --accent وتُستخدم عبر var()."
+  },
+  {
+    "id": "css-bank-css-06-22",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "variable-scope",
+    "lessonIds": [
+      "css-06"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أين توضع المتغيرات العامة المتاحة على نطاق واسع عادة؟",
+    "options": [
+      "داخل كل عنصر منفردًا",
+      "داخل :root",
+      "داخل @keyframes فقط",
+      "داخل قيمة href"
+    ],
+    "answer": 1,
+    "explanation": ":root يختار العنصر الجذر للمستند، وغالبًا يستخدم لتعريف tokens عامة تورث إلى العناصر."
+  },
+  {
+    "id": "css-bank-css-06-23",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "variable-fallback",
+    "lessonIds": [
+      "css-06"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا يحدث في color: var(--accent, teal) إذا لم تكن --accent متاحة؟",
+    "options": [
+      "تُحذف الخاصية دائمًا",
+      "يُستخدم اللون الأسود",
+      "تُستخدم teal كقيمة بديلة",
+      "يُنشأ متغير جديد باسم accent"
+    ],
+    "answer": 2,
+    "explanation": "القيمة الثانية في var() هي fallback عندما لا تتوفر قيمة المتغير أو لا تكون صالحة في السياق."
+  },
+  {
+    "id": "css-bank-css-06-24",
+    "courseId": "css",
+    "difficulty": "hard",
+    "topic": "css",
+    "skill": "theming",
+    "lessonIds": [
+      "css-06"
+    ],
+    "origin": "lesson-quiz",
+    "question": "كيف يمكن إنشاء سمة داكنة دون تكرار قواعد كل المكونات؟",
+    "options": [
+      "كتابة كل لون داخل كل عنصر",
+      "استخدام !important على كل خاصية",
+      "نسخ كل ملفات CSS إلى ملف جديد",
+      "تغيير قيم Custom Properties على class أو selector يطبّق على جذر السمة"
+    ],
+    "answer": 3,
+    "explanation": "تغيير tokens على نطاق السمة يسمح للمكونات بإعادة استخدام القواعد نفسها مع قيم ألوان مختلفة."
+  },
+  {
+    "id": "css-bank-css-07-25",
+    "courseId": "css",
+    "difficulty": "easy",
+    "topic": "css",
+    "skill": "container-setup",
+    "lessonIds": [
+      "css-07"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يجب تعريفه عادة قبل استخدام @container على مكوّن؟",
+    "options": [
+      "حاوية لها container-type مناسب",
+      "عنصر script",
+      "خاصية z-index فقط",
+      "ملف JSON"
+    ],
+    "answer": 0,
+    "explanation": "تحتاج Container Queries إلى تحديد حاوية استعلام عبر container-type أو الاختصار container."
+  },
+  {
+    "id": "css-bank-css-07-26",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "container-vs-media",
+    "lessonIds": [
+      "css-07"
+    ],
+    "origin": "lesson-quiz",
+    "question": "إذا تغير عرض البطاقة بسبب انتقالها من عمود واسع إلى عمود جانبي ضيق داخل الشاشة نفسها، ما الأنسب؟",
+    "options": [
+      "@media فقط في كل الحالات",
+      "@container لمراقبة حجم الحاوية",
+      "@keyframes",
+      ":hover"
+    ],
+    "answer": 1,
+    "explanation": "Container Queries تعتمد على مساحة الحاوية نفسها، وهذا مناسب للمكونات التي تظهر في تخطيطات مختلفة داخل viewport واحد."
+  },
+  {
+    "id": "css-bank-css-07-27",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "container-size",
+    "lessonIds": [
+      "css-07"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي نوع من container queries يناسب التكيف مع عرض الحاوية؟",
+    "options": [
+      "style query فقط دائمًا",
+      "scroll query",
+      "size query باستخدام container-type: inline-size أو size",
+      "query على اسم class"
+    ],
+    "answer": 2,
+    "explanation": "تسمح size queries بتطبيق القواعد وفق أبعاد الحاوية، وinline-size يركز على البعد inline."
+  },
+  {
+    "id": "css-bank-css-07-28",
+    "courseId": "css",
+    "difficulty": "hard",
+    "topic": "css",
+    "skill": "container-testing",
+    "lessonIds": [
+      "css-07"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا يجب اختبار بطاقة تستخدم @container داخل أكثر من تخطيط؟",
+    "options": [
+      "لأن القاعدة تعمل فقط على الصفحة الرئيسية",
+      "لأنها تلغي كل الخصائص الموروثة",
+      "لأنها تمنع عرض النص العربي",
+      "للتأكد من أن نقاط التكيف مناسبة للمساحة الفعلية ولا تسبب overflow عند النصوص الطويلة"
+    ],
+    "answer": 3,
+    "explanation": "قيمة Container Queries تظهر عند إعادة استخدام المكوّن داخل حاويات مختلفة، لذلك يجب اختبار المساحات ومحتوى واقعي."
+  },
+  {
+    "id": "css-bank-css-08-29",
+    "courseId": "css",
+    "difficulty": "easy",
+    "topic": "css",
+    "skill": "specificity",
+    "lessonIds": [
+      "css-08"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي محدد له specificity أعلى عادة: .card أم #card؟",
+    "options": [
+      "#card",
+      " .card",
+      "لهما نفس القيمة دائمًا",
+      "لا يمكن مقارنة المحددات"
+    ],
+    "answer": 0,
+    "explanation": "محدد ID أعلى specificity من محدد class في حسابات CSS المعتادة."
+  },
+  {
+    "id": "css-bank-css-08-30",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "cascade",
+    "lessonIds": [
+      "css-08"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما العوامل التي تدخل في حسم CSS cascade إلى جانب specificity؟",
+    "options": [
+      "طول اسم الخاصية فقط",
+      "الأصل والأهمية والطبقة وترتيب المصدر",
+      "عدد العناصر داخل HTML فقط",
+      "حجم الشاشة فقط"
+    ],
+    "answer": 1,
+    "explanation": "الـ cascade يجمع عدة عوامل، لذلك specificity ليست العامل الوحيد الذي يحسم التعارض."
+  },
+  {
+    "id": "css-bank-css-08-31",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "cascade-layers",
+    "lessonIds": [
+      "css-08"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الهدف من تعريف ترتيب الطبقات باستخدام @layer reset, base, components؟",
+    "options": [
+      "إضافة ثلاث صور للخلفية",
+      "تعطيل القواعد العامة",
+      "تحديد ترتيب طبقات القواعد بشكل مقصود لتقليل التعارض",
+      "رفع specificity لكل class"
+    ],
+    "answer": 2,
+    "explanation": "الإعلان عن ترتيب الطبقات يجعل أولوية مجموعات القواعد أوضح وأسهل في الصيانة."
+  },
+  {
+    "id": "css-bank-css-08-32",
+    "courseId": "css",
+    "difficulty": "hard",
+    "topic": "css",
+    "skill": "important-overuse",
+    "lessonIds": [
+      "css-08"
+    ],
+    "origin": "lesson-quiz",
+    "question": "إذا أضفت !important إلى قواعد كثيرة لإصلاح التعارضات، ما النتيجة المرجحة؟",
+    "options": [
+      "أن يصبح CSS أبسط دائمًا",
+      "أن تختفي الحاجة إلى specificity",
+      "أن تعمل القواعد نفسها في كل إطار",
+      "زيادة صعوبة توقع الأولوية والصيانة، لذلك الأفضل فهم سبب التعارض وتنظيم الطبقات والمحددات"
+    ],
+    "answer": 3,
+    "explanation": "الإفراط في !important يخفي سبب التعارض ويعقد ترتيب القواعد بدل تنظيمه."
+  },
+  {
+    "id": "css-bank-css-09-33",
+    "courseId": "css",
+    "difficulty": "easy",
+    "topic": "css",
+    "skill": "overflow",
+    "lessonIds": [
+      "css-09"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما قيمة overflow: auto التي تختلف عن overflow: hidden؟",
+    "options": [
+      "تسمح بالتمرير عند الحاجة عندما يتجاوز المحتوى المساحة",
+      "تمنع عرض أي محتوى",
+      "تثبت العنصر في النافذة",
+      "تنشئ grid"
+    ],
+    "answer": 0,
+    "explanation": "auto تظهر آلية تمرير عند تجاوز المحتوى، بينما hidden تقص المحتوى الزائد دون واجهة تمرير عادية."
+  },
+  {
+    "id": "css-bank-css-09-34",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "positioning",
+    "lessonIds": [
+      "css-09"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يحدّد مرجع عنصر position: absolute غالبًا؟",
+    "options": [
+      "أقرب عنصر في DOM مهما كان",
+      "أقرب ancestor يكوّن containing block مناسبًا، وغالبًا عنصر positioned",
+      "العنصر التالي في الشجرة",
+      "عرض viewport دائمًا"
+    ],
+    "answer": 1,
+    "explanation": "العنصر absolute يتموضع بالنسبة إلى أقرب containing block مناسب، وكثيرًا ما يحدده ancestor ذو position غير static."
+  },
+  {
+    "id": "css-bank-css-09-35",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "stacking-context",
+    "lessonIds": [
+      "css-09"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما المقصود بـ stacking context؟",
+    "options": [
+      "قائمة عناصر HTML",
+      "مجموعة خطوط CSS فقط",
+      "سياق مستقل لترتيب العناصر على محور التكديس",
+      "مجلد ملفات الصور"
+    ],
+    "answer": 2,
+    "explanation": "Stacking context يحدد مجموعة عناصر تُرتب فيما بينها، ولا تتجاوز العناصر داخله سياقًا أعلى بمجرد رفع z-index."
+  },
+  {
+    "id": "css-bank-css-09-36",
+    "courseId": "css",
+    "difficulty": "hard",
+    "topic": "css",
+    "skill": "sticky-containers",
+    "lessonIds": [
+      "css-09"
+    ],
+    "origin": "lesson-quiz",
+    "question": "إذا كان عنصر sticky لا يلتصق كما تتوقع داخل حاوية، فما أول شيء يستحق الفحص؟",
+    "options": [
+      "قيمة font-size فقط",
+      "لون الخلفية",
+      "سمة alt",
+      "أسلاف العنصر وخصائص overflow وحاوية التمرير التي تحكم نطاق الالتصاق"
+    ],
+    "answer": 3,
+    "explanation": "سلوك sticky يعتمد على حاوية التمرير والحدود التي يفرضها الأسلاف، لذا افحص سياق التمرير قبل تغيير z-index."
+  },
+  {
+    "id": "css-bank-css-10-37",
+    "courseId": "css",
+    "difficulty": "easy",
+    "topic": "css",
+    "skill": "transitions",
+    "lessonIds": [
+      "css-10"
+    ],
+    "origin": "lesson-quiz",
+    "question": "متى تكون transition مناسبة؟",
+    "options": [
+      "عند الانتقال بين قيم CSS بعد تغير حالة العنصر",
+      "عند إنشاء قاعدة بيانات",
+      "عند تحميل صورة فقط",
+      "عند تعريف custom property"
+    ],
+    "answer": 0,
+    "explanation": "transition تنعم تغير الخاصية عندما تنتقل من قيمة إلى أخرى مثل تغير الخلفية عند hover أو إضافة class."
+  },
+  {
+    "id": "css-bank-css-10-38",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "transition-properties",
+    "lessonIds": [
+      "css-10"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا يفضل تحديد transition-property بدل transition: all بلا حاجة؟",
+    "options": [
+      "لأنه يمنع كل الحركات",
+      "حتى لا تتحرك خصائص غير مقصودة ولا تتأثر خصائص غير مناسبة",
+      "لأنه يضيف JavaScript",
+      "لأنه يغير اتجاه الكتابة"
+    ],
+    "answer": 1,
+    "explanation": "تحديد الخصائص المطلوبة يوضح السلوك ويقلل انتقالات غير مرغوبة على خصائص لا ينبغي تحريكها."
+  },
+  {
+    "id": "css-bank-css-10-39",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "keyframes",
+    "lessonIds": [
+      "css-10"
+    ],
+    "origin": "lesson-quiz",
+    "question": "متى تستخدم @keyframes بدل transition؟",
+    "options": [
+      "عندما لا يوجد أي تغير بصري",
+      "عندما تريد فقط تغيير لون نص ثابت",
+      "عندما تحتاج حركة ذات مراحل أو تكرار مستقل عن حدث انتقال بسيط",
+      "عندما تريد ترتيب عناصر Grid"
+    ],
+    "answer": 2,
+    "explanation": "keyframes تصف مراحل حركة متتابعة، بينما transition يرتبط عادة بتغير حالة خاصية من قيمة إلى أخرى."
+  },
+  {
+    "id": "css-bank-css-10-40",
+    "courseId": "css",
+    "difficulty": "hard",
+    "topic": "css",
+    "skill": "motion-accessibility",
+    "lessonIds": [
+      "css-10"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما أفضل معالجة لحركة تحميل زخرفية عند تفضيل المستخدم تقليل الحركة؟",
+    "options": [
+      "إخفاء رسالة التحميل ووظيفة الزر",
+      "زيادة سرعة الحركة",
+      "إجبار animation على التكرار",
+      "تعطيل الحركة أو تبسيطها مع إبقاء مؤشر الحالة مفهومًا"
+    ],
+    "answer": 3,
+    "explanation": "تقليل الحركة ينبغي أن يزيل الحركة غير الضرورية لا المعلومات التي يحتاجها المستخدم لمعرفة حالة الواجهة."
+  },
+  {
+    "id": "css-bank-css-11-41",
+    "courseId": "css",
+    "difficulty": "easy",
+    "topic": "css",
+    "skill": "logical-properties",
+    "lessonIds": [
+      "css-11"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي تصريح يضيف حشوًا على جانبي محور الكتابة inline؟",
+    "options": [
+      "padding-inline",
+      "padding-top",
+      "padding-bottom",
+      "padding-block-start"
+    ],
+    "answer": 0,
+    "explanation": "padding-inline يستهدف جانبي المحور inline ويتكيف مع اتجاه الكتابة."
+  },
+  {
+    "id": "css-bank-css-11-42",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "rtl-ltr",
+    "lessonIds": [
+      "css-11"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يختلف بين inline-start وleft؟",
+    "options": [
+      "لا فرق في أي سياق",
+      "inline-start يتبع اتجاه الكتابة، أما left فهو اتجاه فيزيائي ثابت",
+      "left يتبع لغة الصفحة دائمًا",
+      "inline-start يحدد محور block"
+    ],
+    "answer": 1,
+    "explanation": "الخصائص المنطقية تتكيف مع اتجاه النص، بينما الخصائص الفيزيائية تشير إلى جهة ثابتة من الشاشة."
+  },
+  {
+    "id": "css-bank-css-11-43",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "logical-alignment",
+    "lessonIds": [
+      "css-11"
+    ],
+    "origin": "lesson-quiz",
+    "question": "إذا أردت محاذاة النص إلى بداية السطر في RTL وLTR دون كتابة قاعدتين، فما القيمة المناسبة؟",
+    "options": [
+      "text-align: left",
+      "text-align: right",
+      "text-align: start",
+      "text-align: center دائمًا"
+    ],
+    "answer": 2,
+    "explanation": "start يحدد بداية السطر حسب اتجاه الكتابة، فيتغير مع RTL وLTR."
+  },
+  {
+    "id": "css-bank-css-11-44",
+    "courseId": "css",
+    "difficulty": "hard",
+    "topic": "css",
+    "skill": "logical-vs-physical",
+    "lessonIds": [
+      "css-11"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا لا يكفي تغيير اتجاه الصفحة باستخدام direction وحده لضمان تخطيط RTL صحيح؟",
+    "options": [
+      "لأنه يغيّر font-family فقط",
+      "لأنه يلغي ترتيب HTML",
+      "لأنه يحول كل الصور إلى اليمين",
+      "لأن الخصائص الفيزيائية مثل margin-left لا تتحول إلى خصائص منطقية تلقائيًا"
+    ],
+    "answer": 3,
+    "explanation": "الخصائص الفيزيائية تظل تشير إلى اليسار واليمين؛ استخدم الخصائص المنطقية لتخطيط يدعم الاتجاهين."
+  },
+  {
+    "id": "css-bank-css-12-45",
+    "courseId": "css",
+    "difficulty": "easy",
+    "topic": "css",
+    "skill": "subgrid",
+    "lessonIds": [
+      "css-12"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما المشكلة التي تساعد subgrid على حلها داخل مجموعة بطاقات؟",
+    "options": [
+      "محاذاة صفوف أو أعمدة الشبكات الداخلية مع مسارات الشبكة الأم",
+      "تغيير صيغة الصور",
+      "إدارة ألوان النص",
+      "إنشاء استعلامات وسائط"
+    ],
+    "answer": 0,
+    "explanation": "subgrid تسمح للشبكة الداخلية بمشاركة مسارات محددة من الشبكة الأم، فتتحسن المحاذاة بين البطاقات."
+  },
+  {
+    "id": "css-bank-css-12-46",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "subgrid-rows",
+    "lessonIds": [
+      "css-12"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما القيمة التي تطلب من صفوف الشبكة الداخلية استخدام صفوف الشبكة الأم؟",
+    "options": [
+      "grid-template-columns: auto",
+      "grid-template-rows: subgrid",
+      "display: inline",
+      "position: sticky"
+    ],
+    "answer": 1,
+    "explanation": "grid-template-rows: subgrid يجعل مسارات الصفوف الداخلية ترث شبكة الصفوف من الحاوية الأم."
+  },
+  {
+    "id": "css-bank-css-12-47",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "subgrid-columns",
+    "lessonIds": [
+      "css-12"
+    ],
+    "origin": "lesson-quiz",
+    "question": "هل يمكن تطبيق subgrid على الأعمدة أيضًا؟",
+    "options": [
+      "لا، الصفوف فقط",
+      "فقط داخل flex",
+      "نعم باستخدام grid-template-columns: subgrid",
+      "نعم لكن على الصور فقط"
+    ],
+    "answer": 2,
+    "explanation": "يمكن استخدام subgrid على محور الصفوف أو الأعمدة وفق ما يحتاجه التخطيط."
+  },
+  {
+    "id": "css-bank-css-12-48",
+    "courseId": "css",
+    "difficulty": "hard",
+    "topic": "css",
+    "skill": "subgrid-fallback",
+    "lessonIds": [
+      "css-12"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما أفضل تصرف عند استهداف متصفحات قد تختلف في دعم subgrid؟",
+    "options": [
+      "افتراض أن كل المتصفحات ستعرضه بالطريقة نفسها",
+      "إزالة كل تخطيطات الشبكة",
+      "استخدام قيم ثابتة دون اختبار",
+      "توفير تخطيط أساسي بديل واختبار الدعم الفعلي في المتصفحات المستهدفة"
+    ],
+    "answer": 3,
+    "explanation": "التخطيط المرن يحتاج اختبارًا للبيئة المستهدفة وقد يستفيد من fallback عند غياب ميزة متقدمة."
+  },
+  {
+    "id": "css-bank-css-13-49",
+    "courseId": "css",
+    "difficulty": "easy",
+    "topic": "css",
+    "skill": "scroll-snap-type",
+    "lessonIds": [
+      "css-13"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الخاصية التي تحدد أن حاوية التمرير تستخدم Scroll Snap أفقيًا؟",
+    "options": [
+      "scroll-snap-type: x proximity",
+      "scroll-snap-align: center",
+      "scroll-behavior: grid",
+      "overflow-snap: horizontal"
+    ],
+    "answer": 0,
+    "explanation": "scroll-snap-type يحدد محور الالتقاط ونوعه، مثل x proximity للتمرير الأفقي."
+  },
+  {
+    "id": "css-bank-css-13-50",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "snap-strictness",
+    "lessonIds": [
+      "css-13"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الفرق بين mandatory وproximity في scroll-snap-type؟",
+    "options": [
+      "كلاهما يمنع التمرير",
+      "mandatory يفرض الالتقاط بقوة أكبر، وproximity يلتقط عندما يكون المستخدم قريبًا من نقطة",
+      "proximity يمنع اللمس",
+      "mandatory يعمل على الصور فقط"
+    ],
+    "answer": 1,
+    "explanation": "proximity يترك مرونة أكبر للمستخدم، بينما mandatory يجعل الوصول إلى نقاط الالتقاط أكثر إلزامًا."
+  },
+  {
+    "id": "css-bank-css-13-51",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "snap-align",
+    "lessonIds": [
+      "css-13"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما وظيفة scroll-snap-align: start على بطاقة؟",
+    "options": [
+      "تغيير ترتيب DOM",
+      "تحديد لون بداية البطاقة",
+      "تحديد محاذاة البطاقة عند نقطة الالتقاط إلى بداية منطقة التمرير",
+      "إخفاء شريط التمرير"
+    ],
+    "answer": 2,
+    "explanation": "scroll-snap-align يحدد موضع العنصر بالنسبة إلى snapport عندما تستقر حركة التمرير."
+  },
+  {
+    "id": "css-bank-css-13-52",
+    "courseId": "css",
+    "difficulty": "hard",
+    "topic": "css",
+    "skill": "snap-usability",
+    "lessonIds": [
+      "css-13"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا قد يكون scroll-snap-type: x mandatory غير مناسب في قائمة محتوى طويلة؟",
+    "options": [
+      "لأنه لا يدعم HTML",
+      "لأنه يمنع CSS من التحميل",
+      "لأنه يحول المحتوى إلى صور",
+      "قد يجعل التنقل قسريًا ويصعّب الوصول إلى محتوى بين نقاط الالتقاط"
+    ],
+    "answer": 3,
+    "explanation": "الالتقاط الإلزامي قد يزعج المستخدم عند محتوى طويل أو غير منتظم؛ proximity غالبًا أكثر مرونة."
+  },
+  {
+    "id": "css-bank-css-14-53",
+    "courseId": "css",
+    "difficulty": "easy",
+    "topic": "css",
+    "skill": "clamp",
+    "lessonIds": [
+      "css-14"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الوظيفة الأساسية لـ clamp(1rem, 3vw, 2rem)؟",
+    "options": [
+      "اختيار قيمة مرنة بين حد أدنى وحد أقصى",
+      "تثبيت القيمة عند 3vw دائمًا",
+      "إلغاء كل القيود على الخط",
+      "تحويل rem إلى px"
+    ],
+    "answer": 0,
+    "explanation": "clamp تستقبل حدًا أدنى وقيمة مفضلة وحدًا أعلى، فتمنع القيمة من الخروج عن النطاق."
+  },
+  {
+    "id": "css-bank-css-14-54",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "rem",
+    "lessonIds": [
+      "css-14"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي تقيسه وحدة rem؟",
+    "options": [
+      "عرض العنصر الأب",
+      "حجم الخط للعنصر الجذر",
+      "ارتفاع viewport",
+      "عرض الحرف الحالي"
+    ],
+    "answer": 1,
+    "explanation": "rem تعتمد على font-size للعنصر الجذر، ما يسهل تنسيقًا متسقًا قابلًا للتكبير."
+  },
+  {
+    "id": "css-bank-css-14-55",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "typography-measure",
+    "lessonIds": [
+      "css-14"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما فائدة max-width: 68ch لفقرة طويلة؟",
+    "options": [
+      "تحديد ارتفاع ثابت للفقرة",
+      "تغيير اتجاه النص",
+      "تقييد عرض السطر تقريبًا وفق عرض محرف 0 في الخط",
+      "إجبار الفقرة على سطر واحد"
+    ],
+    "answer": 2,
+    "explanation": "ch وحدة مرتبطة بعرض محرف 0، وتستخدم أحيانًا لتحديد طول سطر مقروء تقريبًا."
+  },
+  {
+    "id": "css-bank-css-14-56",
+    "courseId": "css",
+    "difficulty": "hard",
+    "topic": "css",
+    "skill": "accessible-typography",
+    "lessonIds": [
+      "css-14"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما السلوك الذي يجب الحفاظ عليه عند تصميم Typography متجاوبة؟",
+    "options": [
+      "منع تكبير الصفحة حتى لا تتغير الأحجام",
+      "تثبيت كل النصوص عند 10px",
+      "إخفاء النص عند عرض صغير",
+      "السماح بالتكبير وإعادة التدفق مع الحفاظ على حدود قراءة مناسبة"
+    ],
+    "answer": 3,
+    "explanation": "التصميم المتجاوب لا ينبغي أن يمنع zoom أو يجعل النص غير قابل للقراءة عندما يكبر المستخدم الصفحة."
+  },
+  {
+    "id": "css-bank-css-15-57",
+    "courseId": "css",
+    "difficulty": "easy",
+    "topic": "css",
+    "skill": "feature-queries",
+    "lessonIds": [
+      "css-15"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما وظيفة @supports؟",
+    "options": [
+      "تطبيق قواعد عندما يتعرف المتصفح على دعم تصريح CSS محدد",
+      "تحميل الخطوط من الخادم",
+      "تعريف متغير JavaScript",
+      "تحديد عرض الشاشة فقط"
+    ],
+    "answer": 0,
+    "explanation": "@supports تختبر دعم المتصفح لتصريح CSS ثم تطبق القواعد الموجودة داخلها عند تحقق الشرط."
+  },
+  {
+    "id": "css-bank-css-15-58",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "fallback",
+    "lessonIds": [
+      "css-15"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أين تضع التخطيط الأساسي عند استخدام progressive enhancement؟",
+    "options": [
+      "داخل @supports فقط",
+      "خارج @supports، ثم تضيف التحسينات داخله",
+      "داخل تعليق CSS",
+      "داخل عنصر html كخاصية"
+    ],
+    "answer": 1,
+    "explanation": "وجود الأساس خارج الاستعلام يضمن وجود تخطيط يعمل حتى إذا لم يدعم المتصفح التحسين الحديث."
+  },
+  {
+    "id": "css-bank-css-15-59",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "supports-limits",
+    "lessonIds": [
+      "css-15"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا يثبت نجاح @supports (display: grid)؟",
+    "options": [
+      "أن كل تفاصيل التصميم ستكون مثالية",
+      "أن الصفحة تعمل دون JavaScript",
+      "أن المتصفح يتعرف على تصريح display:grid، وليس أن كل سلوك المنتج اختُبر",
+      "أن المتصفح أحدث نسخة دائمًا"
+    ],
+    "answer": 2,
+    "explanation": "@supports يختبر تعرف المتصفح على التصريح، لكنه لا يثبت صحة التصميم الكامل أو ملاءمته لكل حالة."
+  },
+  {
+    "id": "css-bank-css-15-60",
+    "courseId": "css",
+    "difficulty": "hard",
+    "topic": "css",
+    "skill": "progressive-enhancement",
+    "lessonIds": [
+      "css-15"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الفائدة من الاحتفاظ بتخطيط Flexbox أساسي ثم استخدام Grid داخل @supports؟",
+    "options": [
+      "زيادة عدد الملفات فقط",
+      "منع المتصفحات الحديثة من Grid",
+      "إلغاء الحاجة إلى اختبار التخطيط",
+      "توفير بديل قابل للاستخدام وتحسين التخطيط في المتصفحات التي تدعم Grid"
+    ],
+    "answer": 3,
+    "explanation": "هذا مثال على progressive enhancement: وظيفة أساسية أولًا ثم تحسين للمميزات المتاحة."
+  },
+  {
+    "id": "css-bank-css-16-61",
+    "courseId": "css",
+    "difficulty": "easy",
+    "topic": "css",
+    "skill": "font-face",
+    "lessonIds": [
+      "css-16"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الغرض من @font-face؟",
+    "options": [
+      "تعريف ملف خط يمكن استخدامه داخل المشروع",
+      "إنشاء عنصر HTML جديد",
+      "ربط قاعدة بيانات",
+      "تغيير لغة المستند"
+    ],
+    "answer": 0,
+    "explanation": "@font-face يعرّف مصدر خط وخصائصه حتى يمكن استخدامه في font-family."
+  },
+  {
+    "id": "css-bank-css-16-62",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "font-display",
+    "lessonIds": [
+      "css-16"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا تعني font-display: swap في سياق تحميل خط ويب؟",
+    "options": [
+      "منع عرض النص حتى يكتمل الخط",
+      "عرض نص بخط بديل ثم تبديله بالخط عند توفره",
+      "حذف الخط من الذاكرة",
+      "تحميل الخط بعد إغلاق الصفحة"
+    ],
+    "answer": 1,
+    "explanation": "swap تسمح بإظهار النص بخط احتياطي بينما ينتظر المتصفح الخط المخصص، لتقليل النص غير المرئي أثناء التحميل."
+  },
+  {
+    "id": "css-bank-css-16-63",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "variable-fonts",
+    "lessonIds": [
+      "css-16"
+    ],
+    "origin": "lesson-quiz",
+    "question": "إذا كان ملف Variable Font يدعم أوزانًا بين 300 و800، كيف تعلن النطاق؟",
+    "options": [
+      "font-weight: 300px",
+      "font-weight: variable",
+      "font-weight: 300 800",
+      "font-weight: auto"
+    ],
+    "answer": 2,
+    "explanation": "يمكن تعريف نطاق الأوزان في @font-face للخط المتغير حتى يعرف المتصفح القيم التي يدعمها الملف."
+  },
+  {
+    "id": "css-bank-css-16-64",
+    "courseId": "css",
+    "difficulty": "hard",
+    "topic": "css",
+    "skill": "font-fallback",
+    "lessonIds": [
+      "css-16"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما سبب أهمية تحديد fallback مناسب إلى جانب الخط المخصص؟",
+    "options": [
+      "لأن الخط المخصص سيعمل دائمًا دون أخطاء",
+      "لإجبار المتصفح على تجاهل الخط المحمل",
+      "لأن fallback يسرّع الشبكة تلقائيًا",
+      "لضمان استمرار عرض النص بخط مقروء إذا تأخر الخط أو تعذر تحميله"
+    ],
+    "answer": 3,
+    "explanation": "عند تعذر تحميل الخط المخصص، يجب ألا يختفي النص أو يصبح غير مقروء؛ fallback يوفر بديلًا مناسبًا."
+  },
+  {
+    "id": "css-bank-css-17-65",
+    "courseId": "css",
+    "difficulty": "easy",
+    "topic": "css",
+    "skill": "bem-elements",
+    "lessonIds": [
+      "css-17"
+    ],
+    "origin": "lesson-quiz",
+    "question": "في تسمية BEM، ما الذي يمثله course-card__title عادة؟",
+    "options": [
+      "عنصر title تابع لمكوّن block اسمه course-card",
+      "محدد id اسمه course-card",
+      "حالة hover عامة لكل العناوين",
+      "اسم ملف CSS"
+    ],
+    "answer": 0,
+    "explanation": "في BEM، الشرطة السفلية المزدوجة تفصل element عن block، فتوضح أن العنوان جزء من مكوّن البطاقة."
+  },
+  {
+    "id": "css-bank-css-17-66",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "bem-modifiers",
+    "lessonIds": [
+      "css-17"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا تعني course-card--featured في اصطلاح BEM؟",
+    "options": [
+      "عنصر فرعي اسمه featured",
+      "modifier يصف حالة أو نسخة من block course-card",
+      "محدد لكل عناصر العنوان",
+      "وسم HTML جديد"
+    ],
+    "answer": 1,
+    "explanation": "الشرطتان المزدوجتان تستخدمان غالبًا لتسمية modifier يصف حالة أو اختلافًا للمكوّن."
+  },
+  {
+    "id": "css-bank-css-17-67",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "css",
+    "skill": "selector-scope",
+    "lessonIds": [
+      "css-17"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما فائدة تجنب محددات طويلة مثل .page .main .panel .course-card h2؟",
+    "options": [
+      "زيادة specificity تلقائيًا",
+      "منع الوراثة",
+      "تقليل الاعتماد على بنية DOM وتقليل التعارض عند إعادة استخدام المكوّن",
+      "تغيير ترتيب HTML"
+    ],
+    "answer": 2,
+    "explanation": "المحددات القصيرة ذات النطاق الواضح أسهل في إعادة الاستخدام والصيانة وأقل تأثرًا بتغييرات البنية المحيطة."
+  },
+  {
+    "id": "css-bank-css-17-68",
+    "courseId": "css",
+    "difficulty": "hard",
+    "topic": "css",
+    "skill": "component-isolation",
+    "lessonIds": [
+      "css-17"
+    ],
+    "origin": "lesson-quiz",
+    "question": "مكوّن يعمل فقط عندما يكون داخل .dashboard .main. ما المشكلة المعمارية المحتملة؟",
+    "options": [
+      "أن CSS لا يدعم الحاويات",
+      "أن جميع الألوان ثابتة",
+      "أن اسم المكوّن قصير",
+      "أن المكوّن يعتمد على parent غير موثق، ما يقلل قابليته لإعادة الاستخدام"
+    ],
+    "answer": 3,
+    "explanation": "المكوّن القابل لإعادة الاستخدام ينبغي ألا يعتمد على سلسلة parent خاصة إلا إذا كان ذلك عقدًا مقصودًا وموثقًا."
   }
 ]
