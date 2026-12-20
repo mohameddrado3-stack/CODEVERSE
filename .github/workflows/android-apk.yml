@@ -110,6 +110,9 @@ jobs:
           done
           exit 1
 
+      - name: Verify all ministry book pages are bundled into the APK
+        run: python3 android-ci/verify-book-assets.py android/app/build/outputs/apk/release/app-release.apk
+
       - name: Check the certificate is the one already on his phone
         run: |
           APK=android/app/build/outputs/apk/release/app-release.apk
