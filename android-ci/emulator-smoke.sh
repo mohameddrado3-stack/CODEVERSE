@@ -147,9 +147,12 @@ adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
 # API 35 sometimes exposes only the WebView node to uiautomator. On a fresh emulator
 # the local profile is always shown, so the missing Baccalaureate tab in that tree is
 # also a reason to perform the measured close tap.
-if adb shell cat /sdcard/ui.xml 2>/dev/null | grep -q "LOCAL MOBILE PROFILE" || ! adb shell cat /sdcard/ui.xml 2>/dev/null | grep -q "البكالوريا"; then
+# Capture the XML once before inspecting it. With `set -o pipefail`, piping adb
+# directly into grep -q can report adb's SIGPIPE as a script failure when grep exits early.
+ui_xml="$(adb shell cat /sdcard/ui.xml 2>/dev/null | tr -d '\r' || true)"
+if [[ "$ui_xml" == *"LOCAL MOBILE PROFILE"* || "$ui_xml" != *"البكالوريا"* ]]; then
   echo "closing the first-run profile dialog using its actual accessibility bounds"
-  close_bounds="$(adb shell cat /sdcard/ui.xml 2>/dev/null | python3 -c '
+  close_bounds="$(printf '%s' "$ui_xml" | python3 -c '
 import re, sys, xml.etree.ElementTree as ET
 try:
     root = ET.fromstring(sys.stdin.read())
@@ -172,10 +175,12 @@ for node in root.iter("node"):
     close_x=$((width * 18 / 100))
     close_y=$((height * 10 / 100))
   fi
+  echo "profile close tap: $close_x,$close_y"
   adb shell input tap "$close_x" "$close_y" || true
   settle_screen 20 "$OUT/api-$API-0-profile-closed.png" || true
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-  if adb shell cat /sdcard/ui.xml 2>/dev/null | grep -q "LOCAL MOBILE PROFILE"; then
+  ui_xml="$(adb shell cat /sdcard/ui.xml 2>/dev/null | tr -d '\r' || true)"
+  if [[ "$ui_xml" == *"LOCAL MOBILE PROFILE"* ]]; then
     fail "the first-run profile dialog did not close on API $API"
   fi
 fi
