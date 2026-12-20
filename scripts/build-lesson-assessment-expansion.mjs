@@ -21,10 +21,10 @@
  ]
 
  const readJson = async path => JSON.parse(await readFile(path, 'utf8'))
- const clean = value => String(value ?? '').replace(/\\s+/g, ' ').trim()
+ const clean = value => String(value ?? '').replace(/\s+/g, ' ').trim()
  const key = value => clean(value).normalize('NFKC').toLocaleLowerCase('ar')
-   .replace(/[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]/g, '')
-   .replace(/[^\\p{L}\\p{N}]+/gu, '')
+   .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+   .replace(/[^\p{L}\p{N}]+/gu, '')
 
  function collectDistinct(values) {
    const seen = new Set()
