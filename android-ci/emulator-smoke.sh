@@ -231,7 +231,7 @@ for node in root.iter("node"):
             if right > left and bottom > top:
                 print((left + right) // 2, (top + bottom) // 2)
                 break
-')"
+' || true)"
 if [ -n "$bac_bounds" ]; then
   read -r bac_x bac_y <<< "$bac_bounds"
 else
@@ -269,7 +269,7 @@ for node in root.iter("node"):
             if right > left and bottom > top:
                 print((left + right) // 2, (top + bottom) // 2)
                 break
-')"
+' || true)"
   if [ -n "$book_bounds" ]; then
     read -r book_x book_y <<< "$book_bounds"
     echo "opening the ministry book through its accessibility bounds at $book_x,$book_y"
