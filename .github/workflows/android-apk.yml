@@ -181,9 +181,8 @@ jobs:
       max-parallel: 2
       matrix:
         include:
-          - api: 23
-            target: default
-            arch: x86
+          # Vite's native ESM output requires a WebView with Chrome 64+.
+          # Android 10's bundled WebView (Chromium 74) is the oldest verified CI baseline.
           - api: 29
             target: google_apis
             arch: x86_64
