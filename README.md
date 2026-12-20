@@ -73,7 +73,7 @@ The browser app never stores a model API key. The Worker uses a server-side Work
 
 ## Curriculum structure
 
-CODEVERSE currently contains **238 authored lessons across 14 language tracks** (17 lessons per track) and **280 assessment questions** (20 questions per track). The phase-one, phase-two, phase-three, phase-four, phase-five, phase-six, and phase-seven lessons are mapped to module IDs and lesson stages, and include multi-paragraph explanations, code examples, key points, practical exercises, a scored question with explanation, practice tasks with acceptance criteria, and common mistakes to review.
+CODEVERSE currently contains **238 authored lessons across 14 language tracks** (17 lessons per track), **14 Baccalaureate lessons**, and **20 cybersecurity lessons**. The 14 language tracks contribute **280 track-bank questions** (20 per track); the content validator reports **388 assessment questions overall**, including the other curriculum paths. The phase-one, phase-two, phase-three, phase-four, phase-five, phase-six, and phase-seven lessons are mapped to module IDs and lesson stages, and include multi-paragraph explanations, code examples, key points, practical exercises, a scored question with explanation, practice tasks with acceptance criteria, and common mistakes to review.
 
 Each track is organized around a progressive path: fundamentals, application, advanced concepts, and a project-oriented checkpoint. The module map provides the broader subject scope and links to its published lessons. This is an actively expanding curriculum, not a claim that every ecosystem, framework, version, or specialization in each language has already been exhaustively documented.
 
@@ -86,7 +86,7 @@ The AI tutor interface and server-side Cloudflare Worker are deployed. The appli
 
 The authored curriculum now contains 17 structured lessons per language track. Lesson entries are connected to the module map and include explanations, code samples, practical exercises, knowledge checks with explanations, practice tasks, acceptance criteria, and common pitfalls. The assessment pool draws from the lesson-level checks as well as the original question bank.
 
-The module maps and official references provide a broader route for further study. The content readiness checker currently reports 230 of 272 lessons/items as ready; the remaining items must be completed and reviewed before the curriculum can be described as fully ready. Language ecosystems evolve, so framework-specific paths, version updates, and specialist topics remain subject to continuing review.
+The module maps and official references provide a broader route for further study. The content readiness checker now reports **272 of 272 lesson items ready**. The 42 formerly incomplete language lessons now include three topic-specific common mistakes each. This readiness measure verifies the required lesson structure; it does not claim exhaustive coverage of every framework or specialization, and the question bank still needs broader coverage. Language ecosystems evolve, so framework-specific paths, version updates, and specialist topics remain subject to continuing review.
 
 ## What the checks prove, and what they do not
 
