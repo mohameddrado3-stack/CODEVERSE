@@ -8098,5 +8098,45 @@
     ],
     "answer": 1,
     "explanation": "trap EXIT يعمل عند خروج السكربت سواء انتهى بنجاح أو برمز فشل."
+  },
+  {
+    "id": "cv-java-19-quiz",
+    "courseId": "java",
+    "difficulty": "medium",
+    "topic": "Collections وGenerics في Java",
+    "skill": "java",
+    "lessonIds": [
+      "java-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "في سجل طلاب يحتوي اسمًا ودرجة، ما البنية الأنسب لاسترجاع الدرجة باستخدام الاسم كمفتاح؟",
+    "options": [
+      "List",
+      "Map",
+      "Queue فقط",
+      "StringBuilder"
+    ],
+    "answer": 1,
+    "explanation": "Map تربط key بقيمة، ولذلك تناسب lookup مثل اسم الطالب إلى الدرجة."
+  },
+  {
+    "id": "cv-java-20-quiz",
+    "courseId": "java",
+    "difficulty": "medium",
+    "topic": "Exceptions وTry-with-resources",
+    "skill": "java",
+    "lessonIds": [
+      "java-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي ميزة في try-with-resources تضمن إغلاق Reader حتى لو حدث استثناء داخل كتلة القراءة؟",
+    "options": [
+      "إخفاء compile errors",
+      "إغلاق المورد تلقائيًا عند الخروج من الكتلة",
+      "منع كل الاستثناءات",
+      "تحويل IOException إلى null"
+    ],
+    "answer": 1,
+    "explanation": "تغلق Java الموارد التي تطبق AutoCloseable تلقائيًا حتى إذا وقع استثناء."
   }
 ]
