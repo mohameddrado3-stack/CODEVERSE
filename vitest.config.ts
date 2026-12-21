@@ -3,7 +3,7 @@ import { defineConfig } from 'vitest/config'
 // Unit tests for app-domain logic. The Worker owns a separate node:test suite.
 export default defineConfig({
   test: {
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
     environment: 'node',
     coverage: {
       provider: 'v8',
