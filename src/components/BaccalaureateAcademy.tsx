@@ -1,6 +1,7 @@
 import { pagesForLesson } from '../data/page-lesson-map'
 import { openBookAt } from '../data/book-link'
 import { proxyUrl as getProxyUrl } from '../lib/assistantConfig'
+import { deviceId } from '../lib/assistantStore'
 import '../styles/academy.css'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { baccalaureateLessons, schoolChapters, type SchoolLesson, type SchoolQuestion } from '../data/baccalaureate-curriculum'
@@ -195,7 +196,7 @@ export default function BaccalaureateAcademy({ onExamFinished }: { onExamFinishe
       const response = await fetch(getProxyUrl() + '/exam', {
         method: 'POST',
         headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lessons: lessonPayload, count, type, batch, avoid: avoid.slice(0, 40) }),
+        body: JSON.stringify({ lessons: lessonPayload, count, type, batch, avoid: avoid.slice(0, 40), device_id: await deviceId() }),
         cache: 'no-store',
         signal: controller.signal,
       })
