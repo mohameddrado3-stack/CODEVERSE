@@ -53,14 +53,14 @@ export default function LocalProfileDialog({ open, profile, onClose, onSave }: P
         </header>
         <span className="profile-dialog-kicker">LOCAL MOBILE PROFILE</span>
         <h2 id="profile-dialog-title">{profile ? 'تعديل ملفك الشخصي' : 'جهّز ملفك الشخصي'}</h2>
-        <p className="profile-dialog-lead">اسمك الشخصي مطلوب، والبريد الإلكتروني اختياري. من غير كلمة مرور أو حساب سحابي.</p>
+        <p className="profile-dialog-lead">اسمك الشخصي مطلوب، والبريد الإلكتروني اختياري. من غير كلمة مرور أو تسجيل دخول.</p>
         <form onSubmit={submit} className="profile-dialog-form">
           <label htmlFor="profile-name">الاسم الشخصي</label>
           <input id="profile-name" autoComplete="name" maxLength={50} value={name} onChange={event => setName(event.target.value)} placeholder="اكتب اسمك" required />
           <label htmlFor="profile-gmail">البريد الإلكتروني (اختياري)</label>
           <input id="profile-gmail" type="email" inputMode="email" autoComplete="email" maxLength={254} value={email} onChange={event => setEmail(event.target.value)} placeholder="name@example.com" dir="ltr" />
           {error && <p className="profile-dialog-error" role="alert">{error}</p>}
-          <div className="profile-dialog-notice"><ShieldCheck size={17} /><p>بياناتك بتتحفظ داخل التطبيق على الجهاز ده. البريد مش وسيلة تسجيل دخول ومش بنبعتُه لأي خادم.</p></div>
+          <div className="profile-dialog-notice"><ShieldCheck size={17} /><p>الاسم والبريد بيتحفظوا محليًا، وقد يدخلوا ضمن نسخة أندرويد الاحتياطية حسب إعدادات الجهاز. البريد مش وسيلة تسجيل دخول ومش بنبعتُه لأي خادم.</p></div>
           <div className="profile-dialog-actions">
             <button type="submit" className="primary-button">حفظ الملف الشخصي</button>
             <button type="button" className="secondary-button" onClick={onClose}>لاحقًا</button>
