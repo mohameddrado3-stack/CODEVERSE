@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { IDBFactory } from 'fake-indexeddb'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { appStorage, checksum, flushStorage, hydrateStorage, resetStorageForTests, storageStatus } from '../appStorage'
+import { appStorage, checksum, flushStorage, hydrateStorage, resetStorageForTests, storageStatus, STORAGE_SCHEMA_KEY, STORAGE_SCHEMA_VERSION } from '../appStorage'
 
 const fakeLocalStorage = () => {
   const data = new Map<string, string>()
@@ -21,6 +21,14 @@ const readKv = async (): Promise<Record<string, string>> => {
   db.close()
   return Object.fromEntries(all.map(e => [e.key, e.value]))
 }
+
+const readMetaValue = async (key: string): Promise<unknown> => {
+  const db: IDBDatabase = await new Promise(res => { const r = indexedDB.open('codeverse-app'); r.onsuccess = () => res(r.result) })
+  const value = await new Promise<unknown>(res => { const r = db.transaction('meta').objectStore('meta').get(key); r.onsuccess = () => res(r.result) })
+  db.close()
+  return value
+}
+
 const readQuarantine = async (): Promise<Record<string, string>> => {
   const db: IDBDatabase = await new Promise(res => { const r = indexedDB.open('codeverse-app'); r.onsuccess = () => res(r.result) })
   const all: { key: string; value: string }[] = await new Promise(res => { const r = db.transaction('quarantine').objectStore('quarantine').getAll(); r.onsuccess = () => res(r.result) })
@@ -154,6 +162,11 @@ describe('migration from 0.1.202: five scenarios', () => {
 })
 
 describe('migration safety', () => {
+  it('persists the schema version under the explicit codeverse-schema-version key', async () => {
+    await hydrateStorage()
+    expect(await readMetaValue(STORAGE_SCHEMA_KEY)).toBe(STORAGE_SCHEMA_VERSION)
+  })
+
   it('an interrupted migration (copy exists, old key still there) finishes on the next start', async () => {
     const profile = medium()
     for (const [k, v] of Object.entries(profile)) ls.setItem(k, v)
