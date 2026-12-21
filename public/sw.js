@@ -1,6 +1,7 @@
 const CACHE_PREFIX = 'codeverse-'
 const CACHE_NAME = 'codeverse-app-v3'
-const SHELL_URLS = ['/', '/codeverse-icon.svg', '/manifest.webmanifest']
+const ASSESSMENT_BANK_URL = '/assessment-bank.json.gz'
+const SHELL_URLS = ['/', '/codeverse-icon.svg', '/manifest.webmanifest', ASSESSMENT_BANK_URL]
 const MAX_CACHED_ASSETS = 80
 
 self.addEventListener('install', event => {
@@ -22,7 +23,9 @@ self.addEventListener('activate', event => {
 const trimCache = async cache => {
   const keys = await cache.keys()
   if (keys.length > MAX_CACHED_ASSETS) {
-    await Promise.all(keys.slice(0, keys.length - MAX_CACHED_ASSETS).map(key => cache.delete(key)))
+    const removable = keys.filter(key => new URL(key.url).pathname !== ASSESSMENT_BANK_URL)
+    const excess = keys.length - MAX_CACHED_ASSETS
+    await Promise.all(removable.slice(0, excess).map(key => cache.delete(key)))
   }
 }
 
@@ -30,6 +33,25 @@ self.addEventListener('fetch', event => {
   const request = event.request
   const url = new URL(request.url)
   if (request.method !== 'GET' || url.origin !== self.location.origin) return
+
+  if (url.pathname === ASSESSMENT_BANK_URL) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME)
+      const cached = await cache.match(request)
+      if (cached) return cached
+      try {
+        const response = await fetch(request)
+        if (response.ok && response.type === 'basic') {
+          await cache.put(request, response.clone())
+          await trimCache(cache)
+        }
+        return response
+      } catch {
+        return Response.error()
+      }
+    })())
+    return
+  }
 
   if (url.pathname.startsWith('/assets/pyodide/')) {
     event.respondWith((async () => {
