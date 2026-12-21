@@ -41,7 +41,7 @@ describe('resume state characterization', () => {
     state.values.set('codeverse-resume-v1', JSON.stringify({
       book: { label: 'صفحة 3', updatedAt: 5, page: 3 },
       academy: { label: '', updatedAt: 7 },
-      challenges: { label: 'اختبار', updatedAt: 8, questionIndex: 101 },
+      challenges: { label: 'اختبار', updatedAt: 'invalid' },
     }))
     expect(readResumeState()).toEqual({ book: { subject: 'book', label: 'صفحة 3', updatedAt: 5, page: 3 } })
     saveResumeEntry(entry('academy', 9))
