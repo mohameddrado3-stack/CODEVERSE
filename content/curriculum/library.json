@@ -85,7 +85,10 @@
           "إنشاء صفحة رئيسية وصفحة تفاصيل",
           "إضافة نموذج تواصل يمكن الوصول إليه",
           "فحص الروابط والصور والبنية",
-          "مراجعة نهائية وقائمة تحقق للنشر"
+          "مراجعة نهائية وقائمة تحقق للنشر",
+          "srcset وpicture للصور المتجاوبة",
+          "dialog وdetails للتفاعلات الأصلية",
+          "مشروع موقع متاح ومتجاوب"
         ]
       }
     ]
@@ -176,7 +179,10 @@
           "تقسيم المكونات وتجنب التكرار",
           "حالات hover وfocus وdisabled",
           "دعم RTL وإتاحة الوصول",
-          "مشروع لوحة تحكم متجاوبة وفحصها"
+          "مشروع لوحة تحكم متجاوبة وفحصها",
+          "Container Queries لتنسيق المكونات",
+          "Cascade Layers وتنظيم Design Tokens",
+          "حركة تحترم تفضيلات المستخدم"
         ]
       }
     ]
@@ -291,7 +297,10 @@
           "إدارة الحالة والواجهة",
           "التعامل مع البيانات والأخطاء",
           "إضافة اختبارات للحالات الأساسية والحدية",
-          "مراجعة الأداء وإتاحة الوصول"
+          "مراجعة الأداء وإتاحة الوصول",
+          "Fetch وAbortController وإدارة الطلب",
+          "ES Modules وفصل حدود المسؤولية",
+          "مشروع لوحة متابعة بالـAPI"
         ]
       }
     ]
@@ -382,7 +391,10 @@
           "Runtime validation باستخدام schema patterns",
           "أخطاء الأنواع الشائعة",
           "اختبار الدوال والواجهات",
-          "مشروع TypeScript متكامل وإعداد build"
+          "مشروع TypeScript متكامل وإعداد build",
+          "Discriminated Unions للحالات",
+          "Generics وUtility Types",
+          "التحقق من البيانات القادمة من الخارج"
         ]
       }
     ]
@@ -497,7 +509,10 @@
           "معالجة ملفات CSV وJSON",
           "استهلاك API مع مهلات ومعالجة أخطاء",
           "تقسيم المشروع إلى packages",
-          "اختبار الحالات الطبيعية والحدية"
+          "اختبار الحالات الطبيعية والحدية",
+          "قراءة وكتابة JSON بأمان",
+          "الاستثناءات وإنشاء أخطاء مفهومة",
+          "مشروع منظم باستخدام dataclasses والاختبارات"
         ]
       }
     ]
@@ -612,7 +627,10 @@
           "JUnit concepts واختبارات الوحدات",
           "Logging وdebugging",
           "API design وimmutability",
-          "مشروع تطبيقي ومراجعة الجودة"
+          "مشروع تطبيقي ومراجعة الجودة",
+          "Collections وGenerics في Java",
+          "Exceptions وTry-with-resources",
+          "Records وStreams لمشروع نتائج"
         ]
       }
     ]
@@ -727,7 +745,10 @@
           "التعامل مع lifecycle concepts",
           "State وUI state basics",
           "Data layer وrepository patterns",
-          "مشروع Android تمهيدي"
+          "مشروع Android تمهيدي",
+          "Collections والتحويلات الآمنة",
+          "Lambdas وHigher-Order Functions",
+          "Sealed Classes لحالات واجهة موثوقة"
         ]
       }
     ]
@@ -842,7 +863,10 @@
           "تقسيم الواجهات والتنفيذ",
           "إدارة الموارد باستخدام RAII",
           "اختبارات وحدات",
-          "مراجعة الأداء والسلامة"
+          "مراجعة الأداء والسلامة",
+          "STL Algorithms مع Iterators",
+          "Smart Pointers وإدارة الملكية",
+          "Templates وبناء دالة عامة"
         ]
       }
     ]
@@ -957,7 +981,10 @@
           "Separation of concerns",
           "Validation وerror handling",
           "Tests وconfiguration",
-          "مشروع تطبيقي ومراجعة"
+          "مشروع تطبيقي ومراجعة",
+          "LINQ للاستعلام عن المجموعات",
+          "Async وAwait مع CancellationToken",
+          "Records وValidation لموديلات البيانات"
         ]
       }
     ]
@@ -1072,7 +1099,10 @@
           "رسم ERD وتحويله لجداول",
           "كتابة القيود والاستعلامات",
           "اختبار integrity وحالات NULL",
-          "مراجعة الأداء وشرح خطة التنفيذ"
+          "مراجعة الأداء وشرح خطة التنفيذ",
+          "JOIN لربط الجداول",
+          "GROUP BY وHAVING للتجميع",
+          "Transactions وIndexes ومبادئ الأداء"
         ]
       }
     ]
@@ -1187,7 +1217,10 @@
           "Routing and separation of concerns",
           "Forms and validation",
           "PDO repository layer",
-          "Security review and tests"
+          "Security review and tests",
+          "PDO وPrepared Statements",
+          "جلسات آمنة وCSRF وإخراج HTML",
+          "API JSON بعقود وأكواد HTTP"
         ]
       }
     ]
@@ -1302,7 +1335,10 @@
           "Configuration and structured logging",
           "HTTP handlers and validation",
           "Graceful shutdown",
-          "Tests and documentation"
+          "Tests and documentation",
+          "Context لإلغاء الطلبات وتحديد المهلة",
+          "Goroutines وChannels مع مزامنة واضحة",
+          "HTTP JSON Handler واختبارات الخادم"
         ]
       }
     ]
@@ -1417,7 +1453,10 @@
           "Command-line arguments",
           "File I/O and parsing",
           "Error design and tests",
-          "Formatting, linting and documentation"
+          "Formatting, linting and documentation",
+          "Iterators وClosures في Rust",
+          "Lifetimes والعلاقات بين المراجع",
+          "Modules وUnit Tests في Cargo"
         ]
       }
     ]
@@ -1520,7 +1559,10 @@
           "Argument parsing",
           "Logging and error messages",
           "Dry-run and confirmation patterns",
-          "Testing in a temporary directory"
+          "Testing in a temporary directory",
+          "وسائط السكربت وgetopts",
+          "Pipelines وpipefail وتشخيص الأخطاء",
+          "Traps وملفات مؤقتة وتنظيف الموارد"
         ]
       }
     ]
