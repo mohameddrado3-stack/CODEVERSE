@@ -40,7 +40,8 @@ describe('expanded programming curriculum', () => {
       expect(lesson.quiz.options.length).toBeGreaterThanOrEqual(3)
       expect(lesson.quiz.answer).toBeGreaterThanOrEqual(0)
       expect(lesson.quiz.answer).toBeLessThan(lesson.quiz.options.length)
-      expect(lesson.commonMistakes.length).toBeGreaterThanOrEqual(2)
+      expect(lesson.commonMistakes).toBeDefined()
+      expect(lesson.commonMistakes?.length ?? 0).toBeGreaterThanOrEqual(2)
     }
   })
 
