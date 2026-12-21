@@ -8138,5 +8138,195 @@
     ],
     "answer": 1,
     "explanation": "تغلق Java الموارد التي تطبق AutoCloseable تلقائيًا حتى إذا وقع استثناء."
+  },
+  {
+    "id": "cv-js-24-quiz",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "تنسيق التاريخ حسب اللغة والمنطقة",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-24"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي API ينسق التاريخ حسب اللغة والمنطقة الزمنية؟",
+    "options": [
+      "Intl.DateTimeFormat",
+      "JSON.stringify",
+      "Math.round"
+    ],
+    "answer": 0,
+    "explanation": "Intl.DateTimeFormat ينسق التاريخ والوقت وفق locale والخيارات."
+  },
+  {
+    "id": "cv-js-25-quiz",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "URL وURLSearchParams",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-25"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الطريقة الأنسب لإضافة معامل استعلام إلى URL؟",
+    "options": [
+      "url.searchParams.set",
+      "تعديل pathname",
+      "JSON.parse"
+    ],
+    "answer": 0,
+    "explanation": "URLSearchParams.set يضيف أو يستبدل المعامل مع ترميز قيمته."
+  },
+  {
+    "id": "cv-js-26-quiz",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "تخزين إعدادات الواجهة محليًا",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-26"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما نوع القيم التي يخزنها localStorage مباشرة؟",
+    "options": [
+      "نصوص strings",
+      "كائنات دون تحويل",
+      "ملفات binary"
+    ],
+    "answer": 0,
+    "explanation": "Web Storage يخزن قيمًا نصية؛ الكائنات تحتاج serialization."
+  },
+  {
+    "id": "cv-js-27-quiz",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "Event Delegation",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-27"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الخاصية التي تجعل Event Delegation ممكنة غالبًا؟",
+    "options": [
+      "Event bubbling",
+      "CSS inheritance",
+      "LocalStorage"
+    ],
+    "answer": 0,
+    "explanation": "bubbling يسمح للحدث بالانتقال من الهدف إلى العناصر الأب."
+  },
+  {
+    "id": "cv-js-28-quiz",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "CustomEvent للتواصل بين أجزاء الواجهة",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-28"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أين توضع البيانات المرفقة مع CustomEvent؟",
+    "options": [
+      "event.detail",
+      "event.target.dataset",
+      "event.payload"
+    ],
+    "answer": 0,
+    "explanation": "CustomEvent يستخدم detail لحمل البيانات."
+  },
+  {
+    "id": "cv-js-29-quiz",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "إدارة التركيز بلوحة المفاتيح",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-29"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أين يجب أن يعود التركيز بعد إغلاق dialog؟",
+    "options": [
+      "إلى العنصر الذي فتح النافذة",
+      "إلى شريط العنوان دائمًا",
+      "إلى أول رابط"
+    ],
+    "answer": 0,
+    "explanation": "إرجاع التركيز يحافظ على سياق المستخدم."
+  },
+  {
+    "id": "cv-js-30-quiz",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "Debounce لإدارة الإدخال السريع",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-30"
+    ],
+    "origin": "lesson-quiz",
+    "question": "متى تنفذ دالة debounce عادة؟",
+    "options": [
+      "بعد توقف الاستدعاءات مدة التأخير",
+      "مع كل ضغطة فورًا",
+      "كل ثانية"
+    ],
+    "answer": 0,
+    "explanation": "debounce تنتظر فترة هدوء بعد آخر استدعاء."
+  },
+  {
+    "id": "cv-js-31-quiz",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "Web Workers للأعمال الحسابية",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-31"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي مهمة لا يستطيع Web Worker تنفيذها مباشرة؟",
+    "options": [
+      "تعديل DOM الخاص بالصفحة",
+      "حساب المجموع",
+      "معالجة JSON"
+    ],
+    "answer": 0,
+    "explanation": "Worker لا يملك وصولًا مباشرًا إلى DOM."
+  },
+  {
+    "id": "cv-js-32-quiz",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "Service Workers والتخزين المؤقت",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-32"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي lifecycle event يناسب حذف cache القديم؟",
+    "options": [
+      "activate",
+      "install",
+      "DOMContentLoaded"
+    ],
+    "answer": 0,
+    "explanation": "activate مناسب لتنظيف caches القديمة بعد تنشيط العامل الجديد."
+  },
+  {
+    "id": "cv-js-33-quiz",
+    "courseId": "javascript",
+    "difficulty": "hard",
+    "topic": "قياس الأداء باستخدام Performance API",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-33"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما وظيفة performance.measure؟",
+    "options": [
+      "قياس المدة بين علامتي Performance",
+      "حفظ البيانات",
+      "منع إعادة الرسم"
+    ],
+    "answer": 0,
+    "explanation": "performance.measure يحسب المدة بين علامات performance.mark."
   }
 ]
