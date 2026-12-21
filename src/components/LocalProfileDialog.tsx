@@ -31,7 +31,7 @@ export default function LocalProfileDialog({ open, profile, onClose, onSave }: P
       setError('اكتب اسمًا شخصيًا من حرفين إلى 50 حرفًا.')
       return
     }
-    if (cleanEmail && (cleanEmail.length > 254 || !GMAIL_PATTERN.test(cleanEmail))) {
+    if (cleanEmail && (cleanEmail.length > 254 || !EMAIL_PATTERN.test(cleanEmail))) {
       setError('اكتب بريدًا إلكترونيًا صحيحًا أو سيب الخانة فاضية.')
       return
     }
