@@ -77,6 +77,14 @@ export function clearResumeEntry(subject: ResumeSubject): void {
   }
 }
 
+/** Return saved positions with the newest update first. */
+export function orderResumeEntries(entries: Partial<Record<ResumeSubject, ResumeEntry>>): ResumeEntry[] {
+  return (Object.keys(entries) as ResumeSubject[])
+    .map(subject => entries[subject])
+    .filter((entry): entry is ResumeEntry => Boolean(entry))
+    .sort((left, right) => right.updatedAt - left.updatedAt)
+}
+
 export const RESUME_SUBJECT_TITLES: Record<ResumeSubject, string> = {
   academy: 'أكاديمية البرمجة',
   baccalaureate: 'منهج البكالوريا',
