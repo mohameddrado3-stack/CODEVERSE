@@ -17,6 +17,7 @@ export { checkShape, checksum } from '../features/storage/logic/schema'
 //  - If IndexedDB is not available the layer passes straight through to localStorage and never
 //    deletes anything.
 export const STORAGE_SCHEMA_VERSION = 1
+export const STORAGE_SCHEMA_KEY = 'codeverse-schema-version'
 const DB_NAME = 'codeverse-app'
 const KV = 'kv'
 const QUARANTINE = 'quarantine'
@@ -56,9 +57,10 @@ const openDb = (): Promise<IDBDatabase | null> => new Promise(resolve => {
     if (typeof indexedDB === 'undefined') { resolve(null); return }
     const request = indexedDB.open(DB_NAME, STORAGE_SCHEMA_VERSION)
     request.onupgradeneeded = () => {
-      request.result.createObjectStore(KV, { keyPath: 'key' })
-      request.result.createObjectStore(QUARANTINE, { keyPath: 'key' })
-      request.result.createObjectStore(META)
+      // A version upgrade must not recreate stores that already exist.
+      if (!request.result.objectStoreNames.contains(KV)) request.result.createObjectStore(KV, { keyPath: 'key' })
+      if (!request.result.objectStoreNames.contains(QUARANTINE)) request.result.createObjectStore(QUARANTINE, { keyPath: 'key' })
+      if (!request.result.objectStoreNames.contains(META)) request.result.createObjectStore(META)
     }
     request.onsuccess = () => resolve(request.result)
     request.onerror = () => resolve(null)
@@ -118,7 +120,7 @@ export async function hydrateStorage(): Promise<StorageReport> {
         } else { report.failed.push(key); memory.set(key, raw) }
       } catch { report.failed.push(key); memory.set(key, raw) }
     }
-    await wrap(db.transaction(META, 'readwrite').objectStore(META).put(STORAGE_SCHEMA_VERSION, 'schemaVersion'))
+    await wrap(db.transaction(META, 'readwrite').objectStore(META).put(STORAGE_SCHEMA_VERSION, STORAGE_SCHEMA_KEY))
   } catch {
     // Anything unexpected: fall back to the old store completely, and touch nothing.
     memory.clear(); report.backend = 'localStorage'
