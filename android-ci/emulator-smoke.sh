@@ -121,28 +121,32 @@ fi
 pid="$(adb shell pidof "$PACKAGE" 2>/dev/null | tr -d '\r' || true)"
 [ -n "$pid" ] || fail "the app process is not running on API $API"
 
-# A focused Android Activity is not proof that React mounted. The inline HTML boot screen can
-# remain visible while the WebView fails before rendering. Require the explicit safe boot marker.
-echo "== waiting for React to finish the storage gate and request its first render"
-boot_deadline=$(( $(date +%s) + 90 ))
-react_ready=0
-while [ "$(date +%s)" -lt "$boot_deadline" ]; do
-  if adb logcat -d -v time 2>/dev/null | grep -Fq '[CODEVERSE_BOOT] React root render requested'; then
-    react_ready=1
+# A foreground Activity alone is not app readiness. Capture the rendered surface and
+# assert it contains actual UI below the inline boot area. Legacy WebViews receive the
+# standalone ES5 compatibility screen; supported WebViews receive the React app.
+echo "== waiting for a visible app or WebView compatibility screen"
+screen_ready=0
+screen_deadline=$(( $(date +%s) + 60 ))
+while [ "$(date +%s)" -lt "$screen_deadline" ]; do
+  adb exec-out screencap -p > /tmp/codeverse-screen-ready.png 2>/dev/null || true
+  if [ -s /tmp/codeverse-screen-ready.png ] && python3 android-ci/assert-visible-ui.py /tmp/codeverse-screen-ready.png --quiet; then
+    screen_ready=1
     break
   fi
   sleep 2
 done
-adb logcat -d -v time 2>/dev/null | grep -Ei 'CODEVERSE_BOOT|chromium.*CONSOLE|net::ERR_|Failed to load|WebView' > "$OUT/api-$API-webview-console.log" || true
-if [ "$react_ready" != "1" ]; then
+adb exec-out screencap -p > "$OUT/api-$API-0-webview-ready.png" 2>/dev/null || true
+adb logcat -d -v time 2>/dev/null | grep -Ei 'CODEVERSE_BOOT|chromium|AndroidRuntime|FATAL EXCEPTION|Capacitor|WebView|net::ERR_|Failed to load' > "$OUT/api-$API-webview-console.log" || true
+if [ "$screen_ready" != "1" ]; then
   echo "---- WebView provider ----"
   cat "$OUT/api-$API-webview-provider.txt" || true
-  echo "---- WebView console / boot diagnostics ----"
+  echo "---- WebView diagnostics ----"
   cat "$OUT/api-$API-webview-console.log" || true
+  adb shell dumpsys activity activities > "$OUT/api-$API-activities.txt" 2>&1 || true
+  adb shell dumpsys window windows > "$OUT/api-$API-windows.txt" 2>&1 || true
   adb exec-out screencap -p > "$OUT/api-$API-boot-stuck.png" 2>/dev/null || true
-  fail "React did not request its first render on API $API; a focused Activity is not an app-ready screen"
+  fail "no visible app UI or WebView compatibility screen appeared on API $API"
 fi
-echo "React render marker observed on API $API"
 
 focus="$(foreground || true)"
 echo "focus: $focus"
@@ -167,11 +171,6 @@ fi
 size="$(adb shell wm size | tr -d '\r' | awk -F' ' '{print $NF}')"
 width="${size%x*}"; height="${size#*x}"
 echo "screen: ${width}x${height}"
-
-# A fresh install presents the local-profile dialog before home. It is rendered inside
-# the WebView, so uiautomator exposes only the WebView node and cannot find its text or close
-# button by label. Close the visible X by its measured relative position (about 19% width,
-# 10% height on the reference 320x640 image), and verify that the screen actually changes.
 echo "== closing the first-run profile dialog"
 profile_closed=0
 for attempt in 1 2 3; do
