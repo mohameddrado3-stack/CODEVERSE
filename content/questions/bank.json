@@ -8333,7 +8333,7 @@
     "id": "cv-react-01-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "إنشاء مكونات دالية صغيرة تعيد وصف الواجهة.",
+    "topic": "Function Components ونموذج التصريح",
     "skill": "react",
     "lessonIds": [
       "react-01"
@@ -8352,7 +8352,7 @@
     "id": "cv-react-02-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "دمج تعبيرات JavaScript داخل JSX وإرجاع أكثر من عنصر.",
+    "topic": "JSX Expressions وFragments",
     "skill": "react",
     "lessonIds": [
       "react-02"
@@ -8371,7 +8371,7 @@
     "id": "cv-react-03-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "تجزئة واجهة صفحة إلى مكونات ذات مسؤوليات واضحة.",
+    "topic": "المكونات الصغيرة وإعادة الاستخدام",
     "skill": "react",
     "lessonIds": [
       "react-03"
@@ -8390,7 +8390,7 @@
     "id": "cv-react-04-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "تمرير قيم من المكوّن الأب إلى المكوّن الابن عبر props.",
+    "topic": "Props وتمرير البيانات",
     "skill": "react",
     "lessonIds": [
       "react-04"
@@ -8409,7 +8409,7 @@
     "id": "cv-react-05-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "إنشاء مكونات حاوية تقبل محتوى داخليًا عبر children.",
+    "topic": "children وتركيب المكونات",
     "skill": "react",
     "lessonIds": [
       "react-05"
@@ -8428,7 +8428,7 @@
     "id": "cv-react-06-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "إضافة حالة محلية تتغير نتيجة تفاعل المستخدم.",
+    "topic": "useState وتحديث الواجهة",
     "skill": "react",
     "lessonIds": [
       "react-06"
@@ -8447,7 +8447,7 @@
     "id": "cv-react-07-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "ربط تفاعلات المستخدم بدوال واضحة.",
+    "topic": "Event Handlers في React",
     "skill": "react",
     "lessonIds": [
       "react-07"
@@ -8466,7 +8466,7 @@
     "id": "cv-react-08-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "عرض مجموعات عناصر بكفاءة مع مفاتيح ثابتة.",
+    "topic": "القوائم ومفاتيح key",
     "skill": "react",
     "lessonIds": [
       "react-08"
@@ -8485,7 +8485,7 @@
     "id": "cv-react-09-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "إظهار أجزاء الواجهة وفق حالة منطقية.",
+    "topic": "Conditional Rendering",
     "skill": "react",
     "lessonIds": [
       "react-09"
@@ -8504,7 +8504,7 @@
     "id": "cv-react-10-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "تحديث الحالة بإنشاء نسخة جديدة بدل تعديل المرجع الحالي.",
+    "topic": "تحديث الحالة دون mutation",
     "skill": "react",
     "lessonIds": [
       "react-10"
@@ -8523,7 +8523,7 @@
     "id": "cv-react-11-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "ربط قيمة الحقل بحالة React للتحقق منها وعرضها.",
+    "topic": "Controlled Inputs والنماذج",
     "skill": "react",
     "lessonIds": [
       "react-11"
@@ -8542,7 +8542,7 @@
     "id": "cv-react-12-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "نقل الحالة إلى أقرب أب مشترك عندما تحتاج عدة مكونات إلى نفس البيانات.",
+    "topic": "Lifting State Up",
     "skill": "react",
     "lessonIds": [
       "react-12"
@@ -8561,7 +8561,7 @@
     "id": "cv-react-13-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "اشتق القيم المحسوبة من الحالة الأصلية بدل تخزينها مرتين.",
+    "topic": "Derived State وتجنب النسخ المكررة",
     "skill": "react",
     "lessonIds": [
       "react-13"
@@ -8580,7 +8580,7 @@
     "id": "cv-react-14-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "تنظيم عدة انتقالات مترابطة في reducer واحد.",
+    "topic": "useReducer للحالات المركبة",
     "skill": "react",
     "lessonIds": [
       "react-14"
@@ -8599,7 +8599,7 @@
     "id": "cv-react-15-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "تنفيذ تحقق واضح ومنع الإرسال غير الصالح.",
+    "topic": "Validation وتدفق إرسال النموذج",
     "skill": "react",
     "lessonIds": [
       "react-15"
@@ -8618,7 +8618,7 @@
     "id": "cv-react-16-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "مزامنة المكوّن مع مصدر خارجي مثل API.",
+    "topic": "useEffect لطلب البيانات",
     "skill": "react",
     "lessonIds": [
       "react-16"
@@ -8637,7 +8637,7 @@
     "id": "cv-react-17-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "تحديد القيم التي يعاد تشغيل Effect عند تغيرها.",
+    "topic": "Dependencies وCleanup في Effects",
     "skill": "react",
     "lessonIds": [
       "react-17"
@@ -8656,7 +8656,7 @@
     "id": "cv-react-18-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "الاحتفاظ بمرجع DOM أو قيمة لا تحتاج render عند تغيرها.",
+    "topic": "useRef لمراجع DOM",
     "skill": "react",
     "lessonIds": [
       "react-18"
@@ -8675,7 +8675,7 @@
     "id": "cv-react-19-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "تمرير قيمة مشتركة لعدة مكونات دون prop drilling.",
+    "topic": "Context لمشاركة الإعدادات",
     "skill": "react",
     "lessonIds": [
       "react-19"
@@ -8694,7 +8694,7 @@
     "id": "cv-react-20-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "استخلاص منطق stateful في Hook يبدأ اسمه بـuse.",
+    "topic": "Custom Hooks لإعادة استخدام السلوك",
     "skill": "react",
     "lessonIds": [
       "react-20"
@@ -8713,7 +8713,7 @@
     "id": "cv-react-21-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "ربط عناوين URL بصفحات ومكونات مختلفة.",
+    "topic": "Routing وتقسيم الصفحات",
     "skill": "react",
     "lessonIds": [
       "react-21"
@@ -8732,7 +8732,7 @@
     "id": "cv-react-22-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "قراءة معرف السجل من المسار وجلب التفاصيل المناسبة.",
+    "topic": "Route Parameters وبيانات الصفحة",
     "skill": "react",
     "lessonIds": [
       "react-22"
@@ -8751,7 +8751,7 @@
     "id": "cv-react-23-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "تحميل مكونات ثقيلة عند الحاجة بدل تضمين كل الشاشات في الحزمة الأولى.",
+    "topic": "Lazy Loading وSuspense",
     "skill": "react",
     "lessonIds": [
       "react-23"
@@ -8770,7 +8770,7 @@
     "id": "cv-react-24-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "اختيار عناصر دلالية وأسماء متاحة وسلوك لوحة مفاتيح.",
+    "topic": "Accessibility في مكونات React",
     "skill": "react",
     "lessonIds": [
       "react-24"
@@ -8789,7 +8789,7 @@
     "id": "cv-react-25-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "اختبار ما يراه المستخدم بدل تفاصيل implementation الداخلية.",
+    "topic": "اختبار المكونات بتفاعل المستخدم",
     "skill": "react",
     "lessonIds": [
       "react-25"
@@ -8808,7 +8808,7 @@
     "id": "cv-react-26-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "تقليل العمل المتكرر بعد قياس عنق الزجاجة أولًا.",
+    "topic": "Memoization وقياس إعادة العرض",
     "skill": "react",
     "lessonIds": [
       "react-26"
@@ -8827,7 +8827,7 @@
     "id": "cv-react-27-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "عزل أخطاء render في جزء من شجرة المكونات وعرض بديل.",
+    "topic": "Error Boundaries واسترداد الواجهة",
     "skill": "react",
     "lessonIds": [
       "react-27"
@@ -8846,7 +8846,7 @@
     "id": "cv-react-28-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "فصل المكونات والبيانات والاختبارات وفق مسؤولية الميزة.",
+    "topic": "تنظيم تطبيق React حسب الميزات",
     "skill": "react",
     "lessonIds": [
       "react-28"
@@ -8865,7 +8865,7 @@
     "id": "cv-react-29-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "إبقاء تحديثات الإدخال الفورية سريعة مع تأجيل تحديثات غير عاجلة.",
+    "topic": "useTransition للأعمال غير العاجلة",
     "skill": "react",
     "lessonIds": [
       "react-29"
@@ -8884,7 +8884,7 @@
     "id": "cv-react-30-quiz",
     "courseId": "react",
     "difficulty": "medium",
-    "topic": "جمع المكونات والحالة والتوجيه والاختبار والإتاحة في مشروع واحد.",
+    "topic": "مشروع React: دليل دورات متاح",
     "skill": "react",
     "lessonIds": [
       "react-30"
