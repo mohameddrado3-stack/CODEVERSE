@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { join } from 'node:path'
 
 const root = process.cwd()
@@ -6,6 +7,10 @@ const read = path => readFileSync(join(root, path), 'utf8')
 const pkg = JSON.parse(read('package.json'))
 const lock = JSON.parse(read('package-lock.json'))
 const failures = []
+const require = createRequire(import.meta.url)
+let plist
+try { plist = require('plist') } catch (error) { failures.push('The pinned plist runtime cannot be loaded by Node: ' + String(error)) }
+if (typeof plist?.parse !== 'function' || typeof plist?.build !== 'function') failures.push('The pinned plist runtime must expose parse() and build() to Capacitor tooling')
 const major = Number(process.versions.node.split('.')[0])
 if (major !== 22) failures.push('Node.js major version must be 22')
 if (pkg.engines?.node !== '22.x') failures.push('package.json must require Node 22.x')
@@ -28,5 +33,5 @@ if (failures.length) {
   for (const failure of failures) console.error('ENVIRONMENT ERROR: ' + failure)
   process.exitCode = 1
 } else {
-  console.log('Pinned toolchain verified: Node 22, Java 21, Gradle 8.11.1, AGP 8.7.2 and exact Capacitor versions.')
+  console.log('Pinned toolchain verified: Node 22, Java 21, Gradle 8.11.1, AGP 8.7.2, exact Capacitor versions and compatible plist runtime.')
 }
