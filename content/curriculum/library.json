@@ -1566,5 +1566,187 @@
         ]
       }
     ]
+  },
+  {
+    "courseId": "react",
+    "references": [
+      {
+        "title": "Quick Start",
+        "publisher": "React",
+        "url": "https://react.dev/learn",
+        "role": "المصدر التعليمي الأساسي لبناء المكونات وفهم JSX وProps والحالة."
+      },
+      {
+        "title": "React Reference",
+        "publisher": "React",
+        "url": "https://react.dev/reference/react",
+        "role": "مرجع Hooks وواجهات React وسلوكها."
+      }
+    ],
+    "modules": [
+      {
+        "id": "react-m1",
+        "title": "React والمكونات وJSX",
+        "objective": "فهم نموذج المكونات وكتابة واجهات تصريحية.",
+        "topics": [
+          "متى نستخدم React وكيف يفكر في واجهة المستخدم",
+          "Function Components",
+          "JSX expressions وFragments",
+          "استدعاء المكونات وتركيبها",
+          "تنظيم ملفات المشروع ونقطة الدخول"
+        ]
+      },
+      {
+        "id": "react-m2",
+        "title": "Props والحالة والأحداث",
+        "objective": "تمرير البيانات والتعامل مع التفاعل.",
+        "topics": [
+          "Props وdefault values",
+          "children وتركيب المكونات",
+          "useState وتحديث الحالة",
+          "Event handlers",
+          "Conditional rendering وList keys"
+        ]
+      },
+      {
+        "id": "react-m3",
+        "title": "النماذج وتدفق الحالة",
+        "objective": "إدارة بيانات المستخدم والحالة المشتركة.",
+        "topics": [
+          "Controlled inputs",
+          "Form validation",
+          "Lifting state up",
+          "Immutable state updates",
+          "useReducer للحالات المركبة"
+        ]
+      },
+      {
+        "id": "react-m4",
+        "title": "Hooks والتأثيرات",
+        "objective": "إدارة الآثار والمراجع والسلوك المشترك.",
+        "topics": [
+          "useEffect ودورة المزامنة",
+          "Dependency arrays",
+          "Cleanup وإلغاء العمليات",
+          "useRef ومراجع DOM",
+          "Context وCustom Hooks"
+        ]
+      },
+      {
+        "id": "react-m5",
+        "title": "التطبيقات والجودة",
+        "objective": "بناء تطبيقات منظمة قابلة للوصول والاختبار.",
+        "topics": [
+          "Routing ومكونات الصفحات",
+          "Loading وError states",
+          "إتاحة الوصول ولوحة المفاتيح",
+          "Memoization وقياس الأداء",
+          "اختبار المكونات والتفاعلات"
+        ]
+      },
+      {
+        "id": "react-m6",
+        "title": "مشروع React متكامل",
+        "objective": "بناء واجهة قابلة للاستخدام والاختبار مع فصل مسؤوليات واضح.",
+        "topics": [
+          "تحليل شاشات ومتطلبات المشروع",
+          "تقسيم المكونات وواجهات البيانات",
+          "إدارة الحالة والتحميل والأخطاء",
+          "اختبارات وتحقق من الإتاحة",
+          "مراجعة الأداء والتسليم"
+        ]
+      }
+    ]
+  },
+  {
+    "courseId": "node",
+    "references": [
+      {
+        "title": "Learn Node.js",
+        "publisher": "OpenJS Foundation",
+        "url": "https://nodejs.org/en/learn",
+        "role": "المسار التعليمي الرسمي للبيئة والوحدات والشبكات والعمليات غير المتزامنة."
+      },
+      {
+        "title": "Node.js API Reference",
+        "publisher": "OpenJS Foundation",
+        "url": "https://nodejs.org/api/",
+        "role": "مرجع رسمي لوحدات Node.js وواجهات التشغيل."
+      }
+    ],
+    "modules": [
+      {
+        "id": "node-m1",
+        "title": "بيئة Node.js وModules",
+        "objective": "فهم runtime وتنظيم الملفات والحزم.",
+        "topics": [
+          "Node.js runtime وprocess",
+          "ES Modules وCommonJS",
+          "package.json وnpm scripts",
+          "Event Loop ومراحل التنفيذ",
+          "Environment Variables"
+        ]
+      },
+      {
+        "id": "node-m2",
+        "title": "الملفات والمسارات والبيانات",
+        "objective": "إدارة ملفات التطبيق وتهيئة البيانات.",
+        "topics": [
+          "path وURL paths",
+          "fs/promises والقراءة والكتابة",
+          "JSON parsing وserialization",
+          "Streams ومتى نستخدمها",
+          "معالجة أخطاء الملفات"
+        ]
+      },
+      {
+        "id": "node-m3",
+        "title": "HTTP وخوادم الويب",
+        "objective": "إنشاء خادم HTTP وفهم الطلبات والاستجابات.",
+        "topics": [
+          "http.createServer",
+          "Method وURL وHeaders",
+          "قراءة request body",
+          "JSON responses وStatus Codes",
+          "Routing وفصل handlers"
+        ]
+      },
+      {
+        "id": "node-m4",
+        "title": "Async وإدارة الموارد",
+        "objective": "كتابة عمليات غير متزامنة آمنة وقابلة للإلغاء.",
+        "topics": [
+          "Promises وasync/await",
+          "Promise.all والتحكم في التوازي",
+          "AbortController وtimeouts",
+          "Timers وEvent Loop",
+          "Streams وBackpressure"
+        ]
+      },
+      {
+        "id": "node-m5",
+        "title": "أمان وجودة الخدمات",
+        "objective": "حماية حدود الخدمة والتحقق من المدخلات.",
+        "topics": [
+          "Input validation",
+          "Secrets وEnvironment config",
+          "HTTP security headers",
+          "التعامل الآمن مع قواعد البيانات",
+          "Logging ومنع تسريب التفاصيل"
+        ]
+      },
+      {
+        "id": "node-m6",
+        "title": "اختبار وتشغيل مشروع Node.js",
+        "objective": "اختبار الخدمة وتشغيلها وإغلاقها بصورة سليمة.",
+        "topics": [
+          "node:test وassert",
+          "اختبار HTTP باستخدام أدوات الاختبار",
+          "Graceful shutdown",
+          "Health checks وLogs",
+          "مشروع API وتسليم الخدمة"
+        ]
+      }
+    ]
   }
 ]
