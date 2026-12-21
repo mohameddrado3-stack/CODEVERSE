@@ -1,7 +1,7 @@
 # CODEVERSE — Phase 0 baseline
 
-Capture date: 2026-12-21  
-Branch: `agent/phase0-foundation-acceptance`  
+Capture date: 2026-12-21
+Branch: `agent/phase0-foundation-acceptance`
 Verified commit: `eb1bd7e1d59401d986c623103f95010e19ae4437`
 
 This baseline distinguishes measured current-branch values from historical references and physical-device measurements that remain pending.
@@ -74,4 +74,3 @@ The regression checker allows both a 50% relative increase and an additional 3,0
 ## Remaining physical-device measurement
 
 One Phase 0 baseline item is still open: **real memory-use measurement on a physical low-end Android device with 2–3 GB RAM while opening CodeStudio and running Pyodide**. GitHub's emulator images do not substitute for that physical-device test. It must be measured on the actual target device before Phase 0 can be declared fully accepted.
-
