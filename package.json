@@ -19,7 +19,8 @@
     "content:migrate": "node scripts/migrate-content.mjs",
     "size:report": "node scripts/report-bundle-size.mjs",
     "content:split": "node scripts/split-curriculum.mjs",
-    "env:check": "node scripts/verify-environment.mjs"
+    "env:check": "node scripts/verify-environment.mjs",
+    "lint": "git diff --check origin/main...HEAD"
   },
   "dependencies": {
     "@capacitor/android": "7.6.11",
