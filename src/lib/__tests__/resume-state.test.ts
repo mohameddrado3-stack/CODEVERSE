@@ -11,7 +11,7 @@ vi.mock('../../lib/appStorage', () => ({
 import { clearResumeEntry, orderResumeEntries, readResumeState, saveResumeEntry } from '../../data/resume-state'
 import type { ResumeEntry } from '../../data/resume-state'
 
-const entry = (subject: ResumeEntry['subject'], updatedAt: number, label = subject): ResumeEntry => ({
+const entry = (subject: ResumeEntry['subject'], updatedAt: number, label: string = subject): ResumeEntry => ({
   subject, label, updatedAt,
 })
 
