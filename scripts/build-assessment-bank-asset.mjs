@@ -22,17 +22,9 @@ if (!Array.isArray(questions) || questions.length === 0) {
   throw new Error('The source assessment bank must contain at least one question')
 }
 
-const invalid = questions.find(question =>
-  !question ||
-  !Array.isArray(question.options) ||
-  question.options.length !== 4 ||
-  !Number.isInteger(question.answer) ||
-  question.answer < 0 ||
-  question.answer >= question.options.length ||
-  typeof question.explanation !== 'string' ||
-  !question.explanation.trim()
-)
-if (invalid) throw new Error('The source assessment bank contains an incomplete question: ' + (invalid.id ?? 'unknown id'))
+// The main content validator owns question-shape and answer checks. This step
+// only packages the already-validated source without changing its data.
+
 
 const compressed = gzipSync(source, { level: 9, mtime: 0 })
 if (compressed.length > 350 * 1024) {
