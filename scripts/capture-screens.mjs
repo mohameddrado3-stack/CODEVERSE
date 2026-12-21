@@ -130,6 +130,21 @@ const runTheme = async theme => {
     await sleep(900)
   }
 
+  // The previous theme pass ends on the privacy page. Always return to the real home
+  // destination before starting the next pass; otherwise the first screen can be a
+  // screenshot of the previous page incorrectly labelled "home".
+  const homeNav = await openNav('الرئيسية')
+  if (!homeNav) {
+    failures.push({ screen: theme + '-home', problem: 'could not navigate back to the home screen before capture' })
+    return
+  }
+  try {
+    await page.waitForSelector('.hero, .home-hero', { timeout: 5000 })
+  } catch {
+    failures.push({ screen: theme + '-home', problem: 'home navigation did not render the hero section' })
+    return
+  }
+
   for (const screen of SCREENS) {
     try {
       if (screen.after) {
