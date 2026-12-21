@@ -1,8 +1,8 @@
 export type CourseDirectoryEntry = { id: string; name: string }
 
 export const CURRICULUM_STATS = {
-  tracks: 14,
-  authoredLessons: 238,
+  tracks: 16,
+  authoredLessons: 350,
 } as const
 
 let directoryPromise: Promise<CourseDirectoryEntry[]> | null = null
