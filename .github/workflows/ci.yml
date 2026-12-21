@@ -54,6 +54,14 @@ jobs:
       - name: Build web application
         run: npm run build
 
+      # Browser journeys run against the built app, not a mocked component tree.
+      # Pin the runner in CI while dependency-lock changes are reviewed separately.
+      - name: End-to-end journeys (Playwright)
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund @playwright/test@1.66.1
+          npx playwright install --with-deps chromium
+          npx playwright test --config=playwright.config.mjs
+
       # The emulator matrix ran for two phases while every inline script in the preview frame was
       # blocked by the app's CSP, because nothing asserted that a script in the preview ran. This does:
       # it serves the built app, opens the editor on a lesson project, and fails if the learner's
