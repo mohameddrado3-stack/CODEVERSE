@@ -27,7 +27,7 @@
         "answer": 0,
         "explanation": "المكوّن الدالي يصف واجهة React ويعيد React elements."
       },
-      "moduleId": "react-mFunction Components ونموذج التصريح",
+      "moduleId": "react-m1",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -72,7 +72,7 @@
         "answer": 0,
         "explanation": "الأقواس المعقوفة تدخل تعبير JavaScript داخل JSX."
       },
-      "moduleId": "react-mJSX Expressions وFragments",
+      "moduleId": "react-m1",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -117,7 +117,7 @@
         "answer": 0,
         "explanation": "المكوّن الصغير يمكن إعادة استخدامه واختباره مع إبقاء مسؤوليته محددة."
       },
-      "moduleId": "react-mالمكونات الصغيرة وإعادة الاستخدام",
+      "moduleId": "react-m1",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -162,7 +162,7 @@
         "answer": 0,
         "explanation": "Props يملكها المكوّن الأب؛ التغيير يتم لدى المالك ثم يعاد تمرير القيمة."
       },
-      "moduleId": "react-mProps وتمرير البيانات",
+      "moduleId": "react-m1",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -207,7 +207,7 @@
         "answer": 0,
         "explanation": "React يمرر المحتوى المكتوب بين وسمَي المكوّن في الخاصية children."
       },
-      "moduleId": "react-mchildren وتركيب المكونات",
+      "moduleId": "react-m1",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -252,7 +252,7 @@
         "answer": 0,
         "explanation": "setter هي الواجهة التي تستخدم لتحديث الحالة وجدولة render جديد."
       },
-      "moduleId": "react-museState وتحديث الواجهة",
+      "moduleId": "react-m2",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -297,7 +297,7 @@
         "answer": 0,
         "explanation": "تمرير save يتيح لـReact استدعاء الدالة عند الحدث."
       },
-      "moduleId": "react-mEvent Handlers في React",
+      "moduleId": "react-m2",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -342,7 +342,7 @@
         "answer": 0,
         "explanation": "key توضح هوية العنصر داخل القائمة وتساعد React في reconciliation."
       },
-      "moduleId": "react-mالقوائم ومفاتيح key",
+      "moduleId": "react-m2",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -387,7 +387,7 @@
         "answer": 0,
         "explanation": "المعامل الشرطي يختار التعبير الذي يعرض وفق قيمة الشرط."
       },
-      "moduleId": "react-mConditional Rendering",
+      "moduleId": "react-m2",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -432,7 +432,7 @@
         "answer": 0,
         "explanation": "map تنتج array جديدة وتسمح باستبدال عنصر واحد."
       },
-      "moduleId": "react-mتحديث المصفوفات دون mutation",
+      "moduleId": "react-m2",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -477,7 +477,7 @@
         "answer": 0,
         "explanation": "القيمة تأتي من state ويعيد onChange تحديثها."
       },
-      "moduleId": "react-mControlled Inputs والنماذج",
+      "moduleId": "react-m3",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -522,7 +522,7 @@
         "answer": 0,
         "explanation": "نقل الحالة إلى أقرب أب مشترك يمنح المكونات مصدر حقيقة واحدًا."
       },
-      "moduleId": "react-mLifting State Up",
+      "moduleId": "react-m3",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -567,7 +567,7 @@
         "answer": 0,
         "explanation": "النسخة المكررة قد تصبح stale إذا نسي المطور مزامنتها."
       },
-      "moduleId": "react-mDerived State وتجنب النسخ المكررة",
+      "moduleId": "react-m3",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -612,7 +612,7 @@
         "answer": 0,
         "explanation": "reducer دالة نقية تعيد حالة جديدة بناءً على الحالة الحالية والـaction."
       },
-      "moduleId": "react-museReducer للحالات المركبة",
+      "moduleId": "react-m3",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -657,7 +657,7 @@
         "answer": 0,
         "explanation": "الزر المعطل وسيلة تجربة استخدام لكنه لا يغني عن التحقق عند نقطة الإرسال."
       },
-      "moduleId": "react-mValidation وتدفق إرسال النموذج",
+      "moduleId": "react-m3",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -702,7 +702,7 @@
         "answer": 0,
         "explanation": "cleanup تنظف الموارد أو تلغي العمل عند إزالة المكوّن أو تغير dependencies."
       },
-      "moduleId": "react-museEffect لطلب البيانات",
+      "moduleId": "react-m4",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -747,7 +747,7 @@
         "answer": 0,
         "explanation": "React تنفذ cleanup قبل إعادة تشغيل الأثر وعند إزالة المكوّن."
       },
-      "moduleId": "react-mDependencies وCleanup في Effects",
+      "moduleId": "react-m4",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -792,7 +792,7 @@
         "answer": 0,
         "explanation": "useRef يحتفظ بالقيمة بين renders لكن تغيير current لا يغير الواجهة."
       },
-      "moduleId": "react-museRef لمراجع DOM والقيم غير المرئية",
+      "moduleId": "react-m4",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -837,7 +837,7 @@
         "answer": 0,
         "explanation": "Context يحل مشكلة prop drilling لقيمة مشتركة."
       },
-      "moduleId": "react-mContext لمشاركة الإعدادات",
+      "moduleId": "react-m4",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -882,7 +882,7 @@
         "answer": 0,
         "explanation": "اسم Hook المخصص يبدأ بـuse."
       },
-      "moduleId": "react-mCustom Hooks لإعادة استخدام السلوك",
+      "moduleId": "react-m4",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -927,7 +927,7 @@
         "answer": 0,
         "explanation": "Router يختار مكوّن الصفحة بناءً على المسار الحالي."
       },
-      "moduleId": "react-mRouting وتقسيم الصفحات",
+      "moduleId": "react-m5",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -972,7 +972,7 @@
         "answer": 0,
         "explanation": "الجزء المسمى :courseId يلتقطه الراوتر كمعامل."
       },
-      "moduleId": "react-mRoute Parameters وبيانات الصفحة",
+      "moduleId": "react-m5",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -1017,7 +1017,7 @@
         "answer": 0,
         "explanation": "Suspense يعرض fallback أثناء انتظار lazy component."
       },
-      "moduleId": "react-mLazy Loading وSuspense للصفحات",
+      "moduleId": "react-m5",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -1062,7 +1062,7 @@
         "answer": 0,
         "explanation": "button عنصر تفاعلي أصلي يدعم لوحة المفاتيح والدلالة."
       },
-      "moduleId": "react-mAccessibility في مكونات React",
+      "moduleId": "react-m5",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -1107,7 +1107,7 @@
         "answer": 0,
         "explanation": "الاختبارات تركز على الواجهة وسلوكها كما يتعامل معها المستخدم."
       },
-      "moduleId": "react-mاختبار المكونات بتفاعل المستخدم",
+      "moduleId": "react-m5",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -1152,7 +1152,7 @@
         "answer": 0,
         "explanation": "useMemo يفيد عند وجود سبب أداء، وليس تخزينًا دائمًا."
       },
-      "moduleId": "react-mMemoization وقياس إعادة العرض",
+      "moduleId": "react-m6",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -1197,7 +1197,7 @@
         "answer": 0,
         "explanation": "Error Boundaries تعزل أخطاء التصيير في الشجرة التابعة لها."
       },
-      "moduleId": "react-mError Boundaries واسترداد الواجهة",
+      "moduleId": "react-m6",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -1242,7 +1242,7 @@
         "answer": 0,
         "explanation": "التنظيم حسب الميزة يجعل التغيير المحلي أسهل ويقلل coupling."
       },
-      "moduleId": "react-mتنظيم التطبيق حسب الميزات",
+      "moduleId": "react-m6",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -1287,7 +1287,7 @@
         "answer": 0,
         "explanation": "isPending توضح أن التحديث غير العاجل لم يكتمل بعد."
       },
-      "moduleId": "react-museTransition للأعمال غير العاجلة",
+      "moduleId": "react-m6",
       "stage": "تطبيق",
       "practiceTasks": [
         {
@@ -1332,7 +1332,7 @@
         "answer": 0,
         "explanation": "المفتاح الثابت والفريد يساعد React على مطابقة عناصر القائمة."
       },
-      "moduleId": "react-mمشروع React: دليل دورات متاح",
+      "moduleId": "react-m6",
       "stage": "تطبيق",
       "practiceTasks": [
         {
