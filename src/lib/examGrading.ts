@@ -2,6 +2,7 @@
 // The route and the field names live here, and nowhere else in the app.
 
 import { proxyUrl as getProxyUrl } from './assistantConfig'
+import { deviceId } from './assistantStore'
 import { serviceFailure } from './service-errors'
 
 
@@ -67,6 +68,7 @@ export const gradeExam = async (lessonTitle: string, lessonText: string, items: 
       signal,
       body: JSON.stringify({
         mode: 'grade',
+        device_id: await deviceId(),
         lesson_title: lessonTitle,
         lesson_text: lessonText,
         items: items.map(item => ({ question: item.question, max_marks: item.maxMarks, student_answer: item.studentAnswer })),

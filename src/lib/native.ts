@@ -4,6 +4,7 @@
 // bundle never pays for the Capacitor plugins. The web app keeps working exactly as it did.
 
 import { Capacitor } from '@capacitor/core'
+import { hasCodeverseHistoryLayer } from '../features/navigation/logic/history'
 
 export const isNative = (): boolean => Capacitor.isNativePlatform()
 
@@ -60,12 +61,13 @@ export const initNativeShell = async (options: { onBack?: () => void } = {}): Pr
     // The app is dark by default, so the status bar text has to be light. The theme toggle
     // updates this through setStatusBarTheme.
     await StatusBar.setStyle({ style: Style.Dark })
-    await StatusBar.setBackgroundColor({ color: '#0b111a' }).catch(() => undefined)
+    await StatusBar.setBackgroundColor({ color: '#0b0a11' }).catch(() => undefined)
     await SplashScreen.hide().catch(() => undefined)
     await App.addListener('backButton', ({ canGoBack }) => {
-      // Every layer the app opens pushes a history entry, so going back in the WebView closes
-      // the layer. Only when there is nothing left to go back to does back leave the app.
-      if (canGoBack) {
+      // Prefer the app-owned history marker over the platform's canGoBack flag. Android WebView
+      // can report false for pushState entries on some API levels; exiting in that case strands
+      // the learner outside the app while a CODEVERSE layer is still open.
+      if (hasCodeverseHistoryLayer(window.history.state) || canGoBack) {
         window.history.back()
         return
       }
@@ -83,7 +85,7 @@ export const setStatusBarTheme = async (theme: 'dark' | 'light'): Promise<void> 
   try {
     const { StatusBar, Style } = await import('@capacitor/status-bar')
     await StatusBar.setStyle({ style: theme === 'dark' ? Style.Dark : Style.Light })
-    await StatusBar.setBackgroundColor({ color: theme === 'dark' ? '#0b111a' : '#f2f6f8' })
+    await StatusBar.setBackgroundColor({ color: theme === 'dark' ? '#0b0a11' : '#faf5ec' })
   } catch {
     // Cosmetic only.
   }

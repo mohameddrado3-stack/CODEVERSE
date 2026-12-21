@@ -67,6 +67,16 @@ jobs:
       - name: Install dependencies
         run: npm ci --fetch-retries=5 --fetch-retry-mintimeout=15000 --fetch-retry-maxtimeout=120000
 
+      # Test files are included in the TypeScript project, so make their pinned
+      # type/runtime packages available before compiling the production app.
+      - name: Install component test tooling
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund \
+            @testing-library/react@16.3.0 \
+            @testing-library/user-event@14.6.1 \
+            @testing-library/jest-dom@6.8.0 \
+            jsdom@26.1.0
+
       - name: Build web application
         run: npm run build
 

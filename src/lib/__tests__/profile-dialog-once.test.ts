@@ -2,11 +2,7 @@ import 'fake-indexeddb/auto'
 import { IDBFactory } from 'fake-indexeddb'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetStorageForTests } from '../appStorage'
-import { dismissProfileDialog, profileDialogDismissed, readLocalProfile, writeLocalProfile } from '../../data/local-profile'
-
-// The profile dialog is asked once. Closing it with the X or «لاحقًا» used to hide it only until the
-// next launch, so a learner who deliberately skipped it met the same question every time the app
-// opened. These cases hold the decision to the storage it is meant to survive in.
+import { dismissProfileDialog, normaliseLocalProfile, profileDialogDismissed, readLocalProfile, writeLocalProfile } from '../../data/local-profile'
 
 const fakeLocalStorage = () => {
   const data = new Map<string, string>()
@@ -36,12 +32,34 @@ describe('the first-run profile dialog', () => {
     expect(profileDialogDismissed()).toBe(true)
   })
 
-  it('is asked again once a profile has been saved, because then it is an edit, not a first run', () => {
+  it('saves a profile with a valid email address', () => {
+    const saved = writeLocalProfile({ name: 'محمد', email: 'mohamed@example.com', updatedAt: Date.now() })
+    expect(saved.error).toBeNull()
+    expect(readLocalProfile()?.email).toBe('mohamed@example.com')
+    expect(profileDialogDismissed()).toBe(false)
+  })
+
+  it('saves a profile without an email address', () => {
+    const saved = writeLocalProfile({ name: 'محمد', email: '', updatedAt: Date.now() })
+    expect(saved.error).toBeNull()
+    expect(readLocalProfile()).toMatchObject({ name: 'محمد', email: '' })
+  })
+
+  it('reads older local profiles and keeps their saved Gmail address', () => {
     const saved = writeLocalProfile({ name: 'محمد', email: 'mohamed@gmail.com', updatedAt: Date.now() })
     expect(saved.error).toBeNull()
     expect(readLocalProfile()?.email).toBe('mohamed@gmail.com')
-    // The dialog still opens for an edit; it is the dismissal that keeps the first-run version away.
-    expect(profileDialogDismissed()).toBe(false)
+  })
+
+  it('rejects an invalid non-empty email without writing it to storage', () => {
+    const saved = writeLocalProfile({ name: 'محمد', email: 'not-an-email', updatedAt: Date.now() })
+    expect(saved.profile).toBeNull()
+    expect(saved.error).toBe('راجع الاسم والبريد ثم حاول مرة أخرى.')
+    expect(readLocalProfile()).toBeNull()
+  })
+
+  it('normalises older profile records that have no email field', () => {
+    expect(normaliseLocalProfile({ name: 'محمد', updatedAt: Date.now() })).toMatchObject({ name: 'محمد', email: '' })
   })
 
   it('survives a storage read that throws instead of taking the app down with it', () => {

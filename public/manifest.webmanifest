@@ -1,15 +1,15 @@
 {
   "id": "/",
-  "name": "CODEVERSE — Developer Learning Space",
+  "name": "CODEVERSE",
   "short_name": "CODEVERSE",
-  "description": "Learn programming, practice skills, and build projects.",
+  "description": "مساحة لتعلّم البرمجة والتقنية وبناء المشاريع.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0b111a",
-  "theme_color": "#0b111a",
+  "background_color": "#0b0a11",
+  "theme_color": "#0b0a11",
   "icons": [
     {
       "src": "/codeverse-icon.svg",

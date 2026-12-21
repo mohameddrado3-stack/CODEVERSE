@@ -43,16 +43,63 @@ jobs:
       - name: Generated content files are up to date
         run: npm run content:check
 
+      # React component tests use pinned Testing Library packages without altering the app lockfile.
+      - name: Install component test tooling
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund \
+            @testing-library/react@16.3.0 \
+            @testing-library/user-event@14.6.1 \
+            @testing-library/jest-dom@6.8.0 \
+            jsdom@26.1.0
+
       - name: Typecheck
         run: npm run typecheck
 
       - name: Unit tests
         run: npm test
 
+      # Capture the actual baseline for the domain-logic coverage target.
+      # The 80% gate is intentionally not enabled until the measured gaps are closed.
+      - name: Measure library and feature-logic coverage
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund \
+            @vitest/coverage-v8@5.1.2 \
+            @testing-library/react@16.3.0 \
+            @testing-library/user-event@14.6.1 \
+            @testing-library/jest-dom@6.8.0 \
+            jsdom@26.1.0
+          npx vitest run --coverage
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeverse-domain-coverage
+          path: coverage/
+          if-no-files-found: ignore
+          retention-days: 14
+
       # The build ends with scripts/report-bundle-size.mjs, so a bundle that grew
       # past content/bundle-budget.json fails here instead of shipping.
       - name: Build web application
         run: npm run build
+
+      # Browser journeys run against the built app, not a mocked component tree.
+      # Pin the runner in CI while dependency-lock changes are reviewed separately.
+      - name: End-to-end journeys (Playwright)
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund @playwright/test@1.66.1
+          npx playwright install --with-deps chromium
+          npx playwright test --config=playwright.config.mjs
+
+      - name: Upload Playwright diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeverse-playwright-diagnostics
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 14
 
       # The emulator matrix ran for two phases while every inline script in the preview frame was
       # blocked by the app's CSP, because nothing asserted that a script in the preview ran. This does:

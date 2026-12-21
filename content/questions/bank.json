@@ -7298,5 +7298,2175 @@
     ],
     "answer": 1,
     "explanation": "تغيير عناصر كثيرة يضعف القدرة على نسبة الأثر لعامل محدد."
+  },
+  {
+    "id": "cv-html-18-quiz",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "srcset وpicture للصور المتجاوبة",
+    "skill": "html",
+    "lessonIds": [
+      "html-18"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي سمة تصف للمتصفح العرض المتوقع للصورة داخل التخطيط؟",
+    "options": [
+      "alt",
+      "sizes",
+      "loading",
+      "decoding"
+    ],
+    "answer": 1,
+    "explanation": "تستخدم sizes لتقدير العرض الذي ستشغله الصورة، وبناءً عليه يختار المتصفح مورد srcset المناسب."
+  },
+  {
+    "id": "cv-html-19-quiz",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "dialog وdetails للتفاعلات الأصلية",
+    "skill": "html",
+    "lessonIds": [
+      "html-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي دالة تفتح dialog في وضع modal؟",
+    "options": [
+      "open()",
+      "showModal()",
+      "toggleDialog()",
+      "display()"
+    ],
+    "answer": 1,
+    "explanation": "showModal تفتح النافذة الحوارية وتضعها في top layer مع سلوك modal الأصلي."
+  },
+  {
+    "id": "cv-html-20-quiz",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "مشروع موقع متاح ومتجاوب",
+    "skill": "html",
+    "lessonIds": [
+      "html-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الفائدة الأساسية من ربط label بحقل عبر for وid؟",
+    "options": [
+      "تحسين لون الحقل",
+      "توفير اسم مفهوم للحقل وربطه بالنقر والتركيز",
+      "إخفاء الحقل من قارئ الشاشة",
+      "تغيير نوع البيانات تلقائيًا"
+    ],
+    "answer": 1,
+    "explanation": "الربط يجعل التسمية مرتبطة بالحقل، ويسهّل فهمه والنقر عليها والوصول إليه."
+  },
+  {
+    "id": "cv-css-18-quiz",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "Container Queries لتنسيق المكونات",
+    "skill": "css",
+    "lessonIds": [
+      "css-18"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الشرط اللازم قبل كتابة @container على عنصر داخلي؟",
+    "options": [
+      "تفعيل flex-wrap",
+      "تعريف الحاوية باستخدام container-type أو container-name",
+      "إضافة viewport meta إلى CSS",
+      "استخدام position: relative فقط"
+    ],
+    "answer": 1,
+    "explanation": "لا بد من تعريف العنصر الحاوي أولًا حتى تستطيع الاستعلام عن حجمه."
+  },
+  {
+    "id": "cv-css-19-quiz",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "Cascade Layers وتنظيم Design Tokens",
+    "skill": "css",
+    "lessonIds": [
+      "css-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الهدف الأساسي من @layer؟",
+    "options": [
+      "تصغير الصور",
+      "تنظيم أولوية مجموعات القواعد وتقليل تعارضها",
+      "استبدال كل selectors",
+      "تشغيل JavaScript"
+    ],
+    "answer": 1,
+    "explanation": "طبقات cascade تجعل ترتيب الأولويات صريحًا وقابلًا للإدارة بدل الاعتماد على تضخم المحددات."
+  },
+  {
+    "id": "cv-css-20-quiz",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "حركة تحترم تفضيلات المستخدم",
+    "skill": "css",
+    "lessonIds": [
+      "css-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي media feature تكشف تفضيل تقليل الحركة؟",
+    "options": [
+      "prefers-color-scheme",
+      "prefers-reduced-motion",
+      "pointer",
+      "orientation"
+    ],
+    "answer": 1,
+    "explanation": "prefers-reduced-motion يتيح احترام تفضيل النظام لتقليل الحركة."
+  },
+  {
+    "id": "cv-js-21-quiz",
+    "courseId": "javascript",
+    "difficulty": "hard",
+    "topic": "Fetch وAbortController وإدارة الطلب",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يجب فحصه لمعرفة هل استجابة fetch ناجحة وفق حالة HTTP؟",
+    "options": [
+      "response.ok",
+      "response.json فقط",
+      "controller.signal.aborted فقط",
+      "request.body"
+    ],
+    "answer": 0,
+    "explanation": "response.ok يكون true للحالات الناجحة وفق نطاق 200–299؛ تحويل JSON لا يكفي للحكم على حالة HTTP."
+  },
+  {
+    "id": "cv-js-22-quiz",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "ES Modules وفصل حدود المسؤولية",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-22"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما فائدة named export مقارنة بربط كل شيء بملف واحد؟",
+    "options": [
+      "تجعل الملف يعمل دون متصفح",
+      "تسمح باستيراد واجهات محددة من الوحدة",
+      "تحوّل JavaScript إلى TypeScript",
+      "تمنع وجود أكثر من ملف"
+    ],
+    "answer": 1,
+    "explanation": "named exports تسمح للوحدة بتقديم عدة أسماء مستقلة يستورد المستهلك ما يحتاجه فقط."
+  },
+  {
+    "id": "cv-js-23-quiz",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "مشروع لوحة متابعة بالـAPI",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-23"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا لا يكفي انتظار fetch دون فحص response.ok؟",
+    "options": [
+      "لأن fetch يعيد دائمًا نصًا",
+      "لأن حالات 4xx و5xx قد تُعد استجابة HTTP مكتملة لا Promise مرفوضًا",
+      "لأن JSON لا يعمل مع fetch",
+      "لأن AbortController مطلوب لكل طلب"
+    ],
+    "answer": 1,
+    "explanation": "fetch يحل Promise عند وصول استجابة HTTP حتى لو كانت حالتها خطأ؛ افحص response.ok صراحة."
+  },
+  {
+    "id": "cv-ts-19-quiz",
+    "courseId": "typescript",
+    "difficulty": "medium",
+    "topic": "Discriminated Unions للحالات",
+    "skill": "typescript",
+    "lessonIds": [
+      "ts-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يجعل TypeScript يميز أعضاء discriminated union؟",
+    "options": [
+      "وجود خاصية مشتركة بقيم literal مختلفة",
+      "اشتراك جميع الأعضاء في كل الخصائص",
+      "استخدام any",
+      "تسمية كل عضو برقم"
+    ],
+    "answer": 0,
+    "explanation": "الخاصية المشتركة ذات القيم الحرفية المختلفة تسمح للمترجم بتضييق النوع بعد الفحص."
+  },
+  {
+    "id": "cv-ts-20-quiz",
+    "courseId": "typescript",
+    "difficulty": "medium",
+    "topic": "Generics وUtility Types",
+    "skill": "typescript",
+    "lessonIds": [
+      "ts-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما فائدة Generic parameter في دالة first<T>؟",
+    "options": [
+      "إجبار كل القيم على string",
+      "الحفاظ على نوع العنصر في قيمة الإرجاع",
+      "تحويل المصفوفة إلى object",
+      "منع المصفوفة الفارغة"
+    ],
+    "answer": 1,
+    "explanation": "T يربط نوع عناصر المصفوفة بنوع النتيجة؛ إذا كانت العناصر User فالنتيجة User أو undefined."
+  },
+  {
+    "id": "cv-ts-21-quiz",
+    "courseId": "typescript",
+    "difficulty": "hard",
+    "topic": "التحقق من البيانات القادمة من الخارج",
+    "skill": "typescript",
+    "lessonIds": [
+      "ts-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا نستخدم unknown بدل any عند تحليل JSON؟",
+    "options": [
+      "لأن unknown يجبرنا على التحقق قبل الاستعمال",
+      "لأن unknown يحول JSON إلى نص",
+      "لأن any يمنع الدوال",
+      "لأن unknown يعمل وقت التشغيل فقط"
+    ],
+    "answer": 0,
+    "explanation": "unknown أكثر أمانًا لأنه لا يسمح باستخدام القيمة حتى يتم تضييق نوعها."
+  },
+  {
+    "id": "cv-py-19-quiz",
+    "courseId": "python",
+    "difficulty": "medium",
+    "topic": "قراءة وكتابة JSON بأمان",
+    "skill": "python",
+    "lessonIds": [
+      "py-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي دالة تحول كائن Python إلى نص JSON؟",
+    "options": [
+      "json.loads",
+      "json.dumps",
+      "Path.open",
+      "print"
+    ],
+    "answer": 1,
+    "explanation": "json.dumps تسلسل كائن Python إلى نص JSON؛ loads تقرأ النص وتعيد كائنًا."
+  },
+  {
+    "id": "cv-py-20-quiz",
+    "courseId": "python",
+    "difficulty": "medium",
+    "topic": "الاستثناءات وإنشاء أخطاء مفهومة",
+    "skill": "python",
+    "lessonIds": [
+      "py-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما أفضل سبب لتعريف InvalidScoreError مخصص؟",
+    "options": [
+      "لإخفاء كل أخطاء Python",
+      "للتعبير عن خرق قاعدة مرتبطة بمجال التطبيق",
+      "لجعل الكود أسرع دائمًا",
+      "لمنع استخدام try"
+    ],
+    "answer": 1,
+    "explanation": "الاستثناء المخصص يعطي معنى واضحًا لخطأ متوقع في قواعد التطبيق، ويمكن للمستدعي معالجته بدقة."
+  },
+  {
+    "id": "cv-py-21-quiz",
+    "courseId": "python",
+    "difficulty": "hard",
+    "topic": "مشروع منظم باستخدام dataclasses والاختبارات",
+    "skill": "python",
+    "lessonIds": [
+      "py-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا يوفر frozen=True في dataclass؟",
+    "options": [
+      "تحويل القيم إلى JSON",
+      "منع إعادة إسناد خصائص الكائن بعد إنشائه",
+      "تسريع كل عمليات الحساب",
+      "جعل الحقول اختيارية"
+    ],
+    "answer": 1,
+    "explanation": "frozen=True يجعل الكائن غير قابل للتغيير عبر إعادة إسناد حقوله بعد الإنشاء."
+  },
+  {
+    "id": "cv-java-21-quiz",
+    "courseId": "java",
+    "difficulty": "hard",
+    "topic": "Records وStreams لمشروع نتائج",
+    "skill": "java",
+    "lessonIds": [
+      "java-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي عملية Stream تختار العناصر التي تحقق شرطًا؟",
+    "options": [
+      "map",
+      "filter",
+      "forEach فقط",
+      "collectingAndThen فقط"
+    ],
+    "answer": 1,
+    "explanation": "filter تحتفظ بالعناصر التي يعود الشرط عليها true."
+  },
+  {
+    "id": "cv-kt-19-quiz",
+    "courseId": "kotlin",
+    "difficulty": "medium",
+    "topic": "Collections والتحويلات الآمنة",
+    "skill": "kotlin",
+    "lessonIds": [
+      "kt-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي عملية تختار العناصر المطابقة لشرط؟",
+    "options": [
+      "map",
+      "filter",
+      "associate",
+      "zip"
+    ],
+    "answer": 1,
+    "explanation": "filter تنتج مجموعة من العناصر التي يحقق كل منها الشرط."
+  },
+  {
+    "id": "cv-kt-20-quiz",
+    "courseId": "kotlin",
+    "difficulty": "medium",
+    "topic": "Lambdas وHigher-Order Functions",
+    "skill": "kotlin",
+    "lessonIds": [
+      "kt-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا يعني النوع (String) -> Boolean؟",
+    "options": [
+      "دالة لا تستقبل أي وسيط",
+      "دالة تستقبل String وتعيد Boolean",
+      "متغير نصي ثابت",
+      "قائمة من قيم Boolean"
+    ],
+    "answer": 1,
+    "explanation": "هذا function type يصف مدخلًا من نوع String وقيمة إرجاع من نوع Boolean."
+  },
+  {
+    "id": "cv-kt-21-quiz",
+    "courseId": "kotlin",
+    "difficulty": "hard",
+    "topic": "Sealed Classes لحالات واجهة موثوقة",
+    "skill": "kotlin",
+    "lessonIds": [
+      "kt-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يميز sealed hierarchy؟",
+    "options": [
+      "أنها تمنع وجود خصائص",
+      "أنها تحصر الأنواع الفرعية المعروفة في نطاق محدد",
+      "أنها تجعل كل الكائنات mutable",
+      "أنها تعمل فقط مع Android"
+    ],
+    "answer": 1,
+    "explanation": "الأنواع الفرعية المعروفة تسمح للمترجم بفحص معالجة الحالات بصورة أشمل."
+  },
+  {
+    "id": "cv-cpp-19-quiz",
+    "courseId": "cpp",
+    "difficulty": "medium",
+    "topic": "STL Algorithms مع Iterators",
+    "skill": "cpp",
+    "lessonIds": [
+      "cpp-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا تمثل قيمة end() في نطاق STL؟",
+    "options": [
+      "آخر عنصر فعلي",
+      "موضعًا بعد آخر عنصر في النطاق",
+      "عدد العناصر دائمًا",
+      "مؤشرًا إلى أول عنصر"
+    ],
+    "answer": 1,
+    "explanation": "end iterator يمثل الموضع one-past-the-end ولا يجوز إلغاء إشارته dereference."
+  },
+  {
+    "id": "cv-cpp-20-quiz",
+    "courseId": "cpp",
+    "difficulty": "medium",
+    "topic": "Smart Pointers وإدارة الملكية",
+    "skill": "cpp",
+    "lessonIds": [
+      "cpp-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي smart pointer يمثل ملكية فريدة؟",
+    "options": [
+      "shared_ptr",
+      "weak_ptr",
+      "unique_ptr",
+      "raw pointer"
+    ],
+    "answer": 2,
+    "explanation": "unique_ptr يمنح الكائن مالكًا واحدًا، ويمكن نقل الملكية دون نسخها."
+  },
+  {
+    "id": "cv-cpp-21-quiz",
+    "courseId": "cpp",
+    "difficulty": "hard",
+    "topic": "Templates وبناء دالة عامة",
+    "skill": "cpp",
+    "lessonIds": [
+      "cpp-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما دور requires مع concept في قالب C++؟",
+    "options": [
+      "تحديد اسم الملف",
+      "تقييد الأنواع التي تقبلها القالب حسب المتطلبات",
+      "تحويل القالب إلى macro",
+      "حجز الذاكرة تلقائيًا"
+    ],
+    "answer": 1,
+    "explanation": "requires يعبّر عن شروط يجب أن يحققها نوع الوسيط حتى يقبل استخدام القالب."
+  },
+  {
+    "id": "cv-cs-19-quiz",
+    "courseId": "csharp",
+    "difficulty": "medium",
+    "topic": "LINQ للاستعلام عن المجموعات",
+    "skill": "csharp",
+    "lessonIds": [
+      "cs-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي عملية LINQ تختار العناصر المطابقة لشرط؟",
+    "options": [
+      "Select",
+      "Where",
+      "Aggregate",
+      "ToDictionary"
+    ],
+    "answer": 1,
+    "explanation": "Where تنتج العناصر التي يعيد الشرط لها true."
+  },
+  {
+    "id": "cv-cs-20-quiz",
+    "courseId": "csharp",
+    "difficulty": "medium",
+    "topic": "Async وAwait مع CancellationToken",
+    "skill": "csharp",
+    "lessonIds": [
+      "cs-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما وظيفة CancellationToken في العملية غير المتزامنة؟",
+    "options": [
+      "تسريع HTTP دائمًا",
+      "تمرير إشارة إلغاء إلى العملية",
+      "تحويل Task إلى Thread",
+      "منع الاستثناءات"
+    ],
+    "answer": 1,
+    "explanation": "CancellationToken يتيح للمستدعي طلب الإلغاء وعلى الدالة أو API أن تستجيب له."
+  },
+  {
+    "id": "cv-cs-21-quiz",
+    "courseId": "csharp",
+    "difficulty": "hard",
+    "topic": "Records وValidation لموديلات البيانات",
+    "skill": "csharp",
+    "lessonIds": [
+      "cs-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما السلوك الذي يميز record عن class عادي افتراضيًا؟",
+    "options": [
+      "قيمة مساواة مبنية على بياناته",
+      "أنه لا يمكن إنشاء instance",
+      "أنه يعمل دون CLR",
+      "أنه يخزن البيانات في قاعدة بيانات"
+    ],
+    "answer": 0,
+    "explanation": "records توفر قيمة مساواة value-based بشكل افتراضي، ما يناسب نماذج البيانات."
+  },
+  {
+    "id": "cv-sql-19-quiz",
+    "courseId": "sql",
+    "difficulty": "medium",
+    "topic": "JOIN لربط الجداول",
+    "skill": "sql",
+    "lessonIds": [
+      "sql-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي JOIN يحتفظ بكل صفوف الجدول الأيسر؟",
+    "options": [
+      "INNER JOIN",
+      "LEFT JOIN",
+      "CROSS JOIN",
+      "SELF JOIN فقط"
+    ],
+    "answer": 1,
+    "explanation": "LEFT JOIN يعيد كل صفوف الطرف الأيسر حتى عند غياب صف مطابق في الطرف الأيمن."
+  },
+  {
+    "id": "cv-sql-20-quiz",
+    "courseId": "sql",
+    "difficulty": "medium",
+    "topic": "GROUP BY وHAVING للتجميع",
+    "skill": "sql",
+    "lessonIds": [
+      "sql-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي عبارة تستخدم لتصفية المجموعات بعد GROUP BY؟",
+    "options": [
+      "WHERE",
+      "HAVING",
+      "ORDER BY",
+      "LIMIT"
+    ],
+    "answer": 1,
+    "explanation": "HAVING تعمل على المجموعات الناتجة من GROUP BY وتستطيع استخدام aggregate expressions."
+  },
+  {
+    "id": "cv-sql-21-quiz",
+    "courseId": "sql",
+    "difficulty": "hard",
+    "topic": "Transactions وIndexes ومبادئ الأداء",
+    "skill": "sql",
+    "lessonIds": [
+      "sql-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الفائدة الأساسية من transaction؟",
+    "options": [
+      "تقليل عدد الأعمدة",
+      "جعل التعديلات المترابطة تنجح أو تتراجع كوحدة",
+      "تشفير كل البيانات",
+      "ترتيب الصفوف تلقائيًا"
+    ],
+    "answer": 1,
+    "explanation": "المعاملة تحافظ على اتساق البيانات عندما تكون عدة تغييرات جزءًا من عملية واحدة."
+  },
+  {
+    "id": "cv-php-19-quiz",
+    "courseId": "php",
+    "difficulty": "medium",
+    "topic": "PDO وPrepared Statements",
+    "skill": "php",
+    "lessonIds": [
+      "php-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي تحمي منه prepared statements بصورة أساسية؟",
+    "options": [
+      "كل أنواع أخطاء البرمجة",
+      "حقن SQL الناتج عن دمج مدخلات المستخدم في نص الاستعلام",
+      "سرقة الجلسات",
+      "انقطاع الشبكة"
+    ],
+    "answer": 1,
+    "explanation": "الفصل بين SQL والقيم يمنع تفسير المدخل كنص SQL قابل للتنفيذ."
+  },
+  {
+    "id": "cv-php-20-quiz",
+    "courseId": "php",
+    "difficulty": "medium",
+    "topic": "جلسات آمنة وCSRF وإخراج HTML",
+    "skill": "php",
+    "lessonIds": [
+      "php-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الإجراء المناسب مباشرة بعد نجاح تسجيل الدخول؟",
+    "options": [
+      "إعادة استخدام معرف الجلسة القديم",
+      "تجديد معرف الجلسة",
+      "حذف CSRF token قبل كل طلب",
+      "طباعة كلمة المرور في سجل"
+    ],
+    "answer": 1,
+    "explanation": "تجديد معرف الجلسة يحد من خطر session fixation ويمنح الجلسة الموثقة معرفًا جديدًا."
+  },
+  {
+    "id": "cv-php-21-quiz",
+    "courseId": "php",
+    "difficulty": "hard",
+    "topic": "API JSON بعقود وأكواد HTTP",
+    "skill": "php",
+    "lessonIds": [
+      "php-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي status code يناسب إنشاء مورد جديد بنجاح غالبًا؟",
+    "options": [
+      "200",
+      "201",
+      "404",
+      "500"
+    ],
+    "answer": 1,
+    "explanation": "201 Created يوضح أن الطلب أدى إلى إنشاء مورد جديد."
+  },
+  {
+    "id": "cv-go-19-quiz",
+    "courseId": "go",
+    "difficulty": "medium",
+    "topic": "Context لإلغاء الطلبات وتحديد المهلة",
+    "skill": "go",
+    "lessonIds": [
+      "go-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي تشير إليه القناة ctx.Done()؟",
+    "options": [
+      "اكتمال كل العمليات في البرنامج",
+      "إلغاء السياق أو انتهاء المهلة",
+      "بدء goroutine جديدة",
+      "إغلاق قاعدة البيانات تلقائيًا"
+    ],
+    "answer": 1,
+    "explanation": "Done تُغلق عندما يُلغى السياق أو يصل الموعد النهائي له."
+  },
+  {
+    "id": "cv-go-20-quiz",
+    "courseId": "go",
+    "difficulty": "medium",
+    "topic": "Goroutines وChannels مع مزامنة واضحة",
+    "skill": "go",
+    "lessonIds": [
+      "go-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الاستخدام المناسب لـWaitGroup؟",
+    "options": [
+      "ترتيب المفاتيح",
+      "انتظار اكتمال مجموعة goroutines",
+      "إغلاق كل قنوات البرنامج تلقائيًا",
+      "تخزين بيانات HTTP"
+    ],
+    "answer": 1,
+    "explanation": "WaitGroup يجمع إشارات انتهاء goroutines ويسمح للمنسق بانتظارها."
+  },
+  {
+    "id": "cv-go-21-quiz",
+    "courseId": "go",
+    "difficulty": "hard",
+    "topic": "HTTP JSON Handler واختبارات الخادم",
+    "skill": "go",
+    "lessonIds": [
+      "go-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي حزمة توفر أدوات اختبار HTTP handlers في Go؟",
+    "options": [
+      "net/http/httptest",
+      "fmt",
+      "os/exec",
+      "runtime"
+    ],
+    "answer": 0,
+    "explanation": "net/http/httptest توفر Recorder وRequest لاختبار handler داخل الذاكرة."
+  },
+  {
+    "id": "cv-rust-19-quiz",
+    "courseId": "rust",
+    "difficulty": "medium",
+    "topic": "Iterators وClosures في Rust",
+    "skill": "rust",
+    "lessonIds": [
+      "rust-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يبدأ تنفيذ سلسلة iterator lazy غالبًا؟",
+    "options": [
+      "تعريف filter",
+      "استدعاء عملية مستهلكة مثل collect أو sum",
+      "إنشاء المتجه فقط",
+      "كتابة use std"
+    ],
+    "answer": 1,
+    "explanation": "عمليات الاستهلاك تمر على iterator وتنفذ التحويلات المتراكمة."
+  },
+  {
+    "id": "cv-rust-20-quiz",
+    "courseId": "rust",
+    "difficulty": "medium",
+    "topic": "Lifetimes والعلاقات بين المراجع",
+    "skill": "rust",
+    "lessonIds": [
+      "rust-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "هل lifetime annotation تجعل القيمة تعيش مدة أطول؟",
+    "options": [
+      "نعم، تمدد عمر الذاكرة",
+      "لا، تصف علاقة الصلاحية ليتحقق borrow checker",
+      "تحول المرجع إلى نسخة",
+      "تمنع سقوط النطاق"
+    ],
+    "answer": 1,
+    "explanation": "الـlifetime توضح علاقة صلاحية المراجع ولا تغير عمر الذاكرة الحقيقي."
+  },
+  {
+    "id": "cv-rust-21-quiz",
+    "courseId": "rust",
+    "difficulty": "hard",
+    "topic": "Modules وUnit Tests في Cargo",
+    "skill": "rust",
+    "lessonIds": [
+      "rust-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يفعله cfg(test)؟",
+    "options": [
+      "يشغل الكود في الإنتاج فقط",
+      "يضمّن وحدة الاختبارات عند بناء الاختبارات",
+      "يحذف كل الدوال العامة",
+      "يحوّل Rust إلى C"
+    ],
+    "answer": 1,
+    "explanation": "cfg(test) يفعّل عناصر الاختبار عند تشغيل بيئة الاختبارات فقط."
+  },
+  {
+    "id": "cv-bash-19-quiz",
+    "courseId": "bash",
+    "difficulty": "medium",
+    "topic": "وسائط السكربت وgetopts",
+    "skill": "bash",
+    "lessonIds": [
+      "bash-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما المتغير الذي يحتوي عدد الوسائط الموضعية؟",
+    "options": [
+      "$0",
+      "$#",
+      "$?",
+      "$$"
+    ],
+    "answer": 1,
+    "explanation": "$# يحمل عدد الوسائط التي مررها المستدعي."
+  },
+  {
+    "id": "cv-bash-20-quiz",
+    "courseId": "bash",
+    "difficulty": "medium",
+    "topic": "Pipelines وpipefail وتشخيص الأخطاء",
+    "skill": "bash",
+    "lessonIds": [
+      "bash-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما تأثير set -o pipefail؟",
+    "options": [
+      "يجعل كل الأوامر تعمل بالتوازي",
+      "يجعل pipeline ترجع فشلًا إذا فشل أي أمر فيها",
+      "يحذف stderr",
+      "يعطل pipe"
+    ],
+    "answer": 1,
+    "explanation": "pipefail يمنع إخفاء فشل أمر سابق بسبب نجاح آخر أمر في السلسلة."
+  },
+  {
+    "id": "cv-bash-21-quiz",
+    "courseId": "bash",
+    "difficulty": "hard",
+    "topic": "Traps وملفات مؤقتة وتنظيف الموارد",
+    "skill": "bash",
+    "lessonIds": [
+      "bash-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي حدث يستخدم غالبًا لتشغيل التنظيف عند نهاية السكربت؟",
+    "options": [
+      "DEBUG",
+      "EXIT",
+      "PIPE",
+      "RETURN فقط"
+    ],
+    "answer": 1,
+    "explanation": "trap EXIT يعمل عند خروج السكربت سواء انتهى بنجاح أو برمز فشل."
+  },
+  {
+    "id": "cv-java-19-quiz",
+    "courseId": "java",
+    "difficulty": "medium",
+    "topic": "Collections وGenerics في Java",
+    "skill": "java",
+    "lessonIds": [
+      "java-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "في سجل طلاب يحتوي اسمًا ودرجة، ما البنية الأنسب لاسترجاع الدرجة باستخدام الاسم كمفتاح؟",
+    "options": [
+      "List",
+      "Map",
+      "Queue فقط",
+      "StringBuilder"
+    ],
+    "answer": 1,
+    "explanation": "Map تربط key بقيمة، ولذلك تناسب lookup مثل اسم الطالب إلى الدرجة."
+  },
+  {
+    "id": "cv-java-20-quiz",
+    "courseId": "java",
+    "difficulty": "medium",
+    "topic": "Exceptions وTry-with-resources",
+    "skill": "java",
+    "lessonIds": [
+      "java-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي ميزة في try-with-resources تضمن إغلاق Reader حتى لو حدث استثناء داخل كتلة القراءة؟",
+    "options": [
+      "إخفاء compile errors",
+      "إغلاق المورد تلقائيًا عند الخروج من الكتلة",
+      "منع كل الاستثناءات",
+      "تحويل IOException إلى null"
+    ],
+    "answer": 1,
+    "explanation": "تغلق Java الموارد التي تطبق AutoCloseable تلقائيًا حتى إذا وقع استثناء."
+  },
+  {
+    "id": "cv-js-24-quiz",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "تنسيق التاريخ حسب اللغة والمنطقة",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-24"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي API ينسق التاريخ حسب اللغة والمنطقة الزمنية؟",
+    "options": [
+      "Intl.DateTimeFormat",
+      "JSON.stringify",
+      "Math.round"
+    ],
+    "answer": 0,
+    "explanation": "Intl.DateTimeFormat ينسق التاريخ والوقت وفق locale والخيارات."
+  },
+  {
+    "id": "cv-js-25-quiz",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "URL وURLSearchParams",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-25"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الطريقة الأنسب لإضافة معامل استعلام إلى URL؟",
+    "options": [
+      "url.searchParams.set",
+      "تعديل pathname",
+      "JSON.parse"
+    ],
+    "answer": 0,
+    "explanation": "URLSearchParams.set يضيف أو يستبدل المعامل مع ترميز قيمته."
+  },
+  {
+    "id": "cv-js-26-quiz",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "تخزين إعدادات الواجهة محليًا",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-26"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما نوع القيم التي يخزنها localStorage مباشرة؟",
+    "options": [
+      "نصوص strings",
+      "كائنات دون تحويل",
+      "ملفات binary"
+    ],
+    "answer": 0,
+    "explanation": "Web Storage يخزن قيمًا نصية؛ الكائنات تحتاج serialization."
+  },
+  {
+    "id": "cv-js-27-quiz",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "Event Delegation",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-27"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الخاصية التي تجعل Event Delegation ممكنة غالبًا؟",
+    "options": [
+      "Event bubbling",
+      "CSS inheritance",
+      "LocalStorage"
+    ],
+    "answer": 0,
+    "explanation": "bubbling يسمح للحدث بالانتقال من الهدف إلى العناصر الأب."
+  },
+  {
+    "id": "cv-js-28-quiz",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "CustomEvent للتواصل بين أجزاء الواجهة",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-28"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أين توضع البيانات المرفقة مع CustomEvent؟",
+    "options": [
+      "event.detail",
+      "event.target.dataset",
+      "event.payload"
+    ],
+    "answer": 0,
+    "explanation": "CustomEvent يستخدم detail لحمل البيانات."
+  },
+  {
+    "id": "cv-js-29-quiz",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "إدارة التركيز بلوحة المفاتيح",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-29"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أين يجب أن يعود التركيز بعد إغلاق dialog؟",
+    "options": [
+      "إلى العنصر الذي فتح النافذة",
+      "إلى شريط العنوان دائمًا",
+      "إلى أول رابط"
+    ],
+    "answer": 0,
+    "explanation": "إرجاع التركيز يحافظ على سياق المستخدم."
+  },
+  {
+    "id": "cv-js-30-quiz",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "Debounce لإدارة الإدخال السريع",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-30"
+    ],
+    "origin": "lesson-quiz",
+    "question": "متى تنفذ دالة debounce عادة؟",
+    "options": [
+      "بعد توقف الاستدعاءات مدة التأخير",
+      "مع كل ضغطة فورًا",
+      "كل ثانية"
+    ],
+    "answer": 0,
+    "explanation": "debounce تنتظر فترة هدوء بعد آخر استدعاء."
+  },
+  {
+    "id": "cv-js-31-quiz",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "Web Workers للأعمال الحسابية",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-31"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي مهمة لا يستطيع Web Worker تنفيذها مباشرة؟",
+    "options": [
+      "تعديل DOM الخاص بالصفحة",
+      "حساب المجموع",
+      "معالجة JSON"
+    ],
+    "answer": 0,
+    "explanation": "Worker لا يملك وصولًا مباشرًا إلى DOM."
+  },
+  {
+    "id": "cv-js-32-quiz",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "Service Workers والتخزين المؤقت",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-32"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي lifecycle event يناسب حذف cache القديم؟",
+    "options": [
+      "activate",
+      "install",
+      "DOMContentLoaded"
+    ],
+    "answer": 0,
+    "explanation": "activate مناسب لتنظيف caches القديمة بعد تنشيط العامل الجديد."
+  },
+  {
+    "id": "cv-js-33-quiz",
+    "courseId": "javascript",
+    "difficulty": "hard",
+    "topic": "قياس الأداء باستخدام Performance API",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-33"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما وظيفة performance.measure؟",
+    "options": [
+      "قياس المدة بين علامتي Performance",
+      "حفظ البيانات",
+      "منع إعادة الرسم"
+    ],
+    "answer": 0,
+    "explanation": "performance.measure يحسب المدة بين علامات performance.mark."
+  },
+  {
+    "id": "cv-react-01-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "Function Components ونموذج التصريح",
+    "skill": "react",
+    "lessonIds": [
+      "react-01"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي نوع من القيم يعيده Function Component غالبًا؟",
+    "options": [
+      "React elements",
+      "SQL query",
+      "HTTP response"
+    ],
+    "answer": 0,
+    "explanation": "المكوّن الدالي يصف واجهة React ويعيد React elements."
+  },
+  {
+    "id": "cv-react-02-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "JSX Expressions وFragments",
+    "skill": "react",
+    "lessonIds": [
+      "react-02"
+    ],
+    "origin": "lesson-quiz",
+    "question": "كيف تضع قيمة JavaScript داخل JSX؟",
+    "options": [
+      "بين { }",
+      "داخل تعليق HTML",
+      "باستخدام eval"
+    ],
+    "answer": 0,
+    "explanation": "الأقواس المعقوفة تدخل تعبير JavaScript داخل JSX."
+  },
+  {
+    "id": "cv-react-03-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "المكونات الصغيرة وإعادة الاستخدام",
+    "skill": "react",
+    "lessonIds": [
+      "react-03"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الفائدة الأساسية من فصل Badge كمكوّن؟",
+    "options": [
+      "إعادة استخدام واجهة صغيرة ذات مسؤولية واضحة",
+      "تخزين بيانات الخادم",
+      "إلغاء الحاجة إلى CSS"
+    ],
+    "answer": 0,
+    "explanation": "المكوّن الصغير يمكن إعادة استخدامه واختباره مع إبقاء مسؤوليته محددة."
+  },
+  {
+    "id": "cv-react-04-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "Props وتمرير البيانات",
+    "skill": "react",
+    "lessonIds": [
+      "react-04"
+    ],
+    "origin": "lesson-quiz",
+    "question": "هل يجب على الابن تعديل prop مباشرة؟",
+    "options": [
+      "لا، props مدخلات للقراءة",
+      "نعم لتحديث الأب",
+      "فقط إذا كانت number"
+    ],
+    "answer": 0,
+    "explanation": "Props يملكها المكوّن الأب؛ التغيير يتم لدى المالك ثم يعاد تمرير القيمة."
+  },
+  {
+    "id": "cv-react-05-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "children وتركيب المكونات",
+    "skill": "react",
+    "lessonIds": [
+      "react-05"
+    ],
+    "origin": "lesson-quiz",
+    "question": "من أين تأتي children غالبًا؟",
+    "options": [
+      "من المحتوى بين وسمَي المكوّن",
+      "من ملف CSS",
+      "من localStorage"
+    ],
+    "answer": 0,
+    "explanation": "React يمرر المحتوى المكتوب بين وسمَي المكوّن في الخاصية children."
+  },
+  {
+    "id": "cv-react-06-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "useState وتحديث الواجهة",
+    "skill": "react",
+    "lessonIds": [
+      "react-06"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يطلب من React تحديث الحالة؟",
+    "options": [
+      "استدعاء setter",
+      "تعديل المتغير يدويًا",
+      "تغيير className فقط"
+    ],
+    "answer": 0,
+    "explanation": "setter هي الواجهة التي تستخدم لتحديث الحالة وجدولة render جديد."
+  },
+  {
+    "id": "cv-react-07-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "Event Handlers في React",
+    "skill": "react",
+    "lessonIds": [
+      "react-07"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الصيغة الصحيحة لربط الدالة بحدث click؟",
+    "options": [
+      "onClick={save}",
+      "onClick={save()}",
+      "onclick=\"save\""
+    ],
+    "answer": 0,
+    "explanation": "تمرير save يتيح لـReact استدعاء الدالة عند الحدث."
+  },
+  {
+    "id": "cv-react-08-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "القوائم ومفاتيح key",
+    "skill": "react",
+    "lessonIds": [
+      "react-08"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا نستخدم key في قائمة React؟",
+    "options": [
+      "لمطابقة العناصر بين عمليات render",
+      "لتنسيق النص",
+      "لمنع event handlers"
+    ],
+    "answer": 0,
+    "explanation": "key توضح هوية العنصر داخل القائمة وتساعد React في reconciliation."
+  },
+  {
+    "id": "cv-react-09-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "Conditional Rendering",
+    "skill": "react",
+    "lessonIds": [
+      "react-09"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي صيغة تختار أحد فرعين حسب شرط؟",
+    "options": [
+      "condition ? A : B",
+      "useRef",
+      "key"
+    ],
+    "answer": 0,
+    "explanation": "المعامل الشرطي يختار التعبير الذي يعرض وفق قيمة الشرط."
+  },
+  {
+    "id": "cv-react-10-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "تحديث الحالة دون mutation",
+    "skill": "react",
+    "lessonIds": [
+      "react-10"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الأسلوب الأنسب لتحديث عنصر داخل array في state؟",
+    "options": [
+      "map وإرجاع نسخة جديدة",
+      "تعديل العنصر مباشرة",
+      "تعديل DOM"
+    ],
+    "answer": 0,
+    "explanation": "map تنتج array جديدة وتسمح باستبدال عنصر واحد."
+  },
+  {
+    "id": "cv-react-11-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "Controlled Inputs والنماذج",
+    "skill": "react",
+    "lessonIds": [
+      "react-11"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يجعل input controlled؟",
+    "options": [
+      "ربط value بالحالة وتحديثها عبر onChange",
+      "وجود placeholder",
+      "وضع الحقل داخل form"
+    ],
+    "answer": 0,
+    "explanation": "القيمة تأتي من state ويعيد onChange تحديثها."
+  },
+  {
+    "id": "cv-react-12-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "Lifting State Up",
+    "skill": "react",
+    "lessonIds": [
+      "react-12"
+    ],
+    "origin": "lesson-quiz",
+    "question": "متى نرفع الحالة إلى المكوّن الأب؟",
+    "options": [
+      "عندما يحتاج أكثر من مكوّن إلى نفس البيانات",
+      "عند كل useState",
+      "لتقليل الملفات"
+    ],
+    "answer": 0,
+    "explanation": "نقل الحالة إلى أقرب أب مشترك يمنح المكونات مصدر حقيقة واحدًا."
+  },
+  {
+    "id": "cv-react-13-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "Derived State وتجنب النسخ المكررة",
+    "skill": "react",
+    "lessonIds": [
+      "react-13"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما المشكلة المحتملة من تخزين derived value في state منفصلة؟",
+    "options": [
+      "إمكانية اختلافها عن المصدر بعد التحديث",
+      "زيادة CSS",
+      "منع props"
+    ],
+    "answer": 0,
+    "explanation": "النسخة المكررة قد تصبح stale إذا نسي المطور مزامنتها."
+  },
+  {
+    "id": "cv-react-14-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "useReducer للحالات المركبة",
+    "skill": "react",
+    "lessonIds": [
+      "react-14"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا يجب أن تعيد reducer؟",
+    "options": [
+      "الحالة التالية دون تعديل السابقة",
+      "عنصر HTML",
+      "Promise"
+    ],
+    "answer": 0,
+    "explanation": "reducer دالة نقية تعيد حالة جديدة بناءً على الحالة الحالية والـaction."
+  },
+  {
+    "id": "cv-react-15-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "Validation وتدفق إرسال النموذج",
+    "skill": "react",
+    "lessonIds": [
+      "react-15"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا نعيد التحقق داخل submit handler؟",
+    "options": [
+      "لأن الإرسال قد يحدث دون الاعتماد على حالة الزر",
+      "لأن React لا يدعم forms",
+      "لأن state لا تتغير"
+    ],
+    "answer": 0,
+    "explanation": "الزر المعطل وسيلة تجربة استخدام لكنه لا يغني عن التحقق عند نقطة الإرسال."
+  },
+  {
+    "id": "cv-react-16-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "useEffect لطلب البيانات",
+    "skill": "react",
+    "lessonIds": [
+      "react-16"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا نعيد cleanup من useEffect؟",
+    "options": [
+      "لإلغاء العمل أو إزالة الاشتراك عند انتهاء الأثر",
+      "لتغيير props",
+      "لمنع JSX"
+    ],
+    "answer": 0,
+    "explanation": "cleanup تنظف الموارد أو تلغي العمل عند إزالة المكوّن أو تغير dependencies."
+  },
+  {
+    "id": "cv-react-17-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "Dependencies وCleanup في Effects",
+    "skill": "react",
+    "lessonIds": [
+      "react-17"
+    ],
+    "origin": "lesson-quiz",
+    "question": "متى تعمل cleanup في Effect؟",
+    "options": [
+      "قبل إعادة تنفيذ الأثر وعند unmount",
+      "بعد كل setState",
+      "مرة واحدة فقط"
+    ],
+    "answer": 0,
+    "explanation": "React تنفذ cleanup قبل إعادة تشغيل الأثر وعند إزالة المكوّن."
+  },
+  {
+    "id": "cv-react-18-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "useRef لمراجع DOM",
+    "skill": "react",
+    "lessonIds": [
+      "react-18"
+    ],
+    "origin": "lesson-quiz",
+    "question": "هل تغيير ref.current يطلب إعادة render؟",
+    "options": [
+      "لا، المرجع لا يسبب render",
+      "نعم دائمًا",
+      "فقط إذا كانت القيمة نصًا"
+    ],
+    "answer": 0,
+    "explanation": "useRef يحتفظ بالقيمة بين renders لكن تغيير current لا يغير الواجهة."
+  },
+  {
+    "id": "cv-react-19-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "Context لمشاركة الإعدادات",
+    "skill": "react",
+    "lessonIds": [
+      "react-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الغرض من Context في React؟",
+    "options": [
+      "مشاركة قيمة بين مكونات متعددة دون prop drilling",
+      "تخزين دائم في قاعدة بيانات",
+      "استبدال كل state"
+    ],
+    "answer": 0,
+    "explanation": "Context يحل مشكلة prop drilling لقيمة مشتركة."
+  },
+  {
+    "id": "cv-react-20-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "Custom Hooks لإعادة استخدام السلوك",
+    "skill": "react",
+    "lessonIds": [
+      "react-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الشرط الشكلي لاسم Custom Hook؟",
+    "options": [
+      "يبدأ بـuse",
+      "ينتهي بـHook",
+      "يكون async"
+    ],
+    "answer": 0,
+    "explanation": "اسم Hook المخصص يبدأ بـuse."
+  },
+  {
+    "id": "cv-react-21-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "Routing وتقسيم الصفحات",
+    "skill": "react",
+    "lessonIds": [
+      "react-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يربطه Router بالـURL؟",
+    "options": [
+      "المسار بمكوّن الصفحة المقابل",
+      "CSS class",
+      "Database table"
+    ],
+    "answer": 0,
+    "explanation": "Router يختار مكوّن الصفحة بناءً على المسار الحالي."
+  },
+  {
+    "id": "cv-react-22-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "Route Parameters وبيانات الصفحة",
+    "skill": "react",
+    "lessonIds": [
+      "react-22"
+    ],
+    "origin": "lesson-quiz",
+    "question": "من أين تأتي قيمة courseId في المسار؟",
+    "options": [
+      "من Route Parameters",
+      "من CSS variable",
+      "من localStorage"
+    ],
+    "answer": 0,
+    "explanation": "الجزء المسمى :courseId يلتقطه الراوتر كمعامل."
+  },
+  {
+    "id": "cv-react-23-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "Lazy Loading وSuspense",
+    "skill": "react",
+    "lessonIds": [
+      "react-23"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما دور Suspense عند استخدام React.lazy؟",
+    "options": [
+      "عرض fallback أثناء تحميل الوحدة",
+      "تخزين البيانات",
+      "إلغاء Router"
+    ],
+    "answer": 0,
+    "explanation": "Suspense يعرض fallback أثناء انتظار lazy component."
+  },
+  {
+    "id": "cv-react-24-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "Accessibility في مكونات React",
+    "skill": "react",
+    "lessonIds": [
+      "react-24"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الخيار الأفضل لزر ينفذ إجراء؟",
+    "options": [
+      "button مع type مناسب",
+      "div مع onClick فقط",
+      "span قابل للنقر"
+    ],
+    "answer": 0,
+    "explanation": "button عنصر تفاعلي أصلي يدعم لوحة المفاتيح والدلالة."
+  },
+  {
+    "id": "cv-react-25-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "اختبار المكونات بتفاعل المستخدم",
+    "skill": "react",
+    "lessonIds": [
+      "react-25"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يفضله اختبار Testing Library؟",
+    "options": [
+      "البحث حسب role أو label والتفاعل",
+      "فحص state الداخلية",
+      "مقارنة CSS فقط"
+    ],
+    "answer": 0,
+    "explanation": "الاختبارات تركز على الواجهة وسلوكها كما يتعامل معها المستخدم."
+  },
+  {
+    "id": "cv-react-26-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "Memoization وقياس إعادة العرض",
+    "skill": "react",
+    "lessonIds": [
+      "react-26"
+    ],
+    "origin": "lesson-quiz",
+    "question": "متى يكون useMemo منطقيًا؟",
+    "options": [
+      "عندما يكون الحساب مكلفًا أو ثبات المرجع مطلوبًا بعد قياس",
+      "دائمًا لكل متغير",
+      "لتخزين بيانات دائمة"
+    ],
+    "answer": 0,
+    "explanation": "useMemo يفيد عند وجود سبب أداء، وليس تخزينًا دائمًا."
+  },
+  {
+    "id": "cv-react-27-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "Error Boundaries واسترداد الواجهة",
+    "skill": "react",
+    "lessonIds": [
+      "react-27"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي أخطاء يلتقطها Error Boundary أساسًا؟",
+    "options": [
+      "أخطاء render في الأبناء",
+      "كل أخطاء الشبكة",
+      "أخطاء CSS"
+    ],
+    "answer": 0,
+    "explanation": "Error Boundaries تعزل أخطاء التصيير في الشجرة التابعة لها."
+  },
+  {
+    "id": "cv-react-28-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "تنظيم تطبيق React حسب الميزات",
+    "skill": "react",
+    "lessonIds": [
+      "react-28"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الهدف من feature-based structure؟",
+    "options": [
+      "جمع ملفات الميزة وتقليل الانتشار والاعتماد المتبادل",
+      "زيادة المجلدات فقط",
+      "منع الاختبار"
+    ],
+    "answer": 0,
+    "explanation": "التنظيم حسب الميزة يجعل التغيير المحلي أسهل ويقلل coupling."
+  },
+  {
+    "id": "cv-react-29-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "useTransition للأعمال غير العاجلة",
+    "skill": "react",
+    "lessonIds": [
+      "react-29"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا توضح isPending؟",
+    "options": [
+      "أن التحديث الانتقالي ما زال قيد التنفيذ",
+      "أن المستخدم غير مسجل",
+      "أن الطلب فشل"
+    ],
+    "answer": 0,
+    "explanation": "isPending توضح أن التحديث غير العاجل لم يكتمل بعد."
+  },
+  {
+    "id": "cv-react-30-quiz",
+    "courseId": "react",
+    "difficulty": "medium",
+    "topic": "مشروع React: دليل دورات متاح",
+    "skill": "react",
+    "lessonIds": [
+      "react-30"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الشرط الأهم لمفتاح عنصر الدورة؟",
+    "options": [
+      "أن يكون ثابتًا وفريدًا",
+      "أن يكون عشوائيًا كل render",
+      "أن يتغير مع كل ضغطة"
+    ],
+    "answer": 0,
+    "explanation": "المفتاح الثابت والفريد يساعد React على مطابقة عناصر القائمة."
+  },
+  {
+    "id": "cv-node-01-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "process ووسائط سطر الأوامر",
+    "skill": "node",
+    "lessonIds": [
+      "node-01"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — من أي فهرس تبدأ عادة وسائط المستخدم في process.argv؟",
+    "options": [
+      "2",
+      "0",
+      "1"
+    ],
+    "answer": 0,
+    "explanation": "العنصران الأولان هما مسار Node ومسار الملف، لذلك تبدأ وسائط المستخدم عند index 2."
+  },
+  {
+    "id": "cv-node-02-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "ES Modules وتنظيم الملفات",
+    "skill": "node",
+    "lessonIds": [
+      "node-02"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ما الكلمة التي تستخدم لتصدير دالة مسماة في ES Modules؟",
+    "options": [
+      "export",
+      "require",
+      "include"
+    ],
+    "answer": 0,
+    "explanation": "export يعلن الاسم ليصبح قابلًا للاستيراد عبر import."
+  },
+  {
+    "id": "cv-node-03-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "package.json وnpm scripts",
+    "skill": "node",
+    "lessonIds": [
+      "node-03"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ما فائدة npm scripts؟",
+    "options": [
+      "توحيد أوامر المشروع القابلة للتشغيل",
+      "تخزين بيانات المستخدم",
+      "استبدال package-lock"
+    ],
+    "answer": 0,
+    "explanation": "npm scripts تسجل أوامر متكررة باسم واضح."
+  },
+  {
+    "id": "cv-node-04-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "Event Loop وفهم التنفيذ غير المتزامن",
+    "skill": "node",
+    "lessonIds": [
+      "node-04"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — أي جزء يعمل قبل callbacks المؤجلة في المثال؟",
+    "options": [
+      "الكود المتزامن في call stack",
+      "كل timers أولًا",
+      "كل I/O قبل start"
+    ],
+    "answer": 0,
+    "explanation": "الكود المتزامن ينفذ قبل مغادرة call stack."
+  },
+  {
+    "id": "cv-node-05-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "Environment Variables وإعدادات التشغيل",
+    "skill": "node",
+    "lessonIds": [
+      "node-05"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ما نوع قيم process.env عادة؟",
+    "options": [
+      "string",
+      "number",
+      "boolean"
+    ],
+    "answer": 0,
+    "explanation": "متغيرات البيئة تصل عادة كنصوص."
+  },
+  {
+    "id": "cv-node-06-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "path وملفات النظام",
+    "skill": "node",
+    "lessonIds": [
+      "node-06"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ما فائدة path.resolve؟",
+    "options": [
+      "حل المسار إلى مسار مطلق طبيعي",
+      "قراءة JSON",
+      "فتح منفذ HTTP"
+    ],
+    "answer": 0,
+    "explanation": "path.resolve يحل المقاطع إلى مسار مطلق وفق بيئة التشغيل."
+  },
+  {
+    "id": "cv-node-07-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "fs/promises والقراءة غير المتزامنة",
+    "skill": "node",
+    "lessonIds": [
+      "node-07"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — أي دالة تناسب قراءة ملف نصي من fs/promises؟",
+    "options": [
+      "readFile",
+      "createServer",
+      "setTimeout"
+    ],
+    "answer": 0,
+    "explanation": "readFile تقرأ محتوى الملف وتعيد Promise."
+  },
+  {
+    "id": "cv-node-08-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "JSON Parsing والتحقق من البنية",
+    "skill": "node",
+    "lessonIds": [
+      "node-08"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — هل JSON.parse يتحقق من أن الحقول المطلوبة موجودة؟",
+    "options": [
+      "لا، يتحقق من صياغة JSON فقط",
+      "نعم كل الحقول",
+      "يتحقق من صلاحية المستخدم"
+    ],
+    "answer": 0,
+    "explanation": "JSON.parse يتحقق من صياغة JSON ويعيد القيمة؛ فحص المجال مسؤولية التطبيق."
+  },
+  {
+    "id": "cv-node-09-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "Streams وBackpressure",
+    "skill": "node",
+    "lessonIds": [
+      "node-09"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ما الفائدة الرئيسية من stream؟",
+    "options": [
+      "معالجة البيانات على أجزاء",
+      "تحميل الملف كاملًا أولًا",
+      "تشفير الملف تلقائيًا"
+    ],
+    "answer": 0,
+    "explanation": "stream تعالج البيانات على أجزاء ولا تتطلب الاحتفاظ بكل الملف في الذاكرة."
+  },
+  {
+    "id": "cv-node-10-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "CLI Validation ورسائل الاستخدام",
+    "skill": "node",
+    "lessonIds": [
+      "node-10"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — لماذا نعيد exit code غير صفري عند إدخال غير صالح؟",
+    "options": [
+      "ليستطيع shell أو CI معرفة الفشل",
+      "لإخفاء الخطأ",
+      "لإعادة تشغيل الجهاز"
+    ],
+    "answer": 0,
+    "explanation": "رمز خروج غير صفري إشارة قياسية إلى فشل العملية."
+  },
+  {
+    "id": "cv-node-11-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "إنشاء HTTP Server",
+    "skill": "node",
+    "lessonIds": [
+      "node-11"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — أي API تنشئ HTTP server في Node الأساسي؟",
+    "options": [
+      "http.createServer",
+      "net.createClient",
+      "fs.watch"
+    ],
+    "answer": 0,
+    "explanation": "http.createServer ينشئ خادمًا يستقبل الطلبات عبر callback."
+  },
+  {
+    "id": "cv-node-12-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "Routing وMethod Handling",
+    "skill": "node",
+    "lessonIds": [
+      "node-12"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — لماذا لا نستخدم GET لتنفيذ تغيير دائم؟",
+    "options": [
+      "لأن GET متوقع أن يكون آمنًا للقراءة وقد يعاد أو يخزن",
+      "لأنه لا يعمل مع JSON",
+      "لأنه لا يعمل عبر HTTPS"
+    ],
+    "answer": 0,
+    "explanation": "GET مصمم لجلب الموارد؛ التغيير عليه يسبب آثارًا من cache أو prefetch أو إعادة الطلب."
+  },
+  {
+    "id": "cv-node-13-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "Headers وStatus Codes",
+    "skill": "node",
+    "lessonIds": [
+      "node-13"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — أي status code يناسب نجاح إنشاء مورد غالبًا؟",
+    "options": [
+      "201",
+      "200",
+      "500"
+    ],
+    "answer": 0,
+    "explanation": "201 Created يوضح نجاح إنشاء مورد جديد."
+  },
+  {
+    "id": "cv-node-14-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "قراءة JSON Request Body",
+    "skill": "node",
+    "lessonIds": [
+      "node-14"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — لماذا نضع حدًا لحجم request body؟",
+    "options": [
+      "لتقليل استهلاك الموارد ومنع طلبات ضخمة",
+      "لزيادة حجم JSON",
+      "لمنع HTTPS"
+    ],
+    "answer": 0,
+    "explanation": "حد الحجم يحمي الخادم من استهلاك ذاكرة غير محدودة."
+  },
+  {
+    "id": "cv-node-15-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "Query Parameters وPagination",
+    "skill": "node",
+    "lessonIds": [
+      "node-15"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — لماذا نضع حدًا أعلى لمعامل limit؟",
+    "options": [
+      "لتقييد استهلاك الخادم",
+      "لإخفاء عدد الصفحات",
+      "لإلغاء ترتيب النتائج"
+    ],
+    "answer": 0,
+    "explanation": "limit الأعلى يقلل خطر طلب بيانات ضخمة."
+  },
+  {
+    "id": "cv-node-16-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "Promise.all وعمليات I/O المتوازية",
+    "skill": "node",
+    "lessonIds": [
+      "node-16"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ماذا يحدث إذا رفضت Promise واحدة داخل Promise.all؟",
+    "options": [
+      "يرفض Promise الناتجة",
+      "يتجاهل الرفض",
+      "يعيد null تلقائيًا"
+    ],
+    "answer": 0,
+    "explanation": "Promise.all يرفض عند رفض إحدى العمليات."
+  },
+  {
+    "id": "cv-node-17-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "التحكم في التوازي وتسلسل المهام",
+    "skill": "node",
+    "lessonIds": [
+      "node-17"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ما المشكلة المحتملة في تشغيل آلاف المهام عبر Promise.all دفعة واحدة؟",
+    "options": [
+      "زيادة الضغط على الموارد والخدمات",
+      "أن JavaScript تصبح static",
+      "أن JSON يتوقف"
+    ],
+    "answer": 0,
+    "explanation": "التوازي غير المحدود يستهلك الاتصالات والذاكرة وقدرة الخدمات الخارجية."
+  },
+  {
+    "id": "cv-node-18-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "AbortController وTimeouts",
+    "skill": "node",
+    "lessonIds": [
+      "node-18"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ما الذي تمرره إلى fetch لتمكين الإلغاء؟",
+    "options": [
+      "controller.signal",
+      "AbortController نفسه",
+      "clearTimeout"
+    ],
+    "answer": 0,
+    "explanation": "fetch يستقبل AbortSignal عبر خيار signal."
+  },
+  {
+    "id": "cv-node-19-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "Timers وجدولة الأعمال",
+    "skill": "node",
+    "lessonIds": [
+      "node-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — هل setTimeout(fn,0) يضمن تنفيذ fn فورًا؟",
+    "options": [
+      "لا، يضعها بعد حد أدنى في جدول timers",
+      "نعم قبل السطر التالي",
+      "يشغل Thread جديدًا"
+    ],
+    "answer": 0,
+    "explanation": "صفر يعني أقل تأخير ممكن وفق الجدولة وليس تنفيذًا فوريًا."
+  },
+  {
+    "id": "cv-node-20-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "Streams وBackpressure",
+    "skill": "node",
+    "lessonIds": [
+      "node-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ماذا ينبغي أن يفعل producer عندما تعيد writable.write القيمة false؟",
+    "options": [
+      "ينتظر حدث drain قبل إرسال المزيد",
+      "يغلق الخادم فورًا",
+      "يعيد قراءة الملف بالكامل"
+    ],
+    "answer": 0,
+    "explanation": "القيمة false تعني أن مخزن الكتابة المؤقت وصل إلى حد الضغط؛ انتظر drain قبل مواصلة إرسال البيانات."
+  },
+  {
+    "id": "cv-node-21-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "التحقق من مسارات الملفات",
+    "skill": "node",
+    "lessonIds": [
+      "node-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — لماذا لا يكفي رفض النص الذي يحتوي ../ فقط؟",
+    "options": [
+      "لأن صيغًا أخرى وتطبيعًا للمسار يجب فحصه بعده",
+      "لأن Node لا يدعم المسارات",
+      "لأن الملفات بلا أسماء"
+    ],
+    "answer": 0,
+    "explanation": "الحماية الصحيحة تتحقق من المسار النهائي بعد حله."
+  },
+  {
+    "id": "cv-node-22-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "Input Validation وحدود API",
+    "skill": "node",
+    "lessonIds": [
+      "node-22"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — أين يجب تنفيذ التحقق من بيانات العميل؟",
+    "options": [
+      "على الخادم عند حدود الاستقبال",
+      "في الواجهة فقط",
+      "بعد الحفظ"
+    ],
+    "answer": 0,
+    "explanation": "العميل يمكن تعديله أو تجاوزه؛ تحقق على الخادم قبل حفظ البيانات."
+  },
+  {
+    "id": "cv-node-23-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "HTTP Security Headers وCORS",
+    "skill": "node",
+    "lessonIds": [
+      "node-23"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ماذا يتحكم CORS أساسًا؟",
+    "options": [
+      "سياسة المتصفح لقراءة الموارد عبر origins مختلفة",
+      "صلاحيات قاعدة البيانات",
+      "تشفير كلمات المرور"
+    ],
+    "answer": 0,
+    "explanation": "CORS يحدد ما إذا كان المتصفح يسمح لصفحة origin مختلف بقراءة الاستجابة."
+  },
+  {
+    "id": "cv-node-24-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "Database Queries وPrepared Values",
+    "skill": "node",
+    "lessonIds": [
+      "node-24"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ما الفائدة الأساسية من تمرير القيم كمعاملات منفصلة؟",
+    "options": [
+      "منع تفسير قيمة المستخدم كجزء من SQL syntax",
+      "إلغاء الحاجة للفهرس",
+      "تشفير النتيجة"
+    ],
+    "answer": 0,
+    "explanation": "المعاملات تفصل SQL structure عن القيم وتقلل خطر SQL injection."
+  },
+  {
+    "id": "cv-node-25-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "Structured Logging ومعرفات الطلب",
+    "skill": "node",
+    "lessonIds": [
+      "node-25"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — أي معلومة يجب تجنب تسجيلها؟",
+    "options": [
+      "كلمة مرور أو access token",
+      "مدة الطلب",
+      "Status Code"
+    ],
+    "answer": 0,
+    "explanation": "الأسرار لا يجب أن تظهر في السجلات لأنها قد تبقى متاحة لأطراف كثيرة."
+  },
+  {
+    "id": "cv-node-26-quiz",
+    "courseId": "node",
+    "difficulty": "hard",
+    "topic": "node:test لاختبار وحدات الخدمة",
+    "skill": "node",
+    "lessonIds": [
+      "node-26"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — أي وحدة مدمجة توفر test runner في Node؟",
+    "options": [
+      "node:test",
+      "node:fs",
+      "node:path"
+    ],
+    "answer": 0,
+    "explanation": "node:test يوفر واجهة الاختبارات ويشغل test cases منظمة."
+  },
+  {
+    "id": "cv-node-27-quiz",
+    "courseId": "node",
+    "difficulty": "hard",
+    "topic": "اختبار HTTP Handler",
+    "skill": "node",
+    "lessonIds": [
+      "node-27"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ما الذي يجب اختباره في HTTP handler؟",
+    "options": [
+      "Status وheaders وbody والحالات الحدية",
+      "اسم المتغير الداخلي",
+      "لون الزر"
+    ],
+    "answer": 0,
+    "explanation": "المستخدم يتعامل مع عقد HTTP، لذا اختبر الاستجابة وسلوكها."
+  },
+  {
+    "id": "cv-node-28-quiz",
+    "courseId": "node",
+    "difficulty": "hard",
+    "topic": "Graceful Shutdown وإغلاق الموارد",
+    "skill": "node",
+    "lessonIds": [
+      "node-28"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ما أول خطوة عند بدء graceful shutdown؟",
+    "options": [
+      "إيقاف استقبال طلبات جديدة",
+      "حذف ملفات التطبيق",
+      "مسح السجلات"
+    ],
+    "answer": 0,
+    "explanation": "الخادم يوقف قبول اتصالات جديدة ثم ينهي ما بدأ قبل إغلاق الموارد."
+  },
+  {
+    "id": "cv-node-29-quiz",
+    "courseId": "node",
+    "difficulty": "hard",
+    "topic": "Health Checks والجاهزية",
+    "skill": "node",
+    "lessonIds": [
+      "node-29"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ما الفرق بين liveness وreadiness؟",
+    "options": [
+      "liveness للعملية وreadiness لاستعدادها لخدمة الطلبات",
+      "لا فرق",
+      "readiness لعرض HTML"
+    ],
+    "answer": 0,
+    "explanation": "liveness يتأكد أن العملية حية، وreadiness يحدد هل يمكنها استقبال الطلبات الآن."
+  },
+  {
+    "id": "cv-node-30-quiz",
+    "courseId": "node",
+    "difficulty": "hard",
+    "topic": "مشروع Node.js: REST API للدروس",
+    "skill": "node",
+    "lessonIds": [
+      "node-30"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ما المكونات التي يجب أن يغطيها اختبار API متكامل؟",
+    "options": [
+      "المسارات الناجحة والفاشلة والتحقق وحالات HTTP",
+      "ملف package.json فقط",
+      "دالة واحدة"
+    ],
+    "answer": 0,
+    "explanation": "API متكامل يحتاج تحققًا من المسارات والعقود والاستجابات والحالات الحدية."
   }
 ]

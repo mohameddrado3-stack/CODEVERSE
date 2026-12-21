@@ -20,6 +20,8 @@ import python from '../../content/curriculum/lessons/by-course/python.json'
 import rust from '../../content/curriculum/lessons/by-course/rust.json'
 import sql from '../../content/curriculum/lessons/by-course/sql.json'
 import typescript from '../../content/curriculum/lessons/by-course/typescript.json'
+import react from '../../content/curriculum/lessons/by-course/react.json'
+import node from '../../content/curriculum/lessons/by-course/node.json'
 import type { LanguageCourse, LanguageLesson } from './language-curriculum'
 
 type CourseRecord = Omit<LanguageCourse, 'lessons'>
@@ -31,6 +33,7 @@ const lessonsByCourse: Record<string, LanguageLesson[]> = {
   bash: lessons(bash), cpp: lessons(cpp), csharp: lessons(csharp), css: lessons(css), go: lessons(go),
   html: lessons(html), java: lessons(java), javascript: lessons(javascript), kotlin: lessons(kotlin),
   php: lessons(php), python: lessons(python), rust: lessons(rust), sql: lessons(sql), typescript: lessons(typescript),
+  react: lessons(react), node: lessons(node),
 }
 
 export const languageCourses: LanguageCourse[] = (coursesJson as unknown as CourseRecord[])

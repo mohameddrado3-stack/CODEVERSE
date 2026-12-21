@@ -85,7 +85,10 @@
           "إنشاء صفحة رئيسية وصفحة تفاصيل",
           "إضافة نموذج تواصل يمكن الوصول إليه",
           "فحص الروابط والصور والبنية",
-          "مراجعة نهائية وقائمة تحقق للنشر"
+          "مراجعة نهائية وقائمة تحقق للنشر",
+          "srcset وpicture للصور المتجاوبة",
+          "dialog وdetails للتفاعلات الأصلية",
+          "مشروع موقع متاح ومتجاوب"
         ]
       }
     ]
@@ -176,7 +179,10 @@
           "تقسيم المكونات وتجنب التكرار",
           "حالات hover وfocus وdisabled",
           "دعم RTL وإتاحة الوصول",
-          "مشروع لوحة تحكم متجاوبة وفحصها"
+          "مشروع لوحة تحكم متجاوبة وفحصها",
+          "Container Queries لتنسيق المكونات",
+          "Cascade Layers وتنظيم Design Tokens",
+          "حركة تحترم تفضيلات المستخدم"
         ]
       }
     ]
@@ -231,7 +237,8 @@
           "Parameters وreturn وdefault values",
           "Arrow functions وthis",
           "Lexical scope وclosures",
-          "Higher-order functions وcallbacks"
+          "Higher-order functions وcallbacks",
+          "Lexical Scope وClosures"
         ]
       },
       {
@@ -255,7 +262,9 @@
           "إنشاء وتعديل وحذف العناصر",
           "Event listeners وevent bubbling",
           "Forms وvalidation وpreventDefault",
-          "التخزين المحلي وواجهات المتصفح"
+          "التخزين المحلي وواجهات المتصفح",
+          "DOM Events وEvent Delegation",
+          "Event Loop وMicrotasks وMacrotasks"
         ]
       },
       {
@@ -267,7 +276,10 @@
           "Promises وحالاتها",
           "async وawait ومعالجة الأخطاء",
           "Fetch وHTTP وJSON",
-          "AbortController والمهلات وإدارة التحميل"
+          "AbortController والمهلات وإدارة التحميل",
+          "Fetch وإدارة الطلبات غير المتزامنة",
+          "Promise Combinators وإدارة عدة طلبات",
+          "FormData وConstraint Validation API"
         ]
       },
       {
@@ -279,7 +291,9 @@
           "npm وpackage.json",
           "الأخطاء وtry/catch وأدوات المطور",
           "اختبارات الوحدات ومبادئ test cases",
-          "الأمان: DOM injection وقيود الثقة بالمدخلات"
+          "الأمان: DOM injection وقيود الثقة بالمدخلات",
+          "الوحدات وإدارة الاعتمادات",
+          "ES Modules وDynamic Import"
         ]
       },
       {
@@ -291,7 +305,26 @@
           "إدارة الحالة والواجهة",
           "التعامل مع البيانات والأخطاء",
           "إضافة اختبارات للحالات الأساسية والحدية",
-          "مراجعة الأداء وإتاحة الوصول"
+          "مراجعة الأداء وإتاحة الوصول",
+          "Fetch وAbortController وإدارة الطلب",
+          "ES Modules وفصل حدود المسؤولية",
+          "مشروع لوحة متابعة بالـAPI",
+          "تنسيق التاريخ حسب اللغة والمنطقة",
+          "URL وURLSearchParams",
+          "تخزين إعدادات الواجهة محليًا",
+          "Event Delegation",
+          "CustomEvent للتواصل بين أجزاء الواجهة",
+          "إدارة التركيز بلوحة المفاتيح",
+          "Debounce لإدارة الإدخال السريع",
+          "Web Workers للأعمال الحسابية",
+          "Service Workers والتخزين المؤقت",
+          "قياس الأداء باستخدام Performance API",
+          "الاختبارات والتعامل مع أخطاء الواجهة",
+          "Storage وإدارة حالة المتصفح",
+          "Web Workers وفصل العمل عن واجهة المستخدم",
+          "قياس الأداء وLong Tasks في المتصفح",
+          "IndexedDB والتخزين المنظم في المتصفح",
+          "Service Workers وOffline Caching"
         ]
       }
     ]
@@ -382,7 +415,10 @@
           "Runtime validation باستخدام schema patterns",
           "أخطاء الأنواع الشائعة",
           "اختبار الدوال والواجهات",
-          "مشروع TypeScript متكامل وإعداد build"
+          "مشروع TypeScript متكامل وإعداد build",
+          "Discriminated Unions للحالات",
+          "Generics وUtility Types",
+          "التحقق من البيانات القادمة من الخارج"
         ]
       }
     ]
@@ -497,7 +533,10 @@
           "معالجة ملفات CSV وJSON",
           "استهلاك API مع مهلات ومعالجة أخطاء",
           "تقسيم المشروع إلى packages",
-          "اختبار الحالات الطبيعية والحدية"
+          "اختبار الحالات الطبيعية والحدية",
+          "قراءة وكتابة JSON بأمان",
+          "الاستثناءات وإنشاء أخطاء مفهومة",
+          "مشروع منظم باستخدام dataclasses والاختبارات"
         ]
       }
     ]
@@ -612,7 +651,10 @@
           "JUnit concepts واختبارات الوحدات",
           "Logging وdebugging",
           "API design وimmutability",
-          "مشروع تطبيقي ومراجعة الجودة"
+          "مشروع تطبيقي ومراجعة الجودة",
+          "Collections وGenerics في Java",
+          "Exceptions وTry-with-resources",
+          "Records وStreams لمشروع نتائج"
         ]
       }
     ]
@@ -727,7 +769,10 @@
           "التعامل مع lifecycle concepts",
           "State وUI state basics",
           "Data layer وrepository patterns",
-          "مشروع Android تمهيدي"
+          "مشروع Android تمهيدي",
+          "Collections والتحويلات الآمنة",
+          "Lambdas وHigher-Order Functions",
+          "Sealed Classes لحالات واجهة موثوقة"
         ]
       }
     ]
@@ -842,7 +887,10 @@
           "تقسيم الواجهات والتنفيذ",
           "إدارة الموارد باستخدام RAII",
           "اختبارات وحدات",
-          "مراجعة الأداء والسلامة"
+          "مراجعة الأداء والسلامة",
+          "STL Algorithms مع Iterators",
+          "Smart Pointers وإدارة الملكية",
+          "Templates وبناء دالة عامة"
         ]
       }
     ]
@@ -957,7 +1005,10 @@
           "Separation of concerns",
           "Validation وerror handling",
           "Tests وconfiguration",
-          "مشروع تطبيقي ومراجعة"
+          "مشروع تطبيقي ومراجعة",
+          "LINQ للاستعلام عن المجموعات",
+          "Async وAwait مع CancellationToken",
+          "Records وValidation لموديلات البيانات"
         ]
       }
     ]
@@ -1072,7 +1123,10 @@
           "رسم ERD وتحويله لجداول",
           "كتابة القيود والاستعلامات",
           "اختبار integrity وحالات NULL",
-          "مراجعة الأداء وشرح خطة التنفيذ"
+          "مراجعة الأداء وشرح خطة التنفيذ",
+          "JOIN لربط الجداول",
+          "GROUP BY وHAVING للتجميع",
+          "Transactions وIndexes ومبادئ الأداء"
         ]
       }
     ]
@@ -1187,7 +1241,10 @@
           "Routing and separation of concerns",
           "Forms and validation",
           "PDO repository layer",
-          "Security review and tests"
+          "Security review and tests",
+          "PDO وPrepared Statements",
+          "جلسات آمنة وCSRF وإخراج HTML",
+          "API JSON بعقود وأكواد HTTP"
         ]
       }
     ]
@@ -1302,7 +1359,10 @@
           "Configuration and structured logging",
           "HTTP handlers and validation",
           "Graceful shutdown",
-          "Tests and documentation"
+          "Tests and documentation",
+          "Context لإلغاء الطلبات وتحديد المهلة",
+          "Goroutines وChannels مع مزامنة واضحة",
+          "HTTP JSON Handler واختبارات الخادم"
         ]
       }
     ]
@@ -1417,7 +1477,10 @@
           "Command-line arguments",
           "File I/O and parsing",
           "Error design and tests",
-          "Formatting, linting and documentation"
+          "Formatting, linting and documentation",
+          "Iterators وClosures في Rust",
+          "Lifetimes والعلاقات بين المراجع",
+          "Modules وUnit Tests في Cargo"
         ]
       }
     ]
@@ -1520,7 +1583,220 @@
           "Argument parsing",
           "Logging and error messages",
           "Dry-run and confirmation patterns",
-          "Testing in a temporary directory"
+          "Testing in a temporary directory",
+          "وسائط السكربت وgetopts",
+          "Pipelines وpipefail وتشخيص الأخطاء",
+          "Traps وملفات مؤقتة وتنظيف الموارد"
+        ]
+      }
+    ]
+  },
+  {
+    "courseId": "react",
+    "references": [
+      {
+        "title": "Quick Start",
+        "publisher": "React",
+        "url": "https://react.dev/learn",
+        "role": "المصدر التعليمي الأساسي لبناء المكونات وفهم JSX وProps والحالة."
+      },
+      {
+        "title": "React Reference",
+        "publisher": "React",
+        "url": "https://react.dev/reference/react",
+        "role": "مرجع Hooks وواجهات React وسلوكها."
+      }
+    ],
+    "modules": [
+      {
+        "id": "react-m1",
+        "title": "React والمكونات وJSX",
+        "objective": "فهم نموذج المكونات وكتابة واجهات تصريحية.",
+        "topics": [
+          "Function Components ونموذج التصريح",
+          "JSX Expressions وFragments",
+          "المكونات الصغيرة وإعادة الاستخدام",
+          "Props وتمرير البيانات",
+          "children وتركيب المكونات"
+        ]
+      },
+      {
+        "id": "react-m2",
+        "title": "Props والحالة والأحداث",
+        "objective": "تمرير البيانات والتعامل مع التفاعل.",
+        "topics": [
+          "useState وتحديث الواجهة",
+          "Event Handlers في React",
+          "القوائم ومفاتيح key",
+          "Conditional Rendering",
+          "تحديث الحالة دون mutation"
+        ]
+      },
+      {
+        "id": "react-m3",
+        "title": "النماذج وتدفق الحالة",
+        "objective": "إدارة بيانات المستخدم والحالة المشتركة.",
+        "topics": [
+          "Controlled Inputs والنماذج",
+          "Lifting State Up",
+          "Derived State وتجنب النسخ المكررة",
+          "useReducer للحالات المركبة",
+          "Validation وتدفق إرسال النموذج"
+        ]
+      },
+      {
+        "id": "react-m4",
+        "title": "Hooks والتأثيرات",
+        "objective": "إدارة الآثار والمراجع والسلوك المشترك.",
+        "topics": [
+          "useEffect لطلب البيانات",
+          "Dependencies وCleanup في Effects",
+          "useRef لمراجع DOM",
+          "Context لمشاركة الإعدادات",
+          "Custom Hooks لإعادة استخدام السلوك"
+        ]
+      },
+      {
+        "id": "react-m5",
+        "title": "التطبيقات والجودة",
+        "objective": "بناء تطبيقات منظمة قابلة للوصول والاختبار.",
+        "topics": [
+          "Routing وتقسيم الصفحات",
+          "Route Parameters وبيانات الصفحة",
+          "Lazy Loading وSuspense",
+          "Accessibility في مكونات React",
+          "اختبار المكونات بتفاعل المستخدم"
+        ]
+      },
+      {
+        "id": "react-m6",
+        "title": "مشروع React متكامل",
+        "objective": "بناء واجهة قابلة للاستخدام والاختبار مع فصل مسؤوليات واضح.",
+        "topics": [
+          "Memoization وقياس إعادة العرض",
+          "Error Boundaries واسترداد الواجهة",
+          "تنظيم تطبيق React حسب الميزات",
+          "useTransition للأعمال غير العاجلة",
+          "مشروع React: دليل دورات متاح"
+        ]
+      }
+    ]
+  },
+  {
+    "courseId": "node",
+    "references": [
+      {
+        "title": "Learn Node.js",
+        "publisher": "OpenJS Foundation",
+        "url": "https://nodejs.org/en/learn",
+        "role": "المسار التعليمي الرسمي للبيئة والوحدات والشبكات والعمليات غير المتزامنة."
+      },
+      {
+        "title": "Node.js API Reference",
+        "publisher": "OpenJS Foundation",
+        "url": "https://nodejs.org/api/",
+        "role": "مرجع رسمي لوحدات Node.js وواجهات التشغيل."
+      }
+    ],
+    "modules": [
+      {
+        "id": "node-m1",
+        "title": "بيئة Node.js وModules",
+        "objective": "فهم runtime وتنظيم الملفات والحزم.",
+        "topics": [
+          "Node.js runtime وprocess",
+          "ES Modules وCommonJS",
+          "package.json وnpm scripts",
+          "Event Loop ومراحل التنفيذ",
+          "Environment Variables",
+          "process ووسائط سطر الأوامر",
+          "ES Modules وتنظيم الملفات",
+          "Event Loop وفهم التنفيذ غير المتزامن",
+          "Environment Variables وإعدادات التشغيل"
+        ]
+      },
+      {
+        "id": "node-m2",
+        "title": "الملفات والمسارات والبيانات",
+        "objective": "إدارة ملفات التطبيق وتهيئة البيانات.",
+        "topics": [
+          "path وURL paths",
+          "fs/promises والقراءة والكتابة",
+          "JSON parsing وserialization",
+          "Streams ومتى نستخدمها",
+          "معالجة أخطاء الملفات",
+          "path وملفات النظام",
+          "fs/promises والقراءة غير المتزامنة",
+          "JSON Parsing والتحقق من البنية",
+          "Streams وBackpressure",
+          "CLI Validation ورسائل الاستخدام"
+        ]
+      },
+      {
+        "id": "node-m3",
+        "title": "HTTP وخوادم الويب",
+        "objective": "إنشاء خادم HTTP وفهم الطلبات والاستجابات.",
+        "topics": [
+          "http.createServer",
+          "Method وURL وHeaders",
+          "قراءة request body",
+          "JSON responses وStatus Codes",
+          "Routing وفصل handlers",
+          "إنشاء HTTP Server",
+          "Routing وMethod Handling",
+          "Headers وStatus Codes",
+          "قراءة JSON Request Body",
+          "Query Parameters وPagination"
+        ]
+      },
+      {
+        "id": "node-m4",
+        "title": "Async وإدارة الموارد",
+        "objective": "كتابة عمليات غير متزامنة آمنة وقابلة للإلغاء.",
+        "topics": [
+          "Promises وasync/await",
+          "Promise.all والتحكم في التوازي",
+          "AbortController وtimeouts",
+          "Timers وEvent Loop",
+          "Streams وBackpressure",
+          "Promise.all وعمليات I/O المتوازية",
+          "التحكم في التوازي وتسلسل المهام",
+          "AbortController وTimeouts",
+          "Timers وجدولة الأعمال"
+        ]
+      },
+      {
+        "id": "node-m5",
+        "title": "أمان وجودة الخدمات",
+        "objective": "حماية حدود الخدمة والتحقق من المدخلات.",
+        "topics": [
+          "Input validation",
+          "Secrets وEnvironment config",
+          "HTTP security headers",
+          "التعامل الآمن مع قواعد البيانات",
+          "Logging ومنع تسريب التفاصيل",
+          "التحقق من مسارات الملفات",
+          "Input Validation وحدود API",
+          "HTTP Security Headers وCORS",
+          "Database Queries وPrepared Values",
+          "Structured Logging ومعرفات الطلب"
+        ]
+      },
+      {
+        "id": "node-m6",
+        "title": "اختبار وتشغيل مشروع Node.js",
+        "objective": "اختبار الخدمة وتشغيلها وإغلاقها بصورة سليمة.",
+        "topics": [
+          "node:test وassert",
+          "اختبار HTTP باستخدام أدوات الاختبار",
+          "Graceful shutdown",
+          "Health checks وLogs",
+          "مشروع API وتسليم الخدمة",
+          "node:test لاختبار وحدات الخدمة",
+          "اختبار HTTP Handler",
+          "Graceful Shutdown وإغلاق الموارد",
+          "Health Checks والجاهزية",
+          "مشروع Node.js: REST API للدروس"
         ]
       }
     ]

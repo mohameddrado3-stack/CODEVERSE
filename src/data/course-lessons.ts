@@ -22,6 +22,8 @@ const loaders: Record<string, () => Promise<CourseFile>> = {
   bash: () => import('../../content/curriculum/lessons/by-course/bash.json').then(module => (module.default ?? module) as unknown as CourseFile),
   html: () => import('../../content/curriculum/lessons/by-course/html.json').then(module => (module.default ?? module) as unknown as CourseFile),
   css: () => import('../../content/curriculum/lessons/by-course/css.json').then(module => (module.default ?? module) as unknown as CourseFile),
+  react: () => import('../../content/curriculum/lessons/by-course/react.json').then(module => (module.default ?? module) as unknown as CourseFile),
+  node: () => import('../../content/curriculum/lessons/by-course/node.json').then(module => (module.default ?? module) as unknown as CourseFile),
 }
 
 const cache = new Map<string, LanguageLesson[]>()

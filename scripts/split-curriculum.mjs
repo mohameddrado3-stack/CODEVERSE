@@ -18,7 +18,7 @@ const INDEX = join(CONTENT, 'index.json')
 const read = path => JSON.parse(readFileSync(path, 'utf8'))
 
 const courses = read(join(CONTENT, 'courses.json'))
-const packs = ['foundation', 'packs', 'advanced-packs', 'phase-one', 'phase-two', 'phase-three', 'phase-four', 'phase-five', 'phase-six', 'phase-seven']
+const packs = ['foundation', 'packs', 'advanced-packs', 'phase-one', 'phase-two', 'phase-three', 'phase-four', 'phase-five', 'phase-six', 'phase-seven', 'phase-eight', 'phase-nine-js', 'phase-nine-react', 'phase-nine-node']
   .map(name => read(join(CONTENT, 'lessons', `${name}.json`)))
 
 // Same order full-curriculum.ts assembles them in: foundation, then each pack in turn.

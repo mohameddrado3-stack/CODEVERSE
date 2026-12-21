@@ -1,8 +1,10 @@
+import { courseIndex, curriculumLessonCount } from './course-index'
+
 export type CourseDirectoryEntry = { id: string; name: string }
 
 export const CURRICULUM_STATS = {
-  tracks: 14,
-  authoredLessons: 238,
+  tracks: courseIndex.length,
+  authoredLessons: curriculumLessonCount,
 } as const
 
 let directoryPromise: Promise<CourseDirectoryEntry[]> | null = null
