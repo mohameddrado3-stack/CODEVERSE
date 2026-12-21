@@ -18,10 +18,14 @@
       ],
       "exercise": "أي نوع من القيم يعيده Function Component غالبًا؟",
       "quiz": {
-        "question": "React — React elements,SQL query,HTTP response",
-        "options": 0,
-        "answer": "المكوّن الدالي يصف واجهة React ويعيد React elements.",
-        "explanation": "تسمية المكوّن بحرف صغير فيعامل كعنصر HTML."
+        "question": "أي نوع من القيم يعيده Function Component غالبًا؟",
+        "options": [
+          "React elements",
+          "SQL query",
+          "HTTP response"
+        ],
+        "answer": 0,
+        "explanation": "المكوّن الدالي يصف واجهة React ويعيد React elements."
       },
       "moduleId": "react-mFunction Components ونموذج التصريح",
       "stage": "تطبيق",
@@ -38,8 +42,7 @@
       ],
       "commonMistakes": [
         "تعديل DOM مباشرة داخل جسم المكوّن.",
-        "استدعاء المكوّن كدالة عادية بدل استخدامه كعنصر JSX.",
-        null
+        "استدعاء المكوّن كدالة عادية بدل استخدامه كعنصر JSX."
       ]
     },
     {
@@ -60,10 +63,14 @@
       ],
       "exercise": "كيف تضع قيمة JavaScript داخل JSX؟",
       "quiz": {
-        "question": "React — بين { },داخل تعليق HTML,باستخدام eval",
-        "options": 0,
-        "answer": "الأقواس المعقوفة تدخل تعبير JavaScript داخل JSX.",
-        "explanation": "كتابة if statement مباشرة داخل JSX."
+        "question": "كيف تضع قيمة JavaScript داخل JSX؟",
+        "options": [
+          "بين { }",
+          "داخل تعليق HTML",
+          "باستخدام eval"
+        ],
+        "answer": 0,
+        "explanation": "الأقواس المعقوفة تدخل تعبير JavaScript داخل JSX."
       },
       "moduleId": "react-mJSX Expressions وFragments",
       "stage": "تطبيق",
@@ -80,8 +87,7 @@
       ],
       "commonMistakes": [
         "نسيان إغلاق عنصر JSX.",
-        "إضافة حاويات DOM زائدة دون حاجة.",
-        null
+        "إضافة حاويات DOM زائدة دون حاجة."
       ]
     },
     {
@@ -102,10 +108,14 @@
       ],
       "exercise": "ما الفائدة الأساسية من فصل Badge كمكوّن؟",
       "quiz": {
-        "question": "React — إعادة استخدام واجهة صغيرة ذات مسؤولية واضحة,تخزين بيانات الخادم,إلغاء الحاجة إلى CSS",
-        "options": 0,
-        "answer": "المكوّن الصغير يمكن إعادة استخدامه واختباره مع إبقاء مسؤوليته محددة.",
-        "explanation": "إنشاء مكوّن لكل عنصر بسيط بلا داعٍ."
+        "question": "ما الفائدة الأساسية من فصل Badge كمكوّن؟",
+        "options": [
+          "إعادة استخدام واجهة صغيرة ذات مسؤولية واضحة",
+          "تخزين بيانات الخادم",
+          "إلغاء الحاجة إلى CSS"
+        ],
+        "answer": 0,
+        "explanation": "المكوّن الصغير يمكن إعادة استخدامه واختباره مع إبقاء مسؤوليته محددة."
       },
       "moduleId": "react-mالمكونات الصغيرة وإعادة الاستخدام",
       "stage": "تطبيق",
@@ -122,8 +132,7 @@
       ],
       "commonMistakes": [
         "ربط المكوّن بمصدر بيانات عالمي بدل props واضحة.",
-        "تكرار واجهة متشابهة في عدة أماكن.",
-        null
+        "تكرار واجهة متشابهة في عدة أماكن."
       ]
     },
     {
@@ -144,10 +153,14 @@
       ],
       "exercise": "هل يجب على الابن تعديل prop مباشرة؟",
       "quiz": {
-        "question": "React — لا، props مدخلات للقراءة,نعم لتحديث الأب,فقط إذا كانت number",
-        "options": 0,
-        "answer": "Props يملكها المكوّن الأب؛ التغيير يتم لدى المالك ثم يعاد تمرير القيمة.",
-        "explanation": "تعديل object داخل props."
+        "question": "هل يجب على الابن تعديل prop مباشرة؟",
+        "options": [
+          "لا، props مدخلات للقراءة",
+          "نعم لتحديث الأب",
+          "فقط إذا كانت number"
+        ],
+        "answer": 0,
+        "explanation": "Props يملكها المكوّن الأب؛ التغيير يتم لدى المالك ثم يعاد تمرير القيمة."
       },
       "moduleId": "react-mProps وتمرير البيانات",
       "stage": "تطبيق",
@@ -164,8 +177,7 @@
       ],
       "commonMistakes": [
         "استخدام أسماء props غير واضحة.",
-        "تمرير كائن ضخم رغم أن المكوّن يحتاج خاصيتين.",
-        null
+        "تمرير كائن ضخم رغم أن المكوّن يحتاج خاصيتين."
       ]
     },
     {
@@ -186,10 +198,14 @@
       ],
       "exercise": "من أين تأتي children غالبًا؟",
       "quiz": {
-        "question": "React — من المحتوى بين وسمَي المكوّن,من ملف CSS,من localStorage",
-        "options": 0,
-        "answer": "React يمرر المحتوى المكتوب بين وسمَي المكوّن في الخاصية children.",
-        "explanation": "تثبيت نوع واحد من المحتوى داخل الحاوية."
+        "question": "من أين تأتي children غالبًا؟",
+        "options": [
+          "من المحتوى بين وسمَي المكوّن",
+          "من ملف CSS",
+          "من localStorage"
+        ],
+        "answer": 0,
+        "explanation": "React يمرر المحتوى المكتوب بين وسمَي المكوّن في الخاصية children."
       },
       "moduleId": "react-mchildren وتركيب المكونات",
       "stage": "تطبيق",
@@ -206,8 +222,7 @@
       ],
       "commonMistakes": [
         "نسيان عرض children.",
-        "استخدام props كثيرة بدل composition.",
-        null
+        "استخدام props كثيرة بدل composition."
       ]
     },
     {
@@ -228,10 +243,14 @@
       ],
       "exercise": "ما الذي يطلب من React تحديث الحالة؟",
       "quiz": {
-        "question": "React — استدعاء setter,تعديل المتغير يدويًا,تغيير className فقط",
-        "options": 0,
-        "answer": "setter هي الواجهة التي تستخدم لتحديث الحالة وجدولة render جديد.",
-        "explanation": "تعديل state object مباشرة."
+        "question": "ما الذي يطلب من React تحديث الحالة؟",
+        "options": [
+          "استدعاء setter",
+          "تعديل المتغير يدويًا",
+          "تغيير className فقط"
+        ],
+        "answer": 0,
+        "explanation": "setter هي الواجهة التي تستخدم لتحديث الحالة وجدولة render جديد."
       },
       "moduleId": "react-museState وتحديث الواجهة",
       "stage": "تطبيق",
@@ -248,8 +267,7 @@
       ],
       "commonMistakes": [
         "استخدام قيمة قديمة في تحديث تراكمي.",
-        "استدعاء useState داخل شرط أو loop.",
-        null
+        "استدعاء useState داخل شرط أو loop."
       ]
     },
     {
@@ -270,10 +288,14 @@
       ],
       "exercise": "ما الصيغة الصحيحة لربط الدالة بحدث click؟",
       "quiz": {
-        "question": "React — onClick={save},onClick={save()},onclick=\"save\"",
-        "options": 0,
-        "answer": "تمرير save يتيح لـReact استدعاء الدالة عند الحدث.",
-        "explanation": "تنفيذ handler أثناء render."
+        "question": "ما الصيغة الصحيحة لربط الدالة بحدث click؟",
+        "options": [
+          "onClick={save}",
+          "onClick={save()}",
+          "onclick=\"save\""
+        ],
+        "answer": 0,
+        "explanation": "تمرير save يتيح لـReact استدعاء الدالة عند الحدث."
       },
       "moduleId": "react-mEvent Handlers في React",
       "stage": "تطبيق",
@@ -290,8 +312,7 @@
       ],
       "commonMistakes": [
         "استخدام اسم الحدث بحروف صغيرة.",
-        "عدم تمرير البيانات المطلوبة للدالة.",
-        null
+        "عدم تمرير البيانات المطلوبة للدالة."
       ]
     },
     {
@@ -312,10 +333,14 @@
       ],
       "exercise": "لماذا نستخدم key في قائمة React؟",
       "quiz": {
-        "question": "React — لمطابقة العناصر بين عمليات render,لتنسيق النص,لمنع event handlers",
-        "options": 0,
-        "answer": "key توضح هوية العنصر داخل القائمة وتساعد React في reconciliation.",
-        "explanation": "استخدام index لقائمة قابلة لإعادة الترتيب."
+        "question": "لماذا نستخدم key في قائمة React؟",
+        "options": [
+          "لمطابقة العناصر بين عمليات render",
+          "لتنسيق النص",
+          "لمنع event handlers"
+        ],
+        "answer": 0,
+        "explanation": "key توضح هوية العنصر داخل القائمة وتساعد React في reconciliation."
       },
       "moduleId": "react-mالقوائم ومفاتيح key",
       "stage": "تطبيق",
@@ -332,8 +357,7 @@
       ],
       "commonMistakes": [
         "تكرار المفتاح لأكثر من عنصر.",
-        "استخدام قيمة عشوائية في كل render.",
-        null
+        "استخدام قيمة عشوائية في كل render."
       ]
     },
     {
@@ -354,10 +378,14 @@
       ],
       "exercise": "أي صيغة تختار أحد فرعين حسب شرط؟",
       "quiz": {
-        "question": "React — condition ? A : B,useRef,key",
-        "options": 0,
-        "answer": "المعامل الشرطي يختار التعبير الذي يعرض وفق قيمة الشرط.",
-        "explanation": "استخدام 0 && element فيعرض الصفر."
+        "question": "أي صيغة تختار أحد فرعين حسب شرط؟",
+        "options": [
+          "condition ? A : B",
+          "useRef",
+          "key"
+        ],
+        "answer": 0,
+        "explanation": "المعامل الشرطي يختار التعبير الذي يعرض وفق قيمة الشرط."
       },
       "moduleId": "react-mConditional Rendering",
       "stage": "تطبيق",
@@ -374,8 +402,7 @@
       ],
       "commonMistakes": [
         "تشابك شروط كثيرة داخل JSX.",
-        "عدم تمثيل حالة الخطأ.",
-        null
+        "عدم تمثيل حالة الخطأ."
       ]
     },
     {
@@ -396,10 +423,14 @@
       ],
       "exercise": "ما الأسلوب الأنسب لتحديث عنصر داخل array في state؟",
       "quiz": {
-        "question": "React — map وإرجاع نسخة جديدة,تعديل العنصر مباشرة,تعديل DOM",
-        "options": 0,
-        "answer": "map تنتج array جديدة وتسمح باستبدال عنصر واحد.",
-        "explanation": "تغيير property في كائن الحالة مباشرة."
+        "question": "ما الأسلوب الأنسب لتحديث عنصر داخل array في state؟",
+        "options": [
+          "map وإرجاع نسخة جديدة",
+          "تعديل العنصر مباشرة",
+          "تعديل DOM"
+        ],
+        "answer": 0,
+        "explanation": "map تنتج array جديدة وتسمح باستبدال عنصر واحد."
       },
       "moduleId": "react-mتحديث المصفوفات دون mutation",
       "stage": "تطبيق",
@@ -416,8 +447,7 @@
       ],
       "commonMistakes": [
         "استخدام sort على array الحالة.",
-        "إعادة المرجع نفسه بعد التعديل.",
-        null
+        "إعادة المرجع نفسه بعد التعديل."
       ]
     },
     {
@@ -438,10 +468,14 @@
       ],
       "exercise": "ما الذي يجعل input controlled؟",
       "quiz": {
-        "question": "React — ربط value بالحالة وتحديثها عبر onChange,وجود placeholder,وضع الحقل داخل form",
-        "options": 0,
-        "answer": "القيمة تأتي من state ويعيد onChange تحديثها.",
-        "explanation": "استخدام value دون onChange."
+        "question": "ما الذي يجعل input controlled؟",
+        "options": [
+          "ربط value بالحالة وتحديثها عبر onChange",
+          "وجود placeholder",
+          "وضع الحقل داخل form"
+        ],
+        "answer": 0,
+        "explanation": "القيمة تأتي من state ويعيد onChange تحديثها."
       },
       "moduleId": "react-mControlled Inputs والنماذج",
       "stage": "تطبيق",
@@ -458,8 +492,7 @@
       ],
       "commonMistakes": [
         "ترك value undefined ثم تعيين نص لاحقًا.",
-        "إهمال التحقق قبل الإرسال.",
-        null
+        "إهمال التحقق قبل الإرسال."
       ]
     },
     {
@@ -480,10 +513,14 @@
       ],
       "exercise": "متى نرفع الحالة إلى المكوّن الأب؟",
       "quiz": {
-        "question": "React — عندما يحتاج أكثر من مكوّن إلى نفس البيانات,عند كل useState,لتقليل الملفات",
-        "options": 0,
-        "answer": "نقل الحالة إلى أقرب أب مشترك يمنح المكونات مصدر حقيقة واحدًا.",
-        "explanation": "تكرار الحالة في مكونين."
+        "question": "متى نرفع الحالة إلى المكوّن الأب؟",
+        "options": [
+          "عندما يحتاج أكثر من مكوّن إلى نفس البيانات",
+          "عند كل useState",
+          "لتقليل الملفات"
+        ],
+        "answer": 0,
+        "explanation": "نقل الحالة إلى أقرب أب مشترك يمنح المكونات مصدر حقيقة واحدًا."
       },
       "moduleId": "react-mLifting State Up",
       "stage": "تطبيق",
@@ -500,8 +537,7 @@
       ],
       "commonMistakes": [
         "رفع كل الحالات إلى جذر التطبيق.",
-        "عدم تمرير callback للمالك.",
-        null
+        "عدم تمرير callback للمالك."
       ]
     },
     {
@@ -522,10 +558,14 @@
       ],
       "exercise": "ما المشكلة المحتملة من تخزين derived value في state منفصلة؟",
       "quiz": {
-        "question": "React — إمكانية اختلافها عن المصدر بعد التحديث,زيادة CSS,منع props",
-        "options": 0,
-        "answer": "النسخة المكررة قد تصبح stale إذا نسي المطور مزامنتها.",
-        "explanation": "تخزين مجموع يمكن حسابه من state."
+        "question": "ما المشكلة المحتملة من تخزين derived value في state منفصلة؟",
+        "options": [
+          "إمكانية اختلافها عن المصدر بعد التحديث",
+          "زيادة CSS",
+          "منع props"
+        ],
+        "answer": 0,
+        "explanation": "النسخة المكررة قد تصبح stale إذا نسي المطور مزامنتها."
       },
       "moduleId": "react-mDerived State وتجنب النسخ المكررة",
       "stage": "تطبيق",
@@ -542,8 +582,7 @@
       ],
       "commonMistakes": [
         "استخدام useEffect لمزامنة قيمة محسوبة بلا داعٍ.",
-        "إعادة حساب عملية مكلفة دون قياس.",
-        null
+        "إعادة حساب عملية مكلفة دون قياس."
       ]
     },
     {
@@ -564,10 +603,14 @@
       ],
       "exercise": "ماذا يجب أن تعيد reducer؟",
       "quiz": {
-        "question": "React — الحالة التالية دون تعديل السابقة,عنصر HTML,Promise",
-        "options": 0,
-        "answer": "reducer دالة نقية تعيد حالة جديدة بناءً على الحالة الحالية والـaction.",
-        "explanation": "تعديل الحالة الأصلية داخل reducer."
+        "question": "ماذا يجب أن تعيد reducer؟",
+        "options": [
+          "الحالة التالية دون تعديل السابقة",
+          "عنصر HTML",
+          "Promise"
+        ],
+        "answer": 0,
+        "explanation": "reducer دالة نقية تعيد حالة جديدة بناءً على الحالة الحالية والـaction."
       },
       "moduleId": "react-museReducer للحالات المركبة",
       "stage": "تطبيق",
@@ -584,8 +627,7 @@
       ],
       "commonMistakes": [
         "تنفيذ fetch داخل reducer.",
-        "عدم توحيد action types.",
-        null
+        "عدم توحيد action types."
       ]
     },
     {
@@ -606,10 +648,14 @@
       ],
       "exercise": "لماذا نعيد التحقق داخل submit handler؟",
       "quiz": {
-        "question": "React — لأن الإرسال قد يحدث دون الاعتماد على حالة الزر,لأن React لا يدعم forms,لأن state لا تتغير",
-        "options": 0,
-        "answer": "الزر المعطل وسيلة تجربة استخدام لكنه لا يغني عن التحقق عند نقطة الإرسال.",
-        "explanation": "التحقق في الواجهة فقط."
+        "question": "لماذا نعيد التحقق داخل submit handler؟",
+        "options": [
+          "لأن الإرسال قد يحدث دون الاعتماد على حالة الزر",
+          "لأن React لا يدعم forms",
+          "لأن state لا تتغير"
+        ],
+        "answer": 0,
+        "explanation": "الزر المعطل وسيلة تجربة استخدام لكنه لا يغني عن التحقق عند نقطة الإرسال."
       },
       "moduleId": "react-mValidation وتدفق إرسال النموذج",
       "stage": "تطبيق",
@@ -626,8 +672,7 @@
       ],
       "commonMistakes": [
         "إظهار الخطأ بلون فقط دون نص.",
-        "مسح القيم عند الخطأ.",
-        null
+        "مسح القيم عند الخطأ."
       ]
     },
     {
@@ -648,10 +693,14 @@
       ],
       "exercise": "لماذا نعيد cleanup من useEffect؟",
       "quiz": {
-        "question": "React — لإلغاء العمل أو إزالة الاشتراك عند انتهاء الأثر,لتغيير props,لمنع JSX",
-        "options": 0,
-        "answer": "cleanup تنظف الموارد أو تلغي العمل عند إزالة المكوّن أو تغير dependencies.",
-        "explanation": "جعل callback async مباشرة دون معالجة cleanup."
+        "question": "لماذا نعيد cleanup من useEffect؟",
+        "options": [
+          "لإلغاء العمل أو إزالة الاشتراك عند انتهاء الأثر",
+          "لتغيير props",
+          "لمنع JSX"
+        ],
+        "answer": 0,
+        "explanation": "cleanup تنظف الموارد أو تلغي العمل عند إزالة المكوّن أو تغير dependencies."
       },
       "moduleId": "react-museEffect لطلب البيانات",
       "stage": "تطبيق",
@@ -668,8 +717,7 @@
       ],
       "commonMistakes": [
         "تجاهل response.ok.",
-        "استخدام نتيجة طلب قديم.",
-        null
+        "استخدام نتيجة طلب قديم."
       ]
     },
     {
@@ -690,10 +738,14 @@
       ],
       "exercise": "متى تعمل cleanup في Effect؟",
       "quiz": {
-        "question": "React — قبل إعادة تنفيذ الأثر وعند unmount,بعد كل setState,مرة واحدة فقط",
-        "options": 0,
-        "answer": "React تنفذ cleanup قبل إعادة تشغيل الأثر وعند إزالة المكوّن.",
-        "explanation": "إغفال dependency مستخدمة."
+        "question": "متى تعمل cleanup في Effect؟",
+        "options": [
+          "قبل إعادة تنفيذ الأثر وعند unmount",
+          "بعد كل setState",
+          "مرة واحدة فقط"
+        ],
+        "answer": 0,
+        "explanation": "React تنفذ cleanup قبل إعادة تشغيل الأثر وعند إزالة المكوّن."
       },
       "moduleId": "react-mDependencies وCleanup في Effects",
       "stage": "تطبيق",
@@ -710,8 +762,7 @@
       ],
       "commonMistakes": [
         "إنشاء object جديد كل render وإدخاله dependency.",
-        "تجاهل cleanup لاتصال أو مؤقت.",
-        null
+        "تجاهل cleanup لاتصال أو مؤقت."
       ]
     },
     {
@@ -732,10 +783,14 @@
       ],
       "exercise": "هل تغيير ref.current يطلب إعادة render؟",
       "quiz": {
-        "question": "React — لا، المرجع لا يسبب render,نعم دائمًا,فقط إذا كانت القيمة نصًا",
-        "options": 0,
-        "answer": "useRef يحتفظ بالقيمة بين renders لكن تغيير current لا يغير الواجهة.",
-        "explanation": "استخدام ref لحالة مرئية."
+        "question": "هل تغيير ref.current يطلب إعادة render؟",
+        "options": [
+          "لا، المرجع لا يسبب render",
+          "نعم دائمًا",
+          "فقط إذا كانت القيمة نصًا"
+        ],
+        "answer": 0,
+        "explanation": "useRef يحتفظ بالقيمة بين renders لكن تغيير current لا يغير الواجهة."
       },
       "moduleId": "react-museRef لمراجع DOM والقيم غير المرئية",
       "stage": "تطبيق",
@@ -752,8 +807,7 @@
       ],
       "commonMistakes": [
         "قراءة DOM قبل تركيب العنصر.",
-        "إنشاء ref داخل handler.",
-        null
+        "إنشاء ref داخل handler."
       ]
     },
     {
@@ -774,10 +828,14 @@
       ],
       "exercise": "ما الغرض من Context في React؟",
       "quiz": {
-        "question": "React — مشاركة قيمة بين مكونات متعددة دون prop drilling,تخزين دائم في قاعدة بيانات,استبدال كل state",
-        "options": 0,
-        "answer": "Context يحل مشكلة prop drilling لقيمة مشتركة.",
-        "explanation": "وضع كل state في Context واحد."
+        "question": "ما الغرض من Context في React؟",
+        "options": [
+          "مشاركة قيمة بين مكونات متعددة دون prop drilling",
+          "تخزين دائم في قاعدة بيانات",
+          "استبدال كل state"
+        ],
+        "answer": 0,
+        "explanation": "Context يحل مشكلة prop drilling لقيمة مشتركة."
       },
       "moduleId": "react-mContext لمشاركة الإعدادات",
       "stage": "تطبيق",
@@ -794,8 +852,7 @@
       ],
       "commonMistakes": [
         "قراءة Context خارج Provider المتوقع.",
-        "تغيير كائن value في كل render.",
-        null
+        "تغيير كائن value في كل render."
       ]
     },
     {
@@ -816,10 +873,14 @@
       ],
       "exercise": "ما الشرط الشكلي لاسم Custom Hook؟",
       "quiz": {
-        "question": "React — يبدأ بـuse,ينتهي بـHook,يكون async",
-        "options": 0,
-        "answer": "اسم Hook المخصص يبدأ بـuse.",
-        "explanation": "استدعاء Hook داخل شرط أو حلقة."
+        "question": "ما الشرط الشكلي لاسم Custom Hook؟",
+        "options": [
+          "يبدأ بـuse",
+          "ينتهي بـHook",
+          "يكون async"
+        ],
+        "answer": 0,
+        "explanation": "اسم Hook المخصص يبدأ بـuse."
       },
       "moduleId": "react-mCustom Hooks لإعادة استخدام السلوك",
       "stage": "تطبيق",
@@ -836,8 +897,7 @@
       ],
       "commonMistakes": [
         "نسيان إزالة event listener.",
-        "اعتبار Custom Hook مشاركة تلقائية للحالة.",
-        null
+        "اعتبار Custom Hook مشاركة تلقائية للحالة."
       ]
     },
     {
@@ -858,10 +918,14 @@
       ],
       "exercise": "ما الذي يربطه Router بالـURL؟",
       "quiz": {
-        "question": "React — المسار بمكوّن الصفحة المقابل,CSS class,Database table",
-        "options": 0,
-        "answer": "Router يختار مكوّن الصفحة بناءً على المسار الحالي.",
-        "explanation": "إضافة route عام قبل المسارات المحددة."
+        "question": "ما الذي يربطه Router بالـURL؟",
+        "options": [
+          "المسار بمكوّن الصفحة المقابل",
+          "CSS class",
+          "Database table"
+        ],
+        "answer": 0,
+        "explanation": "Router يختار مكوّن الصفحة بناءً على المسار الحالي."
       },
       "moduleId": "react-mRouting وتقسيم الصفحات",
       "stage": "تطبيق",
@@ -878,8 +942,7 @@
       ],
       "commonMistakes": [
         "استخدام تنقل كامل للصفحة بلا حاجة.",
-        "نسيان معالجة المسار غير المعروف.",
-        null
+        "نسيان معالجة المسار غير المعروف."
       ]
     },
     {
@@ -900,10 +963,14 @@
       ],
       "exercise": "من أين تأتي قيمة courseId في المسار؟",
       "quiz": {
-        "question": "React — من Route Parameters,من CSS variable,من localStorage",
-        "options": 0,
-        "answer": "الجزء المسمى :courseId يلتقطه الراوتر كمعامل.",
-        "explanation": "استخدام المعامل دون التحقق من وجوده."
+        "question": "من أين تأتي قيمة courseId في المسار؟",
+        "options": [
+          "من Route Parameters",
+          "من CSS variable",
+          "من localStorage"
+        ],
+        "answer": 0,
+        "explanation": "الجزء المسمى :courseId يلتقطه الراوتر كمعامل."
       },
       "moduleId": "react-mRoute Parameters وبيانات الصفحة",
       "stage": "تطبيق",
@@ -920,8 +987,7 @@
       ],
       "commonMistakes": [
         "عدم إعادة جلب البيانات عند تغير parameter.",
-        "عرض بيانات قديمة بعد فشل التحميل.",
-        null
+        "عرض بيانات قديمة بعد فشل التحميل."
       ]
     },
     {
@@ -942,10 +1008,14 @@
       ],
       "exercise": "ما دور Suspense عند استخدام React.lazy؟",
       "quiz": {
-        "question": "React — عرض fallback أثناء تحميل الوحدة,تخزين البيانات,إلغاء Router",
-        "options": 0,
-        "answer": "Suspense يعرض fallback أثناء انتظار lazy component.",
-        "explanation": "استخدام lazy لمكوّن صغير يظهر دائمًا."
+        "question": "ما دور Suspense عند استخدام React.lazy؟",
+        "options": [
+          "عرض fallback أثناء تحميل الوحدة",
+          "تخزين البيانات",
+          "إلغاء Router"
+        ],
+        "answer": 0,
+        "explanation": "Suspense يعرض fallback أثناء انتظار lazy component."
       },
       "moduleId": "react-mLazy Loading وSuspense للصفحات",
       "stage": "تطبيق",
@@ -962,8 +1032,7 @@
       ],
       "commonMistakes": [
         "نسيان Suspense حول المكون.",
-        "جعل fallback فارغًا.",
-        null
+        "جعل fallback فارغًا."
       ]
     },
     {
@@ -984,10 +1053,14 @@
       ],
       "exercise": "ما الخيار الأفضل لزر ينفذ إجراء؟",
       "quiz": {
-        "question": "React — button مع type مناسب,div مع onClick فقط,span قابل للنقر",
-        "options": 0,
-        "answer": "button عنصر تفاعلي أصلي يدعم لوحة المفاتيح والدلالة.",
-        "explanation": "استخدام div تفاعلي دون keyboard handling."
+        "question": "ما الخيار الأفضل لزر ينفذ إجراء؟",
+        "options": [
+          "button مع type مناسب",
+          "div مع onClick فقط",
+          "span قابل للنقر"
+        ],
+        "answer": 0,
+        "explanation": "button عنصر تفاعلي أصلي يدعم لوحة المفاتيح والدلالة."
       },
       "moduleId": "react-mAccessibility في مكونات React",
       "stage": "تطبيق",
@@ -1004,8 +1077,7 @@
       ],
       "commonMistakes": [
         "aria-label يكرر النص الظاهر بصورة مربكة.",
-        "إخفاء مؤشر التركيز.",
-        null
+        "إخفاء مؤشر التركيز."
       ]
     },
     {
@@ -1026,10 +1098,14 @@
       ],
       "exercise": "ما الذي يفضله اختبار Testing Library؟",
       "quiz": {
-        "question": "React — البحث حسب role أو label والتفاعل,فحص state الداخلية,مقارنة CSS فقط",
-        "options": 0,
-        "answer": "الاختبارات تركز على الواجهة وسلوكها كما يتعامل معها المستخدم.",
-        "explanation": "selector هش بدل role أو label."
+        "question": "ما الذي يفضله اختبار Testing Library؟",
+        "options": [
+          "البحث حسب role أو label والتفاعل",
+          "فحص state الداخلية",
+          "مقارنة CSS فقط"
+        ],
+        "answer": 0,
+        "explanation": "الاختبارات تركز على الواجهة وسلوكها كما يتعامل معها المستخدم."
       },
       "moduleId": "react-mاختبار المكونات بتفاعل المستخدم",
       "stage": "تطبيق",
@@ -1046,8 +1122,7 @@
       ],
       "commonMistakes": [
         "إهمال انتظار تحديث غير متزامن.",
-        "اختبار تفاصيل داخلية دون أثر مرئي.",
-        null
+        "اختبار تفاصيل داخلية دون أثر مرئي."
       ]
     },
     {
@@ -1068,10 +1143,14 @@
       ],
       "exercise": "متى يكون useMemo منطقيًا؟",
       "quiz": {
-        "question": "React — عندما يكون الحساب مكلفًا أو ثبات المرجع مطلوبًا بعد قياس,دائمًا لكل متغير,لتخزين بيانات دائمة",
-        "options": 0,
-        "answer": "useMemo يفيد عند وجود سبب أداء، وليس تخزينًا دائمًا.",
-        "explanation": "استخدامه لحساب قيمة بسيطة بلا داعٍ."
+        "question": "متى يكون useMemo منطقيًا؟",
+        "options": [
+          "عندما يكون الحساب مكلفًا أو ثبات المرجع مطلوبًا بعد قياس",
+          "دائمًا لكل متغير",
+          "لتخزين بيانات دائمة"
+        ],
+        "answer": 0,
+        "explanation": "useMemo يفيد عند وجود سبب أداء، وليس تخزينًا دائمًا."
       },
       "moduleId": "react-mMemoization وقياس إعادة العرض",
       "stage": "تطبيق",
@@ -1088,8 +1167,7 @@
       ],
       "commonMistakes": [
         "نسيان dependency.",
-        "الاعتقاد أن React.memo تمنع كل render.",
-        null
+        "الاعتقاد أن React.memo تمنع كل render."
       ]
     },
     {
@@ -1110,10 +1188,14 @@
       ],
       "exercise": "أي أخطاء يلتقطها Error Boundary أساسًا؟",
       "quiz": {
-        "question": "React — أخطاء render في الأبناء,كل أخطاء الشبكة,أخطاء CSS",
-        "options": 0,
-        "answer": "Error Boundaries تعزل أخطاء التصيير في الشجرة التابعة لها.",
-        "explanation": "توقع أن الحد يلتقط كل Promise rejection."
+        "question": "أي أخطاء يلتقطها Error Boundary أساسًا؟",
+        "options": [
+          "أخطاء render في الأبناء",
+          "كل أخطاء الشبكة",
+          "أخطاء CSS"
+        ],
+        "answer": 0,
+        "explanation": "Error Boundaries تعزل أخطاء التصيير في الشجرة التابعة لها."
       },
       "moduleId": "react-mError Boundaries واسترداد الواجهة",
       "stage": "تطبيق",
@@ -1130,8 +1212,7 @@
       ],
       "commonMistakes": [
         "وضع boundary بعيدة جدًا عن أجزاء التطبيق.",
-        "عرض stack trace للمستخدم.",
-        null
+        "عرض stack trace للمستخدم."
       ]
     },
     {
@@ -1152,10 +1233,14 @@
       ],
       "exercise": "ما الهدف من feature-based structure؟",
       "quiz": {
-        "question": "React — جمع ملفات الميزة وتقليل الانتشار والاعتماد المتبادل,زيادة المجلدات فقط,منع الاختبار",
-        "options": 0,
-        "answer": "التنظيم حسب الميزة يجعل التغيير المحلي أسهل ويقلل coupling.",
-        "explanation": "نقل كل المكونات إلى shared."
+        "question": "ما الهدف من feature-based structure؟",
+        "options": [
+          "جمع ملفات الميزة وتقليل الانتشار والاعتماد المتبادل",
+          "زيادة المجلدات فقط",
+          "منع الاختبار"
+        ],
+        "answer": 0,
+        "explanation": "التنظيم حسب الميزة يجعل التغيير المحلي أسهل ويقلل coupling."
       },
       "moduleId": "react-mتنظيم التطبيق حسب الميزات",
       "stage": "تطبيق",
@@ -1172,8 +1257,7 @@
       ],
       "commonMistakes": [
         "الاعتماد المتبادل بين الميزات.",
-        "إنشاء مجلدات بلا مسؤوليات واضحة.",
-        null
+        "إنشاء مجلدات بلا مسؤوليات واضحة."
       ]
     },
     {
@@ -1194,10 +1278,14 @@
       ],
       "exercise": "ماذا توضح isPending؟",
       "quiz": {
-        "question": "React — أن التحديث الانتقالي ما زال قيد التنفيذ,أن المستخدم غير مسجل,أن الطلب فشل",
-        "options": 0,
-        "answer": "isPending توضح أن التحديث غير العاجل لم يكتمل بعد.",
-        "explanation": "وضع كل تحديثات الإدخال داخل transition."
+        "question": "ماذا توضح isPending؟",
+        "options": [
+          "أن التحديث الانتقالي ما زال قيد التنفيذ",
+          "أن المستخدم غير مسجل",
+          "أن الطلب فشل"
+        ],
+        "answer": 0,
+        "explanation": "isPending توضح أن التحديث غير العاجل لم يكتمل بعد."
       },
       "moduleId": "react-museTransition للأعمال غير العاجلة",
       "stage": "تطبيق",
@@ -1214,8 +1302,7 @@
       ],
       "commonMistakes": [
         "اعتبار transition بديلًا عن تحسين الخوارزمية.",
-        "عدم إظهار مؤشر لتحديث طويل.",
-        null
+        "عدم إظهار مؤشر لتحديث طويل."
       ]
     },
     {
@@ -1236,10 +1323,14 @@
       ],
       "exercise": "ما الشرط الأهم لمفتاح عنصر الدورة؟",
       "quiz": {
-        "question": "React — أن يكون ثابتًا وفريدًا,أن يكون عشوائيًا كل render,أن يتغير مع كل ضغطة",
-        "options": 0,
-        "answer": "المفتاح الثابت والفريد يساعد React على مطابقة عناصر القائمة.",
-        "explanation": "استخدام index في قائمة تتغير."
+        "question": "ما الشرط الأهم لمفتاح عنصر الدورة؟",
+        "options": [
+          "أن يكون ثابتًا وفريدًا",
+          "أن يكون عشوائيًا كل render",
+          "أن يتغير مع كل ضغطة"
+        ],
+        "answer": 0,
+        "explanation": "المفتاح الثابت والفريد يساعد React على مطابقة عناصر القائمة."
       },
       "moduleId": "react-mمشروع React: دليل دورات متاح",
       "stage": "تطبيق",
@@ -1256,8 +1347,7 @@
       ],
       "commonMistakes": [
         "عدم اختبار empty state.",
-        "إهمال لوحة المفاتيح وأسماء الحقول.",
-        null
+        "إهمال لوحة المفاتيح وأسماء الحقول."
       ]
     }
   ]
