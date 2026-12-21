@@ -10,7 +10,7 @@ export default defineConfig({
       include: ['src/lib/**/*.ts', 'src/features/**/logic/**/*.ts'],
       exclude: ['src/**/*.test.ts', 'src/**/__tests__/**'],
       reporter: ['text-summary', 'lcov', 'json-summary'],
-      thresholds: { lines: 80, statements: 80, functions: 80 },
+      thresholds: { lines: 80, statements: 80, functions: 80, branches: 80 },
       reportsDirectory: './coverage',
     },
   },
