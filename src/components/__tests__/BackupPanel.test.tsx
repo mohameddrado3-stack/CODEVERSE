@@ -63,7 +63,6 @@ beforeEach(() => {
   mocks.parseBackup.mockReturnValue(null)
   mocks.planImport.mockReturnValue(importPlan)
   mocks.exportFile.mockResolvedValue('saved')
-  vi.spyOn(window, 'setTimeout').mockImplementation(() => 0 as unknown as ReturnType<typeof window.setTimeout>)
 })
 
 afterEach(() => {
