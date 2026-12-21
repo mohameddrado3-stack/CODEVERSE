@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { assessmentQuestions } from '../../data/full-assessment-bank'
+import assessmentBankJson from '../../../content/questions/bank.json'
+import type { AssessmentQuestion } from '../../data/assessment-bank'
 import { selectExamQuestions } from '../exam-selection'
+
+// Unit tests can inspect the authored source directly; production loads its compressed local asset.
+const assessmentQuestions = assessmentBankJson as unknown as AssessmentQuestion[]
 
 // The complaint: the same questions came back in cumulative exams. Draw consecutive papers from the real
 // bank the way the app now does (window of the last three papers, recorded when a paper is answered).
