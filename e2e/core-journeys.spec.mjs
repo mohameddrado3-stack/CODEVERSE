@@ -124,3 +124,19 @@ test('progress backup imports without replacing local data and exports a round-t
   expect(JSON.parse(exported.entries['codeverse-learning-progress-v1'])).toEqual(['html-01'])
   expect(JSON.parse(exported.entries['codeverse-activity-days-v1'])).toEqual(['2026-12-20'])
 })
+
+test('the multi-file page project runs its CSS and JavaScript inside the sandbox', async ({ page }) => {
+  await openMainSection(page, 'المحرر الرئيسي')
+  await page.getByRole('button', { name: 'مشروع جديد' }).click()
+  await page.getByLabel('اسم المشروع').fill('اختبار الملفات الثلاثة')
+  await page.getByLabel('ابدأ من قالب').selectOption('page')
+  await page.getByRole('button', { name: 'إنشاء المشروع' }).click()
+
+  await page.getByRole('button', { name: 'تشغيل / معاينة' }).click()
+  const preview = page.frameLocator('iframe[title="معاينة المشروع داخل بيئة معزولة"]')
+  await expect(preview.getByRole('heading', { name: 'مرحبا من CODEVERSE' })).toBeVisible()
+  await expect(preview.locator('.card')).toHaveCSS('background-color', 'rgb(20, 40, 58)')
+
+  await preview.getByRole('button', { name: 'اضغطني' }).click()
+  await expect(preview.locator('#result')).toHaveText('ضغطت 1 مرة')
+})
