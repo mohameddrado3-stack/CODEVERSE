@@ -30,3 +30,74 @@ describe('exportFile in the app', () => {
     expect(await exportFile('{}', 'p.json')).toBe('failed')
   })
 })
+
+describe('exportFile in the browser', () => {
+  const setupBrowser = () => {
+    const anchor = { href: '', download: '', click: vi.fn(), remove: vi.fn() }
+    const url = vi.fn(() => 'blob:codeverse-export')
+    const timer = vi.fn()
+    const append = vi.fn()
+    vi.stubGlobal('File', class FakeFile extends Blob {
+      readonly name: string
+      constructor(parts: BlobPart[], name: string, options?: FilePropertyBag) {
+        super(parts, options)
+        this.name = name
+      }
+    })
+    vi.stubGlobal('URL', { createObjectURL: url, revokeObjectURL: vi.fn() })
+    vi.stubGlobal('document', { createElement: vi.fn(() => anchor), body: { appendChild: append } })
+    vi.stubGlobal('window', { setTimeout: timer })
+    return { anchor, url, timer, append }
+  }
+
+  it('uses the browser share sheet when files are supported', async () => {
+    const { exportFile } = await setup(false, async () => ({}))
+    setupBrowser()
+    const share = vi.fn().mockResolvedValue(undefined)
+    vi.stubGlobal('navigator', { canShare: vi.fn(() => true), share })
+    expect(await exportFile('{"x":1}', 'progress.json')).toBe('shared')
+    expect(share).toHaveBeenCalledOnce()
+    const payload = share.mock.calls[0]?.[0] as { files?: File[] }
+    expect(payload.files?.[0]?.name).toBe('progress.json')
+    expect(await payload.files?.[0]?.text()).toBe('{"x":1}')
+  })
+
+  it('returns cancelled when the user closes the browser share sheet', async () => {
+    const { exportFile } = await setup(false, async () => ({}))
+    setupBrowser()
+    vi.stubGlobal('navigator', {
+      canShare: () => true,
+      share: () => Promise.reject(new DOMException('cancelled', 'AbortError')),
+    })
+    expect(await exportFile('{}', 'progress.json')).toBe('cancelled')
+  })
+
+  it('downloads the JSON file when browser sharing is unavailable', async () => {
+    const { exportFile } = await setup(false, async () => ({}))
+    const { anchor, url, timer, append } = setupBrowser()
+    vi.stubGlobal('navigator', { canShare: () => false })
+    expect(await exportFile('{"progress":true}', 'progress.json')).toBe('saved')
+    expect(url).toHaveBeenCalledOnce()
+    expect(anchor.href).toBe('blob:codeverse-export')
+    expect(anchor.download).toBe('progress.json')
+    expect(anchor.click).toHaveBeenCalledOnce()
+    expect(anchor.remove).toHaveBeenCalledOnce()
+    expect(append).toHaveBeenCalledOnce()
+    expect(timer).toHaveBeenCalledOnce()
+  })
+})
+
+describe('exportBinary', () => {
+  it('downloads binary data in a browser and reports a failure when decoding is impossible', async () => {
+    const { exportBinary } = await setup(false, async () => ({}))
+    const anchor = { href: '', download: '', click: vi.fn(), remove: vi.fn() }
+    const url = vi.fn(() => 'blob:binary-export')
+    vi.stubGlobal('URL', { createObjectURL: url, revokeObjectURL: vi.fn() })
+    vi.stubGlobal('document', { createElement: vi.fn(() => anchor), body: { appendChild: vi.fn() } })
+    vi.stubGlobal('window', { setTimeout: vi.fn() })
+    expect(await exportBinary('SGVsbG8=', 'hello.bin', 'application/octet-stream')).toEqual({ outcome: 'saved' })
+    expect(anchor.download).toBe('hello.bin')
+    expect(anchor.click).toHaveBeenCalledOnce()
+    expect(await exportBinary('not valid base64 ?', 'bad.bin', 'application/octet-stream')).toMatchObject({ outcome: 'failed' })
+  })
+})
