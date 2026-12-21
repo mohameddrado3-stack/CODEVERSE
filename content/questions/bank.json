@@ -8778,5 +8778,575 @@
     "options": 0,
     "answer": "المفتاح الثابت والفريد يساعد React على مطابقة عناصر القائمة.",
     "explanation": "استخدام index في قائمة تتغير."
+  },
+  {
+    "id": "cv-node-01-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "process ووسائط سطر الأوامر",
+    "skill": "node",
+    "lessonIds": [
+      "node-01"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — من أي فهرس تبدأ عادة وسائط المستخدم في process.argv؟",
+    "options": [
+      "2",
+      "0",
+      "1"
+    ],
+    "answer": 0,
+    "explanation": "العنصران الأولان هما مسار Node ومسار الملف، لذلك تبدأ وسائط المستخدم عند index 2."
+  },
+  {
+    "id": "cv-node-02-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "ES Modules وتنظيم الملفات",
+    "skill": "node",
+    "lessonIds": [
+      "node-02"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ما الكلمة التي تستخدم لتصدير دالة مسماة في ES Modules؟",
+    "options": [
+      "export",
+      "require",
+      "include"
+    ],
+    "answer": 0,
+    "explanation": "export يعلن الاسم ليصبح قابلًا للاستيراد عبر import."
+  },
+  {
+    "id": "cv-node-03-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "package.json وnpm scripts",
+    "skill": "node",
+    "lessonIds": [
+      "node-03"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ما فائدة npm scripts؟",
+    "options": [
+      "توحيد أوامر المشروع القابلة للتشغيل",
+      "تخزين بيانات المستخدم",
+      "استبدال package-lock"
+    ],
+    "answer": 0,
+    "explanation": "npm scripts تسجل أوامر متكررة باسم واضح."
+  },
+  {
+    "id": "cv-node-04-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "Event Loop وفهم التنفيذ غير المتزامن",
+    "skill": "node",
+    "lessonIds": [
+      "node-04"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — أي جزء يعمل قبل callbacks المؤجلة في المثال؟",
+    "options": [
+      "الكود المتزامن في call stack",
+      "كل timers أولًا",
+      "كل I/O قبل start"
+    ],
+    "answer": 0,
+    "explanation": "الكود المتزامن ينفذ قبل مغادرة call stack."
+  },
+  {
+    "id": "cv-node-05-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "Environment Variables وإعدادات التشغيل",
+    "skill": "node",
+    "lessonIds": [
+      "node-05"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ما نوع قيم process.env عادة؟",
+    "options": [
+      "string",
+      "number",
+      "boolean"
+    ],
+    "answer": 0,
+    "explanation": "متغيرات البيئة تصل عادة كنصوص."
+  },
+  {
+    "id": "cv-node-06-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "path وملفات النظام",
+    "skill": "node",
+    "lessonIds": [
+      "node-06"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ما فائدة path.resolve؟",
+    "options": [
+      "حل المسار إلى مسار مطلق طبيعي",
+      "قراءة JSON",
+      "فتح منفذ HTTP"
+    ],
+    "answer": 0,
+    "explanation": "path.resolve يحل المقاطع إلى مسار مطلق وفق بيئة التشغيل."
+  },
+  {
+    "id": "cv-node-07-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "fs/promises والقراءة غير المتزامنة",
+    "skill": "node",
+    "lessonIds": [
+      "node-07"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — أي دالة تناسب قراءة ملف نصي من fs/promises؟",
+    "options": [
+      "readFile",
+      "createServer",
+      "setTimeout"
+    ],
+    "answer": 0,
+    "explanation": "readFile تقرأ محتوى الملف وتعيد Promise."
+  },
+  {
+    "id": "cv-node-08-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "JSON Parsing والتحقق من البنية",
+    "skill": "node",
+    "lessonIds": [
+      "node-08"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — هل JSON.parse يتحقق من أن الحقول المطلوبة موجودة؟",
+    "options": [
+      "لا، يتحقق من صياغة JSON فقط",
+      "نعم كل الحقول",
+      "يتحقق من صلاحية المستخدم"
+    ],
+    "answer": 0,
+    "explanation": "JSON.parse يتحقق من صياغة JSON ويعيد القيمة؛ فحص المجال مسؤولية التطبيق."
+  },
+  {
+    "id": "cv-node-09-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "Streams وBackpressure",
+    "skill": "node",
+    "lessonIds": [
+      "node-09"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ما الفائدة الرئيسية من stream؟",
+    "options": [
+      "معالجة البيانات على أجزاء",
+      "تحميل الملف كاملًا أولًا",
+      "تشفير الملف تلقائيًا"
+    ],
+    "answer": 0,
+    "explanation": "stream تعالج البيانات على أجزاء ولا تتطلب الاحتفاظ بكل الملف في الذاكرة."
+  },
+  {
+    "id": "cv-node-10-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "CLI Validation ورسائل الاستخدام",
+    "skill": "node",
+    "lessonIds": [
+      "node-10"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — لماذا نعيد exit code غير صفري عند إدخال غير صالح؟",
+    "options": [
+      "ليستطيع shell أو CI معرفة الفشل",
+      "لإخفاء الخطأ",
+      "لإعادة تشغيل الجهاز"
+    ],
+    "answer": 0,
+    "explanation": "رمز خروج غير صفري إشارة قياسية إلى فشل العملية."
+  },
+  {
+    "id": "cv-node-11-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "إنشاء HTTP Server",
+    "skill": "node",
+    "lessonIds": [
+      "node-11"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — أي API تنشئ HTTP server في Node الأساسي؟",
+    "options": [
+      "http.createServer",
+      "net.createClient",
+      "fs.watch"
+    ],
+    "answer": 0,
+    "explanation": "http.createServer ينشئ خادمًا يستقبل الطلبات عبر callback."
+  },
+  {
+    "id": "cv-node-12-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "Routing وMethod Handling",
+    "skill": "node",
+    "lessonIds": [
+      "node-12"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — لماذا لا نستخدم GET لتنفيذ تغيير دائم؟",
+    "options": [
+      "لأن GET متوقع أن يكون آمنًا للقراءة وقد يعاد أو يخزن",
+      "لأنه لا يعمل مع JSON",
+      "لأنه لا يعمل عبر HTTPS"
+    ],
+    "answer": 0,
+    "explanation": "GET مصمم لجلب الموارد؛ التغيير عليه يسبب آثارًا من cache أو prefetch أو إعادة الطلب."
+  },
+  {
+    "id": "cv-node-13-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "Headers وStatus Codes",
+    "skill": "node",
+    "lessonIds": [
+      "node-13"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — أي status code يناسب نجاح إنشاء مورد غالبًا؟",
+    "options": [
+      "201",
+      "200",
+      "500"
+    ],
+    "answer": 0,
+    "explanation": "201 Created يوضح نجاح إنشاء مورد جديد."
+  },
+  {
+    "id": "cv-node-14-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "قراءة JSON Request Body",
+    "skill": "node",
+    "lessonIds": [
+      "node-14"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — لماذا نضع حدًا لحجم request body؟",
+    "options": [
+      "لتقليل استهلاك الموارد ومنع طلبات ضخمة",
+      "لزيادة حجم JSON",
+      "لمنع HTTPS"
+    ],
+    "answer": 0,
+    "explanation": "حد الحجم يحمي الخادم من استهلاك ذاكرة غير محدودة."
+  },
+  {
+    "id": "cv-node-15-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "Query Parameters وPagination",
+    "skill": "node",
+    "lessonIds": [
+      "node-15"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — لماذا نضع حدًا أعلى لمعامل limit؟",
+    "options": [
+      "لتقييد استهلاك الخادم",
+      "لإخفاء عدد الصفحات",
+      "لإلغاء ترتيب النتائج"
+    ],
+    "answer": 0,
+    "explanation": "limit الأعلى يقلل خطر طلب بيانات ضخمة."
+  },
+  {
+    "id": "cv-node-16-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "Promise.all وعمليات I/O المتوازية",
+    "skill": "node",
+    "lessonIds": [
+      "node-16"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ماذا يحدث إذا رفضت Promise واحدة داخل Promise.all؟",
+    "options": [
+      "يرفض Promise الناتجة",
+      "يتجاهل الرفض",
+      "يعيد null تلقائيًا"
+    ],
+    "answer": 0,
+    "explanation": "Promise.all يرفض عند رفض إحدى العمليات."
+  },
+  {
+    "id": "cv-node-17-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "التحكم في التوازي وتسلسل المهام",
+    "skill": "node",
+    "lessonIds": [
+      "node-17"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ما المشكلة المحتملة في تشغيل آلاف المهام عبر Promise.all دفعة واحدة؟",
+    "options": [
+      "زيادة الضغط على الموارد والخدمات",
+      "أن JavaScript تصبح static",
+      "أن JSON يتوقف"
+    ],
+    "answer": 0,
+    "explanation": "التوازي غير المحدود يستهلك الاتصالات والذاكرة وقدرة الخدمات الخارجية."
+  },
+  {
+    "id": "cv-node-18-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "AbortController وTimeouts",
+    "skill": "node",
+    "lessonIds": [
+      "node-18"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ما الذي تمرره إلى fetch لتمكين الإلغاء؟",
+    "options": [
+      "controller.signal",
+      "AbortController نفسه",
+      "clearTimeout"
+    ],
+    "answer": 0,
+    "explanation": "fetch يستقبل AbortSignal عبر خيار signal."
+  },
+  {
+    "id": "cv-node-19-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "Timers وجدولة الأعمال",
+    "skill": "node",
+    "lessonIds": [
+      "node-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — هل setTimeout(fn,0) يضمن تنفيذ fn فورًا؟",
+    "options": [
+      "لا، يضعها بعد حد أدنى في جدول timers",
+      "نعم قبل السطر التالي",
+      "يشغل Thread جديدًا"
+    ],
+    "answer": 0,
+    "explanation": "صفر يعني أقل تأخير ممكن وفق الجدولة وليس تنفيذًا فوريًا."
+  },
+  {
+    "id": "cv-node-20-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "Streams وBackpressure",
+    "skill": "node",
+    "lessonIds": [
+      "node-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ما الفائدة الرئيسية من stream؟",
+    "options": [
+      "معالجة البيانات على أجزاء",
+      "تحميل الملف كاملًا أولًا",
+      "تشفير الملف تلقائيًا"
+    ],
+    "answer": 0,
+    "explanation": "stream تعالج البيانات على أجزاء ولا تتطلب الاحتفاظ بكل الملف في الذاكرة."
+  },
+  {
+    "id": "cv-node-21-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "التحقق من مسارات الملفات",
+    "skill": "node",
+    "lessonIds": [
+      "node-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — لماذا لا يكفي رفض النص الذي يحتوي ../ فقط؟",
+    "options": [
+      "لأن صيغًا أخرى وتطبيعًا للمسار يجب فحصه بعده",
+      "لأن Node لا يدعم المسارات",
+      "لأن الملفات بلا أسماء"
+    ],
+    "answer": 0,
+    "explanation": "الحماية الصحيحة تتحقق من المسار النهائي بعد حله."
+  },
+  {
+    "id": "cv-node-22-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "Input Validation وحدود API",
+    "skill": "node",
+    "lessonIds": [
+      "node-22"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — أين يجب تنفيذ التحقق من بيانات العميل؟",
+    "options": [
+      "على الخادم عند حدود الاستقبال",
+      "في الواجهة فقط",
+      "بعد الحفظ"
+    ],
+    "answer": 0,
+    "explanation": "العميل يمكن تعديله أو تجاوزه؛ تحقق على الخادم قبل حفظ البيانات."
+  },
+  {
+    "id": "cv-node-23-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "HTTP Security Headers وCORS",
+    "skill": "node",
+    "lessonIds": [
+      "node-23"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ماذا يتحكم CORS أساسًا؟",
+    "options": [
+      "سياسة المتصفح لقراءة الموارد عبر origins مختلفة",
+      "صلاحيات قاعدة البيانات",
+      "تشفير كلمات المرور"
+    ],
+    "answer": 0,
+    "explanation": "CORS يحدد ما إذا كان المتصفح يسمح لصفحة origin مختلف بقراءة الاستجابة."
+  },
+  {
+    "id": "cv-node-24-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "Database Queries وPrepared Values",
+    "skill": "node",
+    "lessonIds": [
+      "node-24"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ما الفائدة الأساسية من تمرير القيم كمعاملات منفصلة؟",
+    "options": [
+      "منع تفسير قيمة المستخدم كجزء من SQL syntax",
+      "إلغاء الحاجة للفهرس",
+      "تشفير النتيجة"
+    ],
+    "answer": 0,
+    "explanation": "المعاملات تفصل SQL structure عن القيم وتقلل خطر SQL injection."
+  },
+  {
+    "id": "cv-node-25-quiz",
+    "courseId": "node",
+    "difficulty": "medium",
+    "topic": "Structured Logging ومعرفات الطلب",
+    "skill": "node",
+    "lessonIds": [
+      "node-25"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — أي معلومة يجب تجنب تسجيلها؟",
+    "options": [
+      "كلمة مرور أو access token",
+      "مدة الطلب",
+      "Status Code"
+    ],
+    "answer": 0,
+    "explanation": "الأسرار لا يجب أن تظهر في السجلات لأنها قد تبقى متاحة لأطراف كثيرة."
+  },
+  {
+    "id": "cv-node-26-quiz",
+    "courseId": "node",
+    "difficulty": "hard",
+    "topic": "node:test لاختبار وحدات الخدمة",
+    "skill": "node",
+    "lessonIds": [
+      "node-26"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — أي وحدة مدمجة توفر test runner في Node؟",
+    "options": [
+      "node:test",
+      "node:fs",
+      "node:path"
+    ],
+    "answer": 0,
+    "explanation": "node:test يوفر واجهة الاختبارات ويشغل test cases منظمة."
+  },
+  {
+    "id": "cv-node-27-quiz",
+    "courseId": "node",
+    "difficulty": "hard",
+    "topic": "اختبار HTTP Handler",
+    "skill": "node",
+    "lessonIds": [
+      "node-27"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ما الذي يجب اختباره في HTTP handler؟",
+    "options": [
+      "Status وheaders وbody والحالات الحدية",
+      "اسم المتغير الداخلي",
+      "لون الزر"
+    ],
+    "answer": 0,
+    "explanation": "المستخدم يتعامل مع عقد HTTP، لذا اختبر الاستجابة وسلوكها."
+  },
+  {
+    "id": "cv-node-28-quiz",
+    "courseId": "node",
+    "difficulty": "hard",
+    "topic": "Graceful Shutdown وإغلاق الموارد",
+    "skill": "node",
+    "lessonIds": [
+      "node-28"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ما أول خطوة عند بدء graceful shutdown؟",
+    "options": [
+      "إيقاف استقبال طلبات جديدة",
+      "حذف ملفات التطبيق",
+      "مسح السجلات"
+    ],
+    "answer": 0,
+    "explanation": "الخادم يوقف قبول اتصالات جديدة ثم ينهي ما بدأ قبل إغلاق الموارد."
+  },
+  {
+    "id": "cv-node-29-quiz",
+    "courseId": "node",
+    "difficulty": "hard",
+    "topic": "Health Checks والجاهزية",
+    "skill": "node",
+    "lessonIds": [
+      "node-29"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ما الفرق بين liveness وreadiness؟",
+    "options": [
+      "liveness للعملية وreadiness لاستعدادها لخدمة الطلبات",
+      "لا فرق",
+      "readiness لعرض HTML"
+    ],
+    "answer": 0,
+    "explanation": "liveness يتأكد أن العملية حية، وreadiness يحدد هل يمكنها استقبال الطلبات الآن."
+  },
+  {
+    "id": "cv-node-30-quiz",
+    "courseId": "node",
+    "difficulty": "hard",
+    "topic": "مشروع Node.js: REST API للدروس",
+    "skill": "node",
+    "lessonIds": [
+      "node-30"
+    ],
+    "origin": "lesson-quiz",
+    "question": "Node.js — ما المكونات التي يجب أن يغطيها اختبار API متكامل؟",
+    "options": [
+      "المسارات الناجحة والفاشلة والتحقق وحالات HTTP",
+      "ملف package.json فقط",
+      "دالة واحدة"
+    ],
+    "answer": 0,
+    "explanation": "API متكامل يحتاج تحققًا من المسارات والعقود والاستجابات والحالات الحدية."
   }
 ]
