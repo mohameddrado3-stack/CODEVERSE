@@ -1,7 +1,7 @@
 {
-  "note": "Ceilings for the built bundle, checked by scripts/report-bundle-size.mjs after every build. The numbers were set a few percent above the size measured when the budget was introduced, so ordinary work has room; raise one only with the reason in the pull request.",
+  "note": "Ceilings for the built bundle, checked by scripts/report-bundle-size.mjs after every build. The question bank is shipped as a compressed local asset rather than executable JavaScript; the JavaScript ceiling is adjusted modestly for the 25-lesson curriculum expansion across 14 tracks. Raise limits only with an explicit measured reason in the pull request.",
   "maxTotalBytes": 41200000,
-  "maxJavaScriptBytes": 8720000,
+  "maxJavaScriptBytes": 9000000,
   "maxCssBytes": 250000,
   "maxChunkBytes": 3700000,
   "maxAssetBytes": {

@@ -458,43 +458,42 @@
   "python": [
     {
       "id": "py-15",
-      "title": "pathlib وLogging لإدارة الملفات والتشخيص",
-      "duration": "45–60 دقيقة",
-      "objective": "استخدام pathlib للمسارات وlogging لتسجيل أحداث التطبيق بدل الاعتماد على طباعة عشوائية.",
+      "title": "Regular Expressions والتحقق من الأنماط النصية",
+      "duration": "35–50 دقيقة",
+      "objective": "استخدام التعبيرات النمطية لاستخراج أنماط نصية والتحقق منها بصورة محدودة وواضحة.",
       "explanation": [
-        "pathlib توفر كائنات Path للتعامل مع المسارات بطريقة مستقلة نسبيًا عن تفاصيل الفواصل بين الأنظمة. يمكنك تركيب المسارات باستخدام / والتحقق من وجود الملفات وقراءة المحتوى بصورة أوضح.",
-        "logging تقدم مستويات مثل DEBUG وINFO وWARNING وERROR وCRITICAL. عوضًا عن print في تطبيق طويل العمر، استخدم logger حتى يمكن التحكم في مستوى الرسائل ووجهتها وتنسيقها.",
-        "لا تسجل كلمات مرور أو رموز وصول أو بيانات شخصية حساسة. أضف سياقًا كافيًا لتشخيص الخطأ دون تسريب معلومات، واستخدم exception logging عندما تحتاج stack trace في بيئة التطوير."
+        "مكتبة re توفر بحثًا ومطابقة واستخراجًا واستبدالًا باستخدام أنماط. استخدم search للعثور على جزء مطابق، وfullmatch للتحقق من أن النص كله يطابق النمط، وfinditer عندما تحتاج مواقع المطابقات.",
+        "التعبير النمطي لا يغني عن قواعد المجال؛ نمط البريد مثلًا لا يثبت أن العنوان موجود. استخدم raw strings لتجنب تضارب backslashes، واجعل الأنماط قصيرة ومقسمة حتى يمكن مراجعتها.",
+        "طبّق الفكرة على حالة مختلفة عن المثال، ثم اختبر حالة حدّية. دوّن ما تتوقع حدوثه وقارن ذلك بالنتيجة الفعلية حتى تتأكد من فهم السلوك وحدوده."
       ],
-      "codeLabel": "files_and_logs.py",
-      "code": "from pathlib import Path\nimport logging\n\nlogging.basicConfig(level=logging.INFO)\nlogger = logging.getLogger(__name__)\n\nreport = Path(\"reports\") / \"summary.txt\"\nreport.parent.mkdir(parents=True, exist_ok=True)\n\ntry:\n    report.write_text(\"Course summary\", encoding=\"utf-8\")\n    logger.info(\"Report saved to %s\", report)\nexcept OSError:\n    logger.exception(\"Could not save report\")",
+      "codeLabel": "regex.py",
+      "code": "import re\n\npattern = re.compile(r\"^[A-Z]{2}-[0-9]{4}$\")\nvalues = [\"AB-1024\", \"A-55\", \"XY-9000\"]\nfor value in values:\n    print(value, bool(pattern.fullmatch(value)))\n\ntext = \"Lesson 12, lesson 18\"\nfor match in re.finditer(r\"lesson\\s+(\\d+)\", text, re.I):\n    print(match.group(1))",
       "keyPoints": [
-        "Path يبني المسارات ويتعامل معها بطريقة أوضح.",
-        "logging يوفر مستويات ووجهات قابلة للضبط.",
-        "لا تسجل أسرارًا أو بيانات حساسة في السجلات."
+        "مكتبة re توفر بحثًا ومطابقة واستخراجًا واستبدالًا باستخدام أنماط. استخدم search للعثور على جزء مطابق، وfullmatch للتحقق من أن النص كله يطابق النمط، وfinditer عندما تحتاج مواقع المطابقات.",
+        "اختر الأداة لأنها تناسب المشكلة، لا لمجرد أنها أحدث أو أقصر.",
+        "اختبر الحالة الطبيعية وحالة غير متوقعة، وافصل بين صحة المثال وصحة التطبيق الكامل."
       ],
-      "exercise": "أنشئ مجلد تقارير باستخدام pathlib، واحفظ ملفًا مع تسجيل نجاح أو فشل العملية.",
+      "exercise": "اكتب validator لرمز درس بصيغة محددة، ثم استخدم finditer لاستخراج أرقام الدروس من فقرة نصية واختبر المسافات والحروف الكبيرة.",
       "quiz": {
-        "question": "ما الفائدة من استخدام logging بدل print في تطبيق أكبر؟",
+        "question": "أي دالة تتحقق من مطابقة النص بالكامل؟",
         "options": [
-          "إدارة مستويات السجل ووجهته وتنسيقه",
-          "تشفير كل رسائل البرنامج",
-          "منع كل الاستثناءات"
+          "fullmatch",
+          "search",
+          "split",
+          "escape"
         ],
         "answer": 0,
-        "explanation": "logging يتيح التحكم في مستوى الرسائل والوجهات والتنسيق، ما يسهل التشخيص والصيانة."
+        "explanation": "fullmatch لا ينجح إلا إذا غطى النمط النص كله، بينما search يكفيه العثور على جزء مطابق."
       },
       "moduleId": "py-m5",
       "stage": "تطبيق",
       "commonMistakes": [
-        "تسجيل أسرار أو بيانات شخصية.",
-        "استخدام مسارات نصية ثابتة غير مناسبة لكل نظام.",
-        "ابتلاع OSError دون توثيق أو معالجة."
+        "استخدام نمط معقد بدل تحليل بنية بسيطة."
       ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
-          "brief": "نفّذ مثالًا مستقلًا يثبت الفكرة الأساسية في درس pathlib وLogging لإدارة الملفات والتشخيص.",
+          "brief": "عدّل المثال في درس «Regular Expressions والتحقق من الأنماط النصية» ليعالج مدخلًا مختلفًا، ثم تحقق من النتيجة.",
           "acceptance": [
             "يعمل المثال على الحالة الأساسية وحالة حدّية ذات صلة.",
             "الأسماء والبنية تعكسان معنى المفهوم ولا تخفي السلوك.",
@@ -503,7 +502,7 @@
         },
         {
           "title": "مهمة تطبيقية",
-          "brief": "أنشئ مجلد تقارير باستخدام pathlib، واحفظ ملفًا مع تسجيل نجاح أو فشل العملية.",
+          "brief": "اكتب validator لرمز درس بصيغة محددة، ثم استخدم finditer لاستخراج أرقام الدروس من فقرة نصية واختبر المسافات والحروف الكبيرة.",
           "acceptance": [
             "التطبيق يحقق متطلبات التمرين دون حلول شكلية أو قيم ثابتة غير مبررة.",
             "توجد معالجة مناسبة للمدخلات غير الصالحة أو الحالات غير المتوقعة.",
@@ -514,43 +513,42 @@
     },
     {
       "id": "py-16",
-      "title": "Asyncio والمهام غير المتزامنة",
-      "duration": "45–60 دقيقة",
-      "objective": "فهم event loop واستخدام async وawait لتنسيق عمليات I/O غير المتزامنة.",
+      "title": "itertools وfunctools لبناء عمليات قابلة للتركيب",
+      "duration": "35–50 دقيقة",
+      "objective": "استخدام أدوات المكتبة القياسية لإنشاء تكرار وتجميع وتحويل بيانات دون حلقات متداخلة غير ضرورية.",
       "explanation": [
-        "async def تنشئ coroutine function، واستدعاؤها يعيد coroutine object لا ينفذ العمل كاملًا فورًا. يجب تشغيله ضمن event loop باستخدام أدوات مثل asyncio.run أو تضمينه في مهمة أخرى.",
-        "await يسمح للـ coroutine بالتنازل عن التنفيذ أثناء انتظار عملية غير متزامنة، حتى يستطيع event loop تشغيل مهمة أخرى جاهزة. asyncio.gather يجمع عدة عمليات مستقلة وينتظر نتائجها وفق سياسة التعامل مع الأخطاء.",
-        "asyncio مفيد غالبًا للـ I/O وليس لتسريع حسابات CPU الثقيلة تلقائيًا. لا تستخدم time.sleep داخل coroutine لأنه يحجب event loop؛ استخدم asyncio.sleep أو واجهة غير متزامنة مناسبة."
+        "itertools يوفر أدوات مثل product وchain وgroupby وislice، بينما functools يوفر أدوات مثل lru_cache وpartial وreduce. تساعد هذه الأدوات على التعبير عن عمليات متكررة بصورة قابلة لإعادة الاستخدام.",
+        "groupby يجمع عناصر متجاورة لها مفتاح متساوٍ؛ لذلك رتب البيانات أولًا عندما تحتاج تجميعًا شاملًا. وlru_cache يناسب دوالًا حتمية ذات مدخلات قابلة للتخزين، لكنه قد يحتفظ بذاكرة ويعطي نتائج قديمة إذا تغيرت مصادر خارجية.",
+        "طبّق الفكرة على حالة مختلفة عن المثال، ثم اختبر حالة حدّية. دوّن ما تتوقع حدوثه وقارن ذلك بالنتيجة الفعلية حتى تتأكد من فهم السلوك وحدوده."
       ],
-      "codeLabel": "async_tasks.py",
-      "code": "import asyncio\n\nasync def load_course(course_id):\n    await asyncio.sleep(0.1)  # Represents asynchronous I/O\n    return {\"id\": course_id, \"title\": \"Web Basics\"}\n\nasync def main():\n    results = await asyncio.gather(\n        load_course(\"c1\"),\n        load_course(\"c2\")\n    )\n    print(results)\n\nasyncio.run(main())",
+      "codeLabel": "itertools-functools.py",
+      "code": "from itertools import groupby\nfrom operator import itemgetter\nfrom functools import lru_cache\n\nrecords = sorted([('web', 4), ('data', 7), ('web', 9)], key=itemgetter(0))\nfor category, items in groupby(records, key=itemgetter(0)):\n    print(category, list(items))\n\n@lru_cache(maxsize=128)\ndef lesson_label(lesson_id):\n    return f\"Lesson {lesson_id}\"",
       "keyPoints": [
-        "async def تنتج coroutine function.",
-        "await يتيح للـ event loop تشغيل مهام أخرى أثناء الانتظار.",
-        "تجنب حجب event loop بعمليات blocking."
+        "itertools يوفر أدوات مثل product وchain وgroupby وislice، بينما functools يوفر أدوات مثل lru_cache وpartial وreduce. تساعد هذه الأدوات على التعبير عن عمليات متكررة بصورة قابلة لإعادة الاستخدام.",
+        "اختر الأداة لأنها تناسب المشكلة، لا لمجرد أنها أحدث أو أقصر.",
+        "اختبر الحالة الطبيعية وحالة غير متوقعة، وافصل بين صحة المثال وصحة التطبيق الكامل."
       ],
-      "exercise": "اكتب دالتين async مستقلتين، وشغلهما باستخدام gather وقارن ذلك بتشغيلهما بالتتابع.",
+      "exercise": "رتب سجلات حسب الفئة ثم اجمع المتجاور منها باستخدام groupby، وأضف cache لدالة بناء تسمية ثابتة مع اختبار أثر تكرار الاستدعاء.",
       "quiz": {
-        "question": "لماذا يعد time.sleep غير مناسب داخل coroutine؟",
+        "question": "ما الشرط المهم لاستخدام groupby لتجميع كل العناصر ذات المفتاح نفسه؟",
         "options": [
-          "لأنه يحجب event loop بدل السماح لمهام أخرى بالتقدم",
-          "لأنه يعيد Promise",
-          "لأنه لا يقبل أرقامًا"
+          "أن تكون العناصر مرتبة أو متجاورة حسب المفتاح",
+          "أن تكون كل القيم أعدادًا",
+          "أن تستخدم قاعدة بيانات",
+          "أن تكون القائمة فارغة"
         ],
         "answer": 0,
-        "explanation": "time.sleep يوقف الخيط الحالي، بينما asyncio.sleep يسمح للـ event loop بجدولة مهام أخرى."
+        "explanation": "groupby يجمع مجموعات متجاورة؛ إذا تفرقت القيم المتساوية فستظهر مجموعات منفصلة."
       },
       "moduleId": "py-m7",
       "stage": "متقدم",
       "commonMistakes": [
-        "استدعاء coroutine دون await أو جدولة.",
-        "استخدام time.sleep داخل async function.",
-        "اعتبار asyncio طريقة لتسريع كل حساب CPU."
+        "استخدام groupby على بيانات غير مرتبة مع توقع تجميع عالمي."
       ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
-          "brief": "نفّذ مثالًا مستقلًا يثبت الفكرة الأساسية في درس Asyncio والمهام غير المتزامنة.",
+          "brief": "عدّل المثال في درس «itertools وfunctools لبناء عمليات قابلة للتركيب» ليعالج مدخلًا مختلفًا، ثم تحقق من النتيجة.",
           "acceptance": [
             "يعمل المثال على الحالة الأساسية وحالة حدّية ذات صلة.",
             "الأسماء والبنية تعكسان معنى المفهوم ولا تخفي السلوك.",
@@ -559,7 +557,7 @@
         },
         {
           "title": "مهمة تطبيقية",
-          "brief": "اكتب دالتين async مستقلتين، وشغلهما باستخدام gather وقارن ذلك بتشغيلهما بالتتابع.",
+          "brief": "رتب سجلات حسب الفئة ثم اجمع المتجاور منها باستخدام groupby، وأضف cache لدالة بناء تسمية ثابتة مع اختبار أثر تكرار الاستدعاء.",
           "acceptance": [
             "التطبيق يحقق متطلبات التمرين دون حلول شكلية أو قيم ثابتة غير مبررة.",
             "توجد معالجة مناسبة للمدخلات غير الصالحة أو الحالات غير المتوقعة.",
@@ -572,43 +570,42 @@
   "java": [
     {
       "id": "java-15",
-      "title": "JDBC وPrepared Statements",
-      "duration": "45–60 دقيقة",
-      "objective": "الاتصال بقاعدة بيانات من Java باستخدام JDBC وفصل القيم عن نص SQL عبر PreparedStatement.",
+      "title": "HttpClient API لإرسال طلبات HTTP",
+      "duration": "35–50 دقيقة",
+      "objective": "إرسال طلبات HTTP بصورة غير متزامنة أو متزامنة مع التحقق من الاستجابة.",
       "explanation": [
-        "JDBC واجهة Java للتعامل مع قواعد البيانات عبر Connection وPreparedStatement وResultSet. الاتصال يمثل جلسة مع قاعدة البيانات، والاستعلام المجهز ينفذ SQL مع تمرير القيم منفصلة.",
-        "استخدم placeholders مثل ? ثم setString أو setInt لتعيين القيم. لا تدمج مدخلات المستخدم في SQL string؛ أسماء الجداول والأعمدة لا تمر عادة كقيم parameters، لذا يجب اختيارها من قائمة سماح ثابتة عند الحاجة.",
-        "أغلق Connection وStatement وResultSet عبر try-with-resources. في التطبيق الفعلي، راجع إعدادات الاتصال وإدارة الاعتماديات ولا تضع كلمات المرور داخل المستودع."
+        "java.net.http.HttpClient يوفر عميلًا يمكن إعادة استخدامه، مع HttpRequest لوصف الطلب وHttpResponse لقراءة النتيجة. يمكن إنشاء الطلب بمهلة محددة واختيار BodyHandler مناسب مثل ofString أو ofInputStream.",
+        "تحقق من status code قبل استخدام الجسم باعتباره نتيجة ناجحة. لا تنشئ client جديدًا لكل طلب بلا سبب، ولا تضع أسرار API في source code أو تطبع authorization headers في السجلات.",
+        "طبّق الفكرة على حالة مختلفة عن المثال، ثم اختبر حالة حدّية. دوّن ما تتوقع حدوثه وقارن ذلك بالنتيجة الفعلية حتى تتأكد من فهم السلوك وحدوده."
       ],
-      "codeLabel": "CourseRepository.java",
-      "code": "String sql = \"SELECT id, title FROM courses WHERE category = ?\";\n\ntry (Connection connection = dataSource.getConnection();\n     PreparedStatement statement = connection.prepareStatement(sql)) {\n    statement.setString(1, category);\n    try (ResultSet result = statement.executeQuery()) {\n        while (result.next()) {\n            System.out.println(result.getString(\"title\"));\n        }\n    }\n}",
+      "codeLabel": "http-client.java",
+      "code": "var client = java.net.http.HttpClient.newBuilder()\n    .connectTimeout(java.time.Duration.ofSeconds(5))\n    .build();\nvar request = java.net.http.HttpRequest.newBuilder()\n    .uri(java.net.URI.create(\"https://example.test/lessons\"))\n    .timeout(java.time.Duration.ofSeconds(8))\n    .GET().build();\nvar response = client.send(request,\n    java.net.http.HttpResponse.BodyHandlers.ofString());\nif (response.statusCode() == 200) System.out.println(response.body());",
       "keyPoints": [
-        "JDBC توفر واجهات الاتصال والاستعلام.",
-        "PreparedStatement يفصل القيم عن صياغة SQL.",
-        "try-with-resources يغلق موارد الاتصال والاستعلام."
+        "java.net.http.HttpClient يوفر عميلًا يمكن إعادة استخدامه، مع HttpRequest لوصف الطلب وHttpResponse لقراءة النتيجة. يمكن إنشاء الطلب بمهلة محددة واختيار BodyHandler مناسب مثل ofString أو ofInputStream.",
+        "اختر الأداة لأنها تناسب المشكلة، لا لمجرد أنها أحدث أو أقصر.",
+        "اختبر الحالة الطبيعية وحالة غير متوقعة، وافصل بين صحة المثال وصحة التطبيق الكامل."
       ],
-      "exercise": "اكتب استعلام قراءة يستخدم PreparedStatement وplaceholder لفئة دورة، ثم اقرأ النتائج باستخدام ResultSet.",
+      "exercise": "اكتب عميلًا يقرأ بيانات درس من endpoint تجريبي، ويعالج timeout ورمز 404 ورمز نجاح دون افتراض أن كل استجابة ناجحة.",
       "quiz": {
-        "question": "ما فائدة PreparedStatement مقارنة بدمج النصوص في SQL؟",
+        "question": "أي كائن يصف URI والطريقة والمهلة والرؤوس للطلب؟",
         "options": [
-          "تمرير القيم منفصلة عن صياغة SQL",
-          "تشفير قاعدة البيانات بالكامل",
-          "حذف الحاجة إلى اتصال"
+          "HttpRequest",
+          "HttpResponse",
+          "Instant",
+          "Path"
         ],
         "answer": 0,
-        "explanation": "PreparedStatement يمرر القيم كبيانات منفصلة، ما يقلل خطر إدخال قيمة المستخدم ضمن بنية SQL."
+        "explanation": "HttpRequest يحدد تفاصيل الطلب الذي سيرسله HttpClient."
       },
       "moduleId": "java-m6",
-      "stage": "متقدم",
+      "stage": "تطبيق",
       "commonMistakes": [
-        "دمج مدخلات المستخدم في SQL string.",
-        "عدم إغلاق الموارد بعد القراءة.",
-        "محاولة استخدام placeholder لاسم عمود أو جدول."
+        "تجاهل status code واستخدام الجسم مباشرة."
       ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
-          "brief": "نفّذ مثالًا مستقلًا يثبت الفكرة الأساسية في درس JDBC وPrepared Statements.",
+          "brief": "عدّل المثال في درس «HttpClient API لإرسال طلبات HTTP» ليعالج مدخلًا مختلفًا، ثم تحقق من النتيجة.",
           "acceptance": [
             "يعمل المثال على الحالة الأساسية وحالة حدّية ذات صلة.",
             "الأسماء والبنية تعكسان معنى المفهوم ولا تخفي السلوك.",
@@ -617,7 +614,7 @@
         },
         {
           "title": "مهمة تطبيقية",
-          "brief": "اكتب استعلام قراءة يستخدم PreparedStatement وplaceholder لفئة دورة، ثم اقرأ النتائج باستخدام ResultSet.",
+          "brief": "اكتب عميلًا يقرأ بيانات درس من endpoint تجريبي، ويعالج timeout ورمز 404 ورمز نجاح دون افتراض أن كل استجابة ناجحة.",
           "acceptance": [
             "التطبيق يحقق متطلبات التمرين دون حلول شكلية أو قيم ثابتة غير مبررة.",
             "توجد معالجة مناسبة للمدخلات غير الصالحة أو الحالات غير المتوقعة.",
@@ -628,43 +625,42 @@
     },
     {
       "id": "java-16",
-      "title": "java.time والتعامل الصحيح مع التاريخ والوقت",
-      "duration": "40–55 دقيقة",
-      "objective": "استخدام java.time لتمثيل التواريخ والأوقات والمناطق الزمنية دون الاعتماد على API القديمة.",
+      "title": "Sealed Classes وPattern Matching في Java",
+      "duration": "35–50 دقيقة",
+      "objective": "نمذجة مجموعة محددة من الحالات واستخدام pattern matching لمعالجة كل حالة.",
       "explanation": [
-        "توفر java.time أنواعًا متخصصة مثل LocalDate للتاريخ دون وقت، وLocalTime للوقت دون تاريخ، وLocalDateTime لقيمة محلية لا تحمل منطقة زمنية. اختر النوع الذي يعبر عن معنى البيانات.",
-        "Instant يمثل نقطة زمنية على خط UTC، بينما ZonedDateTime يربط التاريخ والوقت بمنطقة زمنية مثل Africa/Cairo. تخزين موعد عالمي غالبًا يحتاج Instant مع الاحتفاظ بالمنطقة المطلوبة لعرضه حسب سياسة المنتج.",
-        "تجنب الاعتماد على المنطقة الزمنية الافتراضية للجهاز عندما تكون الدقة مهمة. استخدم DateTimeFormatter للتنسيق، وتذكر أن التحويل بين المناطق قد يتأثر بالتوقيت الصيفي."
+        "sealed classes وinterfaces تسمح بتحديد الأنواع الفرعية المسموح بها عبر permits أو نفس ملف المصدر وفق القواعد. مع pattern matching for switch يمكن ربط النوع بفرع معالجة واضح بدل سلسلة casts يدوية.",
+        "عندما تضيف subtype جديدًا، راجع كل switch حتى لا تترك الحالة بلا معالجة. sealed مناسب لنموذج حالات مغلق داخل المجال، لكنه ليس خيارًا جيدًا إذا كانت المكتبات الخارجية تحتاج إنشاء أنواع فرعية بحرية.",
+        "طبّق الفكرة على حالة مختلفة عن المثال، ثم اختبر حالة حدّية. دوّن ما تتوقع حدوثه وقارن ذلك بالنتيجة الفعلية حتى تتأكد من فهم السلوك وحدوده."
       ],
-      "codeLabel": "DateExamples.java",
-      "code": "import java.time.*;\nimport java.time.format.DateTimeFormatter;\n\nLocalDate dueDate = LocalDate.of(2027, 1, 15);\nInstant createdAt = Instant.now();\nZonedDateTime cairoTime = createdAt.atZone(ZoneId.of(\"Africa/Cairo\"));\n\nString label = cairoTime.format(DateTimeFormatter.ofPattern(\"yyyy-MM-dd HH:mm z\"));\nSystem.out.println(dueDate + \" / \" + label);",
+      "codeLabel": "sealed-java.java",
+      "code": "sealed interface LoadResult permits Success, Failure {}\nrecord Success(String title) implements LoadResult {}\nrecord Failure(String message) implements LoadResult {}\n\nstatic String describe(LoadResult result) {\n    return switch (result) {\n        case Success s -> s.title();\n        case Failure f -> \"Error: \" + f.message();\n    };\n}",
       "keyPoints": [
-        "اختر نوع التاريخ بحسب وجود الوقت والمنطقة الزمنية.",
-        "Instant يمثل لحظة زمنية، وZonedDateTime يضيف منطقة.",
-        "لا تعتمد على المنطقة الافتراضية عندما تكون الدقة مهمة."
+        "sealed classes وinterfaces تسمح بتحديد الأنواع الفرعية المسموح بها عبر permits أو نفس ملف المصدر وفق القواعد. مع pattern matching for switch يمكن ربط النوع بفرع معالجة واضح بدل سلسلة casts يدوية.",
+        "اختر الأداة لأنها تناسب المشكلة، لا لمجرد أنها أحدث أو أقصر.",
+        "اختبر الحالة الطبيعية وحالة غير متوقعة، وافصل بين صحة المثال وصحة التطبيق الكامل."
       ],
-      "exercise": "مثل موعد تسليم كتاريخ مستقل، ووقت إنشاء كسجل زمني، ثم اعرضه في منطقة Africa/Cairo.",
+      "exercise": "صمم نموذج نتيجة تحميل درس بنوعي Success وFailure، ثم أضف حالة ثالثة ولاحظ المواضع التي تحتاج إلى تحديث.",
       "quiz": {
-        "question": "أي نوع مناسب لتخزين لحظة زمنية عالمية؟",
+        "question": "ما الفائدة من sealed interface؟",
         "options": [
-          "Instant",
-          "LocalTime",
-          "Month"
+          "حصر الأنواع التي يمكنها تطبيق الواجهة",
+          "منع إنشاء كائنات من الأنواع الفرعية",
+          "تحويل كل الدوال إلى static",
+          "تخزين الكائنات على القرص"
         ],
         "answer": 0,
-        "explanation": "Instant يمثل نقطة زمنية على خط UTC ويمكن تحويلها لاحقًا إلى منطقة عرض."
+        "explanation": "sealed يسمح بتحديد الأنواع الفرعية المعروفة، ما يدعم معالجة حالات أكثر شمولًا."
       },
-      "moduleId": "java-m8",
-      "stage": "تطبيق",
+      "moduleId": "java-m4",
+      "stage": "متقدم",
       "commonMistakes": [
-        "استخدام LocalDateTime لحدث عالمي دون منطقة.",
-        "الخلط بين وقت العرض واللحظة المخزنة.",
-        "استخدام تنسيق نصي بدل نوع زمني مناسب في منطق البرنامج."
+        "نسيان تحديث switch عند إضافة حالة جديدة."
       ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
-          "brief": "نفّذ مثالًا مستقلًا يثبت الفكرة الأساسية في درس java.time والتعامل الصحيح مع التاريخ والوقت.",
+          "brief": "عدّل المثال في درس «Sealed Classes وPattern Matching في Java» ليعالج مدخلًا مختلفًا، ثم تحقق من النتيجة.",
           "acceptance": [
             "يعمل المثال على الحالة الأساسية وحالة حدّية ذات صلة.",
             "الأسماء والبنية تعكسان معنى المفهوم ولا تخفي السلوك.",
@@ -673,7 +669,7 @@
         },
         {
           "title": "مهمة تطبيقية",
-          "brief": "مثل موعد تسليم كتاريخ مستقل، ووقت إنشاء كسجل زمني، ثم اعرضه في منطقة Africa/Cairo.",
+          "brief": "صمم نموذج نتيجة تحميل درس بنوعي Success وFailure، ثم أضف حالة ثالثة ولاحظ المواضع التي تحتاج إلى تحديث.",
           "acceptance": [
             "التطبيق يحقق متطلبات التمرين دون حلول شكلية أو قيم ثابتة غير مبررة.",
             "توجد معالجة مناسبة للمدخلات غير الصالحة أو الحالات غير المتوقعة.",
@@ -686,43 +682,42 @@
   "kotlin": [
     {
       "id": "kt-15",
-      "title": "Room Database وFlow في Android",
-      "duration": "45–60 دقيقة",
-      "objective": "فهم مكونات Room وربط استعلامات قاعدة بيانات محلية بتدفق بيانات يمكن مراقبته.",
+      "title": "Property Delegates وlazy وobservable",
+      "duration": "35–50 دقيقة",
+      "objective": "استخدام delegates لتفويض سلوك القراءة أو التغيير لخصائص Kotlin.",
       "explanation": [
-        "Room طبقة تجريد فوق SQLite في Android. Entity تصف جدولًا، وDAO يحدد عمليات القراءة والكتابة، وRoomDatabase تجمع هذه المكونات وتوفر نقطة وصول منظمة.",
-        "يمكن أن يعيد DAO Flow لقائمة بيانات؛ عندما تتغير الجداول المرتبطة بالاستعلام، يصدر التدفق قيمة محدثة. هذا يتكامل مع ViewModel وواجهة Compose لمزامنة عرض البيانات المحلية.",
-        "اجعل عمليات قاعدة البيانات خارج main thread، وحدد migrations عند تغير schema بدل حذف بيانات المستخدم. اختبر DAO على قاعدة بيانات مؤقتة، وراجع الفهارس والقيود وفق نمط الاستعلام."
+        "خاصية by lazy تؤجل إنشاء القيمة حتى أول قراءة، بينما Delegates.observable يسمح بالتفاعل مع تغير القيمة. يمكن أيضًا كتابة delegate مخصص لتوحيد منطق قراءة خاصية وكتابتها.",
+        "lazy الافتراضي في بيئة Kotlin/JVM آمن بين الخيوط لكنه قد يضيف كلفة مزامنة؛ اختر LazyThreadSafetyMode المناسب فقط بعد فهم سياق الاستخدام. لا تستخدم observable لإخفاء آثار جانبية كثيرة عند كل تغيير.",
+        "طبّق الفكرة على حالة مختلفة عن المثال، ثم اختبر حالة حدّية. دوّن ما تتوقع حدوثه وقارن ذلك بالنتيجة الفعلية حتى تتأكد من فهم السلوك وحدوده."
       ],
-      "codeLabel": "CourseDao.kt",
-      "code": "@Entity(tableName = \"courses\")\ndata class CourseEntity(\n    @PrimaryKey val id: String,\n    val title: String\n)\n\n@Dao\ninterface CourseDao {\n    @Query(\"SELECT * FROM courses ORDER BY title\")\n    fun observeCourses(): Flow<List<CourseEntity>>\n\n    @Insert(onConflict = OnConflictStrategy.REPLACE)\n    suspend fun save(course: CourseEntity)\n}",
+      "codeLabel": "delegates.kt",
+      "code": "import kotlin.properties.Delegates\n\nval report by lazy {\n    println(\"Preparing report\")\n    loadReport()\n}\n\nvar lessonTitle: String by Delegates.observable(\"New lesson\") { _, old, new ->\n    println(\"Title changed: $old -> $new\")\n}",
       "keyPoints": [
-        "Entity وDAO وRoomDatabase أركان تنظيم Room.",
-        "Flow يسمح بمراقبة نتائج استعلام محلي تتغير.",
-        "استخدم migrations للحفاظ على بيانات المستخدم."
+        "خاصية by lazy تؤجل إنشاء القيمة حتى أول قراءة، بينما Delegates.observable يسمح بالتفاعل مع تغير القيمة. يمكن أيضًا كتابة delegate مخصص لتوحيد منطق قراءة خاصية وكتابتها.",
+        "اختر الأداة لأنها تناسب المشكلة، لا لمجرد أنها أحدث أو أقصر.",
+        "اختبر الحالة الطبيعية وحالة غير متوقعة، وافصل بين صحة المثال وصحة التطبيق الكامل."
       ],
-      "exercise": "أنشئ Entity لدورة وDAO يراقب قائمة الدورات ويحفظ عنصرًا جديدًا.",
+      "exercise": "أضف خاصية lazy لتحميل تقرير عند الحاجة، واستخدم observable لتسجيل تغيير عنوان درس دون تكرار كود التتبع.",
       "quiz": {
-        "question": "ما فائدة أن يعيد DAO قيمة Flow<List<CourseEntity>>؟",
+        "question": "متى يتم تنفيذ قيمة lazy عادةً؟",
         "options": [
-          "إصدار تحديثات عند تغير البيانات التي يراقبها الاستعلام",
-          "تشغيل SQL داخل المتصفح",
-          "تشفير قاعدة البيانات تلقائيًا"
+          "عند أول قراءة للخاصية",
+          "عند تعريف الملف دائمًا",
+          "عند إغلاق التطبيق",
+          "بعد كل تغيير لخاصية أخرى"
         ],
         "answer": 0,
-        "explanation": "Room يمكنه مراقبة الجداول المرتبطة بالاستعلام وإصدار قيم جديدة عبر Flow عند تغيرها."
+        "explanation": "lazy يؤجل بناء القيمة إلى أول وصول إليها ثم يحتفظ بالنتيجة وفق نمط التزامن المختار."
       },
-      "moduleId": "kt-m8",
-      "stage": "متقدم",
+      "moduleId": "kt-m7",
+      "stage": "تطبيق",
       "commonMistakes": [
-        "تنفيذ عمليات قاعدة البيانات على main thread.",
-        "حذف قاعدة البيانات عند كل تغيير schema.",
-        "تعريض Entity مباشرة لكل طبقات التطبيق دون نموذج ملائم."
+        "تنفيذ تحميل ثقيل في كل قراءة بدل تخزين lazy."
       ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
-          "brief": "نفّذ مثالًا مستقلًا يثبت الفكرة الأساسية في درس Room Database وFlow في Android.",
+          "brief": "عدّل المثال في درس «Property Delegates وlazy وobservable» ليعالج مدخلًا مختلفًا، ثم تحقق من النتيجة.",
           "acceptance": [
             "يعمل المثال على الحالة الأساسية وحالة حدّية ذات صلة.",
             "الأسماء والبنية تعكسان معنى المفهوم ولا تخفي السلوك.",
@@ -731,7 +726,7 @@
         },
         {
           "title": "مهمة تطبيقية",
-          "brief": "أنشئ Entity لدورة وDAO يراقب قائمة الدورات ويحفظ عنصرًا جديدًا.",
+          "brief": "أضف خاصية lazy لتحميل تقرير عند الحاجة، واستخدم observable لتسجيل تغيير عنوان درس دون تكرار كود التتبع.",
           "acceptance": [
             "التطبيق يحقق متطلبات التمرين دون حلول شكلية أو قيم ثابتة غير مبررة.",
             "توجد معالجة مناسبة للمدخلات غير الصالحة أو الحالات غير المتوقعة.",
@@ -742,43 +737,42 @@
     },
     {
       "id": "kt-16",
-      "title": "WorkManager للمهام الخلفية المؤجلة",
-      "duration": "45–60 دقيقة",
-      "objective": "اختيار WorkManager لمهام خلفية يمكن تأجيلها وإعادة محاولتها وفق قيود النظام.",
+      "title": "التكامل مع Java وSAM Conversion",
+      "duration": "35–50 دقيقة",
+      "objective": "استدعاء Java من Kotlin وفهم تحويل lambdas إلى واجهات وظيفية.",
       "explanation": [
-        "WorkManager مناسب للعمل المؤجل الذي يجب أن يستمر بطريقة موثوقة حتى لو غادر المستخدم الشاشة أو أعاد تشغيل الجهاز. لا يعني ذلك أنه مناسب لكل مهمة فورية؛ العمليات القصيرة المرتبطة بواجهة حالية قد يناسبها coroutine ضمن lifecycle.",
-        "Worker يحدد العمل، وWorkRequest يصف متى يمكن تنفيذه والقيود مثل توفر الشبكة أو الشحن. يمكن وضع input data وإضافة backoff عند الفشل المؤقت، لكن يجب أن تكون المهمة قابلة للتكرار بصورة آمنة.",
-        "اختر unique work عندما تريد منع جدولة نسخ متكررة من المهمة نفسها. راقب حالات العمل، ولا تفترض وقت تنفيذ دقيقًا لأن النظام يحدد الجدولة حسب القيود والموارد."
+        "Kotlin interoperates مع Java على مستوى JVM. عند وجود Java functional interface ذات method واحدة، يمكن تمرير lambda عبر SAM conversion. كما ينبغي الانتباه إلى platform types لأن nullability في Java قد لا تكون محددة بما يكفي.",
+        "ضع حدودًا واضحة عند استدعاء Java APIs، وافحص القيم التي قد تكون null. عند تصميم واجهة للاستخدام من اللغتين، استخدم أسماء وأنواعًا متوافقة وتجنب الاعتماد على خصائص Kotlin لا تظهر بصورة طبيعية في Java.",
+        "طبّق الفكرة على حالة مختلفة عن المثال، ثم اختبر حالة حدّية. دوّن ما تتوقع حدوثه وقارن ذلك بالنتيجة الفعلية حتى تتأكد من فهم السلوك وحدوده."
       ],
-      "codeLabel": "UploadWorker.kt",
-      "code": "class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {\n    override suspend fun doWork(): Result {\n        return try {\n            repository.uploadPendingItems()\n            Result.success()\n        } catch (error: IOException) {\n            Result.retry()\n        }\n    }\n}\n\nval request = OneTimeWorkRequestBuilder<UploadWorker>()\n    .setConstraints(Constraints.Builder()\n        .setRequiredNetworkType(NetworkType.CONNECTED).build())\n    .build()",
+      "codeLabel": "sam-kotlin.kt",
+      "code": "val names = listOf(\"Mona\", \"Ali\", \"Salma\")\nval sorted = names.sortedWith(java.util.Comparator { left, right ->\n    left.length.compareTo(right.length)\n})\nprintln(sorted)\n\nval executor = java.util.concurrent.Executors.newSingleThreadExecutor()\nexecutor.submit { println(\"Executed from Java SAM\") }\nexecutor.shutdown()",
       "keyPoints": [
-        "WorkManager للمهام الخلفية المؤجلة الموثوقة.",
-        "القيود وbackoff تتحكم في ظروف إعادة المحاولة.",
-        "اجعل العمل idempotent واستخدم unique work عند الحاجة."
+        "Kotlin interoperates مع Java على مستوى JVM. عند وجود Java functional interface ذات method واحدة، يمكن تمرير lambda عبر SAM conversion. كما ينبغي الانتباه إلى platform types لأن nullability في Java قد لا تكون محددة بما يكفي.",
+        "اختر الأداة لأنها تناسب المشكلة، لا لمجرد أنها أحدث أو أقصر.",
+        "اختبر الحالة الطبيعية وحالة غير متوقعة، وافصل بين صحة المثال وصحة التطبيق الكامل."
       ],
-      "exercise": "صمم مهمة مزامنة مؤجلة تشترط وجود شبكة، وتعيد المحاولة عند فشل I/O مؤقت.",
+      "exercise": "استدعِ Java Comparator من Kotlin باستخدام lambda، ثم اختبر سلوك دالة Java قد تعيد null وكيف تحمي حدود التطبيق.",
       "quiz": {
-        "question": "متى يكون WorkManager اختيارًا مناسبًا؟",
+        "question": "ما المقصود بـ SAM conversion؟",
         "options": [
-          "لمهام خلفية مؤجلة يجب جدولتها بصورة موثوقة",
-          "لتحريك زر داخل الشاشة فور الضغط",
-          "لاستبدال كل coroutines"
+          "تحويل lambda إلى تنفيذ واجهة وظيفية ذات method واحدة",
+          "تحويل كل class إلى data class",
+          "تشفير method في JVM",
+          "تحويل Java إلى JavaScript"
         ],
         "answer": 0,
-        "explanation": "WorkManager يناسب العمل المؤجل الذي يجب أن يستمر وفق قيود النظام بدل الارتباط بشاشة مفتوحة."
+        "explanation": "SAM تعني Single Abstract Method؛ يسمح Kotlin بتمرير lambda إلى واجهة وظيفية مناسبة."
       },
-      "moduleId": "kt-m8",
-      "stage": "متقدم",
+      "moduleId": "kt-m7",
+      "stage": "تطبيق",
       "commonMistakes": [
-        "استخدام WorkManager لعمليات واجهة فورية قصيرة.",
-        "افتراض توقيت تشغيل دقيق.",
-        "تصميم مهمة غير آمنة عند تكرار المحاولة."
+        "افتراض أن كل Java reference غير nullable."
       ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
-          "brief": "نفّذ مثالًا مستقلًا يثبت الفكرة الأساسية في درس WorkManager للمهام الخلفية المؤجلة.",
+          "brief": "عدّل المثال في درس «التكامل مع Java وSAM Conversion» ليعالج مدخلًا مختلفًا، ثم تحقق من النتيجة.",
           "acceptance": [
             "يعمل المثال على الحالة الأساسية وحالة حدّية ذات صلة.",
             "الأسماء والبنية تعكسان معنى المفهوم ولا تخفي السلوك.",
@@ -787,7 +781,7 @@
         },
         {
           "title": "مهمة تطبيقية",
-          "brief": "صمم مهمة مزامنة مؤجلة تشترط وجود شبكة، وتعيد المحاولة عند فشل I/O مؤقت.",
+          "brief": "استدعِ Java Comparator من Kotlin باستخدام lambda، ثم اختبر سلوك دالة Java قد تعيد null وكيف تحمي حدود التطبيق.",
           "acceptance": [
             "التطبيق يحقق متطلبات التمرين دون حلول شكلية أو قيم ثابتة غير مبررة.",
             "توجد معالجة مناسبة للمدخلات غير الصالحة أو الحالات غير المتوقعة.",
@@ -800,43 +794,42 @@
   "cpp": [
     {
       "id": "cpp-15",
-      "title": "Move Semantics وstd::move",
-      "duration": "45–60 دقيقة",
-      "objective": "فهم نقل الموارد في C++ واستخدام move semantics لتقليل النسخ غير الضروري.",
+      "title": "std::span لتمرير نطاقات بيانات دون امتلاكها",
+      "duration": "35–50 دقيقة",
+      "objective": "تمرير جزء من مصفوفة أو vector إلى دالة عبر واجهة موحدة غير مالكة.",
       "explanation": [
-        "Move semantics تسمح بنقل الموارد من كائن إلى آخر بدل نسخها عندما يكون ذلك آمنًا. يظهر أثرها خصوصًا مع كائنات تملك ذاكرة ديناميكية أو موارد، وقد تسمح بنقل المؤشرات الداخلية بكلفة أقل.",
-        "std::move لا تنقل المورد بنفسها؛ هي تحول التعبير إلى rvalue reference حتى يمكن اختيار move constructor أو move assignment عند توفره. بعد النقل يظل الكائن المصدر صالحًا للتدمير وإعادة الإسناد، لكن لا تفترض قيمة محتواه السابق.",
-        "لا تستخدم move مع كائن ستحتاج إلى قيمته القديمة بعد ذلك. راجع توقيع الدالة ونوع الكائن، واستخدم أدوات المكتبة القياسية وإدارة الملكية مثل unique_ptr بدل إدارة الذاكرة الخام يدويًا."
+        "std::span يمثل عرضًا متجاورًا لعناصر موجودة، ويجمع المؤشر والطول معًا. يسمح للدالة بقبول array أو vector أو جزء من ذاكرة متجاورة دون نسخ العناصر أو امتلاكها.",
+        "span لا يمدد عمر المصدر؛ يجب أن تظل البيانات الأصلية صالحة طوال استخدامه. استخدم dynamic_extent عندما يتغير الطول، ولا ترجع span يشير إلى buffer محلي انتهى عمره.",
+        "طبّق الفكرة على حالة مختلفة عن المثال، ثم اختبر حالة حدّية. دوّن ما تتوقع حدوثه وقارن ذلك بالنتيجة الفعلية حتى تتأكد من فهم السلوك وحدوده."
       ],
-      "codeLabel": "move-example.cpp",
-      "code": "#include <iostream>\n#include <string>\n#include <utility>\n\nint main() {\n    std::string source = \"CODEVERSE\";\n    std::string destination = std::move(source);\n    std::cout << destination << '\\n';\n    // source remains valid, but its value is unspecified.\n    source = \"ready again\";\n}",
+      "codeLabel": "span.cpp",
+      "code": "#include <iostream>\n#include <span>\n#include <vector>\n\nint total(std::span<const int> values) {\n    int sum = 0;\n    for (int value : values) sum += value;\n    return sum;\n}\n\nint main() {\n    std::vector<int> scores{10, 20, 30};\n    std::cout << total(scores) << '\\n';\n}",
       "keyPoints": [
-        "std::move يتيح اختيار مسار النقل ولا ينقل بنفسه.",
-        "الكائن المصدر يظل صالحًا لكن قيمته بعد النقل غير محددة.",
-        "لا تستخدم القيمة القديمة بعد نقلها دون إعادة تعيين أو تحقق."
+        "std::span يمثل عرضًا متجاورًا لعناصر موجودة، ويجمع المؤشر والطول معًا. يسمح للدالة بقبول array أو vector أو جزء من ذاكرة متجاورة دون نسخ العناصر أو امتلاكها.",
+        "اختر الأداة لأنها تناسب المشكلة، لا لمجرد أنها أحدث أو أقصر.",
+        "اختبر الحالة الطبيعية وحالة غير متوقعة، وافصل بين صحة المثال وصحة التطبيق الكامل."
       ],
-      "exercise": "قارن تمرير string إلى دالة بالقيمة ثم نقلها داخل الدالة، ووضح أثر move على استخدام المصدر.",
+      "exercise": "وحّد دالتين تستقبلان vector وarray باستخدام std::span، ثم مرر جزءًا من البيانات واختبر حدود النطاق.",
       "quiz": {
-        "question": "ما الذي تفعله std::move بذاتها؟",
+        "question": "هل يمتلك std::span العناصر التي يشير إليها؟",
         "options": [
-          "تحول التعبير إلى rvalue مناسب لاختيار عملية نقل",
-          "تحرر الذاكرة فورًا",
-          "تنسخ كل حقول الكائن"
+          "لا، هو view غير مالك",
+          "نعم، وينسخها دائمًا",
+          "يحررها عند انتهاء span",
+          "يحوّلها إلى heap تلقائيًا"
         ],
         "answer": 0,
-        "explanation": "std::move هي cast تساعد overload resolution على اختيار move operations؛ عملية النقل الفعلية تنفذها الدالة المناسبة."
+        "explanation": "span يحمل عرضًا لمورد موجود ولا يمتلك ذاكرته، لذلك يعتمد على عمر المصدر."
       },
       "moduleId": "cpp-m4",
-      "stage": "متقدم",
+      "stage": "تطبيق",
       "commonMistakes": [
-        "الاعتقاد أن std::move تنقل المورد بنفسها.",
-        "استخدام كائن بعد نقله وكأن قيمته لم تتغير.",
-        "إضافة move إلى كل تعبير دون قياس أو حاجة."
+        "الاحتفاظ بـ span بعد انتهاء عمر الحاوية."
       ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
-          "brief": "نفّذ مثالًا مستقلًا يثبت الفكرة الأساسية في درس Move Semantics وstd::move.",
+          "brief": "عدّل المثال في درس «std::span لتمرير نطاقات بيانات دون امتلاكها» ليعالج مدخلًا مختلفًا، ثم تحقق من النتيجة.",
           "acceptance": [
             "يعمل المثال على الحالة الأساسية وحالة حدّية ذات صلة.",
             "الأسماء والبنية تعكسان معنى المفهوم ولا تخفي السلوك.",
@@ -845,7 +838,7 @@
         },
         {
           "title": "مهمة تطبيقية",
-          "brief": "قارن تمرير string إلى دالة بالقيمة ثم نقلها داخل الدالة، ووضح أثر move على استخدام المصدر.",
+          "brief": "وحّد دالتين تستقبلان vector وarray باستخدام std::span، ثم مرر جزءًا من البيانات واختبر حدود النطاق.",
           "acceptance": [
             "التطبيق يحقق متطلبات التمرين دون حلول شكلية أو قيم ثابتة غير مبررة.",
             "توجد معالجة مناسبة للمدخلات غير الصالحة أو الحالات غير المتوقعة.",
@@ -856,43 +849,42 @@
     },
     {
       "id": "cpp-16",
-      "title": "Smart Pointers وإدارة الملكية",
-      "duration": "45–60 دقيقة",
-      "objective": "اختيار unique_ptr وshared_ptr وweak_ptr بما يعكس ملكية الموارد ويمنع دورات المراجع.",
+      "title": "std::format لتنسيق النصوص بصورة آمنة",
+      "duration": "35–50 دقيقة",
+      "objective": "إنشاء سلاسل منسقة باستخدام placeholders وأنواع قيم معروفة.",
       "explanation": [
-        "unique_ptr يعبر عن ملكية منفردة؛ لا يمكن نسخه، لكن يمكن نقل ملكيته. استخدمه غالبًا عندما ينشئ كائن موردًا ويمتلكه وحده، مع الاستفادة من تحرير المورد تلقائيًا.",
-        "shared_ptr يسمح بعدة ملاك عبر reference counting. weak_ptr يراقب كائنًا مملوكًا بـ shared_ptr دون زيادة عدد المراجع، ويمكن استخدامه لتجنب دورات الملكية التي تمنع تحرير الكائنات.",
-        "لا تجعل shared_ptr الخيار الافتراضي لكل مؤشر؛ المشاركة يجب أن تكون جزءًا حقيقيًا من نموذج الملكية. استخدم raw pointer أو reference غالبًا كوسيلة غير مالكة عند وضوح العمر."
+        "std::format يقدم تنسيقًا بأنماط مثل {} ويطابق أنواع المعاملات وقت الترجمة في سياقات مناسبة. يقلل ذلك أخطاء تركيب النصوص يدويًا ويسمح بتحديد عرض ومحاذاة ودقة الأرقام.",
+        "دعم std::format يعتمد على إصدار المترجم ومكتبة C++ القياسية. لا تستخدمه لتجميع استعلام SQL أو HTML بطريقة غير آمنة؛ التنسيق لا يغني عن parameterized queries أو escaping الملائم للسياق.",
+        "طبّق الفكرة على حالة مختلفة عن المثال، ثم اختبر حالة حدّية. دوّن ما تتوقع حدوثه وقارن ذلك بالنتيجة الفعلية حتى تتأكد من فهم السلوك وحدوده."
       ],
-      "codeLabel": "smart-pointers.cpp",
-      "code": "#include <memory>\n#include <string>\n#include <utility>\n\nstruct Course {\n    explicit Course(std::string value) : title(std::move(value)) {}\n    std::string title;\n};\n\nint main() {\n    auto course = std::make_unique<Course>(\"C++ Basics\");\n    auto sharedCourse = std::shared_ptr<Course>(std::move(course));\n    std::weak_ptr<Course> observer = sharedCourse;\n    if (auto locked = observer.lock()) {\n        // Use the object while the shared owner exists.\n    }\n}",
+      "codeLabel": "format.cpp",
+      "code": "#include <format>\n#include <iostream>\n#include <string>\n\nint main() {\n    std::string name = \"Mona\";\n    double score = 92.5;\n    std::cout << std::format(\"{} scored {:.1f}%\\n\", name, score);\n}",
       "keyPoints": [
-        "unique_ptr لملكية واحدة قابلة للنقل.",
-        "shared_ptr لمشاركة ملكية فعلية.",
-        "weak_ptr لمراقبة مورد دون تكوين دورة ملكية."
+        "std::format يقدم تنسيقًا بأنماط مثل {} ويطابق أنواع المعاملات وقت الترجمة في سياقات مناسبة. يقلل ذلك أخطاء تركيب النصوص يدويًا ويسمح بتحديد عرض ومحاذاة ودقة الأرقام.",
+        "اختر الأداة لأنها تناسب المشكلة، لا لمجرد أنها أحدث أو أقصر.",
+        "اختبر الحالة الطبيعية وحالة غير متوقعة، وافصل بين صحة المثال وصحة التطبيق الكامل."
       ],
-      "exercise": "صمم علاقة بين كائنين قد تتسبب في shared_ptr cycle، ثم استخدم weak_ptr لكسر الدورة.",
+      "exercise": "أنشئ تقرير نتائج ينسق الاسم والدرجة وعدد المنازل العشرية، ثم جرّب تنسيقًا غير متوافق مع نوع القيمة.",
       "quiz": {
-        "question": "لماذا نستخدم weak_ptr؟",
+        "question": "ما فائدة std::format؟",
         "options": [
-          "للاحتفاظ بمرجع مراقبة لا يزيد عداد الملكية",
-          "لتحرير الذاكرة فورًا",
-          "لنسخ الكائن إلى stack"
+          "إنشاء نص منسق مع فحص توافق الأنواع",
+          "تنفيذ استعلام SQL آمن تلقائيًا",
+          "ضغط السلاسل",
+          "تشفير النصوص"
         ],
         "answer": 0,
-        "explanation": "weak_ptr لا يملك المورد ولا يزيد strong reference count، ويمكن محاولة تحويله مؤقتًا عبر lock."
+        "explanation": "std::format يبني نصًا وفق قالب ومجموعة قيم مع التحقق من صياغة التنسيق."
       },
-      "moduleId": "cpp-m4",
-      "stage": "متقدم",
+      "moduleId": "cpp-m2",
+      "stage": "تطبيق",
       "commonMistakes": [
-        "استخدام shared_ptr لكل المؤشرات.",
-        "إنشاء دورة ملكية بين shared_ptr.",
-        "نسيان التحقق من نتيجة weak_ptr::lock."
+        "استخدام التنسيق بدل parameterized SQL."
       ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
-          "brief": "نفّذ مثالًا مستقلًا يثبت الفكرة الأساسية في درس Smart Pointers وإدارة الملكية.",
+          "brief": "عدّل المثال في درس «std::format لتنسيق النصوص بصورة آمنة» ليعالج مدخلًا مختلفًا، ثم تحقق من النتيجة.",
           "acceptance": [
             "يعمل المثال على الحالة الأساسية وحالة حدّية ذات صلة.",
             "الأسماء والبنية تعكسان معنى المفهوم ولا تخفي السلوك.",
@@ -901,7 +893,7 @@
         },
         {
           "title": "مهمة تطبيقية",
-          "brief": "صمم علاقة بين كائنين قد تتسبب في shared_ptr cycle، ثم استخدم weak_ptr لكسر الدورة.",
+          "brief": "أنشئ تقرير نتائج ينسق الاسم والدرجة وعدد المنازل العشرية، ثم جرّب تنسيقًا غير متوافق مع نوع القيمة.",
           "acceptance": [
             "التطبيق يحقق متطلبات التمرين دون حلول شكلية أو قيم ثابتة غير مبررة.",
             "توجد معالجة مناسبة للمدخلات غير الصالحة أو الحالات غير المتوقعة.",
@@ -914,43 +906,42 @@
   "csharp": [
     {
       "id": "cs-17",
-      "title": "LINQ وDeferred Execution",
-      "duration": "45–60 دقيقة",
-      "objective": "فهم تنفيذ LINQ المؤجل والفرق بين استعلامات IEnumerable وعمليات التنفيذ الفوري.",
+      "title": "IAsyncDisposable وawait using لإدارة الموارد",
+      "duration": "35–50 دقيقة",
+      "objective": "تحرير مورد يحتاج عملية غير متزامنة عند انتهاء استخدامه.",
       "explanation": [
-        "LINQ يوفر أسلوبًا موحدًا للاستعلام عن مجموعات البيانات. عمليات مثل Where وSelect غالبًا تعيد enumerable مؤجلًا، فلا تنفذ المعالجة كاملة عند تعريف الاستعلام بل عند المرور على النتائج.",
-        "عمليات مثل ToList وToArray وCount تنفذ الاستعلام أو تقيمه فورًا بحسب السياق. إذا تغير المصدر بين تعريف الاستعلام وتنفيذه فقد تختلف النتيجة، وإذا مررت عليه مرات متعددة فقد يعاد تنفيذ نفس العمل.",
-        "اختر توقيت التنفيذ بوضوح. استخدم ToList عندما تحتاج snapshot ثابتة أو إعادة المرور دون إعادة حساب المصدر، لكن لا تحول كل استعلام إلى قائمة بلا حاجة لأنه يستهلك ذاكرة."
+        "IAsyncDisposable يضيف DisposeAsync لتحرير موارد قد تحتاج انتظارًا مثل تدفقات أو جلسات اتصال غير متزامنة. await using يضمن انتظار التحرير عند الخروج من نطاق الكائن.",
+        "لا تستخدم IAsyncDisposable لكل نوع لمجرد وجود async؛ استخدمه عندما يكون التحرير فعلًا غير متزامن. إذا كان النوع يدعم IDisposable وIAsyncDisposable، وضّح السلوك المناسب لكل نمط استخدام.",
+        "طبّق الفكرة على حالة مختلفة عن المثال، ثم اختبر حالة حدّية. دوّن ما تتوقع حدوثه وقارن ذلك بالنتيجة الفعلية حتى تتأكد من فهم السلوك وحدوده."
       ],
-      "codeLabel": "LinqQuery.cs",
-      "code": "var query = courses\n    .Where(course => course.IsActive)\n    .OrderBy(course => course.Title)\n    .Select(course => course.Title);\n\nforeach (var title in query)\n{\n    Console.WriteLine(title);\n}\n\nvar snapshot = query.ToList();",
+      "codeLabel": "async-dispose.cs",
+      "code": "public sealed class LessonFeed : IAsyncDisposable\n{\n    public async ValueTask DisposeAsync()\n    {\n        await FlushPendingWritesAsync();\n    }\n}\n\nawait using var feed = new LessonFeed();\nawait feed.LoadAsync();",
       "keyPoints": [
-        "Where وSelect غالبًا مؤجلتان حتى enumeration.",
-        "ToList ينفذ الاستعلام وينشئ snapshot.",
-        "تعدد المرور قد يعيد تنفيذ الاستعلام المصدر."
+        "IAsyncDisposable يضيف DisposeAsync لتحرير موارد قد تحتاج انتظارًا مثل تدفقات أو جلسات اتصال غير متزامنة. await using يضمن انتظار التحرير عند الخروج من نطاق الكائن.",
+        "اختر الأداة لأنها تناسب المشكلة، لا لمجرد أنها أحدث أو أقصر.",
+        "اختبر الحالة الطبيعية وحالة غير متوقعة، وافصل بين صحة المثال وصحة التطبيق الكامل."
       ],
-      "exercise": "أنشئ LINQ query مؤجلًا على قائمة دورات، ثم عدّل المصدر قبل enumeration ولاحظ النتيجة، وقارنها بنسخة ToList.",
+      "exercise": "صمم موردًا يكتب دفعة بيانات عند الإغلاق، واستخدم await using لضمان انتظار التفريغ حتى عند حدوث استثناء.",
       "quiz": {
-        "question": "متى ينفذ استعلام LINQ مؤجل غالبًا؟",
+        "question": "ما الذي يضمنه await using؟",
         "options": [
-          "عند المرور على نتائجه أو استدعاء عملية تنفذه",
-          "فور تعريف المتغير دائمًا",
-          "فقط عند إعادة تشغيل التطبيق"
+          "استدعاء DisposeAsync وانتظار اكتماله عند الخروج من النطاق",
+          "تنفيذ Dispose مرتين",
+          "تحويل الكائن إلى Singleton",
+          "إخفاء الاستثناءات"
         ],
         "answer": 0,
-        "explanation": "العمليات المؤجلة لا تقيم النتائج حتى يبدأ enumeration أو تستدعى عملية نهائية مناسبة."
+        "explanation": "await using يضمن إتمام نمط التحرير غير المتزامن عند نهاية النطاق بطريقة مماثلة لـ using."
       },
-      "moduleId": "cs-m5",
-      "stage": "متقدم",
+      "moduleId": "cs-m6",
+      "stage": "تطبيق",
       "commonMistakes": [
-        "اعتبار تعريف query تنفيذًا فوريًا.",
-        "تكرار enumeration مكلف دون قصد.",
-        "استخدام ToList بكثرة مع مجموعات كبيرة."
+        "تنفيذ التحرير غير المتزامن دون await."
       ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
-          "brief": "نفّذ مثالًا مستقلًا يثبت الفكرة الأساسية في درس LINQ وDeferred Execution.",
+          "brief": "عدّل المثال في درس «IAsyncDisposable وawait using لإدارة الموارد» ليعالج مدخلًا مختلفًا، ثم تحقق من النتيجة.",
           "acceptance": [
             "يعمل المثال على الحالة الأساسية وحالة حدّية ذات صلة.",
             "الأسماء والبنية تعكسان معنى المفهوم ولا تخفي السلوك.",
@@ -959,7 +950,7 @@
         },
         {
           "title": "مهمة تطبيقية",
-          "brief": "أنشئ LINQ query مؤجلًا على قائمة دورات، ثم عدّل المصدر قبل enumeration ولاحظ النتيجة، وقارنها بنسخة ToList.",
+          "brief": "صمم موردًا يكتب دفعة بيانات عند الإغلاق، واستخدم await using لضمان انتظار التفريغ حتى عند حدوث استثناء.",
           "acceptance": [
             "التطبيق يحقق متطلبات التمرين دون حلول شكلية أو قيم ثابتة غير مبررة.",
             "توجد معالجة مناسبة للمدخلات غير الصالحة أو الحالات غير المتوقعة.",
@@ -970,43 +961,42 @@
     },
     {
       "id": "cs-18",
-      "title": "ASP.NET Core Middleware Pipeline",
-      "duration": "45–60 دقيقة",
-      "objective": "فهم ترتيب middleware في ASP.NET Core وبناء مكون يضيف سلوكًا قبل وبعد تمرير الطلب.",
+      "title": "Reflection وAttributes لاكتشاف metadata",
+      "duration": "35–50 دقيقة",
+      "objective": "قراءة خصائص الأصناف والدوال وقت التشغيل باستخدام Reflection وAttributes.",
       "explanation": [
-        "طلب HTTP يمر عبر سلسلة middleware مرتبة. كل مكون يستطيع تنفيذ عمل قبل تمرير الطلب إلى التالي وبعد عودة الاستجابة، أو إنهاء السلسلة مبكرًا وفق شرط واضح.",
-        "ترتيب التسجيل مهم؛ middleware للمصادقة والتفويض والتوجيه والتعامل مع الأخطاء يجب أن تكون في ترتيب مناسب لتطبيقك. إضافة middleware في موضع غير مناسب قد تجعل معلومات السياق أو الصلاحيات غير متاحة.",
-        "اجعل كل middleware مسؤولًا عن concern واحد مثل logging أو معالجة الأخطاء أو headers. لا تضع منطق المجال كله داخل pipeline، واختبر المسارات التي تستمر والمسارات التي تنتهي مبكرًا."
+        "Attributes تضيف وصفًا إلى الأصناف أو الأعضاء، ويمكن قراءتها عبر Reflection عند التشغيل إذا كان نوع الـ attribute متاحًا. هذا أسلوب تستخدمه أطر عمل وأدوات اكتشاف handlers أو إعدادات.",
+        "Reflection يزيد المرونة لكنه يضعف التحليل الساكن وقد يفشل عند تغيير الاسم أو visibility. استخدمه عند الحاجة إلى اكتشاف ديناميكي موثق، ولا تجعل منطقًا عاديًا يعتمد على أسماء نصية هشّة.",
+        "طبّق الفكرة على حالة مختلفة عن المثال، ثم اختبر حالة حدّية. دوّن ما تتوقع حدوثه وقارن ذلك بالنتيجة الفعلية حتى تتأكد من فهم السلوك وحدوده."
       ],
-      "codeLabel": "RequestTimingMiddleware.cs",
-      "code": "app.Use(async (context, next) => {\n    var started = Stopwatch.GetTimestamp();\n    try { await next(); }\n    finally {\n        var elapsed = Stopwatch.GetElapsedTime(started);\n        logger.LogInformation(\"Request completed in {Elapsed}\", elapsed);\n    }\n});\n\napp.MapGet(\"/health\", () => Results.Ok(new { status = \"ready\" }));",
+      "codeLabel": "reflection.cs",
+      "code": "[AttributeUsage(AttributeTargets.Method)]\nsealed class LessonActionAttribute : Attribute { }\n\nclass LessonService\n{\n    [LessonAction]\n    public void Open() { }\n}\n\nvar methods = typeof(LessonService).GetMethods()\n    .Where(m => m.IsDefined(typeof(LessonActionAttribute), false));",
       "keyPoints": [
-        "Middleware ترتب في pipeline متسلسلة.",
-        "next ينقل التنفيذ إلى المكون التالي.",
-        "اجعل كل middleware محدودة المسؤولية واختبر ترتيبها."
+        "Attributes تضيف وصفًا إلى الأصناف أو الأعضاء، ويمكن قراءتها عبر Reflection عند التشغيل إذا كان نوع الـ attribute متاحًا. هذا أسلوب تستخدمه أطر عمل وأدوات اكتشاف handlers أو إعدادات.",
+        "اختر الأداة لأنها تناسب المشكلة، لا لمجرد أنها أحدث أو أقصر.",
+        "اختبر الحالة الطبيعية وحالة غير متوقعة، وافصل بين صحة المثال وصحة التطبيق الكامل."
       ],
-      "exercise": "أضف middleware يقيس مدة الطلب ويسجلها، ثم اختبره مع endpoint ناجح وآخر يعيد خطأ.",
+      "exercise": "أنشئ attribute لتحديد الدوال التي يمكن عرضها ضمن قائمة إجراءات، ثم استخرجها باستخدام Reflection واختبر طريقة غير مميزة.",
       "quiz": {
-        "question": "ما الذي يحدث عند عدم استدعاء next داخل middleware؟",
+        "question": "ما الذي يفعله GetMethods؟",
         "options": [
-          "يمكن إنهاء pipeline في ذلك المكون وعدم تمرير الطلب",
-          "يتم استدعاء كل المكونات تلقائيًا",
-          "يُحذف الطلب من الخادم"
+          "إرجاع معلومات عن الدوال المتاحة في النوع",
+          "تنفيذ كل الدوال",
+          "توليد ملفات DLL",
+          "إضافة attributes تلقائيًا"
         ],
         "answer": 0,
-        "explanation": "يمكن للمكون أن يكون terminal middleware إذا كان إنهاء الطلب جزءًا مقصودًا من تصميمه."
+        "explanation": "Reflection يعيد Metadata عن الدوال، ولا ينفذها لمجرد اكتشافها."
       },
-      "moduleId": "cs-m7",
+      "moduleId": "cs-m6",
       "stage": "متقدم",
       "commonMistakes": [
-        "تسجيل middleware بترتيب غير مناسب.",
-        "نسيان await next عند الحاجة إلى الاستمرار.",
-        "وضع منطق العمل الكامل داخل middleware واحدة."
+        "تشغيل كل method يتم اكتشافها دون تحقق."
       ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
-          "brief": "نفّذ مثالًا مستقلًا يثبت الفكرة الأساسية في درس ASP.NET Core Middleware Pipeline.",
+          "brief": "عدّل المثال في درس «Reflection وAttributes لاكتشاف metadata» ليعالج مدخلًا مختلفًا، ثم تحقق من النتيجة.",
           "acceptance": [
             "يعمل المثال على الحالة الأساسية وحالة حدّية ذات صلة.",
             "الأسماء والبنية تعكسان معنى المفهوم ولا تخفي السلوك.",
@@ -1015,7 +1005,7 @@
         },
         {
           "title": "مهمة تطبيقية",
-          "brief": "أضف middleware يقيس مدة الطلب ويسجلها، ثم اختبره مع endpoint ناجح وآخر يعيد خطأ.",
+          "brief": "أنشئ attribute لتحديد الدوال التي يمكن عرضها ضمن قائمة إجراءات، ثم استخرجها باستخدام Reflection واختبر طريقة غير مميزة.",
           "acceptance": [
             "التطبيق يحقق متطلبات التمرين دون حلول شكلية أو قيم ثابتة غير مبررة.",
             "توجد معالجة مناسبة للمدخلات غير الصالحة أو الحالات غير المتوقعة.",
@@ -1028,43 +1018,42 @@
   "sql": [
     {
       "id": "sql-17",
-      "title": "CTE وRecursive Queries",
-      "duration": "45–60 دقيقة",
-      "objective": "استخدام Common Table Expressions لتقسيم الاستعلامات وبناء استعلامات هرمية عند دعم المحرك.",
+      "title": "PIVOT والتحويل بين الصفوف والأعمدة",
+      "duration": "35–50 دقيقة",
+      "objective": "تحويل بيانات مصنفة إلى أعمدة تقريرية وفق قدرات محرك قاعدة البيانات.",
       "explanation": [
-        "CTE تعبير مؤقت مسمى داخل استعلام واحد يبدأ عادة بـ WITH. يمكن أن يجعل الاستعلام المعقد أسهل قراءة عبر فصل مراحل التحضير والتصفية والربط إلى أسماء واضحة.",
-        "Recursive CTE تتكون من anchor member يحدد البداية وrecursive member يكرر الارتباط حتى يتحقق شرط توقف. تستخدم لعرض شجرة أقسام أو تسلسل تصنيفات أو علاقات هرمية.",
-        "ضع شرط توقف واضحًا وحدد حماية مناسبة عند التعامل مع بيانات قد تحتوي دورات غير متوقعة. تفاصيل syntax والقيود تختلف بين محركات SQL؛ راجع المحرك المستهدف واختبر الحالات الحدّية."
+        "بعض محركات SQL توفر PIVOT مباشرة، ويمكن تنفيذ الفكرة نفسها باستخدام conditional aggregation عبر CASE وSUM. يتيح ذلك بناء تقرير أعمدة لكل فئة مع الاحتفاظ بمصدر واحد من البيانات.",
+        "صياغة PIVOT تختلف بين المحركات، لذلك يجب تحديد المحرك. عند استخدام conditional aggregation، راعِ القيم التي لا توجد لها سجلات، وحدد هل تريد صفرًا أم NULL في التقرير.",
+        "طبّق الفكرة على حالة مختلفة عن المثال، ثم اختبر حالة حدّية. دوّن ما تتوقع حدوثه وقارن ذلك بالنتيجة الفعلية حتى تتأكد من فهم السلوك وحدوده."
       ],
-      "codeLabel": "hierarchy.sql",
-      "code": "WITH RECURSIVE category_tree AS (\n  SELECT id, parent_id, name, 0 AS depth\n  FROM categories WHERE parent_id IS NULL\n  UNION ALL\n  SELECT child.id, child.parent_id, child.name, parent.depth + 1\n  FROM categories AS child\n  JOIN category_tree AS parent ON child.parent_id = parent.id\n)\nSELECT id, name, depth FROM category_tree ORDER BY depth, name;",
+      "codeLabel": "pivot.sql",
+      "code": "SELECT student_id,\n  SUM(CASE WHEN term = 'T1' THEN score END) AS term_one,\n  SUM(CASE WHEN term = 'T2' THEN score END) AS term_two\nFROM exam_scores\nGROUP BY student_id;",
       "keyPoints": [
-        "CTE تعطي الاستعلامات مراحل مسماة قابلة للقراءة.",
-        "Recursive CTE تحتاج anchor وrecursive member.",
-        "شرط التوقف مهم لتجنب تكرار غير منتهٍ."
+        "بعض محركات SQL توفر PIVOT مباشرة، ويمكن تنفيذ الفكرة نفسها باستخدام conditional aggregation عبر CASE وSUM. يتيح ذلك بناء تقرير أعمدة لكل فئة مع الاحتفاظ بمصدر واحد من البيانات.",
+        "اختر الأداة لأنها تناسب المشكلة، لا لمجرد أنها أحدث أو أقصر.",
+        "اختبر الحالة الطبيعية وحالة غير متوقعة، وافصل بين صحة المثال وصحة التطبيق الكامل."
       ],
-      "exercise": "اكتب CTE تعرض شجرة أقسام من الجذر إلى الأبناء مع عمق كل مستوى.",
+      "exercise": "حوّل درجات الطالب من صف لكل فصل إلى تقرير يحتوي عمودًا لكل فصل، ثم تعامل مع فصل لا توجد له درجة.",
       "quiz": {
-        "question": "ما الجزآن الأساسيان في Recursive CTE؟",
+        "question": "ما الذي تحققه conditional aggregation؟",
         "options": [
-          "Anchor member وrecursive member",
-          "SELECT وDROP فقط",
-          "WHERE وORDER BY فقط"
+          "تحويل فئات من الصفوف إلى أعمدة باستخدام شروط وتجميع",
+          "حذف الجدول الأصلي",
+          "تشفير الأعمدة",
+          "إضافة مفتاح أساسي تلقائيًا"
         ],
         "answer": 0,
-        "explanation": "الجزء الأول ينشئ نقطة البداية، والثاني يربط النتائج السابقة بالصفوف التالية."
+        "explanation": "التجميع الشرطي يحسب قيمة منفصلة لكل فئة ثم يعرضها كعمود في نتيجة واحدة."
       },
       "moduleId": "sql-m7",
       "stage": "متقدم",
       "commonMistakes": [
-        "نسيان شرط يحد التكرار.",
-        "عدم معالجة بيانات هرمية غير متصلة.",
-        "افتراض أن كل محركات SQL تستخدم الصياغة نفسها."
+        "نسيان GROUP BY عند تجميع عدة طلاب."
       ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
-          "brief": "نفّذ مثالًا مستقلًا يثبت الفكرة الأساسية في درس CTE وRecursive Queries.",
+          "brief": "عدّل المثال في درس «PIVOT والتحويل بين الصفوف والأعمدة» ليعالج مدخلًا مختلفًا، ثم تحقق من النتيجة.",
           "acceptance": [
             "يعمل المثال على الحالة الأساسية وحالة حدّية ذات صلة.",
             "الأسماء والبنية تعكسان معنى المفهوم ولا تخفي السلوك.",
@@ -1073,7 +1062,7 @@
         },
         {
           "title": "مهمة تطبيقية",
-          "brief": "اكتب CTE تعرض شجرة أقسام من الجذر إلى الأبناء مع عمق كل مستوى.",
+          "brief": "حوّل درجات الطالب من صف لكل فصل إلى تقرير يحتوي عمودًا لكل فصل، ثم تعامل مع فصل لا توجد له درجة.",
           "acceptance": [
             "التطبيق يحقق متطلبات التمرين دون حلول شكلية أو قيم ثابتة غير مبررة.",
             "توجد معالجة مناسبة للمدخلات غير الصالحة أو الحالات غير المتوقعة.",
@@ -1084,43 +1073,42 @@
     },
     {
       "id": "sql-18",
-      "title": "Views وMaterialized Views",
-      "duration": "40–55 دقيقة",
-      "objective": "اختيار View أو Materialized View لتبسيط الاستعلامات وفهم أثر تخزين النتائج.",
+      "title": "Collations وحساسية الأحرف في المقارنة",
+      "duration": "35–50 دقيقة",
+      "objective": "فهم كيف تؤثر collation في مقارنة وترتيب النصوص داخل قاعدة البيانات.",
       "explanation": [
-        "View تحفظ تعريف استعلام باسم يمكن استخدامه كما لو كان جدولًا في استعلامات أخرى. هذا يفصل تفاصيل الاستعلام المتكرر عن المستهلك، وقد يساعد على تقديم واجهة موحدة لبعض البيانات.",
-        "Materialized View تخزن نتيجة الاستعلام فعليًا في بعض المحركات، ولذلك قد تحسن القراءة المكلفة لكنها تحتاج تحديثًا أو refresh حتى تعكس تغييرات المصدر. ليست مدعومة أو مدارة بالطريقة نفسها في كل قواعد البيانات.",
-        "لا تعتبر View حاجز أمان تلقائيًا؛ راجع صلاحيات الوصول وتعريفات الـ view وسياسات محركك. اخترها لتقليل تكرار SQL أو تقديم نموذج قراءة، ثم اختبر أثرها على الأداء والتحديث."
+        "Collation تحدد قواعد مقارنة النصوص وترتيبها، بما في ذلك حساسية حالة الأحرف أو علامات التشكيل حسب المحرك واللغة. قد يؤدي اختلاف collation بين الأعمدة أو قاعدة البيانات إلى نتائج بحث مختلفة.",
+        "لا تفترض أن المقارنة النصية متطابقة في كل محرك. إذا كانت هوية النص تتطلب تطابقًا دقيقًا، اختر collation أو نوع مقارنة مناسبًا واختبر العربية وحالة الأحرف والتطبيع وفق المتطلبات.",
+        "طبّق الفكرة على حالة مختلفة عن المثال، ثم اختبر حالة حدّية. دوّن ما تتوقع حدوثه وقارن ذلك بالنتيجة الفعلية حتى تتأكد من فهم السلوك وحدوده."
       ],
-      "codeLabel": "course-summary-view.sql",
-      "code": "CREATE VIEW course_summary AS\nSELECT courses.id, courses.title,\n       COUNT(enrollments.student_id) AS student_count\nFROM courses\nLEFT JOIN enrollments ON enrollments.course_id = courses.id\nGROUP BY courses.id, courses.title;\n\nSELECT * FROM course_summary WHERE student_count > 10;",
+      "codeLabel": "collation.sql",
+      "code": "-- Syntax and available collations vary by database engine.\nSELECT username\nFROM users\nWHERE username COLLATE \"C\" = 'Admin';\n\n-- Compare the result with the database's default collation.",
       "keyPoints": [
-        "View تحفظ تعريف استعلام باسم.",
-        "Materialized View تخزن ناتجًا وقد تحتاج refresh.",
-        "افحص الصلاحيات وسلوك التحديث والأداء."
+        "Collation تحدد قواعد مقارنة النصوص وترتيبها، بما في ذلك حساسية حالة الأحرف أو علامات التشكيل حسب المحرك واللغة. قد يؤدي اختلاف collation بين الأعمدة أو قاعدة البيانات إلى نتائج بحث مختلفة.",
+        "اختر الأداة لأنها تناسب المشكلة، لا لمجرد أنها أحدث أو أقصر.",
+        "اختبر الحالة الطبيعية وحالة غير متوقعة، وافصل بين صحة المثال وصحة التطبيق الكامل."
       ],
-      "exercise": "أنشئ View تعرض الدورات وعدد المسجلين، ثم اكتب استعلامًا يقرأ منها دون تكرار JOIN.",
+      "exercise": "اختبر مقارنة أسماء تحتوي أحرفًا كبيرة وصغيرة وأحرفًا عربية متقاربة في قاعدة تدريب، وسجل أثر collation المستخدم.",
       "quiz": {
-        "question": "ما الفرق الأساسي بين View عادية وMaterialized View؟",
+        "question": "ما الذي تحدده Collation أساسًا؟",
         "options": [
-          "الأولى تعرض نتيجة استعلام عند الاستخدام غالبًا، والثانية تخزن نتيجة وتحتاج تحديثًا",
-          "الأولى تخزن كل البيانات والثانية لا تخزن شيئًا",
-          "لا يوجد أي اختلاف"
+          "قواعد مقارنة النصوص وترتيبها",
+          "عدد الصفوف في الجدول",
+          "مساحة القرص",
+          "مستوى عزل المعاملات"
         ],
         "answer": 0,
-        "explanation": "Materialized View تحتفظ بنسخة مخزنة من النتيجة، ما يخلق حاجة لإدارة تحديثها."
+        "explanation": "Collation تتحكم في قواعد المقارنة والترتيب النصي وفق اللغة والخيارات المحددة."
       },
       "moduleId": "sql-m7",
       "stage": "تطبيق",
       "commonMistakes": [
-        "اعتبار View العادية جدولًا مستقلًا مخزنًا دائمًا.",
-        "نسيان تحديث Materialized View.",
-        "افتراض دعم syntax نفسها في كل المحركات."
+        "افتراض أن كل Collation تتجاهل حالة الأحرف."
       ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
-          "brief": "نفّذ مثالًا مستقلًا يثبت الفكرة الأساسية في درس Views وMaterialized Views.",
+          "brief": "عدّل المثال في درس «Collations وحساسية الأحرف في المقارنة» ليعالج مدخلًا مختلفًا، ثم تحقق من النتيجة.",
           "acceptance": [
             "يعمل المثال على الحالة الأساسية وحالة حدّية ذات صلة.",
             "الأسماء والبنية تعكسان معنى المفهوم ولا تخفي السلوك.",
@@ -1129,7 +1117,7 @@
         },
         {
           "title": "مهمة تطبيقية",
-          "brief": "أنشئ View تعرض الدورات وعدد المسجلين، ثم اكتب استعلامًا يقرأ منها دون تكرار JOIN.",
+          "brief": "اختبر مقارنة أسماء تحتوي أحرفًا كبيرة وصغيرة وأحرفًا عربية متقاربة في قاعدة تدريب، وسجل أثر collation المستخدم.",
           "acceptance": [
             "التطبيق يحقق متطلبات التمرين دون حلول شكلية أو قيم ثابتة غير مبررة.",
             "توجد معالجة مناسبة للمدخلات غير الصالحة أو الحالات غير المتوقعة.",
@@ -1142,43 +1130,42 @@
   "php": [
     {
       "id": "php-17",
-      "title": "Routing وفصل طبقات تطبيق PHP",
-      "duration": "45–60 دقيقة",
-      "objective": "تنظيم مسارات التطبيق وفصل استقبال HTTP عن منطق المجال والوصول إلى البيانات.",
+      "title": "Readonly Properties وConstructor Promotion",
+      "duration": "35–50 دقيقة",
+      "objective": "إنشاء كائنات ذات بيانات واضحة وتقليل إعادة الإسناد غير المقصود.",
       "explanation": [
-        "Router يربط مسار الطلب وطريقته بالـ handler المناسب. بدل وضع شروط كثيرة متداخلة في ملف واحد، عرّف مسارات واضحة ونقطة دخول تمرر الطلب إلى المكون الصحيح.",
-        "افصل controller الذي يتعامل مع تفاصيل HTTP عن service الذي يحمل منطق المجال وعن repository الذي يتعامل مع مصدر البيانات. هذا يجعل اختبار كل طبقة أسهل ويقلل اعتماد القواعد على إطار ويب بعينه.",
-        "لا تعتمد على إخفاء المسارات أو الأزرار لحماية العمليات؛ تحقق من المصادقة والتفويض داخل المسار أو الخدمة. اجعل أخطاء 404 و405 و422 مختلفة المعنى، ولا تعرض stack traces للمستخدم."
+        "Constructor property promotion تسمح بتعريف الخصائص من معاملات constructor مباشرة. readonly يمنع إعادة تعيين الخاصية بعد تهيئتها وفق قواعد PHP، ما يجعل كائنات البيانات أوضح عند تمثيل قيم لا يفترض أن تتغير.",
+        "readonly لا يجعل كل كائن متداخل immutable تلقائيًا؛ إذا كانت الخاصية تحتوي كائنًا قابلًا للتعديل فقد تبقى حالته قابلة للتغيير. اختر نوع البيانات بما يعكس معنى الثبات المطلوب.",
+        "طبّق الفكرة على حالة مختلفة عن المثال، ثم اختبر حالة حدّية. دوّن ما تتوقع حدوثه وقارن ذلك بالنتيجة الفعلية حتى تتأكد من فهم السلوك وحدوده."
       ],
-      "codeLabel": "router.php",
-      "code": "$routes = [\n    'GET /courses' => [CourseController::class, 'index'],\n    'POST /courses' => [CourseController::class, 'store'],\n];\n\n$key = $_SERVER['REQUEST_METHOD'] . ' ' . parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);\n$handler = $routes[$key] ?? null;\nif ($handler === null) { http_response_code(404); exit; }\n[$controllerClass, $method] = $handler;\n(new $controllerClass())->$method();",
+      "codeLabel": "readonly.php",
+      "code": "final class LessonReference {\n    public function __construct(\n        public readonly string $lessonId,\n        public readonly string $title\n    ) {}\n}\n\n$lesson = new LessonReference('php-17', 'Readonly');\necho $lesson->title;",
       "keyPoints": [
-        "Router يربط method والمسار بالـ handler.",
-        "افصل controller وservice وrepository حسب المسؤولية.",
-        "تحقق من الصلاحيات في الخادم لكل عملية محمية."
+        "Constructor property promotion تسمح بتعريف الخصائص من معاملات constructor مباشرة. readonly يمنع إعادة تعيين الخاصية بعد تهيئتها وفق قواعد PHP، ما يجعل كائنات البيانات أوضح عند تمثيل قيم لا يفترض أن تتغير.",
+        "اختر الأداة لأنها تناسب المشكلة، لا لمجرد أنها أحدث أو أقصر.",
+        "اختبر الحالة الطبيعية وحالة غير متوقعة، وافصل بين صحة المثال وصحة التطبيق الكامل."
       ],
-      "exercise": "نظم تطبيقًا صغيرًا إلى Router وCourseController وCourseService مع مسار GET ومسار POST.",
+      "exercise": "أعد تصميم كائن بيانات درس باستخدام constructor promotion وreadonly، ثم تحقق أن إعادة تعيين الخاصية ترفض.",
       "quiz": {
-        "question": "ما فائدة فصل service عن controller؟",
+        "question": "ما الذي تمنعه readonly property؟",
         "options": [
-          "عزل منطق المجال عن تفاصيل HTTP وتحسين الاختبار",
-          "منع تشغيل PHP",
-          "تخزين البيانات داخل CSS"
+          "إعادة تعيين قيمة الخاصية بعد تهيئتها وفق قواعد اللغة",
+          "قراءة الخاصية",
+          "تمرير الكائن إلى دالة",
+          "إنشاء الكائن"
         ],
         "answer": 0,
-        "explanation": "الخدمة تحمل قواعد المجال ويمكن اختبارها واستخدامها دون الحاجة إلى طلب HTTP كامل."
+        "explanation": "readonly تمنع إعادة إسناد الخاصية بعد تهيئتها، ما يدعم نماذج بيانات أكثر ثباتًا."
       },
-      "moduleId": "php-m7",
-      "stage": "متقدم",
+      "moduleId": "php-m4",
+      "stage": "تطبيق",
       "commonMistakes": [
-        "وضع قواعد العمل كلها داخل controller.",
-        "الاعتماد على إخفاء الواجهة بدل التفويض.",
-        "الخلط بين 404 و405 و422."
+        "اعتبار readonly حاجزًا عميقًا لكل كائن متداخل."
       ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
-          "brief": "نفّذ مثالًا مستقلًا يثبت الفكرة الأساسية في درس Routing وفصل طبقات تطبيق PHP.",
+          "brief": "عدّل المثال في درس «Readonly Properties وConstructor Promotion» ليعالج مدخلًا مختلفًا، ثم تحقق من النتيجة.",
           "acceptance": [
             "يعمل المثال على الحالة الأساسية وحالة حدّية ذات صلة.",
             "الأسماء والبنية تعكسان معنى المفهوم ولا تخفي السلوك.",
@@ -1187,7 +1174,7 @@
         },
         {
           "title": "مهمة تطبيقية",
-          "brief": "نظم تطبيقًا صغيرًا إلى Router وCourseController وCourseService مع مسار GET ومسار POST.",
+          "brief": "أعد تصميم كائن بيانات درس باستخدام constructor promotion وreadonly، ثم تحقق أن إعادة تعيين الخاصية ترفض.",
           "acceptance": [
             "التطبيق يحقق متطلبات التمرين دون حلول شكلية أو قيم ثابتة غير مبررة.",
             "توجد معالجة مناسبة للمدخلات غير الصالحة أو الحالات غير المتوقعة.",
@@ -1198,43 +1185,42 @@
     },
     {
       "id": "php-18",
-      "title": "File Uploads والتحقق من الملفات",
-      "duration": "45–60 دقيقة",
-      "objective": "فهم بنية رفع الملفات والتحقق من الحجم والنوع وتخزينها خارج المسارات العامة عندما يلزم.",
+      "title": "PHP-FPM ودورة حياة طلب PHP",
+      "duration": "35–50 دقيقة",
+      "objective": "فهم كيف يستقبل PHP-FPM الطلبات ويدير workers خلف خادم الويب.",
       "explanation": [
-        "PHP تعرض معلومات الملف المرفوع عبر $_FILES، لكن الاسم والامتداد وMIME المرسل من المتصفح لا تكفي وحدها لإثبات نوع الملف. تحقق من حالة الرفع والحجم والنوع باستخدام أدوات الخادم المناسبة.",
-        "لا تستخدم الاسم الأصلي كمسار تخزين مباشر؛ أنشئ اسمًا داخليًا عشوائيًا وتحقق من عدم استبدال ملفات موجودة. في التطبيقات الحساسة خزن الملفات خارج web root وقدّمها عبر endpoint يتحقق من صلاحية الوصول.",
-        "حدد أنواع الملفات والحجم المسموحين بوضوح، وتعامل مع أخطاء الرفع وانقطاع الاتصال. لا تسمح بتحميل أو تنفيذ ملفات غير متوقعة، واختبر سياسة الوصول والحذف والاحتفاظ."
+        "PHP-FPM مدير عمليات FastCGI يشغل مجموعة workers تعالج طلبات PHP. يمر الطلب عادة من خادم ويب إلى FPM socket، ثم ينفذ worker التطبيق ويعيد الاستجابة. إعداد عدد العمال والمهلات يؤثر في السعة واستهلاك الذاكرة.",
+        "لا تساوِ بين عدد العمال وعدد المستخدمين الكلي؛ worker مشغول لا يعالج طلبًا آخر في الوقت نفسه. راقب زمن الطلب والذاكرة والصف، ولا تعرض status page للعامة دون حماية.",
+        "طبّق الفكرة على حالة مختلفة عن المثال، ثم اختبر حالة حدّية. دوّن ما تتوقع حدوثه وقارن ذلك بالنتيجة الفعلية حتى تتأكد من فهم السلوك وحدوده."
       ],
-      "codeLabel": "upload-check.php",
-      "code": "$file = $_FILES['document'] ?? null;\n$maxBytes = 2 * 1024 * 1024;\n$allowedMime = ['application/pdf'];\n\nif (!$file || $file['error'] !== UPLOAD_ERR_OK) {\n    http_response_code(400); exit('Upload failed');\n}\nif ($file['size'] > $maxBytes) { http_response_code(413); exit('File too large'); }\n$mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);\nif (!in_array($mime, $allowedMime, true)) { http_response_code(415); exit('Unsupported file type'); }",
+      "codeLabel": "php-fpm.conf",
+      "code": "; Example PHP-FPM pool settings\n[www]\npm = dynamic\npm.max_children = 12\npm.start_servers = 3\npm.min_spare_servers = 2\npm.max_spare_servers = 5\nrequest_terminate_timeout = 30s",
       "keyPoints": [
-        "لا تثق باسم الملف أو MIME المرسل من المتصفح وحده.",
-        "تحقق من حالة الرفع والحجم والنوع على الخادم.",
-        "استخدم اسم تخزين داخليًا وسياسة وصول واضحة."
+        "PHP-FPM مدير عمليات FastCGI يشغل مجموعة workers تعالج طلبات PHP. يمر الطلب عادة من خادم ويب إلى FPM socket، ثم ينفذ worker التطبيق ويعيد الاستجابة. إعداد عدد العمال والمهلات يؤثر في السعة واستهلاك الذاكرة.",
+        "اختر الأداة لأنها تناسب المشكلة، لا لمجرد أنها أحدث أو أقصر.",
+        "اختبر الحالة الطبيعية وحالة غير متوقعة، وافصل بين صحة المثال وصحة التطبيق الكامل."
       ],
-      "exercise": "اكتب فحصًا مبدئيًا لملف PDF يتحقق من حالة الرفع والحجم وMIME قبل نقله إلى تخزين مخصص.",
+      "exercise": "ارسم مسار طلب PHP من Nginx إلى PHP-FPM ثم إلى التطبيق، وفسر أثر تقليل max_children عند ارتفاع عدد الطلبات المتزامنة.",
       "quiz": {
-        "question": "لماذا لا يكفي امتداد .pdf لتحديد نوع الملف؟",
+        "question": "ما دور PHP-FPM؟",
         "options": [
-          "لأن الاسم يمكن تغييره ولا يثبت المحتوى الفعلي",
-          "لأن PHP لا تقرأ الملفات",
-          "لأن كل الملفات لها الامتداد نفسه"
+          "إدارة workers لمعالجة طلبات PHP عبر FastCGI",
+          "تصميم HTML",
+          "تخزين ملفات CSS",
+          "تشفير قاعدة البيانات"
         ],
         "answer": 0,
-        "explanation": "الامتداد مجرد جزء من الاسم؛ يجب فحص المحتوى على الخادم وعدم الوثوق ببيانات العميل."
+        "explanation": "PHP-FPM يوفر مجموعة عمليات PHP تستقبل الطلبات عبر واجهة FastCGI وتدير دورة تشغيلها."
       },
-      "moduleId": "php-m6",
+      "moduleId": "php-m8",
       "stage": "متقدم",
       "commonMistakes": [
-        "الثقة في الاسم أو MIME المرسل من العميل.",
-        "تخزين الملف باسم المستخدم مباشرة.",
-        "إتاحة الملفات المرفوعة للعامة دون فحص الصلاحيات."
+        "رفع max_children دون حساب الذاكرة المتاحة."
       ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
-          "brief": "نفّذ مثالًا مستقلًا يثبت الفكرة الأساسية في درس File Uploads والتحقق من الملفات.",
+          "brief": "عدّل المثال في درس «PHP-FPM ودورة حياة طلب PHP» ليعالج مدخلًا مختلفًا، ثم تحقق من النتيجة.",
           "acceptance": [
             "يعمل المثال على الحالة الأساسية وحالة حدّية ذات صلة.",
             "الأسماء والبنية تعكسان معنى المفهوم ولا تخفي السلوك.",
@@ -1243,7 +1229,7 @@
         },
         {
           "title": "مهمة تطبيقية",
-          "brief": "اكتب فحصًا مبدئيًا لملف PDF يتحقق من حالة الرفع والحجم وMIME قبل نقله إلى تخزين مخصص.",
+          "brief": "ارسم مسار طلب PHP من Nginx إلى PHP-FPM ثم إلى التطبيق، وفسر أثر تقليل max_children عند ارتفاع عدد الطلبات المتزامنة.",
           "acceptance": [
             "التطبيق يحقق متطلبات التمرين دون حلول شكلية أو قيم ثابتة غير مبررة.",
             "توجد معالجة مناسبة للمدخلات غير الصالحة أو الحالات غير المتوقعة.",
@@ -1256,43 +1242,42 @@
   "go": [
     {
       "id": "go-17",
-      "title": "HTTP Middleware وJSON Validation",
-      "duration": "45–60 دقيقة",
-      "objective": "تنظيم middleware لخادم Go والتحقق من أجسام JSON وحدود حجم الطلب.",
+      "title": "sync.Once لتنفيذ التهيئة مرة واحدة",
+      "duration": "35–50 دقيقة",
+      "objective": "تنفيذ تهيئة مشتركة بصورة آمنة مرة واحدة حتى مع عدة goroutines.",
       "explanation": [
-        "HTTP middleware في Go هي دوال تلتف حول http.Handler لتضيف سلوكًا مشتركًا مثل logging أو headers أو المصادقة. يمكن تركيب عدة middlewares بصورة متسلسلة، ويجب أن يكون ترتيبها واضحًا.",
-        "عند قراءة JSON، حد حجم جسم الطلب قبل فك الترميز حتى لا يستقبل الخادم محتوى أكبر من المتوقع. استخدم Decoder وتحقق من الحقول المطلوبة وأنواعها، وتعامل مع JSON غير صالح أو حقول غير معروفة وفق سياسة API.",
-        "لا تعتبر نجاح json.Decoder.Decode دليلًا على صحة قواعد المجال. افصل schema validation عن business validation، وأعد status codes واضحة دون كشف تفاصيل داخلية."
+        "sync.Once يضمن أن الدالة المرتبطة به تنفذ مرة واحدة فقط حتى لو استدعاها عدة goroutines بالتزامن. يناسب تهيئة cache أو إعداد مشترك عند أول استخدام بدل كتابة boolean وقفل يدوي.",
+        "لا تستخدم Once إذا كنت تحتاج إعادة المحاولة بعد فشل التهيئة؛ الدالة التي استدعيت داخل Do لا يعاد استدعاؤها حتى لو انتهت بفشل منطقي. صمم نتيجة التهيئة والتعامل مع الخطأ بوضوح.",
+        "طبّق الفكرة على حالة مختلفة عن المثال، ثم اختبر حالة حدّية. دوّن ما تتوقع حدوثه وقارن ذلك بالنتيجة الفعلية حتى تتأكد من فهم السلوك وحدوده."
       ],
-      "codeLabel": "json-handler.go",
-      "code": "func courseHandler(w http.ResponseWriter, r *http.Request) {\n    r.Body = http.MaxBytesReader(w, r.Body, 1<<20)\n    defer r.Body.Close()\n\n    var input struct { Title string `json:\"title\"` }\n    decoder := json.NewDecoder(r.Body)\n    decoder.DisallowUnknownFields()\n    if err := decoder.Decode(&input); err != nil || strings.TrimSpace(input.Title) == \"\" {\n        http.Error(w, \"Invalid course payload\", http.StatusBadRequest)\n        return\n    }\n    w.WriteHeader(http.StatusCreated)\n}",
+      "codeLabel": "sync-once.go",
+      "code": "var (\n    once sync.Once\n    config *Config\n)\n\nfunc getConfig() *Config {\n    once.Do(func() {\n        config = loadConfig()\n    })\n    return config\n}",
       "keyPoints": [
-        "Middleware تضيف سلوكًا مشتركًا حول Handler.",
-        "حد حجم جسم الطلب قبل فك JSON.",
-        "تحقق من الشكل ومن قواعد المجال وأعد status مناسبًا."
+        "sync.Once يضمن أن الدالة المرتبطة به تنفذ مرة واحدة فقط حتى لو استدعاها عدة goroutines بالتزامن. يناسب تهيئة cache أو إعداد مشترك عند أول استخدام بدل كتابة boolean وقفل يدوي.",
+        "اختر الأداة لأنها تناسب المشكلة، لا لمجرد أنها أحدث أو أقصر.",
+        "اختبر الحالة الطبيعية وحالة غير متوقعة، وافصل بين صحة المثال وصحة التطبيق الكامل."
       ],
-      "exercise": "أنشئ middleware يضيف request ID، ثم handler يقبل JSON محدود الحجم ويتحقق من title.",
+      "exercise": "استخدم sync.Once لتهيئة إعداد مشترك عند أول طلب، واختبر استدعاء الدالة من عدة goroutines.",
       "quiz": {
-        "question": "ما الغرض من http.MaxBytesReader؟",
+        "question": "ما الذي يضمنه sync.Once؟",
         "options": [
-          "فرض حد أقصى لحجم جسم الطلب",
-          "تشفير JSON",
-          "إنشاء قاعدة بيانات"
+          "تنفيذ الدالة مرة واحدة حتى مع الاستدعاءات المتزامنة",
+          "تنفيذ الدالة مرة لكل goroutine",
+          "إعادة المحاولة تلقائيًا عند فشلها",
+          "قفل كل متغيرات البرنامج"
         ],
         "answer": 0,
-        "explanation": "يساعد على منع قراءة أجسام طلبات أكبر من الحد الذي يحدده التطبيق."
+        "explanation": "Once ينسق الاستدعاءات بحيث لا تنفذ الدالة المسجلة أكثر من مرة."
       },
-      "moduleId": "go-m5",
+      "moduleId": "go-m6",
       "stage": "تطبيق",
       "commonMistakes": [
-        "قراءة body كاملًا دون حد.",
-        "الخلط بين صحة JSON وصحة بيانات المجال.",
-        "ترتيب middleware دون مراجعة أثر كل واحدة."
+        "استخدامه لمهمة يجب أن تتكرر عند كل تحديث."
       ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
-          "brief": "نفّذ مثالًا مستقلًا يثبت الفكرة الأساسية في درس HTTP Middleware وJSON Validation.",
+          "brief": "عدّل المثال في درس «sync.Once لتنفيذ التهيئة مرة واحدة» ليعالج مدخلًا مختلفًا، ثم تحقق من النتيجة.",
           "acceptance": [
             "يعمل المثال على الحالة الأساسية وحالة حدّية ذات صلة.",
             "الأسماء والبنية تعكسان معنى المفهوم ولا تخفي السلوك.",
@@ -1301,7 +1286,7 @@
         },
         {
           "title": "مهمة تطبيقية",
-          "brief": "أنشئ middleware يضيف request ID، ثم handler يقبل JSON محدود الحجم ويتحقق من title.",
+          "brief": "استخدم sync.Once لتهيئة إعداد مشترك عند أول طلب، واختبر استدعاء الدالة من عدة goroutines.",
           "acceptance": [
             "التطبيق يحقق متطلبات التمرين دون حلول شكلية أو قيم ثابتة غير مبررة.",
             "توجد معالجة مناسبة للمدخلات غير الصالحة أو الحالات غير المتوقعة.",
@@ -1312,43 +1297,42 @@
     },
     {
       "id": "go-18",
-      "title": "Benchmarking وProfiling في Go",
-      "duration": "45–60 دقيقة",
-      "objective": "قياس أداء وظائف Go باستخدام benchmarks وتحديد استهلاك CPU والذاكرة قبل التحسين.",
+      "title": "ServeMux وأنماط المسارات في net/http",
+      "duration": "35–50 دقيقة",
+      "objective": "تعريف مسارات HTTP ومعاملات path باستخدام ServeMux الحديث.",
       "explanation": [
-        "اختبار benchmark يقيس تكلفة تنفيذ وظيفة عبر تكرارات كثيرة. في Go تكتب دوال Benchmark ضمن ملفات الاختبار وتستخدم b.N أو أدوات القياس التي يوفرها testing package.",
-        "قياس benchmark وحده لا يوضح دائمًا سبب البطء. profiling عبر pprof يساعد على رؤية أين يستهلك البرنامج وقت CPU أو الذاكرة، لكن يجب جمع profile في بيئة تمثل الاستخدام الحقيقي.",
-        "قارن النتائج على نفس الجهاز والإعدادات والمدخلات، وتجنب الاستنتاج من ضوضاء قياس صغيرة. بعد التحسين أعد تشغيل الاختبارات الوظيفية حتى لا تكسب سرعة على حساب صحة النتيجة."
+        "الإصدارات الحديثة من Go توسع ServeMux لقبول أنماط مثل GET /lessons/{id} واستخراج معاملات المسار عبر PathValue. هذا يقلل كود التوجيه اليدوي ويجعل طريقة HTTP والمسار جزءًا من التعريف.",
+        "تأكد من إصدار Go الذي تستهدفه قبل استخدام أنماط حديثة. افحص معاملات المسار وتحقق من المدخلات، ولا تجعل pattern وحده بديلًا عن المصادقة أو التفويض.",
+        "طبّق الفكرة على حالة مختلفة عن المثال، ثم اختبر حالة حدّية. دوّن ما تتوقع حدوثه وقارن ذلك بالنتيجة الفعلية حتى تتأكد من فهم السلوك وحدوده."
       ],
-      "codeLabel": "benchmark_test.go",
-      "code": "func BenchmarkFormatCourse(b *testing.B) {\n    course := Course{ID: \"c1\", Title: \"Go Basics\"}\n    b.ReportAllocs()\n    for i := 0; i < b.N; i++ {\n        _ = formatCourse(course)\n    }\n}\n\n// Run with: go test -bench=. -benchmem",
+      "codeLabel": "servemux.go",
+      "code": "mux := http.NewServeMux()\nmux.HandleFunc(\"GET /lessons/{id}\", func(w http.ResponseWriter, r *http.Request) {\n    id := r.PathValue(\"id\")\n    if id == \"\" {\n        http.Error(w, \"missing id\", http.StatusBadRequest)\n        return\n    }\n    fmt.Fprintln(w, id)\n})\nhttp.ListenAndServe(\":8080\", mux)",
       "keyPoints": [
-        "Benchmark يكرر العملية لقياس التكلفة.",
-        "pprof يساعد على تحديد مواضع استهلاك الموارد.",
-        "قارن قياسات قابلة للتكرار وأعد الاختبارات الوظيفية."
+        "الإصدارات الحديثة من Go توسع ServeMux لقبول أنماط مثل GET /lessons/{id} واستخراج معاملات المسار عبر PathValue. هذا يقلل كود التوجيه اليدوي ويجعل طريقة HTTP والمسار جزءًا من التعريف.",
+        "اختر الأداة لأنها تناسب المشكلة، لا لمجرد أنها أحدث أو أقصر.",
+        "اختبر الحالة الطبيعية وحالة غير متوقعة، وافصل بين صحة المثال وصحة التطبيق الكامل."
       ],
-      "exercise": "اكتب benchmark لوظيفة تنسيق بيانات، ثم قارن الزمن وعدد التخصيصات قبل تعديل التنفيذ وبعده.",
+      "exercise": "أضف مسارات GET وPOST لدروس باستخدام ServeMux الحديث، واختبر method غير مسموح ومعرفًا غير موجود.",
       "quiz": {
-        "question": "ما فائدة b.ReportAllocs في Benchmark؟",
+        "question": "كيف نقرأ قيمة {id} من الطلب في ServeMux الحديث؟",
         "options": [
-          "الإبلاغ عن عدد وحجم تخصيصات الذاكرة",
-          "تشغيل الاختبار على عدة أجهزة",
-          "تشفير بيانات القياس"
+          "باستخدام r.PathValue(\"id\")",
+          "باستخدام os.Getenv",
+          "باستخدام fmt.Scan",
+          "من ترويسة Content-Type"
         ],
         "answer": 0,
-        "explanation": "ReportAllocs يضيف معلومات عن allocations إلى نتائج benchmark لتقييم تكلفة الذاكرة."
+        "explanation": "PathValue يعيد قيمة الجزء المسمى في نمط المسار بعد مطابقة الطلب."
       },
-      "moduleId": "go-m7",
-      "stage": "متقدم",
+      "moduleId": "go-m5",
+      "stage": "تطبيق",
       "commonMistakes": [
-        "تحسين الكود قبل القياس.",
-        "مقارنة قياسات بمدخلات أو ظروف مختلفة.",
-        "إهمال صحة المخرجات بعد التحسين."
+        "استخدام صياغة حديثة مع نسخة Go قديمة."
       ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
-          "brief": "نفّذ مثالًا مستقلًا يثبت الفكرة الأساسية في درس Benchmarking وProfiling في Go.",
+          "brief": "عدّل المثال في درس «ServeMux وأنماط المسارات في net/http» ليعالج مدخلًا مختلفًا، ثم تحقق من النتيجة.",
           "acceptance": [
             "يعمل المثال على الحالة الأساسية وحالة حدّية ذات صلة.",
             "الأسماء والبنية تعكسان معنى المفهوم ولا تخفي السلوك.",
@@ -1357,7 +1341,7 @@
         },
         {
           "title": "مهمة تطبيقية",
-          "brief": "اكتب benchmark لوظيفة تنسيق بيانات، ثم قارن الزمن وعدد التخصيصات قبل تعديل التنفيذ وبعده.",
+          "brief": "أضف مسارات GET وPOST لدروس باستخدام ServeMux الحديث، واختبر method غير مسموح ومعرفًا غير موجود.",
           "acceptance": [
             "التطبيق يحقق متطلبات التمرين دون حلول شكلية أو قيم ثابتة غير مبررة.",
             "توجد معالجة مناسبة للمدخلات غير الصالحة أو الحالات غير المتوقعة.",
@@ -1370,43 +1354,42 @@
   "rust": [
     {
       "id": "rust-17",
-      "title": "Option وResult ومعالجة الأخطاء",
-      "duration": "45–60 دقيقة",
-      "objective": "استخدام Option وResult لتمثيل غياب القيمة والفشل المتوقع دون الاعتماد على panic.",
+      "title": "Pin وUnpin وتثبيت مواقع بيانات Futures",
+      "duration": "35–50 دقيقة",
+      "objective": "فهم متى تحتاج بعض القيم إلى عنوان ذاكرة ثابت خلال حياتها.",
       "explanation": [
-        "Option<T> يمثل قيمة قد تكون موجودة Some أو غائبة None. هذا يجعل احتمال الغياب جزءًا من نوع الدالة بدل إخفائه داخل قيمة خاصة مثل رقم سالب أو نص فارغ.",
-        "Result<T, E> يمثل نجاحًا Ok أو فشلًا Err. يمكن استخدام ? لنشر الخطأ إلى المستدعي عندما يسمح توقيع الدالة بذلك، مع إمكانية تحويل الأخطاء أو إضافة سياق في طبقة أعلى.",
-        "panic مناسب لحالات لا يمكن للبرنامج الاستمرار معها أو لانتهاك invariant داخلي، وليس لمعالجة أخطاء تشغيل متوقعة مثل ملف غير موجود أو مدخل غير صالح. صمم error types بحيث يستطيع المستدعي اتخاذ قرار مفيد."
+        "Pin<P> يضمن أن القيمة المشار إليها لن تُنقل في الذاكرة بطريقة تخالف عقد Pin بعد تثبيتها، ويظهر ذلك في بعض futures والبنى التي تحتوي مراجع داخلية. Unpin يعني أن النوع لا يتطلب هذا الثبات ويمكن نقله بصورة عادية.",
+        "لا تستخدم Pin باعتباره حماية عامة من المؤشرات؛ هو عقد محدد على النقل بعد التثبيت. اتبع واجهات المكتبات التي تتطلبه، ولا تنشئ unsafe projection إلا مع فهم دقيق لسلامة البنية.",
+        "طبّق الفكرة على حالة مختلفة عن المثال، ثم اختبر حالة حدّية. دوّن ما تتوقع حدوثه وقارن ذلك بالنتيجة الفعلية حتى تتأكد من فهم السلوك وحدوده."
       ],
-      "codeLabel": "result.rs",
-      "code": "use std::fs;\nuse std::io;\n\nfn load_title(path: &str) -> Result<String, io::Error> {\n    let content = fs::read_to_string(path)?;\n    let title = content.lines().next().unwrap_or(\"\").trim();\n    if title.is_empty() { return Ok(String::from(\"Untitled\")); }\n    Ok(title.to_string())\n}\n\nfn main() -> Result<(), io::Error> {\n    println!(\"{}\", load_title(\"course.txt\")?);\n    Ok(())\n}",
+      "codeLabel": "pin.rs",
+      "code": "use std::pin::Pin;\n\nasync fn load_lesson() -> String {\n    \"Lesson loaded\".to_owned()\n}\n\nfn inspect_future<F: Future>(future: Pin<&mut F>) {\n    let _ = future;\n}",
       "keyPoints": [
-        "Option يمثل احتمال وجود قيمة أو غيابها.",
-        "Result يميز النجاح عن الفشل المتوقع.",
-        "? ينشر الخطأ إلى الدالة المستدعية عندما يتوافق النوع."
+        "Pin<P> يضمن أن القيمة المشار إليها لن تُنقل في الذاكرة بطريقة تخالف عقد Pin بعد تثبيتها، ويظهر ذلك في بعض futures والبنى التي تحتوي مراجع داخلية. Unpin يعني أن النوع لا يتطلب هذا الثبات ويمكن نقله بصورة عادية.",
+        "اختر الأداة لأنها تناسب المشكلة، لا لمجرد أنها أحدث أو أقصر.",
+        "اختبر الحالة الطبيعية وحالة غير متوقعة، وافصل بين صحة المثال وصحة التطبيق الكامل."
       ],
-      "exercise": "اكتب دالة تقرأ ملفًا وتعيد Result<String, io::Error> دون استخدام unwrap على عملية الإدخال.",
+      "exercise": "افحص توقيع Future يتطلب Pin<&mut Self>، واشرح لماذا لا يمكن تحريك بعض futures بعد بدء استخدامها دون مراعاة العقد.",
       "quiz": {
-        "question": "متى يكون Result أنسب من panic؟",
+        "question": "ما الذي يعبّر عنه Pin؟",
         "options": [
-          "عند وجود فشل متوقع يستطيع المستدعي التعامل معه",
-          "عند كل عملية حسابية ناجحة",
-          "لإخفاء الأخطاء عن المترجم"
+          "تثبيت القيمة المشار إليها ومنع نقلها غير المسموح بعد التثبيت",
+          "تثبيت الخيط على معالج CPU",
+          "حجز عنوان شبكة",
+          "نسخ كل الذاكرة"
         ],
         "answer": 0,
-        "explanation": "Result يجعل الفشل جزءًا واضحًا من توقيع الدالة ويتيح للمستدعي اختيار طريقة التعامل معه."
+        "explanation": "Pin يضمن عقد عدم النقل للقيمة بعد تثبيتها، وهو مهم لبعض الأنواع التي تعتمد على عنوانها."
       },
-      "moduleId": "rust-m5",
-      "stage": "تطبيق",
+      "moduleId": "rust-m7",
+      "stage": "متقدم",
       "commonMistakes": [
-        "استخدام unwrap في مسار فشل متوقع.",
-        "إرجاع قيمة افتراضية تخفي خطأ مهمًا.",
-        "الخلط بين None وErr."
+        "استخدام Pin دون حاجة لنوع !Unpin."
       ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
-          "brief": "نفّذ مثالًا مستقلًا يثبت الفكرة الأساسية في درس Option وResult ومعالجة الأخطاء.",
+          "brief": "عدّل المثال في درس «Pin وUnpin وتثبيت مواقع بيانات Futures» ليعالج مدخلًا مختلفًا، ثم تحقق من النتيجة.",
           "acceptance": [
             "يعمل المثال على الحالة الأساسية وحالة حدّية ذات صلة.",
             "الأسماء والبنية تعكسان معنى المفهوم ولا تخفي السلوك.",
@@ -1415,7 +1398,7 @@
         },
         {
           "title": "مهمة تطبيقية",
-          "brief": "اكتب دالة تقرأ ملفًا وتعيد Result<String, io::Error> دون استخدام unwrap على عملية الإدخال.",
+          "brief": "افحص توقيع Future يتطلب Pin<&mut Self>، واشرح لماذا لا يمكن تحريك بعض futures بعد بدء استخدامها دون مراعاة العقد.",
           "acceptance": [
             "التطبيق يحقق متطلبات التمرين دون حلول شكلية أو قيم ثابتة غير مبررة.",
             "توجد معالجة مناسبة للمدخلات غير الصالحة أو الحالات غير المتوقعة.",
@@ -1426,43 +1409,42 @@
     },
     {
       "id": "rust-18",
-      "title": "Iterators وClosures في Rust",
-      "duration": "45–60 دقيقة",
-      "objective": "استخدام iter وinto_iter وiter_mut مع closures لمعالجة المجموعات دون حلقات يدوية غير ضرورية.",
+      "title": "قنوات Tokio والتنسيق بين المهام غير المتزامنة",
+      "duration": "35–50 دقيقة",
+      "objective": "تمرير رسائل بين async tasks باستخدام قنوات bounded وunbounded.",
       "explanation": [
-        "Iterator يقدم سلسلة من القيم عند الطلب عبر next. توفر Rust طرقًا مثل map وfilter وcollect لبناء pipelines تعبر عن التحويل والتصفية وتجميع النتائج.",
-        "iter يستعير العناصر بشكل immutable، وiter_mut يستعيرها للتعديل، بينما into_iter يستهلك المجموعة وينقل ملكية العناصر وفق نوع الحاوية والسياق. اختيار الطريقة يحدد هل ستظل المجموعة الأصلية قابلة للاستخدام.",
-        "Closures يمكن أن تلتقط متغيرات من نطاقها وفق قواعد الملكية والاستعارة. اجعل closures قصيرة ومقروءة، وانقل المنطق المعقد إلى دوال مسماة حتى يسهل اختبارها."
+        "Tokio mpsc توفر قناة متعددة المنتجين ومستقبلًا واحدًا شائعًا لنمط actor، بينما watch وbroadcast تلائمان أنماطًا أخرى. القنوات bounded تفرض حدًا للرسائل وتوفر backpressure عندما يكون المستهلك أبطأ.",
+        "اختر نوع القناة وفق نمط البيانات: mpsc للرسائل، watch لأحدث قيمة، وbroadcast لإشعار عدة مستهلكين. عالج إغلاق القناة وفشل الإرسال، ولا تستخدم unbounded بلا حدود عندما يمكن أن ينتج ضغط غير محدود على الذاكرة.",
+        "طبّق الفكرة على حالة مختلفة عن المثال، ثم اختبر حالة حدّية. دوّن ما تتوقع حدوثه وقارن ذلك بالنتيجة الفعلية حتى تتأكد من فهم السلوك وحدوده."
       ],
-      "codeLabel": "iterators.rs",
-      "code": "let scores = vec![72, 91, 58, 84];\n\nlet passed: Vec<i32> = scores\n    .iter()\n    .copied()\n    .filter(|score| *score >= 60)\n    .map(|score| score + 5)\n    .collect();\n\nprintln!(\"{passed:?}\");\nprintln!(\"Original count: {}\", scores.len());",
+      "codeLabel": "tokio-channels.rs",
+      "code": "let (tx, mut rx) = tokio::sync::mpsc::channel::<String>(16);\n\nlet producer = tokio::spawn(async move {\n    tx.send(\"lesson-updated\".to_owned()).await?;\n    Ok::<(), tokio::sync::mpsc::error::SendError<String>>(())\n});\n\nwhile let Some(message) = rx.recv().await {\n    println!(\"{message}\");\n}\nproducer.await??;",
       "keyPoints": [
-        "iter يستعير العناصر، وiter_mut يتيح تعديلها، وinto_iter يستهلك المجموعة.",
-        "map وfilter وcollect تبني خط معالجة للعناصر.",
-        "الـ closure تلتقط المتغيرات وفق قواعد الملكية والاستعارة."
+        "Tokio mpsc توفر قناة متعددة المنتجين ومستقبلًا واحدًا شائعًا لنمط actor، بينما watch وbroadcast تلائمان أنماطًا أخرى. القنوات bounded تفرض حدًا للرسائل وتوفر backpressure عندما يكون المستهلك أبطأ.",
+        "اختر الأداة لأنها تناسب المشكلة، لا لمجرد أنها أحدث أو أقصر.",
+        "اختبر الحالة الطبيعية وحالة غير متوقعة، وافصل بين صحة المثال وصحة التطبيق الكامل."
       ],
-      "exercise": "أنشئ pipeline يستخرج الدرجات الناجحة ويضيف إليها قيمة ثم يجمع النتائج في Vec دون استهلاك المصدر.",
+      "exercise": "أنشئ producer يرسل تحديثات تقدم إلى consumer عبر قناة bounded، واختبر ما يحدث عندما يتباطأ المستهلك.",
       "quiz": {
-        "question": "أي method تستعير عناصر المجموعة للقراءة؟",
+        "question": "ما فائدة bounded channel؟",
         "options": [
-          "iter",
-          "into_iter دائمًا",
-          "clear"
+          "فرض سعة محددة وتوفير backpressure",
+          "تخزين الرسائل على القرص دائمًا",
+          "إرسال كل رسالة إلى كل جهاز",
+          "منع إغلاق القناة"
         ],
         "answer": 0,
-        "explanation": "iter يعيد مكررات على مراجع immutable للعناصر، فلا يستهلك المجموعة الأصلية."
+        "explanation": "السعة المحددة تمنع نمو الطابور بلا حد، وقد ينتظر المرسل حتى يتوفر مكان."
       },
-      "moduleId": "rust-m6",
-      "stage": "تطبيق",
+      "moduleId": "rust-m7",
+      "stage": "متقدم",
       "commonMistakes": [
-        "الخلط بين iter وinto_iter.",
-        "إضافة نسخ غير ضرورية بدل الاستعارة.",
-        "كتابة closures طويلة يصعب فهمها."
+        "اختيار unbounded channel مع تدفق غير محدود."
       ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
-          "brief": "نفّذ مثالًا مستقلًا يثبت الفكرة الأساسية في درس Iterators وClosures في Rust.",
+          "brief": "عدّل المثال في درس «قنوات Tokio والتنسيق بين المهام غير المتزامنة» ليعالج مدخلًا مختلفًا، ثم تحقق من النتيجة.",
           "acceptance": [
             "يعمل المثال على الحالة الأساسية وحالة حدّية ذات صلة.",
             "الأسماء والبنية تعكسان معنى المفهوم ولا تخفي السلوك.",
@@ -1471,7 +1453,7 @@
         },
         {
           "title": "مهمة تطبيقية",
-          "brief": "أنشئ pipeline يستخرج الدرجات الناجحة ويضيف إليها قيمة ثم يجمع النتائج في Vec دون استهلاك المصدر.",
+          "brief": "أنشئ producer يرسل تحديثات تقدم إلى consumer عبر قناة bounded، واختبر ما يحدث عندما يتباطأ المستهلك.",
           "acceptance": [
             "التطبيق يحقق متطلبات التمرين دون حلول شكلية أو قيم ثابتة غير مبررة.",
             "توجد معالجة مناسبة للمدخلات غير الصالحة أو الحالات غير المتوقعة.",
@@ -1484,43 +1466,42 @@
   "bash": [
     {
       "id": "bash-17",
-      "title": "Functions وSourcing في Bash",
-      "duration": "40–55 دقيقة",
-      "objective": "تنظيم سكربتات Bash إلى دوال وملفات قابلة لإعادة الاستخدام وفهم الفرق بين تشغيل الملف وsourcing.",
+      "title": "read وIFS وقراءة السجلات دون فقدان التنسيق",
+      "duration": "35–50 دقيقة",
+      "objective": "قراءة كل سطر وحفظ المسافات والـ backslashes عند معالجة ملفات نصية.",
       "explanation": [
-        "الدوال تجمع أوامر مرتبطة تحت اسم يمكن استدعاؤه أكثر من مرة. استخدم local للمتغيرات الداخلية حتى لا تتسرب إلى النطاق العام، وأعد status code واضحًا باستخدام return للحالات المنطقية.",
-        "تشغيل ملف Bash كعملية مستقلة ينشئ shell جديدًا، بينما source أو . ينفذ محتوى الملف داخل shell الحالي. هذا مفيد لملفات الإعداد والدوال، لكنه قد يغير متغيرات shell الحالية؛ لذلك لا تعمل source لملف غير موثوق.",
-        "افصل الدوال عن نقطة الدخول، وضع منطق التشغيل داخل main عند بناء سكربت كبير. اختبر الدوال منفردة قدر الإمكان، ووثق المعاملات وكود الخروج المتوقع."
+        "read -r يمنع تفسير backslashes كـ escapes، وIFS= يطلب عدم إزالة المسافات الطرفية أو تقسيم السطر إلى حقول تلقائيًا. يمكن استخدام IFS مخصص عندما يكون للسجل فاصل معروف.",
+        "حدد delimiter وفق تنسيق الملف، وتعامل مع السطر الأخير حتى لو لم ينته بمحرف newline. لا تستخدم قراءة نص حر عبر word splitting العادي لأنها قد تفقد المسافات وتوسع wildcard.",
+        "طبّق الفكرة على حالة مختلفة عن المثال، ثم اختبر حالة حدّية. دوّن ما تتوقع حدوثه وقارن ذلك بالنتيجة الفعلية حتى تتأكد من فهم السلوك وحدوده."
       ],
-      "codeLabel": "helpers.sh",
-      "code": "#!/usr/bin/env bash\nset -euo pipefail\n\nlog_info() {\n  local message=${1:?message required}\n  printf '[INFO] %s\\n' \"$message\"\n}\n\nmain() {\n  log_info \"Starting course report\"\n}\n\nmain",
+      "codeLabel": "read-ifs.sh",
+      "code": "while IFS= read -r line || [[ -n \"$line\" ]]; do\n  printf 'record: <%s>\\n' \"$line\"\ndone < \"${1:?input file required}\"",
       "keyPoints": [
-        "local يحد نطاق المتغير داخل الدالة.",
-        "return يعيد status code لا قيمة نصية عامة.",
-        "source ينفذ الملف داخل shell الحالي."
+        "read -r يمنع تفسير backslashes كـ escapes، وIFS= يطلب عدم إزالة المسافات الطرفية أو تقسيم السطر إلى حقول تلقائيًا. يمكن استخدام IFS مخصص عندما يكون للسجل فاصل معروف.",
+        "اختر الأداة لأنها تناسب المشكلة، لا لمجرد أنها أحدث أو أقصر.",
+        "اختبر الحالة الطبيعية وحالة غير متوقعة، وافصل بين صحة المثال وصحة التطبيق الكامل."
       ],
-      "exercise": "انقل دوال التسجيل والتحقق إلى ملف helpers.sh ثم استدعها من سكربت رئيسي باستخدام source.",
+      "exercise": "اقرأ ملف أسماء يحتوي مسافات وbackslashes وسطرًا أخيرًا بلا newline، ثم أثبت أن النص وصل كما هو.",
       "quiz": {
-        "question": "ما الفرق الأساسي بين source file.sh وbash file.sh؟",
+        "question": "لماذا نستخدم IFS= read -r؟",
         "options": [
-          "source ينفذ داخل shell الحالي بينما bash ينشئ عملية shell منفصلة",
-          "كلاهما يحذف المتغيرات",
-          "bash يقرأ الملف دون تنفيذه"
+          "للحفاظ على المسافات والـ backslashes في السطر",
+          "لتحويل النص إلى JSON",
+          "لإزالة كل علامات الاقتباس",
+          "لإيقاف القراءة بعد أول حرف"
         ],
         "answer": 0,
-        "explanation": "source يغير البيئة الحالية للمستدعي، أما تشغيل bash فيتم داخل عملية منفصلة."
+        "explanation": "IFS= يمنع تقسيم أو قص المسافات، و-r يعطل معالجة backslashes الخاصة."
       },
-      "moduleId": "bash-m6",
+      "moduleId": "bash-m4",
       "stage": "تطبيق",
       "commonMistakes": [
-        "نسيان local للمتغيرات المؤقتة.",
-        "استخدام source لملف غير موثوق.",
-        "استخدام return لإرجاع نص بدل status code."
+        "استخدام for line in $(cat file) فيفقد حدود الأسطر."
       ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
-          "brief": "نفّذ مثالًا مستقلًا يثبت الفكرة الأساسية في درس Functions وSourcing في Bash.",
+          "brief": "عدّل المثال في درس «read وIFS وقراءة السجلات دون فقدان التنسيق» ليعالج مدخلًا مختلفًا، ثم تحقق من النتيجة.",
           "acceptance": [
             "يعمل المثال على الحالة الأساسية وحالة حدّية ذات صلة.",
             "الأسماء والبنية تعكسان معنى المفهوم ولا تخفي السلوك.",
@@ -1529,7 +1510,7 @@
         },
         {
           "title": "مهمة تطبيقية",
-          "brief": "انقل دوال التسجيل والتحقق إلى ملف helpers.sh ثم استدعها من سكربت رئيسي باستخدام source.",
+          "brief": "اقرأ ملف أسماء يحتوي مسافات وbackslashes وسطرًا أخيرًا بلا newline، ثم أثبت أن النص وصل كما هو.",
           "acceptance": [
             "التطبيق يحقق متطلبات التمرين دون حلول شكلية أو قيم ثابتة غير مبررة.",
             "توجد معالجة مناسبة للمدخلات غير الصالحة أو الحالات غير المتوقعة.",
@@ -1540,43 +1521,42 @@
     },
     {
       "id": "bash-18",
-      "title": "Portability وShellCheck",
-      "duration": "40–55 دقيقة",
-      "objective": "تحسين قابلية نقل سكربتات shell واستخدام ShellCheck لاكتشاف أخطاء شائعة مبكرًا.",
+      "title": "umask وأذونات الملفات التي تنشئها السكربتات",
+      "duration": "35–50 دقيقة",
+      "objective": "التحكم في أذونات الملفات الجديدة وتقليل عرض البيانات دون حاجة.",
       "explanation": [
-        "Bash ليست POSIX sh؛ بعض الصيغ مثل arrays و[[ ]] وparameter transformations خاصة بـ Bash. حدد interpreter بوضوح في shebang ولا تفترض أن /bin/sh يشير إلى Bash على كل الأنظمة.",
-        "ShellCheck يحلل السكربتات ويقدم تحذيرات عن اقتباس المتغيرات والأنماط الخاطئة وأخطاء شائعة. اقرأ سبب التحذير، وافهمه قبل إضافة suppression؛ فإخفاء التحذير لا يصلح المشكلة تلقائيًا.",
-        "عندما تحتاج portability، استخدم POSIX shell features أو صرح باعتماد Bash. اختبر السكربت في البيئة المستهدفة، وحدد الأدوات الخارجية المطلوبة وإصداراتها."
+        "umask يحدد الأذونات التي تُزال من الأذونات الافتراضية عند إنشاء ملف أو مجلد. قيمة مثل 077 تمنع المجموعة والآخرين من الوصول عادة، بينما تختلف الصلاحيات النهائية حسب نمط الإنشاء والتطبيق.",
+        "umask لا يغير أذونات الملفات الموجودة بالفعل، ولا يغني عن فحص صلاحيات مجلدات الآباء. اختبر ls -l بعد الإنشاء، ولا تفترض أن كل برنامج يحترم نفس umask إذا غيّر الأذونات بنفسه.",
+        "طبّق الفكرة على حالة مختلفة عن المثال، ثم اختبر حالة حدّية. دوّن ما تتوقع حدوثه وقارن ذلك بالنتيجة الفعلية حتى تتأكد من فهم السلوك وحدوده."
       ],
-      "codeLabel": "portable-check.sh",
-      "code": "#!/usr/bin/env bash\nset -euo pipefail\n\ncommand -v bash >/dev/null || {\n  printf 'Bash is required\\n' >&2\n  exit 1\n}\n\nprintf 'Shell: %s\\n' \"$BASH_VERSION\"\n\n# Review this file with: shellcheck portable-check.sh",
+      "codeLabel": "umask.sh",
+      "code": "#!/usr/bin/env bash\nset -euo pipefail\nold_umask=\"$(umask)\"\ntrap 'umask \"$old_umask\"' EXIT\numask 077\nsecret_file=\"$(mktemp)\"\nprintf '%s\\n' 'local-only' > \"$secret_file\"\nls -l \"$secret_file\"\nrm -f -- \"$secret_file\"",
       "keyPoints": [
-        "صرح بنوع shell المطلوب في shebang.",
-        "ShellCheck يكتشف أنماط أخطاء شائعة لكنه لا يغني عن الاختبار.",
-        "راجع توفر الأدوات وخياراتها في البيئة المستهدفة."
+        "umask يحدد الأذونات التي تُزال من الأذونات الافتراضية عند إنشاء ملف أو مجلد. قيمة مثل 077 تمنع المجموعة والآخرين من الوصول عادة، بينما تختلف الصلاحيات النهائية حسب نمط الإنشاء والتطبيق.",
+        "اختر الأداة لأنها تناسب المشكلة، لا لمجرد أنها أحدث أو أقصر.",
+        "اختبر الحالة الطبيعية وحالة غير متوقعة، وافصل بين صحة المثال وصحة التطبيق الكامل."
       ],
-      "exercise": "شغل ShellCheck على سكربت سابق، وأصلح التحذيرات التي تنطبق عليه مع توثيق أي suppression مبرر.",
+      "exercise": "أنشئ ملفًا يحتوي بيانات محلية مؤقتة بعد ضبط umask، ثم افحص أذوناته وأعد قيمة umask الأصلية قبل إنهاء السكربت.",
       "quiz": {
-        "question": "لماذا لا يجب افتراض أن /bin/sh هو Bash؟",
+        "question": "ما الذي يؤثر فيه umask؟",
         "options": [
-          "لأنه قد يشير إلى shell مختلف لا يدعم صيغ Bash",
-          "لأنه يمنع تنفيذ الملفات",
-          "لأن Bash لا يدعم shebang"
+          "الأذونات الافتراضية للملفات والمجلدات الجديدة",
+          "أذونات كل الملفات القديمة مباشرة",
+          "سرعة تنفيذ الأوامر",
+          "ترميز النصوص"
         ],
         "answer": 0,
-        "explanation": "الأنظمة قد تربط /bin/sh بمفسر POSIX مختلف، لذلك يجب تحديد Bash عند الاعتماد على ميزاته."
+        "explanation": "umask يزيل بتات أذونات من القيمة الافتراضية عند إنشاء موارد جديدة، ولا يعدل الملفات الموجودة بالفعل."
       },
-      "moduleId": "bash-m6",
+      "moduleId": "bash-m5",
       "stage": "تطبيق",
       "commonMistakes": [
-        "استخدام صياغة Bash مع shebang يشير إلى sh.",
-        "إخفاء كل تحذيرات ShellCheck دون مراجعة.",
-        "افتراض أن خيارات GNU متاحة في كل نظام."
+        "افتراض أن umask يغير ملفات موجودة."
       ],
       "practiceTasks": [
         {
           "title": "تطبيق موجّه",
-          "brief": "نفّذ مثالًا مستقلًا يثبت الفكرة الأساسية في درس Portability وShellCheck.",
+          "brief": "عدّل المثال في درس «umask وأذونات الملفات التي تنشئها السكربتات» ليعالج مدخلًا مختلفًا، ثم تحقق من النتيجة.",
           "acceptance": [
             "يعمل المثال على الحالة الأساسية وحالة حدّية ذات صلة.",
             "الأسماء والبنية تعكسان معنى المفهوم ولا تخفي السلوك.",
@@ -1585,7 +1565,7 @@
         },
         {
           "title": "مهمة تطبيقية",
-          "brief": "شغل ShellCheck على سكربت سابق، وأصلح التحذيرات التي تنطبق عليه مع توثيق أي suppression مبرر.",
+          "brief": "أنشئ ملفًا يحتوي بيانات محلية مؤقتة بعد ضبط umask، ثم افحص أذوناته وأعد قيمة umask الأصلية قبل إنهاء السكربت.",
           "acceptance": [
             "التطبيق يحقق متطلبات التمرين دون حلول شكلية أو قيم ثابتة غير مبررة.",
             "توجد معالجة مناسبة للمدخلات غير الصالحة أو الحالات غير المتوقعة.",

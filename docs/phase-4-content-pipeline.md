@@ -3,11 +3,19 @@
 What changed, what is proved, what is left, and where the plan document and the code
 disagree.
 
-This is the engineering half of section 9 of the plan: the pipeline, the checks, the
-search fix and the size gate. The authoring half — new lessons, more questions per
-lesson, the eight to ten cyber labs, the language pass — is a separate, longer
-workstream and is not in this branch. No lesson text was rewritten and no lesson was
-added.
+This document began as the engineering half of section 9 of the plan: the pipeline,
+the checks, the search fix and the size gate. The curriculum-authoring workstream has
+since advanced in the draft branch agent/curriculum-expansion-25-lessons:
+phase eight adds 112 lessons (eight per language/technology path), and 21 repeated
+topics in earlier phase packs have been re-authored. Every one of the 14 paths now
+contains 25 distinct authored lessons, linked to lesson-level assessment checks.
+
+The readiness manifest now covers 384 ready entries: 350 language/technology lessons,
+14 Baccalaureate lessons and 20 defensive cybersecurity lessons. This is not the end
+of the wider content plan: the separate 8–10 cybersecurity lab expansion, the target
+of five assessment questions per lesson, a full language/editorial review, and the
+penultimate AI service/provider verification remain separate work. These changes are
+still on a draft branch and have not been merged into main.
 
 ## 1. The content left the bundle
 
@@ -33,10 +41,10 @@ Two things the migration had to decide, both recorded in `CHANGES.md`:
   `css-05` both ask about `prefers-reduced-motion`). This is the repeat he saw in the
   cumulative exams. The bank keeps one record per wording and lists every lesson that
   asks it, so the validator can prove the two stay in step.
-- **42 lessons have no common mistakes.** They are the foundation lessons of the
-  fourteen courses. Nothing was invented to fill them; they are recorded as not ready
-  in `readiness.json` and the pipeline will not let them be shown as available until
-  someone writes them.
+- **42 earlier lessons were missing their common-mistake notes.** Those gaps have now
+  been filled in the foundation, additional and advanced packs, and the lesson bundles
+  expose the same arrays to the app. The readiness manifest has been regenerated and
+  its ratchet raised to 384, so those notes cannot quietly disappear in a later change.
 
 ## 2. The validator
 

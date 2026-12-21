@@ -135,7 +135,7 @@ const loadAcademy = () => academyPromise ??= (async () => {
   return { index: COURSE_INDEX, offline: null }
 })().catch(error => { academyPromise = null; throw error })
 const loadCourseLibrary = () => courseLibraryPromise ??= (async () => { const offline = await readOfflineLearningPayload(); if (offline?.library) return offline.library; return (await import('./data/course-library')).courseLibraryById })().catch(error => { courseLibraryPromise = null; throw error })
-const loadAssessmentBank = () => assessmentBankPromise ??= (async () => { const offline = await readOfflineLearningPayload(); if (offline?.assessment) return offline.assessment; return (await import('./data/full-assessment-bank')).assessmentQuestions })().catch(error => { assessmentBankPromise = null; throw error })
+const loadAssessmentBank = () => assessmentBankPromise ??= (async () => { const offline = await readOfflineLearningPayload(); if (offline?.assessment) return offline.assessment; return (await import('./data/full-assessment-bank')).loadAssessmentQuestions() })().catch(error => { assessmentBankPromise = null; throw error })
 
 // The paper is drawn by src/lib/exam-selection.ts: it keeps a window of the last exams and does not
 // ask a question from them again while the bank can fill the paper without it.

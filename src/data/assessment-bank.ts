@@ -14,7 +14,7 @@ export type AssessmentQuestion = {
   topic?: string
   skill?: string
   lessonIds?: string[]
-  origin?: 'base' | 'lesson-quiz' | 'cyber-quiz' | 'baccalaureate-quiz'
+  origin?: 'base' | 'lesson-quiz' | 'cyber-quiz' | 'baccalaureate-quiz' | 'lesson-expansion' | 'cyber-expansion'
   question: string
   options: string[]
   answer: number

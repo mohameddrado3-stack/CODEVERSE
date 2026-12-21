@@ -138,18 +138,41 @@ async function main() {
 
   const lessonIds = new Set()
   const lessonById = new Map()
+  const lessonCountByCourse = new Map()
+  const lessonTitlesByCourse = new Map()
   let lessonCount = 0
   for (const { file, data } of lessonPacks.values()) {
     for (const [courseId, lessons] of Object.entries(data)) {
       for (const lesson of lessons ?? []) {
         lessonCount += 1
+        lessonCountByCourse.set(courseId, (lessonCountByCourse.get(courseId) ?? 0) + 1)
         if (lessonIds.has(lesson.id)) fail('E_DUPLICATE_ID', file, lesson.id, 'duplicate lesson id')
         lessonIds.add(lesson.id)
+        const titleKey = textKey(lesson.title)
+        if (titleKey) {
+          const titles = lessonTitlesByCourse.get(courseId) ?? new Map()
+          if (titles.has(titleKey)) {
+            fail('E_DUPLICATE_LESSON_TITLE', file, lesson.id, 'same lesson title as ' + titles.get(titleKey) + ' in course ' + courseId)
+          } else {
+            titles.set(titleKey, lesson.id)
+          }
+          lessonTitlesByCourse.set(courseId, titles)
+        }
         lessonById.set(lesson.id, { courseId, lesson, file })
       }
     }
   }
   stats.lessons = lessonCount
+  const trackLessonCounts = (courses ?? []).map(course => lessonCountByCourse.get(course.id) ?? 0)
+  if (trackLessonCounts.length >= 14) {
+    stats.minimumLessonsPerCourse = Math.min(...trackLessonCounts)
+    for (const course of courses) {
+      const count = lessonCountByCourse.get(course.id) ?? 0
+      if (count < 25) {
+        fail('E_COURSE_LESSON_TARGET', coursesPath, course.id, 'has ' + count + ' distinct lesson records; every language/technology track must have at least 25')
+      }
+    }
+  }
 
   const moduleIdsByCourse = new Map()
   for (const entry of library ?? []) {
@@ -334,6 +357,9 @@ async function main() {
   stats.questions = (bank ?? []).length
   if (thin.length) {
     warn('W_COVERAGE', bankPath, '', thin.length + ' lesson(s) have fewer than 5 questions (target is 5 per published lesson); see the report for the list')
+    if ((courses ?? []).length >= 14) {
+      fail('E_LESSON_QUESTION_TARGET', bankPath, 'coverage', thin.length + ' published lesson(s) still have fewer than 5 linked assessment questions')
+    }
   }
 
   // ---- the book --------------------------------------------------------

@@ -1,11 +1,27 @@
-// Every question the app can draw: the hand-written ones plus the ones the
-// lessons and the baccalaureate chapters carry. The bank is content
-// (content/questions/bank.json) with difficulty, topic and skill tags, and
-// scripts/validate-content.mjs keeps it in step with the lessons.
-
+// The question bank stays content, not executable JavaScript. Keeping its compressed
+// copy in the app's public assets lowers the JS bundle while preserving offline use.
 import type { AssessmentQuestion } from './assessment-bank'
-import bankJson from '../../content/questions/bank.json'
 
 export type { AssessmentQuestion } from './assessment-bank'
 
-export const assessmentQuestions = bankJson as unknown as AssessmentQuestion[]
+let bankPromise: Promise<AssessmentQuestion[]> | null = null
+const BANK_ASSET_URL = `${import.meta.env.BASE_URL}assessment-bank.json.gz`
+
+export function loadAssessmentQuestions(): Promise<AssessmentQuestion[]> {
+  if (!bankPromise) {
+    bankPromise = (async () => {
+      const response = await fetch(BANK_ASSET_URL)
+      if (!response.ok) throw new Error('Assessment bank asset request failed: ' + response.status)
+      if (!response.body) throw new Error('Assessment bank response has no body')
+      if (typeof DecompressionStream === 'undefined') throw new Error('This WebView cannot decompress the local assessment bank')
+      const stream = response.body.pipeThrough(new DecompressionStream('gzip'))
+      const decoded: unknown = await new Response(stream).json()
+      if (!Array.isArray(decoded)) throw new Error('Assessment bank asset is not a question array')
+      return decoded as AssessmentQuestion[]
+    })().catch(error => {
+      bankPromise = null
+      throw error
+    })
+  }
+  return bankPromise
+}
