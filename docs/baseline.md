@@ -40,19 +40,27 @@ The previous Android screenshot tour uploaded 52 files but failed completeness a
 The emulator matrix can verify install, launch, crash state, navigation/back behaviour and emulator screenshots. It cannot replace memory measurement on the requested physical low-memory device.
 
 
-## Current Phase 0 branch — emulator results
+## Current Phase 0 branch — Android measurement status
 
-Measured on 2026-12-21 from the signed APK built by Android workflow run 50886218134 (commit 0fb5ecb07efb580f1e50aa2d1128c2d20f2d3677). Cold start is Android `am start -W` `TotalTime`, as captured by `android-ci/emulator-smoke.sh`.
+The signed APK built by workflow run 50886218134 was 28,234,612 bytes (26.9 MB). Its signing-certificate check passed, the APK was not debuggable, no signing/secret patterns were detected, and the 60 MiB size ceiling passed.
 
-| Android API | Historical reference | Current branch | Difference | Result |
-| ---: | ---: | ---: | ---: | --- |
-| 23 | 932 ms | 897 ms | -3.8% | PASS |
-| 29 | 2,910 ms | 2,809 ms | -3.5% | PASS |
-| 34 | 3,105 ms | 3,798 ms | +22.3% | PASS |
-| 35 | 3,146 ms | 4,253 ms | +35.2% | PASS |
+The old smoke run recorded these Android Activity launch times with `am start -W`:
 
-All four API emulator jobs passed installation, app launch, no-crash checks and the internal-screen back-navigation check. Every cold-start value stayed within the CI regression allowance (the larger of a 50% increase or an additional 3,000 ms).
+| Android API | Historical reference | Activity TotalTime |
+| ---: | ---: | ---: |
+| 23 | 932 ms | 1,041 ms |
+| 29 | 2,910 ms | 1,836 ms |
+| 34 | 3,105 ms | 3,821 ms |
+| 35 | 3,146 ms | 4,933 ms |
 
-The signed release APK from the same workflow measured **28,234,612 bytes (26.9 MB)**. The signing certificate matched the configured existing install certificate; debug mode, embedded key/secret patterns and the 60 MiB size ceiling checks all passed.
+**Important correction:** these values are Activity-launch timing, not proof that the app UI was ready. Visual inspection of the screenshot artifacts showed API 23 and API 29 remained on the inline HTML boot screen (`بنجهّز مساحتك…`) even though the earlier smoke script marked them PASS. API 34 and API 35 reached the React-rendered profile dialog. The earlier "all four passed" statement was therefore a false positive and is not accepted as Phase 0 evidence.
 
-Workflow evidence: run 50886218134. Uploaded artifacts include the release APK and API 23/29/34/35 smoke screenshots and logs.
+The smoke test has since been hardened to wait for an explicit `[CODEVERSE_BOOT] React root render requested` marker and to save the Android WebView provider and Chromium console diagnostics. The native shell initialization was reordered so SplashScreen.hide is attempted before optional StatusBar setup, and plugin failures are isolated. Re-run on the latest Phase 0 head is required before app readiness can be claimed.
+
+## Screenshot baseline status
+
+The first full-section pass created 23 of 24 requested images. The missing/incorrect item was `light-home`: the screenshot showed the Privacy page because the theme pass ended on Privacy and did not reliably navigate to Home before capturing. The capture script now explicitly activates the visible mobile Home tab and verifies the page breadcrumb is `الرئيسية` together with the Home hero before saving. Re-run the capture workflow on the latest head is required before accepting the full screenshot baseline.
+
+## Physical-device measurement still pending
+
+Memory use on a physical low-end Android device with 2–3 GB RAM while opening CodeStudio and running Pyodide cannot be inferred from GitHub emulators. This still requires a real device measurement and remains pending.
