@@ -62,7 +62,12 @@ jobs:
       # The 80% gate is intentionally not enabled until the measured gaps are closed.
       - name: Measure library and feature-logic coverage
         run: |
-          npm install --no-save --no-package-lock --no-audit --no-fund @vitest/coverage-v8@5.1.2
+          npm install --no-save --no-package-lock --no-audit --no-fund \
+            @vitest/coverage-v8@5.1.2 \
+            @testing-library/react@16.3.0 \
+            @testing-library/user-event@14.6.1 \
+            @testing-library/jest-dom@6.8.0 \
+            jsdom@26.1.0
           npx vitest run --coverage
 
       - name: Upload coverage report
