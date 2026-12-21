@@ -13,7 +13,7 @@ try { plist = require('plist') } catch (error) { failures.push('The pinned plist
 if (typeof plist?.parse !== 'function' || typeof plist?.build !== 'function') failures.push('The pinned plist runtime must expose parse() and build() to Capacitor tooling')
 const major = Number(process.versions.node.split('.')[0])
 if (major !== 22) failures.push('Node.js major version must be 22')
-if (pkg.engines?.node !== '>=22.12.0 <23') failures.push('package.json must require Node >=22.12.0 <23')
+if (pkg.engines?.node !== '22.x') failures.push('package.json must require Node 22.x')
 const [nodeMajor, nodeMinor] = process.versions.node.split('.').map(Number)
 if (nodeMajor !== 22 || nodeMinor < 12) failures.push('Node.js must be 22.12 or newer within major 22 (require(esm) is used for patched plist)')
 for (const section of ['dependencies', 'devDependencies']) {
