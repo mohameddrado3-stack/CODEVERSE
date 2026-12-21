@@ -28,6 +28,7 @@ if (import.meta.env.PROD && !isNative() && 'serviceWorker' in navigator && /^htt
   })
 }
 
+if (isNative()) console.warn('[CODEVERSE_BOOT] JavaScript entry loaded')
 void initNativeShell()
 // The phone's text-size setting is applied before the first screen paints.
 void initFontScale()
@@ -36,12 +37,17 @@ void initFontScale()
 // still reads it synchronously and nothing flashes as empty. If loading fails the app starts on the
 // old storage untouched.
 const start = async () => {
-  try { await hydrateStorage() } catch { /* the old storage stays in use */ }
+  const hydrationStarted = performance.now()
+  if (isNative()) console.warn('[CODEVERSE_BOOT] storage hydration started')
+  let storageBackend = 'fallback'
+  try { storageBackend = (await hydrateStorage()).backend } catch { /* the old storage stays in use */ }
+  if (isNative()) console.warn(`[CODEVERSE_BOOT] storage hydration finished in ${Math.round(performance.now() - hydrationStarted)}ms (${storageBackend})`)
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
       <App />
     </React.StrictMode>,
   )
+  if (isNative()) console.warn('[CODEVERSE_BOOT] React root render requested')
   void requestPersistence()
   void refreshNotifications()
   // Plans are recomputed whenever he leaves the app, from what he has done by then.

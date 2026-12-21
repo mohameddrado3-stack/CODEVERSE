@@ -64,6 +64,9 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
+      - name: Resolve patched dependency lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
       - name: Install dependencies
         run: npm ci --fetch-retries=5 --fetch-retry-mintimeout=15000 --fetch-retry-maxtimeout=120000
 
@@ -198,6 +201,14 @@ jobs:
         with:
           name: CODEVERSE-release-apk
           path: artifact
+
+      - name: Set up Python for screenshot assertions
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install screenshot assertion dependency
+        run: python -m pip install Pillow
 
       - name: Enable KVM
         run: |

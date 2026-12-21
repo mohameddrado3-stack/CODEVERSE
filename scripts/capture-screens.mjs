@@ -66,8 +66,15 @@ const closeAssistant = async () => {
 const openNav = async label => {
   await closeAssistant()
   const opened = await page.evaluate(target => {
+    // On phones the bottom tab is the reliable, actually visible control. The sidebar may
+    // remain layout-visible while translated off canvas, so offsetParent alone is not enough.
+    if (target === 'الرئيسية') {
+      const bottomHome = [...document.querySelectorAll('.tab-bar button.tab-item')]
+        .find(item => (item.textContent || '').trim() === target)
+      if (bottomHome) { bottomHome.click(); return 'bottom-tab' }
+    }
     const direct = [...document.querySelectorAll('aside button, aside a, nav button, nav a')]
-      .find(item => (item.textContent || '').trim() === target && item.offsetParent)
+      .find(item => (item.textContent || '').trim() === target && item.getClientRects().length > 0)
     if (direct) { direct.click(); return 'direct' }
     const menu = [...document.querySelectorAll('button')].find(b => (b.getAttribute('aria-label') || '').includes('فتح القائمة'))
     if (menu) { menu.click(); return 'menu' }
@@ -128,6 +135,21 @@ const runTheme = async theme => {
       button?.click()
     })
     await sleep(900)
+  }
+
+  // The previous theme pass ends on the privacy page. Always return to the real home
+  // destination before starting the next pass; otherwise the first screen can be a
+  // screenshot of the previous page incorrectly labelled "home".
+  const homeNav = await openNav('الرئيسية')
+  if (!homeNav) {
+    failures.push({ screen: theme + '-home', problem: 'could not navigate back to the home screen before capture' })
+    return
+  }
+  try {
+    await page.waitForFunction(() => document.querySelector('.hero, .home-hero') && document.querySelector('.breadcrumb-page')?.textContent?.trim() === 'الرئيسية', { timeout: 5000 })
+  } catch {
+    failures.push({ screen: theme + '-home', problem: 'home navigation did not render the hero section' })
+    return
   }
 
   for (const screen of SCREENS) {

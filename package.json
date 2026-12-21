@@ -18,19 +18,21 @@
     "content:normalize-book": "node scripts/normalize-book-text.mjs --write",
     "content:migrate": "node scripts/migrate-content.mjs",
     "size:report": "node scripts/report-bundle-size.mjs",
-    "content:split": "node scripts/split-curriculum.mjs"
+    "content:split": "node scripts/split-curriculum.mjs",
+    "env:check": "node scripts/verify-environment.mjs",
+    "lint": "git diff --check origin/main...HEAD"
   },
   "dependencies": {
-    "@capacitor/android": "^7.4.0",
-    "@capacitor/app": "^7.1.2",
-    "@capacitor/core": "^7.4.0",
-    "@capacitor/filesystem": "^7.1.9",
-    "@capacitor/local-notifications": "^7.0.7",
-    "@capacitor/network": "^7.0.4",
-    "@capacitor/preferences": "^7.0.4",
-    "@capacitor/share": "^7.0.4",
-    "@capacitor/splash-screen": "^7.0.5",
-    "@capacitor/status-bar": "^7.0.6",
+    "@capacitor/android": "7.6.11",
+    "@capacitor/app": "7.1.2",
+    "@capacitor/core": "7.6.11",
+    "@capacitor/filesystem": "7.1.9",
+    "@capacitor/local-notifications": "7.0.7",
+    "@capacitor/network": "7.0.4",
+    "@capacitor/preferences": "7.0.4",
+    "@capacitor/share": "7.0.4",
+    "@capacitor/splash-screen": "7.0.5",
+    "@capacitor/status-bar": "7.0.6",
     "@codemirror/lang-css": "^6.3.1",
     "@codemirror/lang-html": "^6.4.9",
     "@codemirror/lang-javascript": "^6.2.3",
@@ -50,7 +52,7 @@
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.4.0",
+    "@capacitor/cli": "7.6.11",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.7",
     "@vitejs/plugin-react": "^5.0.0",
@@ -64,6 +66,10 @@
   "overrides": {
     "@capacitor/cli": {
       "tar": "8.0.2"
-    }
+    },
+    "plist": "5.2.2"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }

@@ -7,6 +7,7 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="/codeverse-icon.svg" />
     <meta name="description" content="CODEVERSE — مساحة واحدة لتعلّم البرمجة والتقنية وبناء المشاريع." />
+    <meta name="codeverse-min-webview" content="111" />
     <title>CODEVERSE — عالم المطورين</title>
     <style>
       html, body { margin: 0; background: #0b0a11; }
@@ -22,6 +23,23 @@
       .boot-bar i { display: block; width: 40%; height: 100%; border-radius: 2px; background: linear-gradient(90deg, #ffb35c, #5eead4); animation: boot 1.15s ease-in-out infinite; }
       @keyframes boot { 0% { transform: translateX(-110%); } 100% { transform: translateX(330%); } }
       @media (prefers-reduced-motion: reduce) { .boot-bar i { animation: none; width: 100%; } }
+      .webview-compat {
+        position: fixed; inset: 0; overflow: auto; display: grid; place-items: center;
+        padding: 24px; box-sizing: border-box; direction: rtl;
+        background: #0b0a11; color: #f6f2ee; font-family: system-ui, -apple-system, sans-serif;
+      }
+      .webview-compat-card {
+        width: 100%; max-width: 520px; box-sizing: border-box; padding: 24px;
+        border: 1px solid rgba(255,179,92,.35); border-radius: 22px;
+        background: #171522; line-height: 1.8;
+      }
+      .webview-compat-card h1 { margin: 0 0 14px; font-size: 25px; }
+      .webview-compat-card p { color: #c9c2d0; margin: 10px 0; }
+      .webview-compat-card a {
+        display: inline-block; margin-top: 16px; padding: 12px 18px; border-radius: 12px;
+        color: #111018; background: #ffb35c; font-weight: 700; text-decoration: none;
+      }
+      .webview-compat-version { color: #5eead4; direction: ltr; display: inline-block; }
     </style>
   </head>
   <body>
@@ -33,6 +51,7 @@
         <div class="boot-bar"><i></i></div>
       </div>
     </div>
+    <script src="/webview-compat.js"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

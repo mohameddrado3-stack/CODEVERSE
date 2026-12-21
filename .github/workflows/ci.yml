@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   verify:
@@ -17,14 +17,40 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
+      - name: Resolve patched dependency lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Commit regenerated dependency lock on the Phase 0 branch
+        if: github.event_name == 'pull_request' && github.head_ref == 'agent/phase0-foundation-acceptance'
+        env:
+          GITHUB_HEAD_REF: ${{ github.head_ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "build: lock patched plist dependency"
+            git push origin "HEAD:${GITHUB_HEAD_REF}"
+          else
+            echo "package-lock.json already matches package.json"
+          fi
+
       - name: Install dependencies
-        run: npm install --fetch-retries=5 --fetch-retry-mintimeout=15000 --fetch-retry-maxtimeout=120000
+        run: npm ci --fetch-retries=5 --fetch-retry-mintimeout=15000 --fetch-retry-maxtimeout=120000
+
+      - name: Verify pinned build environment
+        run: npm run env:check
+
+      - name: Lint changed-file whitespace
+        run: npm run lint
 
       - name: Dependency tree inspection
         run: npm ls tar --all || true
@@ -73,6 +99,32 @@ jobs:
           npx vite preview --port 4173 --strictPort &
           sleep 5
           node scripts/verify-a11y.mjs
+
+      # Capture the actual built app at mobile size, in both themes, and assert that each
+      # section has its own visible DOM landmark. This is the section-by-section baseline;
+      # emulator smoke screenshots are intentionally not treated as a replacement.
+      - name: Capture all major sections (dark and light)
+        run: |
+          npx vite preview --port 4174 --strictPort &
+          sleep 5
+          CHROME_PATH=/usr/bin/google-chrome node scripts/capture-screens.mjs http://localhost:4174/ screenshots
+
+      - name: Upload section screenshot baseline
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeverse-section-screenshots
+          path: screenshots/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload regenerated dependency lock for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase0-regenerated-package-lock
+          path: package-lock.json
+          retention-days: 3
 
   verify-ai-worker:
     name: Typecheck and dry-run AI Worker

@@ -20,9 +20,18 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 # under `dumpsys activity activities`, API 29+ added topResumedActivity, and newer releases
 # dropped mCurrentFocus from `dumpsys window windows`. Ask all of them and take the first answer.
 foreground() {
-  adb shell dumpsys activity activities 2>/dev/null | grep -iE "mResumedActivity|topResumedActivity|ResumedActivity" | head -1
-  adb shell dumpsys window 2>/dev/null | grep -i "mCurrentFocus" | head -1
-  adb shell dumpsys window windows 2>/dev/null | grep -i "mCurrentFocus" | head -1
+  # Prefer the currently focused window. Printing several historical focus fields and then
+  # grepping the combined output can mistake a stale resumed Activity for the visible app.
+  local focus
+  focus="$(adb shell dumpsys window windows 2>/dev/null | grep -i "mCurrentFocus" | head -1 || true)"
+  if [ -z "$focus" ]; then
+    focus="$(adb shell dumpsys window 2>/dev/null | grep -i "mCurrentFocus" | head -1 || true)"
+  fi
+  if [ -n "$focus" ]; then
+    printf '%s\n' "$focus"
+    return
+  fi
+  adb shell dumpsys activity activities 2>/dev/null | grep -iE "topResumedActivity|mResumedActivity|ResumedActivity" | head -1 || true
 }
 
 # Waiting on a fixed sleep is a guess about how fast the image is. These helpers wait for the app's
@@ -95,6 +104,11 @@ fi
 # 12 seconds was a guess that the slower images sometimes lost, so this waits for the app instead.
 # It gives a cold-booted image 90 seconds, and when that runs out it says so with a screenshot
 # rather than exiting quietly.
+# Record the active System WebView provider before launch; the older emulator images can
+# ship a different Chromium engine from the host browser.
+adb shell dumpsys webviewupdate > "$OUT/api-$API-webview-provider.txt" 2>&1 || true
+adb shell pm list packages -f | grep -iE 'webview|chrome' > "$OUT/api-$API-webview-packages.txt" || true
+
 echo "== waiting for the app's first screen"
 launch_deadline=$(( $(date +%s) + 90 ))
 app_up=0
@@ -115,6 +129,33 @@ fi
 
 pid="$(adb shell pidof "$PACKAGE" 2>/dev/null | tr -d '\r' || true)"
 [ -n "$pid" ] || fail "the app process is not running on API $API"
+
+# A foreground Activity alone is not app readiness. Capture the rendered surface and
+# assert it contains actual UI below the inline boot area. Legacy WebViews receive the
+# standalone ES5 compatibility screen; supported WebViews receive the React app.
+echo "== waiting for a visible app or WebView compatibility screen"
+screen_ready=0
+screen_deadline=$(( $(date +%s) + 60 ))
+while [ "$(date +%s)" -lt "$screen_deadline" ]; do
+  adb exec-out screencap -p > /tmp/codeverse-screen-ready.png 2>/dev/null || true
+  if [ -s /tmp/codeverse-screen-ready.png ] && python3 android-ci/assert-visible-ui.py /tmp/codeverse-screen-ready.png --quiet; then
+    screen_ready=1
+    break
+  fi
+  sleep 2
+done
+adb exec-out screencap -p > "$OUT/api-$API-0-webview-ready.png" 2>/dev/null || true
+adb logcat -d -v time 2>/dev/null | grep -Ei 'CODEVERSE_BOOT|chromium|AndroidRuntime|FATAL EXCEPTION|Capacitor|WebView|net::ERR_|Failed to load' > "$OUT/api-$API-webview-console.log" || true
+if [ "$screen_ready" != "1" ]; then
+  echo "---- WebView provider ----"
+  cat "$OUT/api-$API-webview-provider.txt" || true
+  echo "---- WebView diagnostics ----"
+  cat "$OUT/api-$API-webview-console.log" || true
+  adb shell dumpsys activity activities > "$OUT/api-$API-activities.txt" 2>&1 || true
+  adb shell dumpsys window windows > "$OUT/api-$API-windows.txt" 2>&1 || true
+  adb exec-out screencap -p > "$OUT/api-$API-boot-stuck.png" 2>/dev/null || true
+  fail "no visible app UI or WebView compatibility screen appeared on API $API"
+fi
 
 focus="$(foreground || true)"
 echo "focus: $focus"
@@ -140,15 +181,32 @@ size="$(adb shell wm size | tr -d '\r' | awk -F' ' '{print $NF}')"
 width="${size%x*}"; height="${size#*x}"
 echo "screen: ${width}x${height}"
 
-# On a first launch the app asks for the local profile before it shows anything else. That
-# dialog is an internal layer too, but the back-button check is meant to be about the app's own
-# screens, so close it first and start from home.
-adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-if adb shell cat /sdcard/ui.xml 2>/dev/null | grep -q "LOCAL MOBILE PROFILE"; then
-  echo "closing the first-run profile dialog"
-  adb shell input tap $((width * 14 / 100)) $((height * 11 / 100)) || true
-  settle_screen 20 "$OUT/api-$API-0-profile-closed.png" || true
+# The product's supported minimum is Chrome/WebView 111. Older system engines must show the
+# standalone compatibility page and must not be judged by React-only navigation checks.
+webview_major="$(adb logcat -d -v time 2>/dev/null | grep -E 'WebViewFactory.*Loading .* version [0-9]+' | sed 's/.*version //' | cut -d. -f1 | tail -1)"
+echo "WebView major: ${webview_major:-unknown}"
+if [ -n "${webview_major:-}" ] && [ "$webview_major" -lt 111 ]; then
+  echo "legacy WebView detected: compatibility notice is expected; React navigation is not supported on this engine"
+  adb exec-out screencap -p > "$OUT/api-$API-1-legacy-compat.png" 2>/dev/null || true
+  echo "PASS: visible legacy-WebView compatibility screen on API $API (Chrome $webview_major)"
+  exit 0
 fi
+
+echo "== closing the first-run profile dialog"
+profile_closed=0
+for attempt in 1 2 3; do
+  adb exec-out screencap -p > /tmp/profile-before.png 2>/dev/null || true
+  adb shell input tap $((width * 19 / 100)) $((height * 10 / 100)) || true
+  sleep 2
+  adb exec-out screencap -p > /tmp/profile-after.png 2>/dev/null || true
+  if [ -s /tmp/profile-before.png ] && [ -s /tmp/profile-after.png ] && ! cmp -s /tmp/profile-before.png /tmp/profile-after.png; then
+    profile_closed=1
+    echo "first-run profile close tap changed the screen (attempt $attempt)"
+    break
+  fi
+done
+[ "$profile_closed" = "1" ] || fail "the first-run profile dialog did not respond to its close button on API $API"
+settle_screen 20 "$OUT/api-$API-0-profile-closed.png" || true
 
 settle_screen 20 "$OUT/api-$API-1-home.png" || true
 
@@ -177,11 +235,10 @@ else
 fi
 
 echo "== opening an internal screen through the bottom tab bar"
-# The tab bar sits at the bottom; the second tab is the first real destination.
-# The tab bar sits above the system navigation bar, whose height differs by version and by
-# gesture/button setting, so try a few offsets and keep the first one that changes the screen.
+# The tab bar is close to the bottom system inset. Try a tight set of offsets around its actual
+# centre; large offsets can land on the page content (and can focus a text field instead).
 reached_internal=0
-for offset in 120 160 200 240; do
+for offset in 40 56 72 88; do
   adb shell input tap $((width * 30 / 100)) $((height - offset)) || true
   settle_screen 20 "$OUT/api-$API-2-internal.png" || true
   if ! cmp -s "$OUT/api-$API-1-home.png" "$OUT/api-$API-2-internal.png"; then
