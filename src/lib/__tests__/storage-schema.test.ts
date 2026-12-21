@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkShape, checksum } from '../schema'
+import { checkShape, checksum } from '../../features/storage/logic/schema'
 
 describe('storage schema validation', () => {
   it('accepts any value for an unregistered key to preserve forward compatibility', () => {
