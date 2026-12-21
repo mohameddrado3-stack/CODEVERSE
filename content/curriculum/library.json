@@ -237,7 +237,8 @@
           "Parameters وreturn وdefault values",
           "Arrow functions وthis",
           "Lexical scope وclosures",
-          "Higher-order functions وcallbacks"
+          "Higher-order functions وcallbacks",
+          "Lexical Scope وClosures"
         ]
       },
       {
@@ -261,7 +262,9 @@
           "إنشاء وتعديل وحذف العناصر",
           "Event listeners وevent bubbling",
           "Forms وvalidation وpreventDefault",
-          "التخزين المحلي وواجهات المتصفح"
+          "التخزين المحلي وواجهات المتصفح",
+          "DOM Events وEvent Delegation",
+          "Event Loop وMicrotasks وMacrotasks"
         ]
       },
       {
@@ -273,7 +276,10 @@
           "Promises وحالاتها",
           "async وawait ومعالجة الأخطاء",
           "Fetch وHTTP وJSON",
-          "AbortController والمهلات وإدارة التحميل"
+          "AbortController والمهلات وإدارة التحميل",
+          "Fetch وإدارة الطلبات غير المتزامنة",
+          "Promise Combinators وإدارة عدة طلبات",
+          "FormData وConstraint Validation API"
         ]
       },
       {
@@ -285,7 +291,9 @@
           "npm وpackage.json",
           "الأخطاء وtry/catch وأدوات المطور",
           "اختبارات الوحدات ومبادئ test cases",
-          "الأمان: DOM injection وقيود الثقة بالمدخلات"
+          "الأمان: DOM injection وقيود الثقة بالمدخلات",
+          "الوحدات وإدارة الاعتمادات",
+          "ES Modules وDynamic Import"
         ]
       },
       {
@@ -310,7 +318,13 @@
           "Debounce لإدارة الإدخال السريع",
           "Web Workers للأعمال الحسابية",
           "Service Workers والتخزين المؤقت",
-          "قياس الأداء باستخدام Performance API"
+          "قياس الأداء باستخدام Performance API",
+          "الاختبارات والتعامل مع أخطاء الواجهة",
+          "Storage وإدارة حالة المتصفح",
+          "Web Workers وفصل العمل عن واجهة المستخدم",
+          "قياس الأداء وLong Tasks في المتصفح",
+          "IndexedDB والتخزين المنظم في المتصفح",
+          "Service Workers وOffline Caching"
         ]
       }
     ]
