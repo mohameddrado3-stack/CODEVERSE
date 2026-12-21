@@ -140,15 +140,25 @@ size="$(adb shell wm size | tr -d '\r' | awk -F' ' '{print $NF}')"
 width="${size%x*}"; height="${size#*x}"
 echo "screen: ${width}x${height}"
 
-# On a first launch the app asks for the local profile before it shows anything else. That
-# dialog is an internal layer too, but the back-button check is meant to be about the app's own
-# screens, so close it first and start from home.
-adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-if adb shell cat /sdcard/ui.xml 2>/dev/null | grep -q "LOCAL MOBILE PROFILE"; then
-  echo "closing the first-run profile dialog"
-  adb shell input tap $((width * 14 / 100)) $((height * 11 / 100)) || true
-  settle_screen 20 "$OUT/api-$API-0-profile-closed.png" || true
-fi
+# A fresh install presents the local-profile dialog before home. It is rendered inside
+# the WebView, so uiautomator exposes only the WebView node and cannot find its text or close
+# button by label. Close the visible X by its measured relative position (about 19% width,
+# 10% height on the reference 320x640 image), and verify that the screen actually changes.
+echo "== closing the first-run profile dialog"
+profile_closed=0
+for attempt in 1 2 3; do
+  adb exec-out screencap -p > /tmp/profile-before.png 2>/dev/null || true
+  adb shell input tap $((width * 19 / 100)) $((height * 10 / 100)) || true
+  sleep 2
+  adb exec-out screencap -p > /tmp/profile-after.png 2>/dev/null || true
+  if [ -s /tmp/profile-before.png ] && [ -s /tmp/profile-after.png ] && ! cmp -s /tmp/profile-before.png /tmp/profile-after.png; then
+    profile_closed=1
+    echo "first-run profile close tap changed the screen (attempt $attempt)"
+    break
+  fi
+done
+[ "$profile_closed" = "1" ] || fail "the first-run profile dialog did not respond to its close button on API $API"
+settle_screen 20 "$OUT/api-$API-0-profile-closed.png" || true
 
 settle_screen 20 "$OUT/api-$API-1-home.png" || true
 
@@ -177,11 +187,10 @@ else
 fi
 
 echo "== opening an internal screen through the bottom tab bar"
-# The tab bar sits at the bottom; the second tab is the first real destination.
-# The tab bar sits above the system navigation bar, whose height differs by version and by
-# gesture/button setting, so try a few offsets and keep the first one that changes the screen.
+# The tab bar is close to the bottom system inset. Try a tight set of offsets around its actual
+# centre; large offsets can land on the page content (and can focus a text field instead).
 reached_internal=0
-for offset in 120 160 200 240; do
+for offset in 40 56 72 88; do
   adb shell input tap $((width * 30 / 100)) $((height - offset)) || true
   settle_screen 20 "$OUT/api-$API-2-internal.png" || true
   if ! cmp -s "$OUT/api-$API-1-home.png" "$OUT/api-$API-2-internal.png"; then
