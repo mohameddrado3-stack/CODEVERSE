@@ -300,7 +300,17 @@
           "مراجعة الأداء وإتاحة الوصول",
           "Fetch وAbortController وإدارة الطلب",
           "ES Modules وفصل حدود المسؤولية",
-          "مشروع لوحة متابعة بالـAPI"
+          "مشروع لوحة متابعة بالـAPI",
+          "تنسيق التاريخ حسب اللغة والمنطقة",
+          "URL وURLSearchParams",
+          "تخزين إعدادات الواجهة محليًا",
+          "Event Delegation",
+          "CustomEvent للتواصل بين أجزاء الواجهة",
+          "إدارة التركيز بلوحة المفاتيح",
+          "Debounce لإدارة الإدخال السريع",
+          "Web Workers للأعمال الحسابية",
+          "Service Workers والتخزين المؤقت",
+          "قياس الأداء باستخدام Performance API"
         ]
       }
     ]
@@ -1684,7 +1694,11 @@
           "ES Modules وCommonJS",
           "package.json وnpm scripts",
           "Event Loop ومراحل التنفيذ",
-          "Environment Variables"
+          "Environment Variables",
+          "process ووسائط سطر الأوامر",
+          "ES Modules وتنظيم الملفات",
+          "Event Loop وفهم التنفيذ غير المتزامن",
+          "Environment Variables وإعدادات التشغيل"
         ]
       },
       {
@@ -1696,7 +1710,12 @@
           "fs/promises والقراءة والكتابة",
           "JSON parsing وserialization",
           "Streams ومتى نستخدمها",
-          "معالجة أخطاء الملفات"
+          "معالجة أخطاء الملفات",
+          "path وملفات النظام",
+          "fs/promises والقراءة غير المتزامنة",
+          "JSON Parsing والتحقق من البنية",
+          "Streams وBackpressure",
+          "CLI Validation ورسائل الاستخدام"
         ]
       },
       {
@@ -1708,7 +1727,12 @@
           "Method وURL وHeaders",
           "قراءة request body",
           "JSON responses وStatus Codes",
-          "Routing وفصل handlers"
+          "Routing وفصل handlers",
+          "إنشاء HTTP Server",
+          "Routing وMethod Handling",
+          "Headers وStatus Codes",
+          "قراءة JSON Request Body",
+          "Query Parameters وPagination"
         ]
       },
       {
@@ -1720,7 +1744,11 @@
           "Promise.all والتحكم في التوازي",
           "AbortController وtimeouts",
           "Timers وEvent Loop",
-          "Streams وBackpressure"
+          "Streams وBackpressure",
+          "Promise.all وعمليات I/O المتوازية",
+          "التحكم في التوازي وتسلسل المهام",
+          "AbortController وTimeouts",
+          "Timers وجدولة الأعمال"
         ]
       },
       {
@@ -1732,7 +1760,12 @@
           "Secrets وEnvironment config",
           "HTTP security headers",
           "التعامل الآمن مع قواعد البيانات",
-          "Logging ومنع تسريب التفاصيل"
+          "Logging ومنع تسريب التفاصيل",
+          "التحقق من مسارات الملفات",
+          "Input Validation وحدود API",
+          "HTTP Security Headers وCORS",
+          "Database Queries وPrepared Values",
+          "Structured Logging ومعرفات الطلب"
         ]
       },
       {
@@ -1744,7 +1777,12 @@
           "اختبار HTTP باستخدام أدوات الاختبار",
           "Graceful shutdown",
           "Health checks وLogs",
-          "مشروع API وتسليم الخدمة"
+          "مشروع API وتسليم الخدمة",
+          "node:test لاختبار وحدات الخدمة",
+          "اختبار HTTP Handler",
+          "Graceful Shutdown وإغلاق الموارد",
+          "Health Checks والجاهزية",
+          "مشروع Node.js: REST API للدروس"
         ]
       }
     ]
