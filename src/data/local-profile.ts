@@ -1,8 +1,7 @@
 import { appStorage } from '../lib/appStorage'
-// One definition of a valid local profile, shared by the dialog that writes it
-// and the app that reads it back. Two copies of this rule is how a profile gets
-// saved and then rejected on the next launch, which asks the learner to fill it
-// in again every time they open the app.
+
+// The profile is local and deliberately minimal: a name is required, while an email
+// address is optional and is never used as an authentication credential.
 export type LocalProfile = {
   name: string
   email: string
@@ -10,22 +9,20 @@ export type LocalProfile = {
 }
 
 export const LOCAL_PROFILE_KEY = 'codeverse-local-profile-v1'
-export const GMAIL_PATTERN = /^[a-z0-9._%+-]+@gmail\.com$/i
+export const GMAIL_PATTERN = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i
 
 export const normaliseLocalProfile = (value: unknown): LocalProfile | null => {
-  if (!value || typeof value !== 'object' || !('name' in value) || !('email' in value)) return null
+  if (!value || typeof value !== 'object' || !('name' in value)) return null
   const name = typeof value.name === 'string' ? value.name.trim().replace(/\s+/g, ' ').slice(0, 50) : ''
-  const email = typeof value.email === 'string' ? value.email.trim().toLowerCase().slice(0, 254) : ''
-  if (name.length < 2 || !GMAIL_PATTERN.test(email)) return null
+  const emailValue = 'email' in value && typeof value.email === 'string' ? value.email.trim().toLowerCase() : ''
+  if (name.length < 2 || emailValue.length > 254 || (emailValue !== '' && !GMAIL_PATTERN.test(emailValue))) return null
   const stamp = 'updatedAt' in value && typeof value.updatedAt === 'number' && Number.isFinite(value.updatedAt)
     ? value.updatedAt
     : Date.now()
-  return { name, email, updatedAt: stamp }
+  return { name, email: emailValue, updatedAt: stamp }
 }
 
-// Closing the dialog is a decision the learner made, and it has to survive the next launch. Without
-// this, closing it with the X or «لاحقًا» only hid it until the app was opened again, so a learner who
-// deliberately skipped it was asked the same question every single time.
+// Closing the dialog is a decision the learner made, and it has to survive the next launch.
 export const LOCAL_PROFILE_DISMISSED_KEY = 'codeverse-local-profile-dismissed-v1'
 
 export const profileDialogDismissed = (): boolean => {
@@ -52,8 +49,7 @@ export const readLocalProfile = (): LocalProfile | null => {
   }
 }
 
-// Writes, then reads back. A storage write that silently fails is the other way
-// this screen comes back on every launch, so a failed save now says so.
+// Writes, then reads back. A storage write that silently fails is reported to the learner.
 export const writeLocalProfile = (profile: LocalProfile): { profile: LocalProfile | null; error: string | null } => {
   try {
     appStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(profile))
