@@ -6,7 +6,8 @@
   },
   "include": [
     "src/features/navigation/logic/**/*.ts",
-    "src/components/AppErrorBoundary.tsx"
+    "src/components/AppErrorBoundary.tsx",
+    "src/features/storage/logic/**/*.ts"
   ],
   "exclude": [
     "node_modules",
