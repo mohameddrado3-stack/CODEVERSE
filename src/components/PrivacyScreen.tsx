@@ -29,7 +29,7 @@ const Arabic = () => (
     <p className="privacy-lead">آخر تحديث: ديسمبر 2026. هذه الصفحة مكتوبة داخل التطبيق وتعمل بدون إنترنت.</p>
 
     <h2>ما يبقى على جهازك</h2>
-    <p>كل ما تكتبه يبقى على هذا الموبايل: الدروس اللي خلصتها، إجاباتك، الأخطاء اللي جمعتها، مشاريع المحرر، البطاقات، وملفك الشخصي إن كتبته. لا نرفع أي حاجة منها إلى خادم، ولا توجد نسخة سحابية.</p>
+    <p>بياناتك بتتخزن داخل التطبيق على الموبايل. لكن النسخة الحالية من أندرويد مفعّل فيها النسخ الاحتياطي للنظام، وبيانات WebView المحلية وIndexedDB داخلة ضمن قواعد النسخ؛ لذلك ممكن بيانات التقدم والمشاريع ومحادثات المساعد تنتقل لنسخة أندرويد الاحتياطية أو لجهاز جديد حسب إعدادات حسابك والجهاز. قرار استمرار النسخ الاحتياطي أو إيقافه لسه محتاج اعتماد قبل النشر.</p>
 
     <h2>ما يرسله المساعد</h2>
     <p>المساعد لا يقرأ شيئًا من تلقاء نفسه. لما تبعت رسالة أو تطلب اختبارًا أو تصحيحًا، بيتبعت المحتوى اللي طلبت استخدامه لخدمة الذكاء الاصطناعي. ومع الطلب بيتبعت معرّف عشوائي خاص بتثبيت التطبيق لتطبيق حدود الاستخدام لكل جهاز؛ مش مستخرج من بيانات جهازك ولا بيكشف اسمك أو بريدك. لا تُرسل كلمات مرور أو بيانات شخصية في المحادثة.</p>
@@ -57,7 +57,7 @@ const English = () => (
     <p className="privacy-lead">Last updated December 2026. This page is inside the app and works offline.</p>
 
     <h2>What stays on your device</h2>
-    <p>Everything you write stays on this phone: finished lessons, your answers, the mistakes it collects, your editor projects, flashcards, and the profile if you fill it in. None of it is uploaded, and there is no cloud copy.</p>
+    <p>Your data is stored in the app on this phone. However, Android system backup is currently enabled, and the app's WebView Local Storage and IndexedDB are included in its backup rules. Progress, projects, and assistant conversations may therefore be included in Android cloud backup or device transfer, depending on your device and account settings. Whether to keep or disable this backup still needs approval before release.</p>
 
     <h2>What the assistant sends</h2>
     <p>The assistant reads nothing on its own. When you send a message, request a quiz, or submit work for grading, the content needed for that request goes to the AI service. A random app-install identifier is also sent to enforce per-device usage limits; it is not derived from device details and does not reveal your name or email. Never send passwords or personal data in the chat.</p>
