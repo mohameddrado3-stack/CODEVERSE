@@ -32,7 +32,7 @@ const Arabic = () => (
     <p>كل ما تكتبه يبقى على هذا الموبايل: الدروس اللي خلصتها، إجاباتك، الأخطاء اللي جمعتها، مشاريع المحرر، البطاقات، وملفك الشخصي إن كتبته. لا نرفع أي حاجة منها إلى خادم، ولا توجد نسخة سحابية.</p>
 
     <h2>ما يرسله المساعد</h2>
-    <p>المساعد لا يقرأ شيئًا من تلقاء نفسه. لما تكتب له رسالة وتضغط إرسال، تُرسل نص رسالتك — ومعه، إن كنت في المحرر، الكود أو الخطأ الذي طلبت شرحه — إلى خدمة الذكاء الاصطناعي التي تشغّل الرد. غير ذلك لا يُرسل. لا تُرسل كلمات مرور ولا بيانات شخصية في المحادثة.</p>
+    <p>المساعد لا يقرأ شيئًا من تلقاء نفسه. لما تبعت رسالة أو تطلب اختبارًا أو تصحيحًا، بيتبعت المحتوى اللي طلبت استخدامه لخدمة الذكاء الاصطناعي. ومع الطلب بيتبعت معرّف عشوائي خاص بتثبيت التطبيق لتطبيق حدود الاستخدام لكل جهاز؛ مش مستخرج من بيانات جهازك ولا بيكشف اسمك أو بريدك. لا تُرسل كلمات مرور أو بيانات شخصية في المحادثة.</p>
 
     <h2>مدة الاحتفاظ</h2>
     <p>على الجهاز: محفوظ إلى أن تمسحه. عند مزوّد الذكاء الاصطناعي: تُعالج الرسالة لتوليد الرد وفق سياسة المزوّد، والتطبيق لا يحتفظ بنسخة منها على أي خادم يملكه.</p>
@@ -60,7 +60,7 @@ const English = () => (
     <p>Everything you write stays on this phone: finished lessons, your answers, the mistakes it collects, your editor projects, flashcards, and the profile if you fill it in. None of it is uploaded, and there is no cloud copy.</p>
 
     <h2>What the assistant sends</h2>
-    <p>The assistant reads nothing on its own. When you write a message and press send, the text of that message - plus, if you are in the editor and asked for it, the code or error you want explained - goes to the AI service that produces the reply. Nothing else is sent. Never send passwords or personal data in the chat.</p>
+    <p>The assistant reads nothing on its own. When you send a message, request a quiz, or submit work for grading, the content needed for that request goes to the AI service. A random app-install identifier is also sent to enforce per-device usage limits; it is not derived from device details and does not reveal your name or email. Never send passwords or personal data in the chat.</p>
 
     <h2>How long it is kept</h2>
     <p>On the device: until you delete it. At the AI provider: the message is processed to produce the reply under that provider's policy, and the app keeps no copy of it on any server it owns.</p>
