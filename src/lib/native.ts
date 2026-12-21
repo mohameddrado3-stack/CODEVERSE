@@ -48,6 +48,15 @@ export const writeSetting = async (key: string, value: string): Promise<void> =>
   }
 }
 
+// The React app tracks its own modal/page layers with history.pushState. Some Android WebView
+// versions report canGoBack=false for those entries even though history.state still identifies
+// the app-owned entry. The state marker is authoritative for CODEVERSE navigation.
+export const hasCodeverseHistoryLayer = (state: unknown): boolean => {
+  if (!state || typeof state !== 'object' || !('codeverseDepth' in state)) return false
+  const depth = (state as { codeverseDepth?: unknown }).codeverseDepth
+  return typeof depth === 'number' && Number.isInteger(depth) && depth > 0
+}
+
 // --- The shell ----------------------------------------------------------------------------
 export const initNativeShell = async (options: { onBack?: () => void } = {}): Promise<void> => {
   if (!isNative()) return
@@ -63,9 +72,10 @@ export const initNativeShell = async (options: { onBack?: () => void } = {}): Pr
     await StatusBar.setBackgroundColor({ color: '#0b0a11' }).catch(() => undefined)
     await SplashScreen.hide().catch(() => undefined)
     await App.addListener('backButton', ({ canGoBack }) => {
-      // Every layer the app opens pushes a history entry, so going back in the WebView closes
-      // the layer. Only when there is nothing left to go back to does back leave the app.
-      if (canGoBack) {
+      // Prefer the app-owned history marker over the platform's canGoBack flag. Android WebView
+      // can report false for pushState entries on some API levels; exiting in that case strands
+      // the learner outside the app while a CODEVERSE layer is still open.
+      if (hasCodeverseHistoryLayer(window.history.state) || canGoBack) {
         window.history.back()
         return
       }
