@@ -1,11 +1,10 @@
-import { hasCodeverseHistoryLayer } from '../features/navigation/logic/history'
-
 // The native shell: the few things that behave differently inside the Android app.
 //
 // Everything here is a no-op on the web build, and each piece is loaded lazily so the browser
 // bundle never pays for the Capacitor plugins. The web app keeps working exactly as it did.
 
 import { Capacitor } from '@capacitor/core'
+import { hasCodeverseHistoryLayer } from '../features/navigation/logic/history'
 
 export const isNative = (): boolean => Capacitor.isNativePlatform()
 
