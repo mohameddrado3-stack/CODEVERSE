@@ -1,0 +1,464 @@
+{
+  "javascript": [
+    {
+      "id": "js-24",
+      "title": "تنسيق التاريخ حسب اللغة والمنطقة",
+      "duration": "30 دقيقة",
+      "objective": "عرض التاريخ والوقت وفق لغة المستخدم والمنطقة الزمنية.",
+      "explanation": [
+        "Intl.DateTimeFormat ينسق كائن Date وفق locale وخيارات مثل year وmonth وday وhour. ترتيب الأجزاء وأسماؤها تختلف حسب اللغة.",
+        "خزّن لحظة الحدث بصيغة معيارية عند تبادل البيانات ثم نسّقها عند العرض. حدّد timeZone عندما تكون اللحظة مرتبطة بمنطقة معروفة."
+      ],
+      "code": "const date = new Date('2026-12-21T15:30:00Z');\nconst formatter = new Intl.DateTimeFormat('ar-EG', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Cairo' });\nconsole.log(formatter.format(date));",
+      "codeLabel": "JavaScript",
+      "keyPoints": [
+        "Intl.DateTimeFormat ينسق كائن Date وفق locale وخيارات مثل year وmonth وday وhour. ترتيب الأجزاء وأسماؤها تختلف حسب اللغة.",
+        "خزّن لحظة الحدث بصيغة معيارية عند تبادل البيانات ثم نسّقها عند العرض. حدّد timeZone عندما تكون اللحظة مرتبطة بمنطقة معروفة.",
+        "اختبر الحالة الأساسية وحالة حدية قبل إدخال الفكرة إلى مشروع أكبر."
+      ],
+      "exercise": "نسّق موعد درس بالعربية المصرية ثم أضف تنسيقًا رقميًا لمنطقة زمنية أخرى.",
+      "quiz": {
+        "question": "أي API ينسق التاريخ حسب اللغة والمنطقة الزمنية؟",
+        "options": [
+          "Intl.DateTimeFormat",
+          "JSON.stringify",
+          "Math.round"
+        ],
+        "answer": 0,
+        "explanation": "Intl.DateTimeFormat ينسق التاريخ والوقت وفق locale والخيارات."
+      },
+      "moduleId": "js-m8",
+      "stage": "متقدم",
+      "practiceTasks": [
+        {
+          "title": "تطبيق عملي",
+          "brief": "نسّق موعد درس بالعربية المصرية ثم أضف تنسيقًا رقميًا لمنطقة زمنية أخرى.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء.",
+            "توجد معالجة لحالة حدية واحدة على الأقل.",
+            "يمكن التحقق من النتيجة بمثال واضح."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "ضم اليوم والشهر يدويًا يفشل مع لغات تختلف في ترتيب التاريخ.",
+        "نسيان timeZone قد يعرض الموعد في منطقة غير مقصودة.",
+        "افتراض شكل ثابت للتاريخ بين اللغات."
+      ]
+    },
+    {
+      "id": "js-25",
+      "title": "URL وURLSearchParams",
+      "duration": "30 دقيقة",
+      "objective": "قراءة query parameters وبناء روابط صحيحة.",
+      "explanation": [
+        "كائن URL يحلل أجزاء الرابط مثل origin وpathname وsearchParams. وURLSearchParams يقرأ ويكتب المعاملات مع ترميز القيم.",
+        "تعامل مع قيم الرابط كمدخل خارجي يحتاج تحققًا. لا تستخدم دمج النصوص لبناء query قد يحتوي رموزًا خاصة."
+      ],
+      "code": "const url = new URL('https://example.test/lessons?page=2');\nurl.searchParams.set('course', 'علوم الويب');\nurl.searchParams.set('page', '3');\nconsole.log(url.toString());",
+      "codeLabel": "JavaScript",
+      "keyPoints": [
+        "كائن URL يحلل أجزاء الرابط مثل origin وpathname وsearchParams. وURLSearchParams يقرأ ويكتب المعاملات مع ترميز القيم.",
+        "تعامل مع قيم الرابط كمدخل خارجي يحتاج تحققًا. لا تستخدم دمج النصوص لبناء query قد يحتوي رموزًا خاصة.",
+        "اختبر الحالة الأساسية وحالة حدية قبل إدخال الفكرة إلى مشروع أكبر."
+      ],
+      "exercise": "أنشئ رابط بحث للدروس يتضمن course وpage وquery ثم اقرأ page وتحقق أنه موجب.",
+      "quiz": {
+        "question": "ما الطريقة الأنسب لإضافة معامل استعلام إلى URL؟",
+        "options": [
+          "url.searchParams.set",
+          "تعديل pathname",
+          "JSON.parse"
+        ],
+        "answer": 0,
+        "explanation": "URLSearchParams.set يضيف أو يستبدل المعامل مع ترميز قيمته."
+      },
+      "moduleId": "js-m8",
+      "stage": "متقدم",
+      "practiceTasks": [
+        {
+          "title": "تطبيق عملي",
+          "brief": "أنشئ رابط بحث للدروس يتضمن course وpage وquery ثم اقرأ page وتحقق أنه موجب.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء.",
+            "توجد معالجة لحالة حدية واحدة على الأقل.",
+            "يمكن التحقق من النتيجة بمثال واضح."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "تجزئة الرابط يدويًا باستخدام split('?').",
+        "افتراض وجود كل query parameter دون فحص null.",
+        "استخدام قيمة الرابط دون تحقق."
+      ]
+    },
+    {
+      "id": "js-26",
+      "title": "تخزين إعدادات الواجهة محليًا",
+      "duration": "30 دقيقة",
+      "objective": "حفظ تفضيلات بسيطة والتحقق من البيانات بعد قراءتها.",
+      "explanation": [
+        "localStorage يخزن نصوصًا وتبقى بعد إغلاق التبويب، بينما sessionStorage مرتبط بجلسة التبويب. لا تخزن أسرارًا أو بيانات حساسة فيهما.",
+        "استخدم JSON.stringify وJSON.parse مع try/catch عند القراءة لاحتمال تلف القيمة أو قدمها. تحقق من شكل البيانات بعد parsing."
+      ],
+      "code": "const KEY = 'codeverse-settings';\nfunction readSettings() {\n  try {\n    const raw = localStorage.getItem(KEY);\n    const value = raw ? JSON.parse(raw) : {};\n    return value && typeof value === 'object' && !Array.isArray(value) ? value : {};\n  } catch { return {}; }\n}",
+      "codeLabel": "JavaScript",
+      "keyPoints": [
+        "localStorage يخزن نصوصًا وتبقى بعد إغلاق التبويب، بينما sessionStorage مرتبط بجلسة التبويب. لا تخزن أسرارًا أو بيانات حساسة فيهما.",
+        "استخدم JSON.stringify وJSON.parse مع try/catch عند القراءة لاحتمال تلف القيمة أو قدمها. تحقق من شكل البيانات بعد parsing.",
+        "اختبر الحالة الأساسية وحالة حدية قبل إدخال الفكرة إلى مشروع أكبر."
+      ],
+      "exercise": "احفظ الثيم وحجم الخط وأعد القيم الافتراضية إذا كان JSON المخزن تالفًا.",
+      "quiz": {
+        "question": "ما نوع القيم التي يخزنها localStorage مباشرة؟",
+        "options": [
+          "نصوص strings",
+          "كائنات دون تحويل",
+          "ملفات binary"
+        ],
+        "answer": 0,
+        "explanation": "Web Storage يخزن قيمًا نصية؛ الكائنات تحتاج serialization."
+      },
+      "moduleId": "js-m8",
+      "stage": "متقدم",
+      "practiceTasks": [
+        {
+          "title": "تطبيق عملي",
+          "brief": "احفظ الثيم وحجم الخط وأعد القيم الافتراضية إذا كان JSON المخزن تالفًا.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء.",
+            "توجد معالجة لحالة حدية واحدة على الأقل.",
+            "يمكن التحقق من النتيجة بمثال واضح."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "تخزين access token أو كلمة مرور في localStorage.",
+        "افتراض أن JSON.parse لن يفشل.",
+        "استخدام بيانات قديمة دون التحقق من شكلها."
+      ]
+    },
+    {
+      "id": "js-27",
+      "title": "Event Delegation",
+      "duration": "30 دقيقة",
+      "objective": "إدارة أحداث عناصر كثيرة عبر مستمع واحد على الحاوية.",
+      "explanation": [
+        "Event delegation تعتمد على bubbling؛ يلتقط العنصر الأب الحدث ثم يحدد الهدف عبر target أو closest.",
+        "تحقق أن العنصر المطابق داخل الحاوية. قد يقع النقر على عنصر داخلي داخل button، لذلك لا يكفي فحص target وحده."
+      ],
+      "code": "const list = document.querySelector('#lessons');\nlist.addEventListener('click', event => {\n  const button = event.target.closest('[data-lesson-id]');\n  if (!button || !list.contains(button)) return;\n  console.log(button.dataset.lessonId);\n});",
+      "codeLabel": "JavaScript",
+      "keyPoints": [
+        "Event delegation تعتمد على bubbling؛ يلتقط العنصر الأب الحدث ثم يحدد الهدف عبر target أو closest.",
+        "تحقق أن العنصر المطابق داخل الحاوية. قد يقع النقر على عنصر داخلي داخل button، لذلك لا يكفي فحص target وحده.",
+        "اختبر الحالة الأساسية وحالة حدية قبل إدخال الفكرة إلى مشروع أكبر."
+      ],
+      "exercise": "أنشئ قائمة دروس ديناميكية واستخدم listener واحدًا على الحاوية.",
+      "quiz": {
+        "question": "ما الخاصية التي تجعل Event Delegation ممكنة غالبًا؟",
+        "options": [
+          "Event bubbling",
+          "CSS inheritance",
+          "LocalStorage"
+        ],
+        "answer": 0,
+        "explanation": "bubbling يسمح للحدث بالانتقال من الهدف إلى العناصر الأب."
+      },
+      "moduleId": "js-m8",
+      "stage": "متقدم",
+      "practiceTasks": [
+        {
+          "title": "تطبيق عملي",
+          "brief": "أنشئ قائمة دروس ديناميكية واستخدم listener واحدًا على الحاوية.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء.",
+            "توجد معالجة لحالة حدية واحدة على الأقل.",
+            "يمكن التحقق من النتيجة بمثال واضح."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "إضافة listener لكل عنصر قبل إنشاء العناصر الديناميكية.",
+        "استخدام target مباشرة دون closest.",
+        "عدم التحقق من تبعية العنصر للحاوية."
+      ]
+    },
+    {
+      "id": "js-28",
+      "title": "CustomEvent للتواصل بين أجزاء الواجهة",
+      "duration": "30 دقيقة",
+      "objective": "إنشاء أحداث مخصصة تفصل مصدر التغيير عن المستجيب.",
+      "explanation": [
+        "CustomEvent يرسل حدثًا باسم تختاره مع بيانات داخل detail. هذا يعلن حدثًا تطبيقيًا دون ربط المرسل بمكوّن مستقبِل محدد.",
+        "اتفق على اسم ثابت وشكل بيانات واضح، ولا تجعل الأحداث بديلًا عشوائيًا لنظام حالة مفهوم."
+      ],
+      "code": "const event = new CustomEvent('lesson:completed', { detail: { lessonId: 'html-01' }, bubbles: true });\ndocument.dispatchEvent(event);\ndocument.addEventListener('lesson:completed', event => console.log(event.detail.lessonId));",
+      "codeLabel": "JavaScript",
+      "keyPoints": [
+        "CustomEvent يرسل حدثًا باسم تختاره مع بيانات داخل detail. هذا يعلن حدثًا تطبيقيًا دون ربط المرسل بمكوّن مستقبِل محدد.",
+        "اتفق على اسم ثابت وشكل بيانات واضح، ولا تجعل الأحداث بديلًا عشوائيًا لنظام حالة مفهوم.",
+        "اختبر الحالة الأساسية وحالة حدية قبل إدخال الفكرة إلى مشروع أكبر."
+      ],
+      "exercise": "أرسل حدث progress:updated يحتوي نسبة الإنجاز واكتب مستمعًا يحدّث نصًا.",
+      "quiz": {
+        "question": "أين توضع البيانات المرفقة مع CustomEvent؟",
+        "options": [
+          "event.detail",
+          "event.target.dataset",
+          "event.payload"
+        ],
+        "answer": 0,
+        "explanation": "CustomEvent يستخدم detail لحمل البيانات."
+      },
+      "moduleId": "js-m8",
+      "stage": "متقدم",
+      "practiceTasks": [
+        {
+          "title": "تطبيق عملي",
+          "brief": "أرسل حدث progress:updated يحتوي نسبة الإنجاز واكتب مستمعًا يحدّث نصًا.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء.",
+            "توجد معالجة لحالة حدية واحدة على الأقل.",
+            "يمكن التحقق من النتيجة بمثال واضح."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "إرسال بيانات دون توثيق شكلها.",
+        "اختيار عنصر dispatch لا يصل إليه المستمع.",
+        "ترك event listeners بعد إزالة الجزء المستخدم."
+      ]
+    },
+    {
+      "id": "js-29",
+      "title": "إدارة التركيز بلوحة المفاتيح",
+      "duration": "30 دقيقة",
+      "objective": "جعل الحوارات والتنقلات مفهومة لمستخدمي لوحة المفاتيح.",
+      "explanation": [
+        "عند فتح dialog انقل التركيز إلى أول عنصر مناسب، وعند إغلاقها أعده إلى العنصر الذي فتحها.",
+        "استخدم العناصر التفاعلية الأصلية مثل button بدل div تفاعلي. تجنب tabindex الموجب لإعادة ترتيب الشاشة."
+      ],
+      "code": "const dialog = document.querySelector('#help');\nconst opener = document.querySelector('#open-help');\nconst close = document.querySelector('#close-help');\nopener.addEventListener('click', () => { dialog.showModal(); close.focus(); });\ndialog.addEventListener('close', () => opener.focus());",
+      "codeLabel": "JavaScript",
+      "keyPoints": [
+        "عند فتح dialog انقل التركيز إلى أول عنصر مناسب، وعند إغلاقها أعده إلى العنصر الذي فتحها.",
+        "استخدم العناصر التفاعلية الأصلية مثل button بدل div تفاعلي. تجنب tabindex الموجب لإعادة ترتيب الشاشة.",
+        "اختبر الحالة الأساسية وحالة حدية قبل إدخال الفكرة إلى مشروع أكبر."
+      ],
+      "exercise": "أضف dialog يعيد التركيز إلى زر الفتح بعد الإغلاق واختبر Tab وEscape.",
+      "quiz": {
+        "question": "أين يجب أن يعود التركيز بعد إغلاق dialog؟",
+        "options": [
+          "إلى العنصر الذي فتح النافذة",
+          "إلى شريط العنوان دائمًا",
+          "إلى أول رابط"
+        ],
+        "answer": 0,
+        "explanation": "إرجاع التركيز يحافظ على سياق المستخدم."
+      },
+      "moduleId": "js-m8",
+      "stage": "متقدم",
+      "practiceTasks": [
+        {
+          "title": "تطبيق عملي",
+          "brief": "أضف dialog يعيد التركيز إلى زر الفتح بعد الإغلاق واختبر Tab وEscape.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء.",
+            "توجد معالجة لحالة حدية واحدة على الأقل.",
+            "يمكن التحقق من النتيجة بمثال واضح."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "استخدام div تفاعلي دون keyboard handling.",
+        "ترك التركيز خلف dialog بعد الإغلاق.",
+        "إضافة tabindex موجب لعناصر كثيرة."
+      ]
+    },
+    {
+      "id": "js-30",
+      "title": "Debounce لإدارة الإدخال السريع",
+      "duration": "30 دقيقة",
+      "objective": "تقليل تنفيذ البحث أثناء الكتابة مع الحفاظ على أحدث قيمة.",
+      "explanation": [
+        "debounce يؤخر التنفيذ حتى تمر فترة دون استدعاء جديد. يستخدم في البحث أثناء الكتابة وحفظ المسودات.",
+        "احفظ معرّف المؤقت وألغِه قبل إنشاء مؤقت جديد. عند إزالة المكوّن ألغِ المؤقت أيضًا."
+      ],
+      "code": "function debounce(fn, delay) {\n  let timer;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), delay);\n  };\n}",
+      "codeLabel": "JavaScript",
+      "keyPoints": [
+        "debounce يؤخر التنفيذ حتى تمر فترة دون استدعاء جديد. يستخدم في البحث أثناء الكتابة وحفظ المسودات.",
+        "احفظ معرّف المؤقت وألغِه قبل إنشاء مؤقت جديد. عند إزالة المكوّن ألغِ المؤقت أيضًا.",
+        "اختبر الحالة الأساسية وحالة حدية قبل إدخال الفكرة إلى مشروع أكبر."
+      ],
+      "exercise": "طبّق debounce على حقل بحث بحيث لا ينفذ البحث إلا بعد توقف الكتابة 300ms.",
+      "quiz": {
+        "question": "متى تنفذ دالة debounce عادة؟",
+        "options": [
+          "بعد توقف الاستدعاءات مدة التأخير",
+          "مع كل ضغطة فورًا",
+          "كل ثانية"
+        ],
+        "answer": 0,
+        "explanation": "debounce تنتظر فترة هدوء بعد آخر استدعاء."
+      },
+      "moduleId": "js-m8",
+      "stage": "متقدم",
+      "practiceTasks": [
+        {
+          "title": "تطبيق عملي",
+          "brief": "طبّق debounce على حقل بحث بحيث لا ينفذ البحث إلا بعد توقف الكتابة 300ms.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء.",
+            "توجد معالجة لحالة حدية واحدة على الأقل.",
+            "يمكن التحقق من النتيجة بمثال واضح."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "إنشاء مؤقت دون إلغاء السابق.",
+        "نسيان تمرير arguments.",
+        "ترك المؤقت يعمل بعد إزالة الواجهة."
+      ]
+    },
+    {
+      "id": "js-31",
+      "title": "Web Workers للأعمال الحسابية",
+      "duration": "30 دقيقة",
+      "objective": "نقل الحسابات الثقيلة إلى عامل منفصل حتى لا تتجمد الواجهة.",
+      "explanation": [
+        "Web Worker يعمل في سياق منفصل عن DOM ويتبادل الرسائل عبر postMessage وmessage event.",
+        "لا يستطيع العامل تعديل عناصر الصفحة مباشرة؛ أرسل البيانات وانتظر النتيجة ثم حدّث DOM من الخيط الرئيسي."
+      ],
+      "code": "const worker = new Worker('./worker.js', { type: 'module' });\nworker.postMessage({ numbers: [2, 4, 6] });\nworker.addEventListener('message', event => {\n  document.querySelector('#result').textContent = String(event.data.total);\n});",
+      "codeLabel": "JavaScript",
+      "keyPoints": [
+        "Web Worker يعمل في سياق منفصل عن DOM ويتبادل الرسائل عبر postMessage وmessage event.",
+        "لا يستطيع العامل تعديل عناصر الصفحة مباشرة؛ أرسل البيانات وانتظر النتيجة ثم حدّث DOM من الخيط الرئيسي.",
+        "اختبر الحالة الأساسية وحالة حدية قبل إدخال الفكرة إلى مشروع أكبر."
+      ],
+      "exercise": "انقل جمع مصفوفة كبيرة إلى Worker وأعد النتيجة دون حجب التفاعل.",
+      "quiz": {
+        "question": "أي مهمة لا يستطيع Web Worker تنفيذها مباشرة؟",
+        "options": [
+          "تعديل DOM الخاص بالصفحة",
+          "حساب المجموع",
+          "معالجة JSON"
+        ],
+        "answer": 0,
+        "explanation": "Worker لا يملك وصولًا مباشرًا إلى DOM."
+      },
+      "moduleId": "js-m8",
+      "stage": "متقدم",
+      "practiceTasks": [
+        {
+          "title": "تطبيق عملي",
+          "brief": "انقل جمع مصفوفة كبيرة إلى Worker وأعد النتيجة دون حجب التفاعل.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء.",
+            "توجد معالجة لحالة حدية واحدة على الأقل.",
+            "يمكن التحقق من النتيجة بمثال واضح."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "محاولة استخدام document داخل Dedicated Worker.",
+        "تمرير بيانات كبيرة بلا حاجة.",
+        "عدم إنهاء Worker بعد انتهاء الاستخدام."
+      ]
+    },
+    {
+      "id": "js-32",
+      "title": "Service Workers والتخزين المؤقت",
+      "duration": "30 دقيقة",
+      "objective": "فهم دورة حياة Service Worker واستخدام Cache API للعمل دون اتصال.",
+      "explanation": [
+        "Service Worker يعمل كوسيط بين الصفحة والشبكة ضمن نطاق مسجل ويمكنه اعتراض fetch واستخدام Cache API.",
+        "لا تخزن بيانات خاصة في cache عام دون سياسة، واحذف النسخ القديمة عند activate."
+      ],
+      "code": "if ('serviceWorker' in navigator) {\n  navigator.serviceWorker.register('/service-worker.js')\n    .catch(() => console.error('Registration failed'));\n}",
+      "codeLabel": "JavaScript",
+      "keyPoints": [
+        "Service Worker يعمل كوسيط بين الصفحة والشبكة ضمن نطاق مسجل ويمكنه اعتراض fetch واستخدام Cache API.",
+        "لا تخزن بيانات خاصة في cache عام دون سياسة، واحذف النسخ القديمة عند activate.",
+        "اختبر الحالة الأساسية وحالة حدية قبل إدخال الفكرة إلى مشروع أكبر."
+      ],
+      "exercise": "سجّل Service Worker وحدد الموارد الثابتة التي تخزنها وسياسة حذف النسخ القديمة.",
+      "quiz": {
+        "question": "أي lifecycle event يناسب حذف cache القديم؟",
+        "options": [
+          "activate",
+          "install",
+          "DOMContentLoaded"
+        ],
+        "answer": 0,
+        "explanation": "activate مناسب لتنظيف caches القديمة بعد تنشيط العامل الجديد."
+      },
+      "moduleId": "js-m8",
+      "stage": "متقدم",
+      "practiceTasks": [
+        {
+          "title": "تطبيق عملي",
+          "brief": "سجّل Service Worker وحدد الموارد الثابتة التي تخزنها وسياسة حذف النسخ القديمة.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء.",
+            "توجد معالجة لحالة حدية واحدة على الأقل.",
+            "يمكن التحقق من النتيجة بمثال واضح."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "توقع التحكم الفوري بالصفحة بعد التسجيل.",
+        "تخزين استجابات حساسة في cache عام.",
+        "عدم حذف cache القديم."
+      ]
+    },
+    {
+      "id": "js-33",
+      "title": "قياس الأداء باستخدام Performance API",
+      "duration": "45 دقيقة",
+      "objective": "قياس وقت التنفيذ قبل التحسين ومقارنة النتائج.",
+      "explanation": [
+        "performance.now يقيس الوقت المنقضي، ويمكن وضع علامات وقياسات بأسماء واضحة عبر performance.mark وperformance.measure.",
+        "لا تحسّن بناءً على الانطباع. قس السيناريو نفسه قبل وبعد وميّز بين أداء JavaScript والشبكة والرسم."
+      ],
+      "code": "performance.mark('render-start');\nrenderLessonList();\nperformance.mark('render-end');\nperformance.measure('lesson-render', 'render-start', 'render-end');\nconsole.log(performance.getEntriesByName('lesson-render').at(-1)?.duration);",
+      "codeLabel": "JavaScript",
+      "keyPoints": [
+        "performance.now يقيس الوقت المنقضي، ويمكن وضع علامات وقياسات بأسماء واضحة عبر performance.mark وperformance.measure.",
+        "لا تحسّن بناءً على الانطباع. قس السيناريو نفسه قبل وبعد وميّز بين أداء JavaScript والشبكة والرسم.",
+        "اختبر الحالة الأساسية وحالة حدية قبل إدخال الفكرة إلى مشروع أكبر."
+      ],
+      "exercise": "قس مدة عرض قائمة دروس قبل وبعد تحسينها وسجل حدود القياس.",
+      "quiz": {
+        "question": "ما وظيفة performance.measure؟",
+        "options": [
+          "قياس المدة بين علامتي Performance",
+          "حفظ البيانات",
+          "منع إعادة الرسم"
+        ],
+        "answer": 0,
+        "explanation": "performance.measure يحسب المدة بين علامات performance.mark."
+      },
+      "moduleId": "js-m8",
+      "stage": "مشروع",
+      "practiceTasks": [
+        {
+          "title": "تطبيق عملي",
+          "brief": "قس مدة عرض قائمة دروس قبل وبعد تحسينها وسجل حدود القياس.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء.",
+            "توجد معالجة لحالة حدية واحدة على الأقل.",
+            "يمكن التحقق من النتيجة بمثال واضح."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "قياس عينة واحدة وتعميمها على كل الأجهزة.",
+        "وضع العلامة النهائية قبل اكتمال العملية.",
+        "إهمال حجم البيانات وظروف الاختبار."
+      ]
+    }
+  ]
+}
