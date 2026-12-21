@@ -183,7 +183,7 @@ echo "screen: ${width}x${height}"
 
 # The product's supported minimum is Chrome/WebView 111. Older system engines must show the
 # standalone compatibility page and must not be judged by React-only navigation checks.
-webview_major="$(adb logcat -d -v time 2>/dev/null | sed -n 's/.*WebViewFactory.*Loading .* version \\([0-9][0-9]*\\)\\..*/\\1/p' | tail -1)"
+webview_major="$(adb logcat -d -v time 2>/dev/null | grep -E 'WebViewFactory.*Loading .* version [0-9]+' | sed 's/.*version //' | cut -d. -f1 | tail -1)"
 echo "WebView major: ${webview_major:-unknown}"
 if [ -n "${webview_major:-}" ] && [ "$webview_major" -lt 111 ]; then
   echo "legacy WebView detected: compatibility notice is expected; React navigation is not supported on this engine"
