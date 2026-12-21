@@ -1,0 +1,2004 @@
+{
+  "html": [
+    {
+      "id": "html-18",
+      "title": "srcset وpicture للصور المتجاوبة",
+      "duration": "35 دقيقة",
+      "objective": "اختيار مصدر الصورة المناسب حسب كثافة الشاشة وعرضها.",
+      "explanation": [
+        "عنصر picture يتيح تقديم مصادر بديلة عندما تختلف صيغة الصورة أو شروط العرض. أما srcset وsizes فيساعدان المتصفح على اختيار الملف الأنسب دون تحميل صورة ضخمة على شاشة صغيرة.",
+        "لا يكفي وضع عدة مسارات عشوائيًا؛ يجب أن تصف sizes العرض المتوقع للصورة في التخطيط، وأن تكون أبعاد الملفات متدرجة بوضوح. أضف fallback داخل img ونصًا بديلًا يعبّر عن المعنى."
+      ],
+      "code": "<picture>\n  <source type=\"image/avif\" srcset=\"small.avif 480w, large.avif 1200w\" sizes=\"(max-width: 600px) 100vw, 50vw\">\n  <img src=\"fallback.jpg\" srcset=\"small.jpg 480w, large.jpg 1200w\" sizes=\"(max-width: 600px) 100vw, 50vw\" alt=\"واجهة لوحة تعلم على هاتف وحاسوب\" loading=\"lazy\">\n</picture>",
+      "codeLabel": "responsive-images.html",
+      "keyPoints": [
+        "srcset يصف الملفات المتاحة وأوصاف العرض أو الكثافة.",
+        "sizes يصف العرض المتوقع للصورة داخل التخطيط.",
+        "picture مناسب لاختيار صيغة أو قصّة مختلفة وفق media/type."
+      ],
+      "exercise": "جهّز صورتين لنفس المشهد بأحجام مختلفة، ثم اكتب picture مع fallback وsizes يناسب بطاقة بعرض كامل على الهاتف ونصف عرض على سطح المكتب.",
+      "quiz": {
+        "question": "أي سمة تصف للمتصفح العرض المتوقع للصورة داخل التخطيط؟",
+        "options": [
+          "alt",
+          "sizes",
+          "loading",
+          "decoding"
+        ],
+        "answer": 1,
+        "explanation": "تستخدم sizes لتقدير العرض الذي ستشغله الصورة، وبناءً عليه يختار المتصفح مورد srcset المناسب."
+      },
+      "moduleId": "html-m6",
+      "stage": "متقدم",
+      "practiceTasks": [
+        {
+          "title": "تطبيق srcset وpicture للصور المتجاوبة",
+          "brief": "جهّز صورتين لنفس المشهد بأحجام مختلفة، ثم اكتب picture مع fallback وsizes يناسب بطاقة بعرض كامل على الهاتف ونصف عرض على سطح المكتب.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "كتابة sizes لا تطابق عرض العنصر الفعلي فتُحمّل صورة أكبر أو أصغر من المطلوب.",
+        "حذف img fallback من picture يترك التوافق مع المتصفحات والبيئات القديمة أضعف.",
+        "استخدام وصف alt باسم الملف بدل وصف وظيفة الصورة يفقد المحتوى معناه."
+      ]
+    },
+    {
+      "id": "html-19",
+      "title": "dialog وdetails للتفاعلات الأصلية",
+      "duration": "35 دقيقة",
+      "objective": "اختيار عناصر HTML الأصلية للتفاصيل والنوافذ الحوارية البسيطة.",
+      "explanation": [
+        "عنصر details يوفّر جزءًا قابلًا للفتح والإغلاق مع summary بوصفه العنوان التفاعلي. وعنصر dialog يمكن فتحه كنموذج حواري باستخدام showModal، فيعزل التفاعل عن الخلفية بطريقة أصلية.",
+        "استخدم العناصر الأصلية قبل كتابة سلوك JavaScript مخصص. اربط أزرار الفتح والإغلاق بوضوح، وأعد التركيز إلى العنصر الذي فتح النافذة بعد إغلاقها."
+      ],
+      "code": "<details>\n  <summary>تفاصيل خطة الدراسة</summary>\n  <p>الخطة تتكون من ثلاثة أجزاء أسبوعية.</p>\n</details>\n\n<dialog id=\"helpDialog\">\n  <h2>مساعدة</h2>\n  <p>اختر الدرس من قائمة المسار.</p>\n  <button id=\"closeDialog\" type=\"button\">إغلاق</button>\n</dialog>",
+      "codeLabel": "native-interactions.html",
+      "keyPoints": [
+        "summary هو العنوان التفاعلي لعنصر details.",
+        "showModal يفتح dialog كنافذة حوارية modal.",
+        "يجب توفير زر إغلاق وإدارة واضحة للتركيز."
+      ],
+      "exercise": "أنشئ قسم أسئلة شائعة باستخدام details، ثم أضف dialog لرسالة تأكيد وافتحه من زر وأغلقه من داخله.",
+      "quiz": {
+        "question": "أي دالة تفتح dialog في وضع modal؟",
+        "options": [
+          "open()",
+          "showModal()",
+          "toggleDialog()",
+          "display()"
+        ],
+        "answer": 1,
+        "explanation": "showModal تفتح النافذة الحوارية وتضعها في top layer مع سلوك modal الأصلي."
+      },
+      "moduleId": "html-m6",
+      "stage": "متقدم",
+      "practiceTasks": [
+        {
+          "title": "تطبيق dialog وdetails للتفاعلات الأصلية",
+          "brief": "أنشئ قسم أسئلة شائعة باستخدام details، ثم أضف dialog لرسالة تأكيد وافتحه من زر وأغلقه من داخله.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "استخدام عنصر div بدل details ثم تقليد كل سلوك لوحة المفاتيح دون داعٍ.",
+        "ترك dialog مفتوحًا بلا طريقة واضحة للإغلاق.",
+        "نسيان إدارة عودة التركيز بعد إغلاق التفاعل."
+      ]
+    },
+    {
+      "id": "html-20",
+      "title": "مشروع موقع متاح ومتجاوب",
+      "duration": "35 دقيقة",
+      "objective": "جمع بنية HTML الدلالية والنماذج والوسائط في صفحة مكتملة.",
+      "explanation": [
+        "في المشروع النهائي لا تُقاس جودة HTML بعدد العناصر، بل بوضوح البنية وإمكانية التنقل وفهم المحتوى. قسّم الصفحة إلى header وnav وmain وsection وfooter حسب المعنى.",
+        "اربط كل حقل نموذج بتسمية، واستخدم العناوين بترتيب منطقي، واختبر الصفحة بلوحة المفاتيح وبعرض هاتف. الصور تحتاج نصًا بديلًا مناسبًا، والروابط تحتاج أسماء مفهومة خارج سياقها."
+      ],
+      "code": "<main>\n  <article>\n    <h1>خطة تعلم الويب</h1>\n    <section aria-labelledby=\"goals-title\">\n      <h2 id=\"goals-title\">الأهداف</h2>\n      <ul><li>بناء صفحات دلالية</li><li>تحسين الإتاحة</li></ul>\n    </section>\n    <form>\n      <label for=\"email\">البريد الإلكتروني</label>\n      <input id=\"email\" name=\"email\" type=\"email\" required>\n      <button type=\"submit\">إرسال</button>\n    </form>\n  </article>\n</main>",
+      "codeLabel": "web-capstone.html",
+      "keyPoints": [
+        "البنية الدلالية تساعد المستخدم وقارئ الشاشة ومحرك البحث.",
+        "label وname يجعلان الحقول مفهومة وقابلة للإرسال.",
+        "ترتيب العناوين والتنقل بالكيبورد جزء من جودة المستند."
+      ],
+      "exercise": "ابنِ صفحة تعريف لمسار تعليمي تتضمن تنقلًا داخليًا وثلاثة أقسام وقائمة أهداف ونموذج تسجيل بسيطًا، ثم اختبرها على الهاتف ولوحة المفاتيح.",
+      "quiz": {
+        "question": "ما الفائدة الأساسية من ربط label بحقل عبر for وid؟",
+        "options": [
+          "تحسين لون الحقل",
+          "توفير اسم مفهوم للحقل وربطه بالنقر والتركيز",
+          "إخفاء الحقل من قارئ الشاشة",
+          "تغيير نوع البيانات تلقائيًا"
+        ],
+        "answer": 1,
+        "explanation": "الربط يجعل التسمية مرتبطة بالحقل، ويسهّل فهمه والنقر عليها والوصول إليه."
+      },
+      "moduleId": "html-m6",
+      "stage": "تطبيق",
+      "practiceTasks": [
+        {
+          "title": "تطبيق مشروع موقع متاح ومتجاوب",
+          "brief": "ابنِ صفحة تعريف لمسار تعليمي تتضمن تنقلًا داخليًا وثلاثة أقسام وقائمة أهداف ونموذج تسجيل بسيطًا، ثم اختبرها على الهاتف ولوحة المفاتيح.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "استخدام placeholder وحده بدل تسمية دائمة.",
+        "القفز من h1 إلى h4 لمجرد شكل الخط.",
+        "وضع عناصر تفاعلية داخل عناصر غير مناسبة أو متداخلة بصورة غير صالحة."
+      ]
+    }
+  ],
+  "css": [
+    {
+      "id": "css-18",
+      "title": "Container Queries لتنسيق المكونات",
+      "duration": "35 دقيقة",
+      "objective": "جعل تنسيق المكوّن يعتمد على مساحة الحاوية بدل حجم نافذة المتصفح فقط.",
+      "explanation": [
+        "Media queries تستجيب غالبًا لخصائص نافذة العرض، بينما container queries تستجيب لحجم الحاوية التي يوجد داخلها المكوّن. هذا مفيد عندما تظهر البطاقة نفسها في عمود ضيق أو لوحة عريضة.",
+        "يجب تعريف الحاوية باستخدام container-type أو container shorthand قبل كتابة @container. صمّم نقطة التحول وفق المساحة المتاحة فعليًا للمكوّن لا وفق جهاز بعينه."
+      ],
+      "code": ".card-shell { container-type: inline-size; }\n.card {\n  display: grid;\n  gap: 1rem;\n}\n@container (min-width: 520px) {\n  .card { grid-template-columns: 8rem 1fr; }\n}",
+      "codeLabel": "container-query.css",
+      "keyPoints": [
+        "container-type يهيئ العنصر ليكون حاوية للاستعلام.",
+        "@container يعتمد على مساحة الحاوية لا viewport.",
+        "هذا الأسلوب مناسب للمكونات القابلة لإعادة الاستخدام في تخطيطات مختلفة."
+      ],
+      "exercise": "أنشئ بطاقة تتغير من عمود واحد إلى صورة بجوار النص عندما تتجاوز الحاوية 520px، ثم ضع البطاقة داخل حاويتين بعرض مختلف.",
+      "quiz": {
+        "question": "ما الشرط اللازم قبل كتابة @container على عنصر داخلي؟",
+        "options": [
+          "تفعيل flex-wrap",
+          "تعريف الحاوية باستخدام container-type أو container-name",
+          "إضافة viewport meta إلى CSS",
+          "استخدام position: relative فقط"
+        ],
+        "answer": 1,
+        "explanation": "لا بد من تعريف العنصر الحاوي أولًا حتى تستطيع الاستعلام عن حجمه."
+      },
+      "moduleId": "css-m6",
+      "stage": "متقدم",
+      "practiceTasks": [
+        {
+          "title": "تطبيق Container Queries لتنسيق المكونات",
+          "brief": "أنشئ بطاقة تتغير من عمود واحد إلى صورة بجوار النص عندما تتجاوز الحاوية 520px، ثم ضع البطاقة داخل حاويتين بعرض مختلف.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "استخدام media query رغم أن المطلوب الاستجابة لعرض المكوّن نفسه.",
+        "وضع container-type على البطاقة الداخلية بدل الحاوية المحيطة.",
+        "اختيار breakpoint دون قياس مساحة المكوّن."
+      ]
+    },
+    {
+      "id": "css-19",
+      "title": "Cascade Layers وتنظيم Design Tokens",
+      "duration": "35 دقيقة",
+      "objective": "تنظيم مصادر التنسيق وتقليل صراعات specificity في المشاريع الكبيرة.",
+      "explanation": [
+        "تتيح @layer تحديد ترتيب طبقات CSS مثل reset وbase وcomponents وutilities. يسهّل هذا فهم مصدر القاعدة ويقلل اللجوء إلى !important أو محددات طويلة.",
+        "يمكن تخزين الألوان والمسافات في Custom Properties داخل :root، ثم استعمالها عبر var. عندما تجمع الطبقات مع tokens تحصل على نظام مرئي قابل للتعديل من مكان واحد."
+      ],
+      "code": "@layer reset, base, components, utilities;\n@layer base {\n  :root { --space-3: 1rem; --brand: #087f8c; }\n}\n@layer components {\n  .button { padding: var(--space-3); background: var(--brand); }\n}",
+      "codeLabel": "layers-tokens.css",
+      "keyPoints": [
+        "ترتيب أسماء الطبقات يحدد أولوية الطبقات المعلنة.",
+        "Custom Properties تحفظ قيمًا قابلة لإعادة الاستخدام.",
+        "التنظيم الطبقي أفضل من تضخيم specificity."
+      ],
+      "exercise": "قسّم ملف CSS إلى reset وbase وcomponents، وانقل لون العلامة والمسافة الأساسية إلى Custom Properties ثم غيّر اللون من مكان واحد.",
+      "quiz": {
+        "question": "ما الهدف الأساسي من @layer؟",
+        "options": [
+          "تصغير الصور",
+          "تنظيم أولوية مجموعات القواعد وتقليل تعارضها",
+          "استبدال كل selectors",
+          "تشغيل JavaScript"
+        ],
+        "answer": 1,
+        "explanation": "طبقات cascade تجعل ترتيب الأولويات صريحًا وقابلًا للإدارة بدل الاعتماد على تضخم المحددات."
+      },
+      "moduleId": "css-m6",
+      "stage": "متقدم",
+      "practiceTasks": [
+        {
+          "title": "تطبيق Cascade Layers وتنظيم Design Tokens",
+          "brief": "قسّم ملف CSS إلى reset وbase وcomponents، وانقل لون العلامة والمسافة الأساسية إلى Custom Properties ثم غيّر اللون من مكان واحد.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "إعلان ترتيب الطبقات بعد كتابة قواعد كثيرة دون فهم ترتيبها.",
+        "استخدام !important لعلاج كل تعارض بدل معرفة مصدره.",
+        "تكرار قيمة اللون نفسها في عدة مكونات بدل token."
+      ]
+    },
+    {
+      "id": "css-20",
+      "title": "حركة تحترم تفضيلات المستخدم",
+      "duration": "35 دقيقة",
+      "objective": "إنشاء انتقالات وحركات واجهة لا تضر من يفضّل تقليل الحركة.",
+      "explanation": [
+        "الحركة قد تشرح انتقال الحالة، لكنها قد تسبب إزعاجًا لبعض المستخدمين. استعلم عن prefers-reduced-motion لتقليل أو إزالة الحركة عندما يطلب النظام ذلك.",
+        "اجعل الحركة قصيرة وهادفة، ولا تعتمد عليها وحدها لإيصال حالة مهمة. انتقال اللون أو الشفافية البسيط غالبًا أوضح وأقل إرباكًا من تحريك أجزاء كبيرة من الصفحة."
+      ],
+      "code": ".panel { transition: opacity 180ms ease, transform 180ms ease; }\n@media (prefers-reduced-motion: reduce) {\n  .panel { transition: none; }\n  *, *::before, *::after { scroll-behavior: auto !important; }\n}",
+      "codeLabel": "reduced-motion.css",
+      "keyPoints": [
+        "prefers-reduced-motion يعكس تفضيل نظام المستخدم.",
+        "لا تجعل الحركة شرطًا لفهم المحتوى أو نجاح المهمة.",
+        "الحركة الهادفة أقصر وأوضح من المؤثرات المستمرة."
+      ],
+      "exercise": "أضف انتقالًا بسيطًا لبطاقة عند ظهورها، ثم أوقف الانتقال والحركة غير الضرورية عندما تكون reduced motion مفعّلة.",
+      "quiz": {
+        "question": "أي media feature تكشف تفضيل تقليل الحركة؟",
+        "options": [
+          "prefers-color-scheme",
+          "prefers-reduced-motion",
+          "pointer",
+          "orientation"
+        ],
+        "answer": 1,
+        "explanation": "prefers-reduced-motion يتيح احترام تفضيل النظام لتقليل الحركة."
+      },
+      "moduleId": "css-m6",
+      "stage": "تطبيق",
+      "practiceTasks": [
+        {
+          "title": "تطبيق حركة تحترم تفضيلات المستخدم",
+          "brief": "أضف انتقالًا بسيطًا لبطاقة عند ظهورها، ثم أوقف الانتقال والحركة غير الضرورية عندما تكون reduced motion مفعّلة.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "إضافة حركة مستمرة لا تتوقف حتى عند طلب تقليل الحركة.",
+        "استخدام الحركة لتوضيح رسالة لا تظهر بأي شكل آخر.",
+        "تغيير كل خصائص الصفحة دون اختبار سلوكها مع التفضيل."
+      ]
+    }
+  ],
+  "javascript": [
+    {
+      "id": "js-21",
+      "title": "Fetch وAbortController وإدارة الطلب",
+      "duration": "45 دقيقة",
+      "objective": "إرسال طلب HTTP ومعالجة حالات الاستجابة والإلغاء والمهلة.",
+      "explanation": [
+        "fetch يعيد Promise؛ لذلك يجب انتظار اكتماله ومعالجة أخطاء الشبكة. وصول استجابة HTTP بحالة 404 لا يجعل Promise يرفض تلقائيًا، لذا افحص response.ok.",
+        "AbortController يسمح بإلغاء طلب لم تعد الواجهة تحتاجه. اربط الإلغاء بتغيير الشاشة أو انتهاء المهلة، ولا تعرض بيانات الطلب القديم بعد وصول نتيجة أحدث."
+      ],
+      "code": "const controller = new AbortController();\nconst timer = setTimeout(() => controller.abort(), 5000);\ntry {\n  const response = await fetch('/api/lessons', { signal: controller.signal });\n  if (!response.ok) throw new Error(`HTTP ${response.status}`);\n  const lessons = await response.json();\n  console.log(lessons.length);\n} finally { clearTimeout(timer); }",
+      "codeLabel": "fetch-control.js",
+      "keyPoints": [
+        "fetch لا يرفض لمجرد أن status هو 404 أو 500.",
+        "response.ok يتحقق من نجاح حالة HTTP.",
+        "AbortController يمرر signal يمكن استخدامه لإلغاء الطلب."
+      ],
+      "exercise": "اكتب دالة تحمل قائمة دروس من مسار API، وتتحقق من status، وتتعامل مع الإلغاء والمهلة دون ترك مؤقت يعمل بعد انتهاء الطلب.",
+      "quiz": {
+        "question": "ما الذي يجب فحصه لمعرفة هل استجابة fetch ناجحة وفق حالة HTTP؟",
+        "options": [
+          "response.ok",
+          "response.json فقط",
+          "controller.signal.aborted فقط",
+          "request.body"
+        ],
+        "answer": 0,
+        "explanation": "response.ok يكون true للحالات الناجحة وفق نطاق 200–299؛ تحويل JSON لا يكفي للحكم على حالة HTTP."
+      },
+      "moduleId": "js-m8",
+      "stage": "مشروع",
+      "practiceTasks": [
+        {
+          "title": "مهمة تطبيق متكاملة",
+          "brief": "اكتب دالة تحمل قائمة دروس من مسار API، وتتحقق من status، وتتعامل مع الإلغاء والمهلة دون ترك مؤقت يعمل بعد انتهاء الطلب.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "افتراض أن 404 سيرمي exception تلقائيًا من fetch.",
+        "عدم تمرير signal إلى fetch رغم إنشاء AbortController.",
+        "ترك المؤقت يعمل بعد انتهاء الطلب."
+      ]
+    },
+    {
+      "id": "js-22",
+      "title": "ES Modules وفصل حدود المسؤولية",
+      "duration": "35 دقيقة",
+      "objective": "تقسيم البرنامج إلى وحدات واضحة مع صادرات واستيرادات قابلة للاختبار.",
+      "explanation": [
+        "تسمح ES Modules بتصدير دوال وقيم من ملف واستيرادها في ملف آخر. named exports مناسبة عندما يحتوي الملف عدة أدوات، بينما default export يقدّم واجهة رئيسية واحدة.",
+        "حافظ على اتجاه اعتماد واضح: وحدات البيانات والمنطق لا تحتاج لاستيراد واجهة المستخدم. هذا يقلل الدورات ويسهل اختبار الدوال دون فتح الصفحة."
+      ],
+      "code": "// math.js\nexport function average(values) {\n  if (values.length === 0) return 0;\n  return values.reduce((sum, value) => sum + value, 0) / values.length;\n}\n// app.js\nimport { average } from './math.js';\nconsole.log(average([70, 80, 90]));",
+      "codeLabel": "modules.js",
+      "keyPoints": [
+        "export يعلن واجهة الوحدة.",
+        "import يربط اسمًا بما تصدره وحدة أخرى.",
+        "الفصل بين المنطق والواجهة يسهل الاختبار وإعادة الاستخدام."
+      ],
+      "exercise": "انقل دالة حساب متوسط درجات إلى ملف مستقل، وصدّرها ثم استوردها في ملف تطبيق واختبر حالة قائمة فارغة.",
+      "quiz": {
+        "question": "ما فائدة named export مقارنة بربط كل شيء بملف واحد؟",
+        "options": [
+          "تجعل الملف يعمل دون متصفح",
+          "تسمح باستيراد واجهات محددة من الوحدة",
+          "تحوّل JavaScript إلى TypeScript",
+          "تمنع وجود أكثر من ملف"
+        ],
+        "answer": 1,
+        "explanation": "named exports تسمح للوحدة بتقديم عدة أسماء مستقلة يستورد المستهلك ما يحتاجه فقط."
+      },
+      "moduleId": "js-m8",
+      "stage": "متقدم",
+      "practiceTasks": [
+        {
+          "title": "تطبيق ES Modules وفصل حدود المسؤولية",
+          "brief": "انقل دالة حساب متوسط درجات إلى ملف مستقل، وصدّرها ثم استوردها في ملف تطبيق واختبر حالة قائمة فارغة.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "استيراد مسار ملف بحالة أحرف مختلفة عن اسمه.",
+        "إنشاء اعتماد دائري بين وحدتين دون ضرورة.",
+        "تصدير متغيرات داخلية لا يفترض أن تكون جزءًا من الواجهة العامة."
+      ]
+    },
+    {
+      "id": "js-23",
+      "title": "مشروع لوحة متابعة بالـAPI",
+      "duration": "35 دقيقة",
+      "objective": "بناء واجهة تتعامل مع طلب غير متزامن وتعرض التحميل والنجاح والخطأ.",
+      "explanation": [
+        "الواجهة التي تتعامل مع الشبكة تحتاج حالات صريحة: idle وloading وsuccess وerror. هذا يمنع ترك المستخدم أمام شاشة فارغة ويجعل الأخطاء قابلة للفهم.",
+        "افصل جلب البيانات عن عرضها، وألغ الطلب السابق عند بدء طلب جديد. لا تضع مدخل المستخدم مباشرة داخل innerHTML؛ استخدم textContent عند عرض النصوص."
+      ],
+      "code": "async function loadSummary(signal) {\n  const response = await fetch('/api/summary', { signal });\n  if (!response.ok) throw new Error('تعذر تحميل الملخص');\n  return response.json();\n}\n// واجهة العرض تختار رسالة وفق حالة الطلب.",
+      "codeLabel": "async-dashboard.js",
+      "keyPoints": [
+        "كل طلب له حالات تحميل ونجاح وخطأ واضحة.",
+        "فصل data access عن rendering يجعل الكود أسهل للاختبار.",
+        "اعرض نصوص البيانات باستخدام textContent عند عدم الحاجة إلى HTML."
+      ],
+      "exercise": "ابنِ لوحة تعرض عدد الدروس المكتملة؛ أظهر حالة تحميل، ورسالة نجاح، وزر إعادة المحاولة عند الخطأ، وألغ الطلب إذا بدأ المستخدم تحديثًا جديدًا.",
+      "quiz": {
+        "question": "لماذا لا يكفي انتظار fetch دون فحص response.ok؟",
+        "options": [
+          "لأن fetch يعيد دائمًا نصًا",
+          "لأن حالات 4xx و5xx قد تُعد استجابة HTTP مكتملة لا Promise مرفوضًا",
+          "لأن JSON لا يعمل مع fetch",
+          "لأن AbortController مطلوب لكل طلب"
+        ],
+        "answer": 1,
+        "explanation": "fetch يحل Promise عند وصول استجابة HTTP حتى لو كانت حالتها خطأ؛ افحص response.ok صراحة."
+      },
+      "moduleId": "js-m8",
+      "stage": "متقدم",
+      "practiceTasks": [
+        {
+          "title": "تطبيق مشروع لوحة متابعة بالـAPI",
+          "brief": "ابنِ لوحة تعرض عدد الدروس المكتملة؛ أظهر حالة تحميل، ورسالة نجاح، وزر إعادة المحاولة عند الخطأ، وألغ الطلب إذا بدأ المستخدم تحديثًا جديدًا.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "عرض صفحة فارغة أثناء التحميل دون مؤشر حالة.",
+        "إظهار رسالة نجاح قبل فحص الاستجابة.",
+        "إدخال بيانات الاستجابة عبر innerHTML دون حاجة."
+      ]
+    }
+  ],
+  "typescript": [
+    {
+      "id": "ts-19",
+      "title": "Discriminated Unions للحالات",
+      "duration": "35 دقيقة",
+      "objective": "تمثيل حالات العملية بنوع واحد يمنع الجمع بين خصائص متعارضة.",
+      "explanation": [
+        "Discriminated union يستخدم خاصية مشتركة ذات literal type للتمييز بين الحالات. بعد فحص الخاصية، يضيّق TypeScript النوع ويتيح خصائص الحالة المناسبة فقط.",
+        "هذا النمط مناسب لنتائج الطلبات والنماذج والعمليات التي لها مراحل. استخدم never في الفرع النهائي لكشف أي حالة جديدة لم تُعالج عند تعديل النوع."
+      ],
+      "code": "type Result<T> =\n  | { status: 'loading' }\n  | { status: 'success'; data: T }\n  | { status: 'error'; message: string };\nfunction label(result: Result<string>) {\n  switch (result.status) {\n    case 'loading': return 'جارٍ التحميل';\n    case 'success': return result.data;\n    case 'error': return result.message;\n  }\n}",
+      "codeLabel": "discriminated-union.ts",
+      "keyPoints": [
+        "حقل status هو discriminant الذي يميز الحالة.",
+        "كل حالة تحتوي الحقول التي تخصها فقط.",
+        "التحقق من الحالة يضيّق النوع تلقائيًا."
+      ],
+      "exercise": "عرّف نوعًا لحالة نموذج تسجيل بثلاث حالات idle وsubmitting وfailed، واكتب دالة تعرض رسالة مناسبة لكل حالة دون استخدام any.",
+      "quiz": {
+        "question": "ما الذي يجعل TypeScript يميز أعضاء discriminated union؟",
+        "options": [
+          "وجود خاصية مشتركة بقيم literal مختلفة",
+          "اشتراك جميع الأعضاء في كل الخصائص",
+          "استخدام any",
+          "تسمية كل عضو برقم"
+        ],
+        "answer": 0,
+        "explanation": "الخاصية المشتركة ذات القيم الحرفية المختلفة تسمح للمترجم بتضييق النوع بعد الفحص."
+      },
+      "moduleId": "ts-m6",
+      "stage": "متقدم",
+      "practiceTasks": [
+        {
+          "title": "تطبيق Discriminated Unions للحالات",
+          "brief": "عرّف نوعًا لحالة نموذج تسجيل بثلاث حالات idle وsubmitting وfailed، واكتب دالة تعرض رسالة مناسبة لكل حالة دون استخدام any.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "جعل discriminant من نوع string عام بدل literal union.",
+        "إضافة خصائص نجاح إلى حالة الخطأ دون معنى.",
+        "إرجاع undefined من فرع لم تتم معالجته."
+      ]
+    },
+    {
+      "id": "ts-20",
+      "title": "Generics وUtility Types",
+      "duration": "35 دقيقة",
+      "objective": "إعادة استخدام عقود الأنواع مع الحفاظ على دقة البيانات.",
+      "explanation": [
+        "Generics تسمح بكتابة دالة أو نوع يعمل مع عدة أنواع دون فقدان علاقة الإدخال بالمخرجات. يمكن استخدام constraint لتقييد T بخصائص يحتاجها التنفيذ.",
+        "Utility types مثل Pick وOmit وPartial تبني أنواعًا جديدة من نوع موجود. استخدمها لتقليل تكرار العقود، لكن لا تجعل كل شيء Partial إذا كانت بعض البيانات إلزامية."
+      ],
+      "code": "type User = { id: string; name: string; email: string };\ntype UserPreview = Pick<User, 'id' | 'name'>;\nfunction first<T>(items: readonly T[]): T | undefined {\n  return items[0];\n}\n",
+      "codeLabel": "generics-utility.ts",
+      "keyPoints": [
+        "T يحافظ على نوع القيمة بدل إهداره في any.",
+        "extends يحدد متطلبات النوع العام.",
+        "Pick وOmit وPartial أدوات اشتقاق نوعية لا تنفذ فحصًا وقت التشغيل."
+      ],
+      "exercise": "أنشئ Generic دالة تعيد أول عنصر من مصفوفة، ثم اشتق نوع بطاقة مستخدم يحتوي id وname فقط باستخدام Pick.",
+      "quiz": {
+        "question": "ما فائدة Generic parameter في دالة first<T>؟",
+        "options": [
+          "إجبار كل القيم على string",
+          "الحفاظ على نوع العنصر في قيمة الإرجاع",
+          "تحويل المصفوفة إلى object",
+          "منع المصفوفة الفارغة"
+        ],
+        "answer": 1,
+        "explanation": "T يربط نوع عناصر المصفوفة بنوع النتيجة؛ إذا كانت العناصر User فالنتيجة User أو undefined."
+      },
+      "moduleId": "ts-m6",
+      "stage": "تطبيق",
+      "practiceTasks": [
+        {
+          "title": "تطبيق Generics وUtility Types",
+          "brief": "أنشئ Generic دالة تعيد أول عنصر من مصفوفة، ثم اشتق نوع بطاقة مستخدم يحتوي id وname فقط باستخدام Pick.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "استبدال T بـ any يفقد العلاقة بين الإدخال والإخراج.",
+        "استخدام Partial لنوع يحتاج كل خصائصه الأساسية.",
+        "الاعتقاد أن Pick يتحقق من بيانات API الفعلية."
+      ]
+    },
+    {
+      "id": "ts-21",
+      "title": "التحقق من البيانات القادمة من الخارج",
+      "duration": "45 دقيقة",
+      "objective": "بناء Type Guard يفحص unknown قبل استخدامه داخل التطبيق.",
+      "explanation": [
+        "النوع الساكن لا يضمن أن JSON القادم من API يطابق تعريف TypeScript. ابدأ بالمتغير كـ unknown ثم افحص البنية والقيم قبل إرجاع النوع المتوقع.",
+        "Type Guard دالة ترجع value is SomeType بعد التحقق. إذا كانت البنية كبيرة أو معقدة فاستعمل schema validator موثوقًا بدل كتابة فحوص ناقصة."
+      ],
+      "code": "type Profile = { id: string; displayName: string };\nfunction isProfile(value: unknown): value is Profile {\n  if (!value || typeof value !== 'object') return false;\n  const item = value as Record<string, unknown>;\n  return typeof item.id === 'string' && typeof item.displayName === 'string';\n}",
+      "codeLabel": "runtime-guard.ts",
+      "keyPoints": [
+        "unknown يفرض التحقق قبل استعمال القيمة.",
+        "Type Guard يشرح للمترجم نتيجة الفحص.",
+        "التحقق يجب أن يعكس الحقول المطلوبة فعلًا لا مجرد وجود object."
+      ],
+      "exercise": "اكتب Type Guard لبيانات درس تتأكد من id وtitle وduration قبل إضافتها إلى قائمة الدروس، واختبر كائنًا صحيحًا وآخر ناقصًا.",
+      "quiz": {
+        "question": "لماذا نستخدم unknown بدل any عند تحليل JSON؟",
+        "options": [
+          "لأن unknown يجبرنا على التحقق قبل الاستعمال",
+          "لأن unknown يحول JSON إلى نص",
+          "لأن any يمنع الدوال",
+          "لأن unknown يعمل وقت التشغيل فقط"
+        ],
+        "answer": 0,
+        "explanation": "unknown أكثر أمانًا لأنه لا يسمح باستخدام القيمة حتى يتم تضييق نوعها."
+      },
+      "moduleId": "ts-m6",
+      "stage": "مشروع",
+      "practiceTasks": [
+        {
+          "title": "مهمة تطبيق متكاملة",
+          "brief": "اكتب Type Guard لبيانات درس تتأكد من id وtitle وduration قبل إضافتها إلى قائمة الدروس، واختبر كائنًا صحيحًا وآخر ناقصًا.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "عمل assertion مباشر دون تحقق من شكل البيانات.",
+        "فحص وجود المفتاح دون فحص نوع قيمته.",
+        "اعتبار تعريف TypeScript بديلًا عن التحقق الفعلي."
+      ]
+    }
+  ],
+  "python": [
+    {
+      "id": "py-19",
+      "title": "قراءة وكتابة JSON بأمان",
+      "duration": "35 دقيقة",
+      "objective": "حفظ بيانات منظمة باستخدام pathlib وملفات JSON مع إدارة الموارد.",
+      "explanation": [
+        "توفر pathlib واجهة واضحة للمسارات بدل تركيب النصوص يدويًا. وفتح الملف باستخدام with يضمن إغلاقه حتى عند حدوث استثناء.",
+        "json.load يقرأ كائن JSON من ملف، وjson.dump يكتبه. تحقّق من شكل البيانات بعد قراءتها، لأن الملف قد يكون ناقصًا أو محررًا يدويًا."
+      ],
+      "code": "import json\nfrom pathlib import Path\n\npath = Path('progress.json')\ndata = {'completed': ['html-01'], 'score': 80}\npath.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')\nloaded = json.loads(path.read_text(encoding='utf-8'))\nprint(len(loaded['completed']))",
+      "codeLabel": "json-files.py",
+      "keyPoints": [
+        "pathlib.Path يبني مسارًا واضحًا وقابلًا للنقل.",
+        "json.dumps يحول كائن Python إلى نص JSON.",
+        "with أو واجهات Path تمنع نسيان إغلاق الملف."
+      ],
+      "exercise": "احفظ تقدم متعلم في ملف JSON ثم اقرأه وتأكد أن completed قائمة وأن score رقم قبل استخدامهما.",
+      "quiz": {
+        "question": "أي دالة تحول كائن Python إلى نص JSON؟",
+        "options": [
+          "json.loads",
+          "json.dumps",
+          "Path.open",
+          "print"
+        ],
+        "answer": 1,
+        "explanation": "json.dumps تسلسل كائن Python إلى نص JSON؛ loads تقرأ النص وتعيد كائنًا."
+      },
+      "moduleId": "py-m8",
+      "stage": "متقدم",
+      "practiceTasks": [
+        {
+          "title": "تطبيق قراءة وكتابة JSON بأمان",
+          "brief": "احفظ تقدم متعلم في ملف JSON ثم اقرأه وتأكد أن completed قائمة وأن score رقم قبل استخدامهما.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "استخدام loads مع مسار ملف بدل محتوى النص.",
+        "فتح الملف بترميز افتراضي قد يشوه نصًا عربيًا في بعض البيئات.",
+        "الوثوق بشكل البيانات دون التحقق من المفاتيح وأنواعها."
+      ]
+    },
+    {
+      "id": "py-20",
+      "title": "الاستثناءات وإنشاء أخطاء مفهومة",
+      "duration": "35 دقيقة",
+      "objective": "التعامل مع الأخطاء المتوقعة دون إخفاء المشكلات البرمجية.",
+      "explanation": [
+        "try وexcept يعالجان استثناءات محددة؛ لا تلتقط Exception لكل شيء ثم تتجاهله. اكتب رسالة واضحة للمستخدم، واحتفظ بتفاصيل الخطأ للمطور عند الحاجة.",
+        "يمكن تعريف Exception مخصص عندما توجد قاعدة مجال واضحة مثل درجة خارج النطاق. استخدم finally لتنظيف مورد يحتاج إغلاقًا، أو with عندما تتوفر واجهة context manager."
+      ],
+      "code": "class InvalidScoreError(ValueError):\n    pass\n\ndef validate_score(value: int) -> int:\n    if not 0 <= value <= 100:\n        raise InvalidScoreError('الدرجة يجب أن تكون بين 0 و100')\n    return value\n\ntry:\n    print(validate_score(105))\nexcept InvalidScoreError as error:\n    print(error)",
+      "codeLabel": "exceptions.py",
+      "keyPoints": [
+        "التقط الاستثناء المتوقع لا كل الاستثناءات عشوائيًا.",
+        "raise يعلن خطأً عندما تُخرق قاعدة واضحة.",
+        "الاستثناء المخصص يعبّر عن حالة مجال مفهومة."
+      ],
+      "exercise": "اكتب دالة تتحقق من رقم صفحة كتاب، وارفع استثناء مخصصًا إذا كان الرقم أقل من 1 أو أكبر من عدد الصفحات.",
+      "quiz": {
+        "question": "ما أفضل سبب لتعريف InvalidScoreError مخصص؟",
+        "options": [
+          "لإخفاء كل أخطاء Python",
+          "للتعبير عن خرق قاعدة مرتبطة بمجال التطبيق",
+          "لجعل الكود أسرع دائمًا",
+          "لمنع استخدام try"
+        ],
+        "answer": 1,
+        "explanation": "الاستثناء المخصص يعطي معنى واضحًا لخطأ متوقع في قواعد التطبيق، ويمكن للمستدعي معالجته بدقة."
+      },
+      "moduleId": "py-m8",
+      "stage": "تطبيق",
+      "practiceTasks": [
+        {
+          "title": "تطبيق الاستثناءات وإنشاء أخطاء مفهومة",
+          "brief": "اكتب دالة تتحقق من رقم صفحة كتاب، وارفع استثناء مخصصًا إذا كان الرقم أقل من 1 أو أكبر من عدد الصفحات.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "استخدام except: فارغ يبتلع أخطاء لا تعرف سببها.",
+        "التحقق من القيمة بعد تخزينها بالفعل في قاعدة البيانات.",
+        "إرجاع نص خطأ بدل رفعه دون عقد واضح."
+      ]
+    },
+    {
+      "id": "py-21",
+      "title": "مشروع منظم باستخدام dataclasses والاختبارات",
+      "duration": "45 دقيقة",
+      "objective": "بناء نموذج بيانات صغير والتحقق من سلوكه باختبارات قابلة للتكرار.",
+      "explanation": [
+        "dataclass تقلل الكود المتكرر في الأصناف التي تمثل بيانات. لا تجعل كل صنف dataclass تلقائيًا؛ استخدمها عندما تكون الحالة والبيانات هي الأساس.",
+        "الاختبار الجيد يثبت سلوكًا يمكن ملاحظته، ويغطي حالة طبيعية وحدية وحالة غير صالحة. افصل منطق الحساب عن الطباعة حتى تستطيع اختباره دون طرفية."
+      ],
+      "code": "from dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass LessonProgress:\n    lesson_id: str\n    score: int\n\n    def passed(self) -> bool:\n        return self.score >= 60\n\nassert LessonProgress('py-01', 80).passed()\nassert not LessonProgress('py-02', 40).passed()",
+      "codeLabel": "dataclass-project.py",
+      "keyPoints": [
+        "dataclass تولد methods شائعة مثل init وrepr.",
+        "frozen=True يمنع إعادة إسناد حقول الكائن.",
+        "assert مفيد لاختبار شرط واضح في المثال التعليمي."
+      ],
+      "exercise": "أنشئ dataclass لتسجيل نتيجة اختبار، واجعلها تتحقق من المجال 0–100، ثم اكتب اختبارات لحالة نجاح ورسوب وحدّي 60 و101.",
+      "quiz": {
+        "question": "ماذا يوفر frozen=True في dataclass؟",
+        "options": [
+          "تحويل القيم إلى JSON",
+          "منع إعادة إسناد خصائص الكائن بعد إنشائه",
+          "تسريع كل عمليات الحساب",
+          "جعل الحقول اختيارية"
+        ],
+        "answer": 1,
+        "explanation": "frozen=True يجعل الكائن غير قابل للتغيير عبر إعادة إسناد حقوله بعد الإنشاء."
+      },
+      "moduleId": "py-m8",
+      "stage": "مشروع",
+      "practiceTasks": [
+        {
+          "title": "مهمة تطبيق متكاملة",
+          "brief": "أنشئ dataclass لتسجيل نتيجة اختبار، واجعلها تتحقق من المجال 0–100، ثم اكتب اختبارات لحالة نجاح ورسوب وحدّي 60 و101.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "استخدام assert للتحقق من مدخل مستخدم في الإنتاج بدل validation مناسب.",
+        "نسيان اختبار الحدود مثل 0 و100 وما بعدهما.",
+        "تضمين الطباعة داخل المنطق الذي نريد اختباره."
+      ]
+    }
+  ],
+  "java": [
+    {
+      "id": "java-19",
+      "title": "Collections وGenerics في Java",
+      "duration": "35 دقيقة",
+      "objective": "اختيار collection مناسبة للبيانات مع الحفاظ على نوع العناصر.",
+      "explanation": [
+        "List تحفظ ترتيب العناصر وتسمح بالتكرار، بينما Set تمنع التكرار، وMap تربط مفتاحًا بقيمة. اختيار البنية يؤثر على طريقة البحث والإضافة والتعديل.",
+        "Generics مثل List<String> تمنع إدخال نوع غير متوقع وتوفر فحصًا ساكنًا. اختر الواجهة العامة في نوع المتغير مثل List، ثم استخدم تنفيذًا مناسبًا مثل ArrayList."
+      ],
+      "code": "import java.util.*;\n\nList<String> lessons = new ArrayList<>();\nlessons.add(\"HTML\");\nlessons.add(\"Python\");\nMap<String, Integer> scores = new HashMap<>();\nscores.put(\"Mona\", 90);\nSystem.out.println(scores.get(\"Mona\"));",
+      "codeLabel": "collections.java",
+      "keyPoints": [
+        "List تحفظ الترتيب وتسمح بالتكرار.",
+        "Set مناسبة للقيم الفريدة.",
+        "Map تبحث بالقيمة عبر مفتاح."
+      ],
+      "exercise": "أنشئ قائمة أسماء دروس ومجموعة تمنع تكرارها وخريطة تربط اسم الطالب بدرجته، ثم وضّح لماذا اخترت كل بنية.",
+      "quiz": {
+        "question": "أي بنية مناسبة لربط اسم طالب بدرجته؟",
+        "options": [
+          "List",
+          "Map",
+          "Queue فقط",
+          "StringBuilder"
+        ],
+        "answer": 1,
+        "explanation": "Map تربط key بقيمة، ولذلك تناسب lookup مثل اسم الطالب إلى الدرجة."
+      },
+      "moduleId": "java-m8",
+      "stage": "متقدم",
+      "practiceTasks": [
+        {
+          "title": "تطبيق Collections وGenerics في Java",
+          "brief": "أنشئ قائمة أسماء دروس ومجموعة تمنع تكرارها وخريطة تربط اسم الطالب بدرجته، ثم وضّح لماذا اخترت كل بنية.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "استخدام index في List كما لو كان مفتاحًا نصيًا.",
+        "نسيان أن HashSet لا تضمن ترتيب الإدخال.",
+        "استخدام raw types دون Generic parameter."
+      ]
+    },
+    {
+      "id": "java-20",
+      "title": "Exceptions وTry-with-resources",
+      "duration": "35 دقيقة",
+      "objective": "معالجة أخطاء الإدخال والموارد بطريقة آمنة.",
+      "explanation": [
+        "Java تميز بين checked وunchecked exceptions. اختر نوع الاستثناء وفق ما يمكن للمستدعي معالجته، ولا تستخدم catch لتجاهل سبب الفشل.",
+        "try-with-resources يغلق الموارد التي تطبق AutoCloseable تلقائيًا. لا تلتقط Exception عامة إذا كان بإمكانك التقاط IOException أو نوع أكثر تحديدًا."
+      ],
+      "code": "try (var reader = java.nio.file.Files.newBufferedReader(java.nio.file.Path.of(\"notes.txt\"))) {\n    String first = reader.readLine();\n    System.out.println(first);\n} catch (java.io.IOException error) {\n    System.err.println(\"تعذر قراءة الملف: \" + error.getMessage());\n}",
+      "codeLabel": "resources.java",
+      "keyPoints": [
+        "try-with-resources يغلق المورد تلقائيًا.",
+        "catch المحدد يجعل معالجة الخطأ أدق.",
+        "لا تجعل رسالة الخطأ تكشف بيانات حساسة."
+      ],
+      "exercise": "اقرأ ملف نتائج باستخدام try-with-resources وتعامل مع IOException برسالة مناسبة، ثم جرّب اسم ملف غير موجود.",
+      "quiz": {
+        "question": "ما فائدة try-with-resources؟",
+        "options": [
+          "إخفاء compile errors",
+          "إغلاق المورد تلقائيًا عند الخروج من الكتلة",
+          "منع كل الاستثناءات",
+          "تحويل IOException إلى null"
+        ],
+        "answer": 1,
+        "explanation": "تغلق Java الموارد التي تطبق AutoCloseable تلقائيًا حتى إذا وقع استثناء."
+      },
+      "moduleId": "java-m8",
+      "stage": "تطبيق",
+      "practiceTasks": [
+        {
+          "title": "تطبيق Exceptions وTry-with-resources",
+          "brief": "اقرأ ملف نتائج باستخدام try-with-resources وتعامل مع IOException برسالة مناسبة، ثم جرّب اسم ملف غير موجود.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "عدم التمييز بين ملف غير موجود وخطأ parsing.",
+        "استخدام catch فارغ يخفي سبب الفشل.",
+        "ترك مورد ملف مفتوحًا بعد انتهاء القراءة."
+      ]
+    },
+    {
+      "id": "java-21",
+      "title": "Records وStreams لمشروع نتائج",
+      "duration": "45 دقيقة",
+      "objective": "تمثيل بيانات غير قابلة للتعديل نسبيًا وتحويل المجموعات بتعبيرات واضحة.",
+      "explanation": [
+        "record مناسب لتمثيل حامل بيانات ذي مكونات معلنة، ويولد methods شائعة مثل accessor وequals وhashCode. تحقق من أن إصدار Java المستهدف يدعم records.",
+        "Stream pipeline تتكون من مصدر وعمليات وسيطة ثم عملية نهائية. لا تعدّل المجموعة الأصلية داخل map أو filter؛ اجعل التحويلات واضحة وقابلة للتوقع."
+      ],
+      "code": "record Result(String learner, int score) {}\nvar results = java.util.List.of(\n    new Result(\"Mona\", 85), new Result(\"Omar\", 55)\n);\nvar passed = results.stream()\n    .filter(item -> item.score() >= 60)\n    .map(Result::learner)\n    .toList();\nSystem.out.println(passed);",
+      "codeLabel": "records-streams.java",
+      "keyPoints": [
+        "record يعبّر عن حامل بيانات بعقد موجز.",
+        "filter يختار العناصر وmap يحولها.",
+        "toList عملية نهائية تنتج القائمة."
+      ],
+      "exercise": "أنشئ record لنتيجة طالب، ثم كوّن Stream يعرض أسماء من تجاوزوا حد النجاح ويرتب النتائج حسب الدرجة.",
+      "quiz": {
+        "question": "أي عملية Stream تختار العناصر التي تحقق شرطًا؟",
+        "options": [
+          "map",
+          "filter",
+          "forEach فقط",
+          "collectingAndThen فقط"
+        ],
+        "answer": 1,
+        "explanation": "filter تحتفظ بالعناصر التي يعود الشرط عليها true."
+      },
+      "moduleId": "java-m8",
+      "stage": "مشروع",
+      "practiceTasks": [
+        {
+          "title": "مهمة تطبيق متكاملة",
+          "brief": "أنشئ record لنتيجة طالب، ثم كوّن Stream يعرض أسماء من تجاوزوا حد النجاح ويرتب النتائج حسب الدرجة.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "تنفيذ عمليات لا نهائية دون terminal operation.",
+        "تغيير مصدر البيانات أثناء pipeline.",
+        "استخدام record مع إصدار Java أقدم لا يدعمه."
+      ]
+    }
+  ],
+  "kotlin": [
+    {
+      "id": "kt-19",
+      "title": "Collections والتحويلات الآمنة",
+      "duration": "35 دقيقة",
+      "objective": "اختيار القائمة والمجموعة والخريطة واستخدام عمليات التحويل الوظيفية.",
+      "explanation": [
+        "Kotlin توفر List وSet وMap بواجهات للقراءة فقط، وتوفر MutableList وMutableSet وMutableMap للتغيير. واجهة القراءة فقط لا تعني دائمًا أن الكائن immutable من كل المراجع.",
+        "يمكن استخدام map وfilter وgroupBy لصياغة تحويلات واضحة. اختر العمليات المتسلسلة عندما تزيد وضوح المنطق، ولا تكرر المرور على مجموعة كبيرة بلا داعٍ."
+      ],
+      "code": "data class Lesson(val id: String, val minutes: Int)\nval lessons = listOf(Lesson(\"html-01\", 20), Lesson(\"css-01\", 35))\nval longLessons = lessons.filter { it.minutes >= 30 }.map { it.id }\nprintln(longLessons)",
+      "codeLabel": "collections.kt",
+      "keyPoints": [
+        "List تحتفظ بالترتيب وتسمح بالتكرار.",
+        "Set تضمن عدم تكرار العناصر بحسب equality.",
+        "filter تختار العناصر وmap تحولها."
+      ],
+      "exercise": "أنشئ قائمة من الدروس ومددها، ثم أخرج معرفات الدروس التي تستغرق 30 دقيقة أو أكثر باستخدام filter وmap.",
+      "quiz": {
+        "question": "أي عملية تختار العناصر المطابقة لشرط؟",
+        "options": [
+          "map",
+          "filter",
+          "associate",
+          "zip"
+        ],
+        "answer": 1,
+        "explanation": "filter تنتج مجموعة من العناصر التي يحقق كل منها الشرط."
+      },
+      "moduleId": "kt-m8",
+      "stage": "متقدم",
+      "practiceTasks": [
+        {
+          "title": "تطبيق Collections والتحويلات الآمنة",
+          "brief": "أنشئ قائمة من الدروس ومددها، ثم أخرج معرفات الدروس التي تستغرق 30 دقيقة أو أكثر باستخدام filter وmap.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "اعتبار List غير قابلة للتغيير في كل الأحوال لمجرد أنها val.",
+        "استخدام map عندما المطلوب حذف العناصر لا تحويلها.",
+        "الاعتماد على ترتيب عناصر Map دون مراجعة نوع التنفيذ."
+      ]
+    },
+    {
+      "id": "kt-20",
+      "title": "Lambdas وHigher-Order Functions",
+      "duration": "35 دقيقة",
+      "objective": "تمرير السلوك كقيمة وبناء دوال مرنة قابلة لإعادة الاستخدام.",
+      "explanation": [
+        "الدالة عالية الرتبة تستقبل دالة أخرى كوسيط أو تعيد دالة. Lambda تعبر عن سلوك قصير دون تعريف اسم دالة مستقل.",
+        "صياغة trailing lambda تجعل الاستدعاء أوضح عندما يكون آخر وسيط دالة. لا تحوّل كل عملية إلى Lambda معقدة؛ استخدم دالة مسماة عندما يحتاج المنطق إلى اسم وتفسير."
+      ],
+      "code": "fun filterLessons(items: List<String>, predicate: (String) -> Boolean): List<String> {\n    return items.filter(predicate)\n}\nval result = filterLessons(listOf(\"HTML\", \"Python\")) { it.startsWith(\"P\") }\nprintln(result)",
+      "codeLabel": "higher-order.kt",
+      "keyPoints": [
+        "نوع (String) -> Boolean يصف دالة تستقبل نصًا وتعيد Boolean.",
+        "الدالة عالية الرتبة تستقبل السلوك كوسيط.",
+        "استخدم trailing lambda لتوضيح الوسيط الأخير."
+      ],
+      "exercise": "اكتب دالة transformScores تستقبل قائمة درجات ودالة تحويل، ثم جرّب تحويل الدرجة إلى نسبة مئوية وإلى تقدير نصي.",
+      "quiz": {
+        "question": "ماذا يعني النوع (String) -> Boolean؟",
+        "options": [
+          "دالة لا تستقبل أي وسيط",
+          "دالة تستقبل String وتعيد Boolean",
+          "متغير نصي ثابت",
+          "قائمة من قيم Boolean"
+        ],
+        "answer": 1,
+        "explanation": "هذا function type يصف مدخلًا من نوع String وقيمة إرجاع من نوع Boolean."
+      },
+      "moduleId": "kt-m8",
+      "stage": "تطبيق",
+      "practiceTasks": [
+        {
+          "title": "تطبيق Lambdas وHigher-Order Functions",
+          "brief": "اكتب دالة transformScores تستقبل قائمة درجات ودالة تحويل، ثم جرّب تحويل الدرجة إلى نسبة مئوية وإلى تقدير نصي.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "الخلط بين استدعاء lambda وتمريرها كقيمة.",
+        "كتابة lambda طويلة تخفي معنى الدالة.",
+        "تمرير دالة لا تطابق التوقيع المتوقع."
+      ]
+    },
+    {
+      "id": "kt-21",
+      "title": "Sealed Classes لحالات واجهة موثوقة",
+      "duration": "45 دقيقة",
+      "objective": "تمثيل حالات التحميل والنجاح والفشل مع معالجة شاملة.",
+      "explanation": [
+        "sealed class تقيد الأنواع الفرعية المباشرة بنطاق معلوم، ويمكن تمثيل نتيجة عملية بعدة حالات تحمل بيانات مختلفة. هذا يقلل استخدام قيم null المتعددة التي يصعب تفسيرها.",
+        "عند استخدام when مع sealed hierarchy يستطيع المترجم فحص تغطية الحالات. أضف بيانات الخطأ إلى حالة الفشل فقط، ولا تجعل كل حالة تحمل حقولًا لا تخصها."
+      ],
+      "code": "sealed interface LoadState\n data object Loading : LoadState\n data class Success(val count: Int) : LoadState\n data class Failure(val message: String) : LoadState\n\nfun label(state: LoadState) = when (state) {\n    Loading -> \"جارٍ التحميل\"\n    is Success -> \"عدد الدروس: ${state.count}\"\n    is Failure -> state.message\n}",
+      "codeLabel": "sealed-state.kt",
+      "keyPoints": [
+        "sealed hierarchy تحصر الحالات المعروفة.",
+        "كل حالة تحمل البيانات التي تخصها فقط.",
+        "when يمكن أن يكون exhaustive عند معالجة الأنواع المغلقة."
+      ],
+      "exercise": "مثّل حالة شاشة تحميل إحصائيات بثلاث حالات Loading وSuccess وFailure، واكتب when يعرض رسالة لكل حالة.",
+      "quiz": {
+        "question": "ما الذي يميز sealed hierarchy؟",
+        "options": [
+          "أنها تمنع وجود خصائص",
+          "أنها تحصر الأنواع الفرعية المعروفة في نطاق محدد",
+          "أنها تجعل كل الكائنات mutable",
+          "أنها تعمل فقط مع Android"
+        ],
+        "answer": 1,
+        "explanation": "الأنواع الفرعية المعروفة تسمح للمترجم بفحص معالجة الحالات بصورة أشمل."
+      },
+      "moduleId": "kt-m8",
+      "stage": "مشروع",
+      "practiceTasks": [
+        {
+          "title": "مهمة تطبيق متكاملة",
+          "brief": "مثّل حالة شاشة تحميل إحصائيات بثلاث حالات Loading وSuccess وFailure، واكتب when يعرض رسالة لكل حالة.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "وضع حقول النجاح داخل حالة Loading.",
+        "استخدام else دائمًا وإخفاء حالة فرعية أضيفت لاحقًا.",
+        "تمثيل الفشل بقيمة نصية مبهمة دون عقد."
+      ]
+    }
+  ],
+  "cpp": [
+    {
+      "id": "cpp-19",
+      "title": "STL Algorithms مع Iterators",
+      "duration": "35 دقيقة",
+      "objective": "استخدام خوارزميات المكتبة القياسية بدل كتابة حلقات متكررة يدويًا.",
+      "explanation": [
+        "توفر STL خوارزميات مثل sort وfind_if وcount_if. غالبًا تستقبل الخوارزمية نطاقًا يحدده iterator البداية والنهاية، حيث يشير end إلى الموضع بعد آخر عنصر.",
+        "استخدم lambda لتحديد الشرط أو المقارنة. راعِ أن بعض الخوارزميات تعدّل الترتيب وبعضها يقرأ فقط، ولا تمرر نطاقًا غير صالح أو مكررًا غير مهيأ."
+      ],
+      "code": "#include <algorithm>\n#include <vector>\n#include <iostream>\nint main() {\n  std::vector<int> scores{55, 90, 72, 40};\n  std::sort(scores.begin(), scores.end());\n  auto passed = std::count_if(scores.begin(), scores.end(), [](int score) { return score >= 60; });\n  std::cout << passed << '\\n';\n}",
+      "codeLabel": "algorithms.cpp",
+      "keyPoints": [
+        "begin وend يحددان نطاق العمل.",
+        "sort تعدل ترتيب العناصر داخل النطاق.",
+        "count_if تعد العناصر التي يحققها predicate."
+      ],
+      "exercise": "رتّب قائمة درجات تصاعديًا ثم احسب عدد الدرجات التي تجاوزت 60 باستخدام خوارزميتين من STL.",
+      "quiz": {
+        "question": "ماذا تمثل قيمة end() في نطاق STL؟",
+        "options": [
+          "آخر عنصر فعلي",
+          "موضعًا بعد آخر عنصر في النطاق",
+          "عدد العناصر دائمًا",
+          "مؤشرًا إلى أول عنصر"
+        ],
+        "answer": 1,
+        "explanation": "end iterator يمثل الموضع one-past-the-end ولا يجوز إلغاء إشارته dereference."
+      },
+      "moduleId": "cpp-m8",
+      "stage": "متقدم",
+      "practiceTasks": [
+        {
+          "title": "تطبيق STL Algorithms مع Iterators",
+          "brief": "رتّب قائمة درجات تصاعديًا ثم احسب عدد الدرجات التي تجاوزت 60 باستخدام خوارزميتين من STL.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "تمرير end بدل begin كبداية النطاق.",
+        "توقع أن count_if ترتب العناصر أو تعدلها.",
+        "استخدام خوارزمية تتطلب ترتيبًا مسبقًا دون تحقيقه."
+      ]
+    },
+    {
+      "id": "cpp-20",
+      "title": "Smart Pointers وإدارة الملكية",
+      "duration": "35 دقيقة",
+      "objective": "استخدام unique_ptr وshared_ptr لتقليل أخطاء إدارة الذاكرة اليدوية.",
+      "explanation": [
+        "RAII يربط عمر المورد بعمر الكائن؛ وعند خروج الكائن من نطاقه يُحرر المورد. unique_ptr يعبّر عن ملكية فريدة، بينما shared_ptr يستخدم عداد مراجع لملكية مشتركة.",
+        "لا تستخدم shared_ptr كخيار افتراضي؛ الملكية المشتركة تضيف تكلفة وتعقيدًا. استخدم make_unique أو make_shared، وتجنب دورات المراجع التي تمنع تحرير الذاكرة."
+      ],
+      "code": "#include <memory>\n#include <string>\nstruct Lesson { std::string title; };\nint main() {\n  auto lesson = std::make_unique<Lesson>(Lesson{\"Ownership\"});\n  // يتم تحرير الكائن تلقائيًا عند نهاية النطاق.\n}",
+      "codeLabel": "smart-pointers.cpp",
+      "keyPoints": [
+        "unique_ptr يمثل مالكًا واحدًا قابلًا للنقل.",
+        "shared_ptr مناسب عند وجود ملكية مشتركة حقيقية.",
+        "RAII يضمن تحرير المورد عند انتهاء عمر الكائن."
+      ],
+      "exercise": "أنشئ كائن Lesson باستخدام make_unique، وانقل ملكيته إلى دالة تستقبله بـ unique_ptr، ولا تستخدم new/delete مباشرة.",
+      "quiz": {
+        "question": "أي smart pointer يمثل ملكية فريدة؟",
+        "options": [
+          "shared_ptr",
+          "weak_ptr",
+          "unique_ptr",
+          "raw pointer"
+        ],
+        "answer": 2,
+        "explanation": "unique_ptr يمنح الكائن مالكًا واحدًا، ويمكن نقل الملكية دون نسخها."
+      },
+      "moduleId": "cpp-m8",
+      "stage": "تطبيق",
+      "practiceTasks": [
+        {
+          "title": "تطبيق Smart Pointers وإدارة الملكية",
+          "brief": "أنشئ كائن Lesson باستخدام make_unique، وانقل ملكيته إلى دالة تستقبله بـ unique_ptr، ولا تستخدم new/delete مباشرة.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "استخدام shared_ptr لكل شيء دون حاجة فعلية للملكية المشتركة.",
+        "الاحتفاظ بدورة shared_ptr بين كائنين فيمنع تحريرهما.",
+        "محاولة نسخ unique_ptr بدل نقل ملكيته."
+      ]
+    },
+    {
+      "id": "cpp-21",
+      "title": "Templates وبناء دالة عامة",
+      "duration": "45 دقيقة",
+      "objective": "إنشاء دوال وقوالب عامة تحافظ على نوع البيانات وتقلل تكرار الشيفرة.",
+      "explanation": [
+        "Function template يعرّف نمطًا لدالة يشتق المترجم نوعه من الاستدعاء. ويمكن وضع constraints باستخدام concepts لتوضيح العمليات المطلوبة من النوع.",
+        "اجعل القالب عامًا بالقدر اللازم؛ لا تستخدم template إذا كانت دالة عادية أبسط وأكثر وضوحًا. أخطاء القوالب تظهر أحيانًا برسائل مطولة، لذا اختبرها بأنواع متعددة."
+      ],
+      "code": "#include <concepts>\ntemplate <typename T>\nrequires std::totally_ordered<T>\nT larger(T left, T right) {\n  return left < right ? right : left;\n}\nint main() { return larger(4, 9); }",
+      "codeLabel": "templates.cpp",
+      "keyPoints": [
+        "template يتيح كتابة نمط يعمل مع عدة أنواع.",
+        "concepts يحدد متطلبات النوع بصورة واضحة.",
+        "كل نوع يستخدم القالب يجب أن يدعم العمليات التي تنفذها الدالة."
+      ],
+      "exercise": "اكتب template لدالة larger تستخدم نوعًا قابلًا للمقارنة، واختبرها مع int وdouble ثم أضف concept مناسبًا.",
+      "quiz": {
+        "question": "ما دور requires مع concept في قالب C++؟",
+        "options": [
+          "تحديد اسم الملف",
+          "تقييد الأنواع التي تقبلها القالب حسب المتطلبات",
+          "تحويل القالب إلى macro",
+          "حجز الذاكرة تلقائيًا"
+        ],
+        "answer": 1,
+        "explanation": "requires يعبّر عن شروط يجب أن يحققها نوع الوسيط حتى يقبل استخدام القالب."
+      },
+      "moduleId": "cpp-m8",
+      "stage": "مشروع",
+      "practiceTasks": [
+        {
+          "title": "مهمة تطبيق متكاملة",
+          "brief": "اكتب template لدالة larger تستخدم نوعًا قابلًا للمقارنة، واختبرها مع int وdouble ثم أضف concept مناسبًا.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "استخدام عملية غير مدعومة من كل الأنواع المقصودة.",
+        "إضافة قيود غير ضرورية تقلل إعادة الاستخدام.",
+        "الاعتقاد أن template تُنشئ كودًا واحدًا موحدًا لكل الأنواع."
+      ]
+    }
+  ],
+  "csharp": [
+    {
+      "id": "cs-19",
+      "title": "LINQ للاستعلام عن المجموعات",
+      "duration": "35 دقيقة",
+      "objective": "تحويل مجموعات البيانات بعمليات Filter وProjection وAggregation.",
+      "explanation": [
+        "LINQ يوفر صياغة موحدة للاستعلام عن مصادر بيانات مثل Collections. Where تختار عناصر، Select تحولها، وOrderBy يرتبها.",
+        "الاستعلامات قد تكون deferred execution؛ أي لا تنفذ بعض العمليات حتى يتم التعداد. استخدم ToList عندما تحتاج تثبيت النتائج في لحظة محددة."
+      ],
+      "code": "var scores = new[] { 55, 90, 72, 40 };\nvar passed = scores\n    .Where(score => score >= 60)\n    .OrderByDescending(score => score)\n    .Select(score => $\"Score: {score}\")\n    .ToList();",
+      "codeLabel": "linq.cs",
+      "keyPoints": [
+        "Where ترشح العناصر بشرط.",
+        "Select تحول كل عنصر إلى شكل جديد.",
+        "ToList تنفذ الاستعلام وتنتج قائمة مستقلة."
+      ],
+      "exercise": "حلّل قائمة درجات باستخدام Where لاختيار الناجحين ثم Select إلى كائن عرض يحتوي الدرجة والتقدير.",
+      "quiz": {
+        "question": "أي عملية LINQ تختار العناصر المطابقة لشرط؟",
+        "options": [
+          "Select",
+          "Where",
+          "Aggregate",
+          "ToDictionary"
+        ],
+        "answer": 1,
+        "explanation": "Where تنتج العناصر التي يعيد الشرط لها true."
+      },
+      "moduleId": "cs-m8",
+      "stage": "متقدم",
+      "practiceTasks": [
+        {
+          "title": "تطبيق LINQ للاستعلام عن المجموعات",
+          "brief": "حلّل قائمة درجات باستخدام Where لاختيار الناجحين ثم Select إلى كائن عرض يحتوي الدرجة والتقدير.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "اعتبار الاستعلام نفذ بمجرد تعريفه رغم deferred execution.",
+        "استخدام Select للترشيح بدل Where.",
+        "تكرار تنفيذ استعلام مكلف دون تخزين نتيجته عند الحاجة."
+      ]
+    },
+    {
+      "id": "cs-20",
+      "title": "Async وAwait مع CancellationToken",
+      "duration": "35 دقيقة",
+      "objective": "تنفيذ عمل غير متزامن يسمح بإلغاء الطلب دون حجز خيط التنفيذ.",
+      "explanation": [
+        "Task تمثل عملية ستكتمل لاحقًا، وawait ينتظر نتيجتها بطريقة لا تحجب الخيط كما تفعل عمليات الانتظار المتزامن. أعد Task بدل async void إلا في معالجات الأحداث.",
+        "CancellationToken يمرر نية الإلغاء إلى الدوال المتداخلة. يجب على الدالة فحص الرمز أو تمريره إلى العملية المدعومة، ثم التعامل مع OperationCanceledException وفق عقد التطبيق."
+      ],
+      "code": "async Task<string> LoadAsync(CancellationToken token) {\n    using var client = new HttpClient();\n    using var response = await client.GetAsync(\"https://example.test/data\", token);\n    response.EnsureSuccessStatusCode();\n    return await response.Content.ReadAsStringAsync(token);\n}",
+      "codeLabel": "async.cs",
+      "keyPoints": [
+        "Task تمثل نتيجة غير متزامنة.",
+        "await لا يعني إنشاء Thread جديد تلقائيًا.",
+        "CancellationToken يجب تمريره للعملية حتى تستطيع الاستجابة للإلغاء."
+      ],
+      "exercise": "اكتب دالة async تحمل بيانات وتقبل CancellationToken، ثم استدعها مع مهلة تلغي الطلب بعد ثانيتين.",
+      "quiz": {
+        "question": "ما وظيفة CancellationToken في العملية غير المتزامنة؟",
+        "options": [
+          "تسريع HTTP دائمًا",
+          "تمرير إشارة إلغاء إلى العملية",
+          "تحويل Task إلى Thread",
+          "منع الاستثناءات"
+        ],
+        "answer": 1,
+        "explanation": "CancellationToken يتيح للمستدعي طلب الإلغاء وعلى الدالة أو API أن تستجيب له."
+      },
+      "moduleId": "cs-m8",
+      "stage": "تطبيق",
+      "practiceTasks": [
+        {
+          "title": "تطبيق Async وAwait مع CancellationToken",
+          "brief": "اكتب دالة async تحمل بيانات وتقبل CancellationToken، ثم استدعها مع مهلة تلغي الطلب بعد ثانيتين.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "استخدام .Result داخل سياق واجهة فيسبب حجبًا أو deadlock.",
+        "إنشاء token دون تمريره إلى العملية الفعلية.",
+        "التقاط إلغاء العملية وعرضه كخطأ خادم عادي."
+      ]
+    },
+    {
+      "id": "cs-21",
+      "title": "Records وValidation لموديلات البيانات",
+      "duration": "45 دقيقة",
+      "objective": "تمثيل بيانات ثابتة نسبيًا والتحقق من مدخلاتها عند حدود التطبيق.",
+      "explanation": [
+        "record مناسب للقيم التي تمثل بيانات، ويوفر value-based equality وسلوك نسخ مع with. لكنه لا يمنع تلقائيًا إدخال بيانات غير صالحة.",
+        "تحقق من البيانات عند حدود النظام؛ نوع C# لا يضمن أن JSON الخارجي يطابق قواعد المجال. اجعل قواعد التحقق صريحة، وأعد خطأ مفهومًا لا يكشف تفاصيل داخلية."
+      ],
+      "code": "public record LessonInput(string Id, string Title, int Minutes);\nstatic bool IsValid(LessonInput item) =>\n    !string.IsNullOrWhiteSpace(item.Id) &&\n    !string.IsNullOrWhiteSpace(item.Title) && item.Minutes > 0;",
+      "codeLabel": "records-validation.cs",
+      "keyPoints": [
+        "record يوفر equality مبنية على القيم.",
+        "with ينشئ نسخة معدلة من record.",
+        "التحقق من المدخلات الخارجية يظل مطلوبًا."
+      ],
+      "exercise": "عرّف record لبيانات درس واكتب دالة تحقق ترفض العنوان الفارغ والمدة غير الموجبة، ثم اختبر ثلاث حالات.",
+      "quiz": {
+        "question": "ما السلوك الذي يميز record عن class عادي افتراضيًا؟",
+        "options": [
+          "قيمة مساواة مبنية على بياناته",
+          "أنه لا يمكن إنشاء instance",
+          "أنه يعمل دون CLR",
+          "أنه يخزن البيانات في قاعدة بيانات"
+        ],
+        "answer": 0,
+        "explanation": "records توفر قيمة مساواة value-based بشكل افتراضي، ما يناسب نماذج البيانات."
+      },
+      "moduleId": "cs-m8",
+      "stage": "مشروع",
+      "practiceTasks": [
+        {
+          "title": "مهمة تطبيق متكاملة",
+          "brief": "عرّف record لبيانات درس واكتب دالة تحقق ترفض العنوان الفارغ والمدة غير الموجبة، ثم اختبر ثلاث حالات.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "اعتبار record immutable تمامًا في كل الأحوال.",
+        "تجاهل التحقق لأن أنواع الخصائص محددة ساكنًا.",
+        "السماح بمدة صفرية أو سالبة دون قرار مجال واضح."
+      ]
+    }
+  ],
+  "sql": [
+    {
+      "id": "sql-19",
+      "title": "JOIN لربط الجداول",
+      "duration": "35 دقيقة",
+      "objective": "جمع بيانات مترابطة من أكثر من جدول باستخدام مفاتيح العلاقة.",
+      "explanation": [
+        "INNER JOIN يعيد الصفوف التي لها تطابق في الجانبين. LEFT JOIN يحتفظ بكل صفوف الجدول الأيسر ويضع NULL عند غياب المطابقة في الجدول الآخر.",
+        "ضع شرط الربط في ON، ثم استخدم WHERE لتصفية النتيجة بعد الربط. انتبه إلى أن شرطًا على الجدول الأيمن في WHERE قد يحول سلوك LEFT JOIN عمليًا إلى inner filter."
+      ],
+      "code": "SELECT students.name, departments.title\nFROM students\nLEFT JOIN departments\n  ON students.department_id = departments.id;",
+      "codeLabel": "joins.sql",
+      "keyPoints": [
+        "INNER JOIN يتطلب تطابقًا بين الجدولين.",
+        "LEFT JOIN يحافظ على صفوف الطرف الأيسر.",
+        "ON يحدد علاقة الربط وWHERE يصفّي النتيجة."
+      ],
+      "exercise": "اربط جدول الطلاب بالأقسام باستخدام LEFT JOIN واعرض اسم الطالب حتى لو لم يكن له قسم مسجل.",
+      "quiz": {
+        "question": "أي JOIN يحتفظ بكل صفوف الجدول الأيسر؟",
+        "options": [
+          "INNER JOIN",
+          "LEFT JOIN",
+          "CROSS JOIN",
+          "SELF JOIN فقط"
+        ],
+        "answer": 1,
+        "explanation": "LEFT JOIN يعيد كل صفوف الطرف الأيسر حتى عند غياب صف مطابق في الطرف الأيمن."
+      },
+      "moduleId": "sql-m8",
+      "stage": "متقدم",
+      "practiceTasks": [
+        {
+          "title": "تطبيق JOIN لربط الجداول",
+          "brief": "اربط جدول الطلاب بالأقسام باستخدام LEFT JOIN واعرض اسم الطالب حتى لو لم يكن له قسم مسجل.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "الربط على عمود غير فريد فيضاعف عدد الصفوف.",
+        "نسيان شرط ON يؤدي إلى Cartesian product غير مقصود.",
+        "نقل شرط الجدول الأيمن إلى WHERE فيغير نتيجة LEFT JOIN."
+      ]
+    },
+    {
+      "id": "sql-20",
+      "title": "GROUP BY وHAVING للتجميع",
+      "duration": "35 دقيقة",
+      "objective": "حساب ملخصات حسب فئة وترشيح المجموعات بعد التجميع.",
+      "explanation": [
+        "GROUP BY يقسم الصفوف إلى مجموعات حسب قيمة أو أكثر، ثم يمكن استخدام COUNT وSUM وAVG. HAVING يرشح المجموعات بعد تنفيذ التجميع.",
+        "WHERE يرشح الصفوف قبل التجميع، وHAVING يرشح النتائج المجمعة. لا تضع عمودًا غير مجمع في SELECT إلا إذا كان مسموحًا وفق قواعد المحرك والعلاقة."
+      ],
+      "code": "SELECT department_id, COUNT(*) AS learner_count, AVG(score) AS average_score\nFROM exam_results\nGROUP BY department_id\nHAVING COUNT(*) >= 5;",
+      "codeLabel": "grouping.sql",
+      "keyPoints": [
+        "WHERE يرشح الصفوف قبل التجميع.",
+        "HAVING يرشح المجموعات بعد GROUP BY.",
+        "كل عمود مختار يجب أن يكون ضمن group أو aggregate وفق SQL القياسي."
+      ],
+      "exercise": "احسب متوسط درجات كل مسار، ثم اعرض المسارات التي لديها خمس نتائج على الأقل ومتوسطها فوق 70.",
+      "quiz": {
+        "question": "أي عبارة تستخدم لتصفية المجموعات بعد GROUP BY؟",
+        "options": [
+          "WHERE",
+          "HAVING",
+          "ORDER BY",
+          "LIMIT"
+        ],
+        "answer": 1,
+        "explanation": "HAVING تعمل على المجموعات الناتجة من GROUP BY وتستطيع استخدام aggregate expressions."
+      },
+      "moduleId": "sql-m8",
+      "stage": "تطبيق",
+      "practiceTasks": [
+        {
+          "title": "تطبيق GROUP BY وHAVING للتجميع",
+          "brief": "احسب متوسط درجات كل مسار، ثم اعرض المسارات التي لديها خمس نتائج على الأقل ومتوسطها فوق 70.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "استخدام WHERE مع COUNT قبل عملية التجميع.",
+        "اختيار عنوان مسار غير مضاف إلى GROUP BY دون قاعدة مسموحة.",
+        "الخلط بين عدد الصفوف وعدد القيم غير NULL في COUNT(column)."
+      ]
+    },
+    {
+      "id": "sql-21",
+      "title": "Transactions وIndexes ومبادئ الأداء",
+      "duration": "45 دقيقة",
+      "objective": "حماية التعديلات المترابطة وفهم أثر الفهارس على الاستعلام.",
+      "explanation": [
+        "المعاملة transaction تجمع عدة تعديلات بحيث تُعتمد معًا أو تتراجع معًا. COMMIT يثبت التعديلات وROLLBACK يلغيها قبل اعتمادها.",
+        "الفهرس index يساعد في الوصول إلى الصفوف وفق أعمدة معينة لكنه يضيف تكلفة على الكتابة والمساحة. استخدم EXPLAIN لفهم خطة التنفيذ بدل إضافة فهارس عشوائيًا."
+      ],
+      "code": "BEGIN;\nUPDATE wallets SET balance = balance - 100 WHERE id = 1;\nUPDATE wallets SET balance = balance + 100 WHERE id = 2;\nCOMMIT;\n-- راجع خطة الاستعلام قبل إضافة فهرس.\nEXPLAIN SELECT * FROM exam_results WHERE learner_id = 42;",
+      "codeLabel": "transactions-indexes.sql",
+      "keyPoints": [
+        "transaction تجمع عمليات مترابطة.",
+        "ROLLBACK يلغي تعديلات لم تعتمد بعد.",
+        "index يسرّع بعض القراءات لكنه يزيد تكلفة الإدخال والتحديث."
+      ],
+      "exercise": "صمم معاملة تنقل رصيدًا بين حسابين، وتأكد من إيقاف العملية إذا لم يوجد الحساب الثاني، ثم قارن خطة الاستعلام قبل وبعد فهرس مناسب.",
+      "quiz": {
+        "question": "ما الفائدة الأساسية من transaction؟",
+        "options": [
+          "تقليل عدد الأعمدة",
+          "جعل التعديلات المترابطة تنجح أو تتراجع كوحدة",
+          "تشفير كل البيانات",
+          "ترتيب الصفوف تلقائيًا"
+        ],
+        "answer": 1,
+        "explanation": "المعاملة تحافظ على اتساق البيانات عندما تكون عدة تغييرات جزءًا من عملية واحدة."
+      },
+      "moduleId": "sql-m8",
+      "stage": "مشروع",
+      "practiceTasks": [
+        {
+          "title": "مهمة تطبيق متكاملة",
+          "brief": "صمم معاملة تنقل رصيدًا بين حسابين، وتأكد من إيقاف العملية إذا لم يوجد الحساب الثاني، ثم قارن خطة الاستعلام قبل وبعد فهرس مناسب.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "تنفيذ COMMIT قبل التأكد من نجاح جميع التعديلات.",
+        "إضافة فهرس لكل عمود دون قياس أثره.",
+        "افتراض أن الفهرس يحسن كل استعلام مهما كان شكل البيانات."
+      ]
+    }
+  ],
+  "php": [
+    {
+      "id": "php-19",
+      "title": "PDO وPrepared Statements",
+      "duration": "35 دقيقة",
+      "objective": "تنفيذ استعلامات مرتبطة بمدخلات المستخدم دون دمج النصوص مباشرة.",
+      "explanation": [
+        "Prepared statements تفصل نص SQL عن قيم المعاملات، وهذا يمنع تفسير المدخل على أنه جزء من صياغة الاستعلام. استخدم placeholders ومرر القيم عبر execute أو bindValue.",
+        "التحضير لا يغني عن التحقق من المدخلات أو صلاحيات المستخدم. لا يمكن عادة تمرير اسم جدول أو عمود كقيمة placeholder؛ استخدم allowlist لأسماء البنية إذا لزم الاختيار الديناميكي."
+      ],
+      "code": "$statement = $pdo->prepare(\n    'SELECT id, title FROM lessons WHERE course_id = :course'\n);\n$statement->execute(['course' => $courseId]);\n$lessons = $statement->fetchAll(PDO::FETCH_ASSOC);",
+      "codeLabel": "pdo-prepared.php",
+      "keyPoints": [
+        "placeholder يربط قيمة لا جزءًا من SQL syntax.",
+        "مرر القيم منفصلة عن الاستعلام.",
+        "أسماء الأعمدة والجداول الديناميكية تحتاج allowlist."
+      ],
+      "exercise": "اكتب استعلام بحث عن درس باستخدام PDO وplaceholder لاسم المسار، واختبر قيمة تحتوي علامات اقتباس كنص عادي.",
+      "quiz": {
+        "question": "ما الذي تحمي منه prepared statements بصورة أساسية؟",
+        "options": [
+          "كل أنواع أخطاء البرمجة",
+          "حقن SQL الناتج عن دمج مدخلات المستخدم في نص الاستعلام",
+          "سرقة الجلسات",
+          "انقطاع الشبكة"
+        ],
+        "answer": 1,
+        "explanation": "الفصل بين SQL والقيم يمنع تفسير المدخل كنص SQL قابل للتنفيذ."
+      },
+      "moduleId": "php-m8",
+      "stage": "متقدم",
+      "practiceTasks": [
+        {
+          "title": "تطبيق PDO وPrepared Statements",
+          "brief": "اكتب استعلام بحث عن درس باستخدام PDO وplaceholder لاسم المسار، واختبر قيمة تحتوي علامات اقتباس كنص عادي.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "تركيب نص SQL بإضافة المتغير داخل string.",
+        "استخدام placeholder لمحاولة تمرير اسم جدول ديناميكي.",
+        "الاعتقاد أن prepared statement تمنح المستخدم صلاحيات تلقائيًا."
+      ]
+    },
+    {
+      "id": "php-20",
+      "title": "جلسات آمنة وCSRF وإخراج HTML",
+      "duration": "35 دقيقة",
+      "objective": "حماية جلسة تسجيل الدخول ومنع الطلبات غير المرغوبة وترميز المخرجات.",
+      "explanation": [
+        "بعد نجاح تسجيل الدخول، جدّد معرف الجلسة لتقليل خطر session fixation. استخدم cookie flags المناسبة مثل Secure وHttpOnly وSameSite وفق بيئة النشر.",
+        "CSRF token يثبت أن الطلب جاء من نموذج أنشأه التطبيق. وعند عرض نص المستخدم داخل HTML استخدم htmlspecialchars؛ الترميز يعتمد على سياق الإخراج ولا يستبدل التحقق من الصلاحيات."
+      ],
+      "code": "session_start();\nsession_regenerate_id(true);\n$_SESSION['user_id'] = $userId;\n\n$token = bin2hex(random_bytes(32));\n$_SESSION['csrf'] = $token;\necho htmlspecialchars($displayName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');",
+      "codeLabel": "session-security.php",
+      "keyPoints": [
+        "جدّد session ID بعد المصادقة.",
+        "قارن CSRF token بطريقة آمنة قبل تنفيذ التغيير.",
+        "شفّر المخرجات بحسب سياق العرض."
+      ],
+      "exercise": "أنشئ نموذج تغيير بريد إلكتروني يتطلب جلسة مستخدم وCSRF token، ثم اعرض قيمة البريد باستخدام encoding مناسب.",
+      "quiz": {
+        "question": "ما الإجراء المناسب مباشرة بعد نجاح تسجيل الدخول؟",
+        "options": [
+          "إعادة استخدام معرف الجلسة القديم",
+          "تجديد معرف الجلسة",
+          "حذف CSRF token قبل كل طلب",
+          "طباعة كلمة المرور في سجل"
+        ],
+        "answer": 1,
+        "explanation": "تجديد معرف الجلسة يحد من خطر session fixation ويمنح الجلسة الموثقة معرفًا جديدًا."
+      },
+      "moduleId": "php-m8",
+      "stage": "تطبيق",
+      "practiceTasks": [
+        {
+          "title": "تطبيق جلسات آمنة وCSRF وإخراج HTML",
+          "brief": "أنشئ نموذج تغيير بريد إلكتروني يتطلب جلسة مستخدم وCSRF token، ثم اعرض قيمة البريد باستخدام encoding مناسب.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "الاعتماد على SameSite وحدها بدل token في كل السيناريوهات.",
+        "تخزين CSRF token في مكان يمكن لموقع آخر قراءته.",
+        "عرض اسم المستخدم الخام في HTML دون ترميز."
+      ]
+    },
+    {
+      "id": "php-21",
+      "title": "API JSON بعقود وأكواد HTTP",
+      "duration": "45 دقيقة",
+      "objective": "بناء endpoint يعيد JSON مع status code وتحقق واضح من المدخلات.",
+      "explanation": [
+        "API الجيد يوضح شكل الطلب والاستجابة، ويستخدم status code مناسبًا مثل 200 و201 و400 و401 و404 و500. لا تعرض stack trace أو أسرارًا في رسالة العميل.",
+        "أرسل Content-Type: application/json، وتحقق من JSON القادم عبر json_decode مع التعامل مع الأخطاء. افصل رسالة العميل عن سجل التشخيص الداخلي."
+      ],
+      "code": "header('Content-Type: application/json; charset=utf-8');\nhttp_response_code(201);\necho json_encode([\n  'ok' => true,\n  'data' => ['id' => 17],\n], JSON_UNESCAPED_UNICODE);",
+      "codeLabel": "json-api.php",
+      "keyPoints": [
+        "Content-Type يعلن نوع الاستجابة.",
+        "status code يشرح نتيجة الطلب.",
+        "لا ترسل تفاصيل stack trace إلى العميل."
+      ],
+      "exercise": "صمم endpoint تعليميًا ينشئ عنصر درسًا، ويتحقق من title، ويعيد 201 عند النجاح و400 عند نقص البيانات.",
+      "quiz": {
+        "question": "أي status code يناسب إنشاء مورد جديد بنجاح غالبًا؟",
+        "options": [
+          "200",
+          "201",
+          "404",
+          "500"
+        ],
+        "answer": 1,
+        "explanation": "201 Created يوضح أن الطلب أدى إلى إنشاء مورد جديد."
+      },
+      "moduleId": "php-m8",
+      "stage": "مشروع",
+      "practiceTasks": [
+        {
+          "title": "مهمة تطبيق متكاملة",
+          "brief": "صمم endpoint تعليميًا ينشئ عنصر درسًا، ويتحقق من title، ويعيد 201 عند النجاح و400 عند نقص البيانات.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "إرجاع 200 لكل الحالات بما فيها فشل التحقق.",
+        "إرجاع HTML رغم إعلان Content-Type JSON.",
+        "كشف تفاصيل قاعدة البيانات في رسالة الخطأ."
+      ]
+    }
+  ],
+  "go": [
+    {
+      "id": "go-19",
+      "title": "Context لإلغاء الطلبات وتحديد المهلة",
+      "duration": "35 دقيقة",
+      "objective": "تمرير إشارة الإلغاء والمهلة عبر طبقات التطبيق في Go.",
+      "explanation": [
+        "context.Context يحمل deadline وcancellation وقيم طلب محدودة النطاق. مرره كأول وسيط في دوال العمل التي تحتاج إلى التوقف عندما ينتهي طلب العميل.",
+        "لا تخزن Context في struct طويل العمر ولا تمرر nil. افحص Done أو استخدم API مثل http.NewRequestWithContext كي يتوقف العمل المرتبط بطلب ملغى."
+      ],
+      "code": "func load(ctx context.Context) error {\n    select {\n    case <-time.After(2 * time.Second):\n        return nil\n    case <-ctx.Done():\n        return ctx.Err()\n    }\n}",
+      "codeLabel": "context.go",
+      "keyPoints": [
+        "Context يمرر cancellation وdeadline.",
+        "Done قناة تُغلق عند الإلغاء أو انتهاء المهلة.",
+        "العمل المتداخل يجب أن يمرر السياق إلى التابع."
+      ],
+      "exercise": "اكتب دالة تحاكي عملية تحميل وتقبل context، ثم اختبر إلغاءها قبل انتهاء timer.",
+      "quiz": {
+        "question": "ما الذي تشير إليه القناة ctx.Done()؟",
+        "options": [
+          "اكتمال كل العمليات في البرنامج",
+          "إلغاء السياق أو انتهاء المهلة",
+          "بدء goroutine جديدة",
+          "إغلاق قاعدة البيانات تلقائيًا"
+        ],
+        "answer": 1,
+        "explanation": "Done تُغلق عندما يُلغى السياق أو يصل الموعد النهائي له."
+      },
+      "moduleId": "go-m8",
+      "stage": "متقدم",
+      "practiceTasks": [
+        {
+          "title": "تطبيق Context لإلغاء الطلبات وتحديد المهلة",
+          "brief": "اكتب دالة تحاكي عملية تحميل وتقبل context، ثم اختبر إلغاءها قبل انتهاء timer.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "إنشاء context.Background داخل كل دالة وفقدان إشارة المستدعي.",
+        "نسيان استدعاء cancel عند إنشاء سياق بمهلة.",
+        "تمرير Context كحقل دائم في struct بدل وسيط لكل طلب."
+      ]
+    },
+    {
+      "id": "go-20",
+      "title": "Goroutines وChannels مع مزامنة واضحة",
+      "duration": "35 دقيقة",
+      "objective": "تنسيق العمل المتزامن دون مشاركة حالة قابلة للتغيير بلا حماية.",
+      "explanation": [
+        "goroutine تشغّل دالة بشكل متزامن. channel تنقل القيم بين goroutines، ويمكن استخدام buffered channel عندما يكون هناك سبب واضح لتخزين عدد محدود من الرسائل.",
+        "لا تغلق القناة من جهة المستهلك إذا كان المنتج هو من يملك قرار انتهاء الإرسال. استخدم WaitGroup عندما تحتاج انتظار مجموعة أعمال، وراقب سباقات البيانات عبر أداة race detector."
+      ],
+      "code": "jobs := make(chan int)\nvar wg sync.WaitGroup\nwg.Add(1)\ngo func() {\n    defer wg.Done()\n    for job := range jobs { fmt.Println(job) }\n}()\njobs <- 3\nclose(jobs)\nwg.Wait()",
+      "codeLabel": "concurrency.go",
+      "keyPoints": [
+        "goroutine لا تعني أن مشاركة البيانات أصبحت آمنة.",
+        "channel تنقل القيم وتحدد علاقة المنتج بالمستهلك.",
+        "WaitGroup ينتظر انتهاء مجموعة goroutines."
+      ],
+      "exercise": "أنشئ worker يقرأ مهامًا من قناة، وأرسل ثلاث مهام، ثم أغلق القناة وانتظر انتهاء العامل دون تسرب goroutine.",
+      "quiz": {
+        "question": "ما الاستخدام المناسب لـWaitGroup؟",
+        "options": [
+          "ترتيب المفاتيح",
+          "انتظار اكتمال مجموعة goroutines",
+          "إغلاق كل قنوات البرنامج تلقائيًا",
+          "تخزين بيانات HTTP"
+        ],
+        "answer": 1,
+        "explanation": "WaitGroup يجمع إشارات انتهاء goroutines ويسمح للمنسق بانتظارها."
+      },
+      "moduleId": "go-m8",
+      "stage": "تطبيق",
+      "practiceTasks": [
+        {
+          "title": "تطبيق Goroutines وChannels مع مزامنة واضحة",
+          "brief": "أنشئ worker يقرأ مهامًا من قناة، وأرسل ثلاث مهام، ثم أغلق القناة وانتظر انتهاء العامل دون تسرب goroutine.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "إغلاق قناة من goroutine غير مالكة للإرسال.",
+        "إرسال مهام بعد إغلاق القناة فيسبب panic.",
+        "نسيان Done في مسار يؤدي إلى بقاء Wait معلقًا."
+      ]
+    },
+    {
+      "id": "go-21",
+      "title": "HTTP JSON Handler واختبارات الخادم",
+      "duration": "45 دقيقة",
+      "objective": "بناء handler يفصل parsing والتحقق والاستجابة مع اختبارات.",
+      "explanation": [
+        "net/http يوفر Handler وResponseWriter وRequest. افحص method والمدخلات، واستخدم json.Decoder لقراءة JSON، ثم اكتب status code وContent-Type قبل جسم الاستجابة.",
+        "اختبر handler باستخدام httptest دون فتح منفذ شبكة حقيقي. اجعل كود HTTP قصيرًا، وضع قواعد المجال في دوال منفصلة يمكن اختبارها بسهولة."
+      ],
+      "code": "func createLesson(w http.ResponseWriter, r *http.Request) {\n    if r.Method != http.MethodPost { http.Error(w, \"method not allowed\", http.StatusMethodNotAllowed); return }\n    w.Header().Set(\"Content-Type\", \"application/json\")\n    w.WriteHeader(http.StatusCreated)\n    _ = json.NewEncoder(w).Encode(map[string]any{\"ok\": true})\n}",
+      "codeLabel": "http-handler.go",
+      "keyPoints": [
+        "Handler يستقبل ResponseWriter وRequest.",
+        "تحقق من HTTP method قبل تنفيذ العملية.",
+        "httptest يختبر HTTP handlers دون خادم خارجي."
+      ],
+      "exercise": "أنشئ handler لقبول POST على /lessons، ويتحقق من وجود title، واكتب اختبارًا لحالة 201 واختبارًا لحالة 405.",
+      "quiz": {
+        "question": "أي حزمة توفر أدوات اختبار HTTP handlers في Go؟",
+        "options": [
+          "net/http/httptest",
+          "fmt",
+          "os/exec",
+          "runtime"
+        ],
+        "answer": 0,
+        "explanation": "net/http/httptest توفر Recorder وRequest لاختبار handler داخل الذاكرة."
+      },
+      "moduleId": "go-m8",
+      "stage": "مشروع",
+      "practiceTasks": [
+        {
+          "title": "مهمة تطبيق متكاملة",
+          "brief": "أنشئ handler لقبول POST على /lessons، ويتحقق من وجود title، واكتب اختبارًا لحالة 201 واختبارًا لحالة 405.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "قراءة body دون فحص أخطاء JSON.",
+        "كتابة status code بعد بدء body فتُهمل.",
+        "اختبار الخادم عبر شبكة حقيقية دون حاجة بدل httptest."
+      ]
+    }
+  ],
+  "rust": [
+    {
+      "id": "rust-19",
+      "title": "Iterators وClosures في Rust",
+      "duration": "35 دقيقة",
+      "objective": "تحويل مجموعات البيانات بسلاسل iterator دون إنشاء نسخ غير لازمة.",
+      "explanation": [
+        "Iterator يوفر next ويستخدم محولات مثل map وfilter وtake. كثير من المحولات lazy ولا تنفذ العمل حتى يتم استهلاك iterator بعملية مثل collect أو sum.",
+        "الـclosure يمكنها التقاط القيم من النطاق المحيط، ويحدد المترجم طريقة الالتقاط وفق الاستخدام. استخدم iter للمرور بالاستعارة وinto_iter عندما تريد نقل العناصر."
+      ],
+      "code": "let scores = vec![55, 90, 72, 40];\nlet passed: Vec<i32> = scores\n    .iter()\n    .copied()\n    .filter(|score| *score >= 60)\n    .collect();\nprintln!(\"{:?}\", passed);",
+      "codeLabel": "iterators.rs",
+      "keyPoints": [
+        "map وfilter محولات lazy.",
+        "collect يستهلك iterator ويبني مجموعة.",
+        "iter يستعير العناصر بينما into_iter قد ينقل ملكيتها حسب النوع."
+      ],
+      "exercise": "اكتب iterator يعيد أسماء الدروس التي مدتها 30 دقيقة فأكثر، ثم اجمع النتيجة في Vec دون تعديل القائمة الأصلية.",
+      "quiz": {
+        "question": "ما الذي يبدأ تنفيذ سلسلة iterator lazy غالبًا؟",
+        "options": [
+          "تعريف filter",
+          "استدعاء عملية مستهلكة مثل collect أو sum",
+          "إنشاء المتجه فقط",
+          "كتابة use std"
+        ],
+        "answer": 1,
+        "explanation": "عمليات الاستهلاك تمر على iterator وتنفذ التحويلات المتراكمة."
+      },
+      "moduleId": "rust-m8",
+      "stage": "متقدم",
+      "practiceTasks": [
+        {
+          "title": "تطبيق Iterators وClosures في Rust",
+          "brief": "اكتب iterator يعيد أسماء الدروس التي مدتها 30 دقيقة فأكثر، ثم اجمع النتيجة في Vec دون تعديل القائمة الأصلية.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "نسيان collect أو عملية نهائية فيبقى iterator غير مستهلك.",
+        "استخدام into_iter عندما تحتاج الاحتفاظ بملكية المجموعة الأصلية.",
+        "افتراض أن closure لا تستطيع التقاط متغير من النطاق."
+      ]
+    },
+    {
+      "id": "rust-20",
+      "title": "Lifetimes والعلاقات بين المراجع",
+      "duration": "35 دقيقة",
+      "objective": "فهم مدة صلاحية المراجع ومنع إرجاع مرجع إلى قيمة انتهى عمرها.",
+      "explanation": [
+        "lifetime تصف العلاقة بين مراجع القيم ولا تعني إطالة عمر البيانات. يضمن borrow checker أن المرجع لا يبقى بعد انتهاء القيمة التي يشير إليها.",
+        "في الدوال التي تعيد مرجعًا قد تحتاج lifetime annotation لتوضيح العلاقة بين مدخلات ومخرج. لا تضف 'static إلا إذا كانت القيمة فعلًا صالحة طوال عمر البرنامج أو كانت مملوكة بطريقة مناسبة."
+      ],
+      "code": "fn longer<'a>(left: &'a str, right: &'a str) -> &'a str {\n    if left.len() >= right.len() { left } else { right }\n}\nfn main() { println!(\"{}\", longer(\"Rust\", \"Ownership\")); }",
+      "codeLabel": "lifetimes.rs",
+      "keyPoints": [
+        "lifetime توضح مدة صلاحية المرجع وعلاقته بمدخلاته.",
+        "الـannotation لا تمدد عمر البيانات فعليًا.",
+        "لا يمكن إرجاع مرجع إلى متغير محلي انتهى عمره."
+      ],
+      "exercise": "اكتب دالة تعيد أطول نص من مرجعين مع lifetime صحيحة، ثم اختبر استدعاءها مع نصين يختلف عمرهما.",
+      "quiz": {
+        "question": "هل lifetime annotation تجعل القيمة تعيش مدة أطول؟",
+        "options": [
+          "نعم، تمدد عمر الذاكرة",
+          "لا، تصف علاقة الصلاحية ليتحقق borrow checker",
+          "تحول المرجع إلى نسخة",
+          "تمنع سقوط النطاق"
+        ],
+        "answer": 1,
+        "explanation": "الـlifetime توضح علاقة صلاحية المراجع ولا تغير عمر الذاكرة الحقيقي."
+      },
+      "moduleId": "rust-m8",
+      "stage": "تطبيق",
+      "practiceTasks": [
+        {
+          "title": "تطبيق Lifetimes والعلاقات بين المراجع",
+          "brief": "اكتب دالة تعيد أطول نص من مرجعين مع lifetime صحيحة، ثم اختبر استدعاءها مع نصين يختلف عمرهما.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "اعتبار 'a بديلًا عن تخصيص الذاكرة.",
+        "إرجاع مرجع إلى String محلية تم إسقاطها.",
+        "إضافة static لمجرد إسكات خطأ lifetime."
+      ]
+    },
+    {
+      "id": "rust-21",
+      "title": "Modules وUnit Tests في Cargo",
+      "duration": "45 دقيقة",
+      "objective": "تقسيم مشروع Rust إلى وحدات واختبار السلوك داخل المشروع.",
+      "explanation": [
+        "mod تنظم الشيفرة وتحدد نطاق الأسماء، وpub يعلن العناصر التي يمكن الوصول إليها من خارج الوحدة. حافظ على خصوصية العناصر الداخلية ما لم تكن جزءًا من API.",
+        "اختبارات الوحدة يمكن وضعها داخل الوحدة باستخدام cfg(test) وmod tests. استخدم assert وassert_eq للتحقق من النتائج، واختبر الحالة الطبيعية والحالات الحدية."
+      ],
+      "code": "pub fn passed(score: u8) -> bool { score >= 60 }\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n    #[test]\n    fn checks_pass_mark() {\n        assert!(passed(60));\n        assert!(!passed(59));\n    }\n}",
+      "codeLabel": "modules-tests.rs",
+      "keyPoints": [
+        "pub يحدد الواجهة العامة.",
+        "cfg(test) يضيف شيفرة الاختبار عند تشغيل tests.",
+        "assert_eq مناسب لمقارنة نتيجتين متوقعتين."
+      ],
+      "exercise": "أنشئ module لدوال تقييم درجات، واكتب اختبارًا لحد النجاح وحد الرسوب واختبارًا لقيمة 100.",
+      "quiz": {
+        "question": "ما الذي يفعله cfg(test)؟",
+        "options": [
+          "يشغل الكود في الإنتاج فقط",
+          "يضمّن وحدة الاختبارات عند بناء الاختبارات",
+          "يحذف كل الدوال العامة",
+          "يحوّل Rust إلى C"
+        ],
+        "answer": 1,
+        "explanation": "cfg(test) يفعّل عناصر الاختبار عند تشغيل بيئة الاختبارات فقط."
+      },
+      "moduleId": "rust-m8",
+      "stage": "مشروع",
+      "practiceTasks": [
+        {
+          "title": "مهمة تطبيق متكاملة",
+          "brief": "أنشئ module لدوال تقييم درجات، واكتب اختبارًا لحد النجاح وحد الرسوب واختبارًا لقيمة 100.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "نشر كل helper داخلي باستخدام pub دون حاجة.",
+        "اختبار الحالة المعتادة فقط دون اختبار الحدود.",
+        "وضع الاختبارات في module لا يستورد العناصر المراد اختبارها."
+      ]
+    }
+  ],
+  "bash": [
+    {
+      "id": "bash-19",
+      "title": "وسائط السكربت وgetopts",
+      "duration": "35 دقيقة",
+      "objective": "بناء واجهة أوامر واضحة تتحقق من الوسائط والخيارات قبل التنفيذ.",
+      "explanation": [
+        "تحتوي $1 و$2 على الوسائط الموضعية، و$# على عددها، بينما shift ينقل الوسائط خطوة. getopts يقرأ خيارات قصيرة مثل -f و-v بطريقة منظمة.",
+        "تحقق من كل قيمة قبل استخدامها، واكتب usage واضحة عند الإدخال الخاطئ. لا تتعامل مع النص غير الموثوق كأنه أمر shell؛ مرره كوسيط مقتبس إلى البرنامج المناسب."
+      ],
+      "code": "while getopts \":f:v\" option; do\n  case \"$option\" in\n    f) file=\"$OPTARG\" ;;\n    v) verbose=1 ;;\n    :) printf 'Missing value for -%s\\n' \"$OPTARG\" >&2; exit 2 ;;\n    *) printf 'Usage: %s -f file [-v]\\n' \"$0\" >&2; exit 2 ;;\n  esac\ndone\n: \"${file:?file is required}\"",
+      "codeLabel": "getopts.sh",
+      "keyPoints": [
+        "$# يعد الوسائط و$@ يحافظ على حدودها عند الاقتباس.",
+        "getopts ينظم تحليل الخيارات القصيرة.",
+        "usage ورسائل الأخطاء جزء من واجهة السكربت."
+      ],
+      "exercise": "اكتب سكربتًا يقبل -f لمسار ملف و-v لعرض التفاصيل، ويرفض غياب مسار الملف برسالة استخدام ورمز خروج غير صفري.",
+      "quiz": {
+        "question": "ما المتغير الذي يحتوي عدد الوسائط الموضعية؟",
+        "options": [
+          "$0",
+          "$#",
+          "$?",
+          "$$"
+        ],
+        "answer": 1,
+        "explanation": "$# يحمل عدد الوسائط التي مررها المستدعي."
+      },
+      "moduleId": "bash-m7",
+      "stage": "متقدم",
+      "practiceTasks": [
+        {
+          "title": "تطبيق وسائط السكربت وgetopts",
+          "brief": "اكتب سكربتًا يقبل -f لمسار ملف و-v لعرض التفاصيل، ويرفض غياب مسار الملف برسالة استخدام ورمز خروج غير صفري.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "استخدام $* دون اقتباس فيفقد حدود الوسائط.",
+        "عدم التمييز بين خيار بلا قيمة وخيار بقيمة.",
+        "طباعة رسالة خطأ ثم الخروج برمز 0."
+      ]
+    },
+    {
+      "id": "bash-20",
+      "title": "Pipelines وpipefail وتشخيص الأخطاء",
+      "duration": "35 دقيقة",
+      "objective": "فهم تدفق البيانات ورموز الخروج في سلسلة أوامر.",
+      "explanation": [
+        "الأنبوب | يمرر stdout من أمر إلى stdin للأمر التالي. افتراضيًا قد يعكس رمز الخروج رمز الأمر الأخير فقط، لذلك set -o pipefail يجعل السلسلة تفشل إذا فشل أمر ضمنها.",
+        "افصل رسائل التشخيص إلى stderr، واستخدم tee عندما تريد حفظ المخرجات ومتابعتها. تعامل مع ملفات البيانات بحذر، ولا تفترض أن pipeline نجحت لمجرد أن آخر أمر طبع نتيجة."
+      ],
+      "code": "set -euo pipefail\nif grep -i 'error' app.log | sort | uniq -c | tee errors-summary.txt; then\n  printf 'Summary written\\n'\nelse\n  printf 'Pipeline failed\\n' >&2\n  exit 1\nfi",
+      "codeLabel": "pipelines.sh",
+      "keyPoints": [
+        "stdout ينتقل عبر pipe إلى الأمر التالي.",
+        "pipefail يلتقط فشل أي أمر في pipeline.",
+        "stderr منفصل عن stdout ويصلح للتشخيص."
+      ],
+      "exercise": "أنشئ pipeline تبحث عن تحذيرات في ملف سجل وتزيل التكرار وتحفظ ملخصًا، ثم اختبر سلوكها مع ملف غير موجود.",
+      "quiz": {
+        "question": "ما تأثير set -o pipefail؟",
+        "options": [
+          "يجعل كل الأوامر تعمل بالتوازي",
+          "يجعل pipeline ترجع فشلًا إذا فشل أي أمر فيها",
+          "يحذف stderr",
+          "يعطل pipe"
+        ],
+        "answer": 1,
+        "explanation": "pipefail يمنع إخفاء فشل أمر سابق بسبب نجاح آخر أمر في السلسلة."
+      },
+      "moduleId": "bash-m7",
+      "stage": "تطبيق",
+      "practiceTasks": [
+        {
+          "title": "تطبيق Pipelines وpipefail وتشخيص الأخطاء",
+          "brief": "أنشئ pipeline تبحث عن تحذيرات في ملف سجل وتزيل التكرار وتحفظ ملخصًا، ثم اختبر سلوكها مع ملف غير موجود.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "الاعتماد على رمز آخر أمر دون pipefail.",
+        "إرسال رسائل التشخيص إلى stdout فيختلط التقرير بالبيانات.",
+        "عدم اختبار حالة الملف المفقود."
+      ]
+    },
+    {
+      "id": "bash-21",
+      "title": "Traps وملفات مؤقتة وتنظيف الموارد",
+      "duration": "45 دقيقة",
+      "objective": "تنظيف الملفات المؤقتة وإدارة إنهاء السكربت بأمان.",
+      "explanation": [
+        "trap يربط إشارة أو حدث خروج بأمر تنظيف. استخدم mktemp لإنشاء ملف مؤقت باسم فريد، واحفظ مساره ثم احذفه عند انتهاء السكربت أو عند تلقي إشارة مناسبة.",
+        "لا تحذف مسارًا لم تتحقق أنه الملف الذي أنشأه السكربت. اجعل التنظيف idempotent قدر الإمكان، ولا تضع أوامر خطيرة في trap دون اختبار مسار الفشل."
+      ],
+      "code": "tmp_file=$(mktemp)\ncleanup() { rm -f -- \"$tmp_file\"; }\ntrap cleanup EXIT\nprintf 'temporary report\\n' > \"$tmp_file\"\ncat \"$tmp_file\"",
+      "codeLabel": "trap-cleanup.sh",
+      "keyPoints": [
+        "mktemp ينشئ اسمًا فريدًا لملف مؤقت.",
+        "trap EXIT ينفذ التنظيف عند انتهاء السكربت.",
+        "استخدم الاقتباس و-- عند تمرير مسارات لأوامر الحذف."
+      ],
+      "exercise": "اكتب سكربتًا ينشئ تقريرًا مؤقتًا باستخدام mktemp، ويثبت trap للتنظيف، ثم اختبر النجاح والفشل والتأكد من عدم بقاء الملف.",
+      "quiz": {
+        "question": "أي حدث يستخدم غالبًا لتشغيل التنظيف عند نهاية السكربت؟",
+        "options": [
+          "DEBUG",
+          "EXIT",
+          "PIPE",
+          "RETURN فقط"
+        ],
+        "answer": 1,
+        "explanation": "trap EXIT يعمل عند خروج السكربت سواء انتهى بنجاح أو برمز فشل."
+      },
+      "moduleId": "bash-m7",
+      "stage": "مشروع",
+      "practiceTasks": [
+        {
+          "title": "مهمة تطبيق متكاملة",
+          "brief": "اكتب سكربتًا ينشئ تقريرًا مؤقتًا باستخدام mktemp، ويثبت trap للتنظيف، ثم اختبر النجاح والفشل والتأكد من عدم بقاء الملف.",
+          "acceptance": [
+            "الكود يعمل دون أخطاء تركيبية.",
+            "التنفيذ يعالج الحالة الأساسية وحالة حدية واحدة على الأقل.",
+            "استخدم أسماء واضحة وشرحًا مختصرًا لقرارك التقني."
+          ]
+        }
+      ],
+      "commonMistakes": [
+        "حذف متغير مسار غير مهيأ داخل trap.",
+        "استخدام اسم ثابت لملف مؤقت فيسمح بتصادم بين تشغيلين.",
+        "نسيان اختبار مسار الإلغاء أو الخطأ."
+      ]
+    }
+  ]
+}
