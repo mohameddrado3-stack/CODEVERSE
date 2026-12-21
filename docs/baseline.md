@@ -38,3 +38,21 @@ The previous Android screenshot tour uploaded 52 files but failed completeness a
 - Complete current-branch screenshots of all major sections and correct dark/light themes.
 
 The emulator matrix can verify install, launch, crash state, navigation/back behaviour and emulator screenshots. It cannot replace memory measurement on the requested physical low-memory device.
+
+
+## Current Phase 0 branch — emulator results
+
+Measured on 2026-12-21 from the signed APK built by Android workflow run 50886218134 (commit 0fb5ecb07efb580f1e50aa2d1128c2d20f2d3677). Cold start is Android `am start -W` `TotalTime`, as captured by `android-ci/emulator-smoke.sh`.
+
+| Android API | Historical reference | Current branch | Difference | Result |
+| ---: | ---: | ---: | ---: | --- |
+| 23 | 932 ms | 897 ms | -3.8% | PASS |
+| 29 | 2,910 ms | 2,809 ms | -3.5% | PASS |
+| 34 | 3,105 ms | 3,798 ms | +22.3% | PASS |
+| 35 | 3,146 ms | 4,253 ms | +35.2% | PASS |
+
+All four API emulator jobs passed installation, app launch, no-crash checks and the internal-screen back-navigation check. Every cold-start value stayed within the CI regression allowance (the larger of a 50% increase or an additional 3,000 ms).
+
+The signed release APK from the same workflow measured **28,234,612 bytes (26.9 MB)**. The signing certificate matched the configured existing install certificate; debug mode, embedded key/secret patterns and the 60 MiB size ceiling checks all passed.
+
+Workflow evidence: run 50886218134. Uploaded artifacts include the release APK and API 23/29/34/35 smoke screenshots and logs.
