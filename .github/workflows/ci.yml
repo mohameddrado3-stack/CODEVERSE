@@ -43,6 +43,15 @@ jobs:
       - name: Generated content files are up to date
         run: npm run content:check
 
+      # React component tests use pinned Testing Library packages without altering the app lockfile.
+      - name: Install component test tooling
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund \
+            @testing-library/react@16.3.0 \
+            @testing-library/user-event@14.6.1 \
+            @testing-library/jest-dom@6.8.0 \
+            jsdom@26.1.0
+
       - name: Typecheck
         run: npm run typecheck
 
