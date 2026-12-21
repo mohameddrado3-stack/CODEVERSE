@@ -1,3 +1,5 @@
+import { hasCodeverseHistoryLayer } from '../features/navigation/logic/history'
+
 // The native shell: the few things that behave differently inside the Android app.
 //
 // Everything here is a no-op on the web build, and each piece is loaded lazily so the browser
@@ -46,15 +48,6 @@ export const writeSetting = async (key: string, value: string): Promise<void> =>
   } catch {
     // The localStorage copy already holds it for this session.
   }
-}
-
-// The React app tracks its own modal/page layers with history.pushState. Some Android WebView
-// versions report canGoBack=false for those entries even though history.state still identifies
-// the app-owned entry. The state marker is authoritative for CODEVERSE navigation.
-export const hasCodeverseHistoryLayer = (state: unknown): boolean => {
-  if (!state || typeof state !== 'object' || !('codeverseDepth' in state)) return false
-  const depth = (state as { codeverseDepth?: unknown }).codeverseDepth
-  return typeof depth === 'number' && Number.isInteger(depth) && depth > 0
 }
 
 // --- The shell ----------------------------------------------------------------------------
