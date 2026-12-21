@@ -49,6 +49,22 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      # Capture the actual baseline for the domain-logic coverage target.
+      # The 80% gate is intentionally not enabled until the measured gaps are closed.
+      - name: Measure library and feature-logic coverage
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund @vitest/coverage-v8@5.1.2
+          npx vitest run --coverage
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeverse-domain-coverage
+          path: coverage/
+          if-no-files-found: ignore
+          retention-days: 14
+
       # The build ends with scripts/report-bundle-size.mjs, so a bundle that grew
       # past content/bundle-budget.json fails here instead of shipping.
       - name: Build web application
