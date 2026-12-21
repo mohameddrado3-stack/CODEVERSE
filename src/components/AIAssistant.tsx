@@ -7,6 +7,7 @@ import { networkIsUp } from '../lib/native'
 import { exportFile } from '../lib/share-file'
 import { proxyUrl as getProxyUrl } from '../lib/assistantConfig'
 import { AssistantFailure, FAILURE_COPY, askAssistant, type FailureKind } from '../lib/assistantClient'
+import { checkAssistantHealth } from '../lib/assistant-health'
 import { deleteAllThreads, deleteThread, deviceId, exportThreads, getConsent, loadThread, saveThread, setConsent, storageUsage, type Consent } from '../lib/assistantStore'
 
 export type ChatMode = 'tutor' | 'mentor' | 'creative' | 'code-review' | 'code-review-beginner' | 'code-review-professional' | 'debug' | 'study' | 'architect' | 'file-analysis' | 'quiz'
@@ -14,7 +15,7 @@ type Message = { role: 'user' | 'assistant'; content: string; at: number; bookPa
 // 'unknown' is the honest state before anything has been observed: /health answers ok
 // even while every inference fails, so reachability is not evidence that the assistant
 // works. Only a real reply proves available, and only a real failure proves busy.
-type HealthState = 'unknown' | 'connected' | 'offline' | 'unavailable' | 'unconfigured'
+type HealthState = 'unknown' | 'reachable' | 'connected' | 'offline' | 'unavailable' | 'unconfigured'
 
 // Times and day labels follow the Arabic thread convention: Egyptian Arabic wording, Latin digits.
 const clockFormat = (() => {
@@ -78,7 +79,8 @@ const ASSISTANT_UNAVAILABLE = FAILURE_COPY.server
 
 const HEALTH_LABEL: Record<HealthState, string> = {
   unknown: '',
-  connected: 'متصل',
+  reachable: 'الخادم متاح',
+  connected: 'المساعد رد',
   offline: 'مفيش اتصال',
   unavailable: 'الخدمة مشغولة',
   unconfigured: 'غير مهيأ',
@@ -153,6 +155,7 @@ export default function AIAssistant({ draftRequest, initialMode = 'tutor', headi
   const [error, setError] = useState('')
   const [failedMessages, setFailedMessages] = useState<Message[] | null>(null)
   const [health, setHealth] = useState<HealthState>(getProxyUrl() ? 'unknown' : 'unconfigured')
+  const [healthChecking, setHealthChecking] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const chatControllerRef = useRef<AbortController | null>(null)
@@ -174,6 +177,7 @@ export default function AIAssistant({ draftRequest, initialMode = 'tutor', headi
       requestIdRef.current += 1
       chatControllerRef.current?.abort()
       healthControllerRef.current?.abort()
+      healthControllerRef.current = null
     }
   }, [])
 
@@ -374,6 +378,30 @@ export default function AIAssistant({ draftRequest, initialMode = 'tutor', headi
     })
   }
 
+  const checkServiceHealth = async () => {
+    const baseUrl = getProxyUrl()
+    if (!baseUrl || healthChecking || busy) return
+    healthControllerRef.current?.abort()
+    const controller = new AbortController()
+    healthControllerRef.current = controller
+    setHealthChecking(true)
+    setHealth('unknown')
+    try {
+      const result = await checkAssistantHealth({
+        baseUrl,
+        online: networkIsUp,
+        signal: controller.signal,
+        timeoutMs: 8000,
+      })
+      if (healthControllerRef.current === controller) setHealth(result)
+    } finally {
+      if (healthControllerRef.current === controller) {
+        healthControllerRef.current = null
+        setHealthChecking(false)
+      }
+    }
+  }
+
   const retryLastMessage = async () => {
     if (!failedMessages || busy) return
     await sendConversation(failedMessages)
@@ -523,7 +551,7 @@ export default function AIAssistant({ draftRequest, initialMode = 'tutor', headi
             {health !== 'unknown' && <span className="ai-head-state" data-state={health}>{HEALTH_LABEL[health]}</span>}
           </div>
           <div className="ai-head-controls">
-          {(health === 'offline' || health === 'unavailable') && <button type="button" className="ai-head-retry" onClick={() => { setError(''); setHealth('unknown') }}>مسح الرسالة والمحاولة</button>}
+          {health !== 'connected' && health !== 'unconfigured' && <button type="button" className="ai-head-retry" onClick={() => void checkServiceHealth()} disabled={healthChecking || busy} title="الفحص بيأكد وصول التطبيق للخادم فقط، مش نجاح توليد إجابة من النموذج." aria-label="فحص اتصال خادم المساعد">{healthChecking ? 'جارٍ الفحص…' : health === 'offline' || health === 'unavailable' ? 'إعادة فحص الخدمة' : 'فحص الخدمة'}</button>}
           <button type="button" className="ai-privacy-button" onClick={() => void openSettings()} aria-label="إعدادات الخصوصية والمحادثات" aria-expanded={settingsOpen}><ShieldCheck size={15} /></button>
           <button type="button" className="ai-reset-button" onClick={resetChat} disabled={busy} aria-label="محادثة جديدة" title="محادثة جديدة، وبتمسح القديمة من الجهاز"><RotateCcw size={15} /></button>
           <button
