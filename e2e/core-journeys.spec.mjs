@@ -32,6 +32,8 @@ test('a learner can complete an HTML lesson and keep progress after reload', asy
   const htmlPath = page.locator('.path-card').filter({ hasText: 'HTML' })
   await expect(htmlPath).toBeVisible()
   await htmlPath.click()
+  await expect(page.getByRole('heading', { name: 'HTML', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'ابدأ الدرس' }).first().click()
 
   await expect(page.getByRole('heading', { name: 'هيكل مستند HTML الصحيح' })).toBeVisible()
   await page.getByRole('button', { name: 'داخل body', exact: true }).click()
