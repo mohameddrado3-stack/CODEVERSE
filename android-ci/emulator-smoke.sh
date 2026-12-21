@@ -160,9 +160,9 @@ fi
 focus="$(foreground || true)"
 echo "focus: $focus"
 case "$focus" in
-  *"$PACKAGE"*) ;;
+  *"$PACKAGE/$PACKAGE.MainActivity"*) ;;
   *) adb exec-out screencap -p > "$OUT/api-$API-0-not-foreground.png"
-     fail "the app is not the foreground activity on API $API" ;;
+     fail "the focused window is not the CODEVERSE MainActivity on API $API: $focus" ;;
 esac
 
 echo "== crash check"
@@ -268,10 +268,14 @@ fi
 focus="$(foreground || true)"
 echo "focus after back: $focus"
 case "$focus" in
-  *"$PACKAGE"*) ;;
+  *"$PACKAGE/$PACKAGE.MainActivity"*) ;;
   *) adb exec-out screencap -p > "$OUT/api-$API-3-back-left-the-app.png"
-     fail "the back button left the app from an internal screen on API $API" ;;
+     fail "Back did not leave CODEVERSE MainActivity focused on API $API: $focus" ;;
 esac
+if adb logcat -d -v time 2>/dev/null | grep -Ei "ANR in $PACKAGE|Application Not Responding: $PACKAGE|Input dispatching timed out.*$PACKAGE" > "$OUT/api-$API-anr.log"; then
+  cat "$OUT/api-$API-anr.log"
+  fail "Android reported an ANR for CODEVERSE on API $API"
+fi
 
 echo "== second back (home screen: leaving is allowed here)"
 adb shell input keyevent 4
