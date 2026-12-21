@@ -237,6 +237,11 @@ export default function AIAssistant({ draftRequest, initialMode = 'tutor', headi
 
   const sendConversation = async (conversation: Message[], pageForTurn?: BookPage | null) => {
     if (!getProxyUrl() || busy) return
+    // A real inference request is stronger evidence than a health ping; prevent a late
+    // health response from overwriting the result of the actual assistant request.
+    healthControllerRef.current?.abort()
+    healthControllerRef.current = null
+    setHealthChecking(false)
     const requestId = ++requestIdRef.current
     const controller = new AbortController()
     chatControllerRef.current?.abort()
