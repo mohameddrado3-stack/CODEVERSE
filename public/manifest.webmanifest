@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "CODEVERSE — Developer Learning Space",
+  "name": "CODEVERSE",
   "short_name": "CODEVERSE",
-  "description": "Learn programming, practice skills, and build projects.",
+  "description": "مساحة لتعلّم البرمجة والتقنية وبناء المشاريع.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "/",
