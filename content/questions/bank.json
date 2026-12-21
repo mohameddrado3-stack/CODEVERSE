@@ -7298,5 +7298,805 @@
     ],
     "answer": 1,
     "explanation": "تغيير عناصر كثيرة يضعف القدرة على نسبة الأثر لعامل محدد."
+  },
+  {
+    "id": "cv-html-18-quiz",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "srcset وpicture للصور المتجاوبة",
+    "skill": "html",
+    "lessonIds": [
+      "html-18"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي سمة تصف للمتصفح العرض المتوقع للصورة داخل التخطيط؟",
+    "options": [
+      "alt",
+      "sizes",
+      "loading",
+      "decoding"
+    ],
+    "answer": 1,
+    "explanation": "تستخدم sizes لتقدير العرض الذي ستشغله الصورة، وبناءً عليه يختار المتصفح مورد srcset المناسب."
+  },
+  {
+    "id": "cv-html-19-quiz",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "dialog وdetails للتفاعلات الأصلية",
+    "skill": "html",
+    "lessonIds": [
+      "html-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي دالة تفتح dialog في وضع modal؟",
+    "options": [
+      "open()",
+      "showModal()",
+      "toggleDialog()",
+      "display()"
+    ],
+    "answer": 1,
+    "explanation": "showModal تفتح النافذة الحوارية وتضعها في top layer مع سلوك modal الأصلي."
+  },
+  {
+    "id": "cv-html-20-quiz",
+    "courseId": "html",
+    "difficulty": "medium",
+    "topic": "مشروع موقع متاح ومتجاوب",
+    "skill": "html",
+    "lessonIds": [
+      "html-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الفائدة الأساسية من ربط label بحقل عبر for وid؟",
+    "options": [
+      "تحسين لون الحقل",
+      "توفير اسم مفهوم للحقل وربطه بالنقر والتركيز",
+      "إخفاء الحقل من قارئ الشاشة",
+      "تغيير نوع البيانات تلقائيًا"
+    ],
+    "answer": 1,
+    "explanation": "الربط يجعل التسمية مرتبطة بالحقل، ويسهّل فهمه والنقر عليها والوصول إليه."
+  },
+  {
+    "id": "cv-css-18-quiz",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "Container Queries لتنسيق المكونات",
+    "skill": "css",
+    "lessonIds": [
+      "css-18"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الشرط اللازم قبل كتابة @container على عنصر داخلي؟",
+    "options": [
+      "تفعيل flex-wrap",
+      "تعريف الحاوية باستخدام container-type أو container-name",
+      "إضافة viewport meta إلى CSS",
+      "استخدام position: relative فقط"
+    ],
+    "answer": 1,
+    "explanation": "لا بد من تعريف العنصر الحاوي أولًا حتى تستطيع الاستعلام عن حجمه."
+  },
+  {
+    "id": "cv-css-19-quiz",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "Cascade Layers وتنظيم Design Tokens",
+    "skill": "css",
+    "lessonIds": [
+      "css-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الهدف الأساسي من @layer؟",
+    "options": [
+      "تصغير الصور",
+      "تنظيم أولوية مجموعات القواعد وتقليل تعارضها",
+      "استبدال كل selectors",
+      "تشغيل JavaScript"
+    ],
+    "answer": 1,
+    "explanation": "طبقات cascade تجعل ترتيب الأولويات صريحًا وقابلًا للإدارة بدل الاعتماد على تضخم المحددات."
+  },
+  {
+    "id": "cv-css-20-quiz",
+    "courseId": "css",
+    "difficulty": "medium",
+    "topic": "حركة تحترم تفضيلات المستخدم",
+    "skill": "css",
+    "lessonIds": [
+      "css-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي media feature تكشف تفضيل تقليل الحركة؟",
+    "options": [
+      "prefers-color-scheme",
+      "prefers-reduced-motion",
+      "pointer",
+      "orientation"
+    ],
+    "answer": 1,
+    "explanation": "prefers-reduced-motion يتيح احترام تفضيل النظام لتقليل الحركة."
+  },
+  {
+    "id": "cv-js-21-quiz",
+    "courseId": "javascript",
+    "difficulty": "hard",
+    "topic": "Fetch وAbortController وإدارة الطلب",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يجب فحصه لمعرفة هل استجابة fetch ناجحة وفق حالة HTTP؟",
+    "options": [
+      "response.ok",
+      "response.json فقط",
+      "controller.signal.aborted فقط",
+      "request.body"
+    ],
+    "answer": 0,
+    "explanation": "response.ok يكون true للحالات الناجحة وفق نطاق 200–299؛ تحويل JSON لا يكفي للحكم على حالة HTTP."
+  },
+  {
+    "id": "cv-js-22-quiz",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "ES Modules وفصل حدود المسؤولية",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-22"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما فائدة named export مقارنة بربط كل شيء بملف واحد؟",
+    "options": [
+      "تجعل الملف يعمل دون متصفح",
+      "تسمح باستيراد واجهات محددة من الوحدة",
+      "تحوّل JavaScript إلى TypeScript",
+      "تمنع وجود أكثر من ملف"
+    ],
+    "answer": 1,
+    "explanation": "named exports تسمح للوحدة بتقديم عدة أسماء مستقلة يستورد المستهلك ما يحتاجه فقط."
+  },
+  {
+    "id": "cv-js-23-quiz",
+    "courseId": "javascript",
+    "difficulty": "medium",
+    "topic": "مشروع لوحة متابعة بالـAPI",
+    "skill": "javascript",
+    "lessonIds": [
+      "js-23"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا لا يكفي انتظار fetch دون فحص response.ok؟",
+    "options": [
+      "لأن fetch يعيد دائمًا نصًا",
+      "لأن حالات 4xx و5xx قد تُعد استجابة HTTP مكتملة لا Promise مرفوضًا",
+      "لأن JSON لا يعمل مع fetch",
+      "لأن AbortController مطلوب لكل طلب"
+    ],
+    "answer": 1,
+    "explanation": "fetch يحل Promise عند وصول استجابة HTTP حتى لو كانت حالتها خطأ؛ افحص response.ok صراحة."
+  },
+  {
+    "id": "cv-ts-19-quiz",
+    "courseId": "typescript",
+    "difficulty": "medium",
+    "topic": "Discriminated Unions للحالات",
+    "skill": "typescript",
+    "lessonIds": [
+      "ts-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يجعل TypeScript يميز أعضاء discriminated union؟",
+    "options": [
+      "وجود خاصية مشتركة بقيم literal مختلفة",
+      "اشتراك جميع الأعضاء في كل الخصائص",
+      "استخدام any",
+      "تسمية كل عضو برقم"
+    ],
+    "answer": 0,
+    "explanation": "الخاصية المشتركة ذات القيم الحرفية المختلفة تسمح للمترجم بتضييق النوع بعد الفحص."
+  },
+  {
+    "id": "cv-ts-20-quiz",
+    "courseId": "typescript",
+    "difficulty": "medium",
+    "topic": "Generics وUtility Types",
+    "skill": "typescript",
+    "lessonIds": [
+      "ts-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما فائدة Generic parameter في دالة first<T>؟",
+    "options": [
+      "إجبار كل القيم على string",
+      "الحفاظ على نوع العنصر في قيمة الإرجاع",
+      "تحويل المصفوفة إلى object",
+      "منع المصفوفة الفارغة"
+    ],
+    "answer": 1,
+    "explanation": "T يربط نوع عناصر المصفوفة بنوع النتيجة؛ إذا كانت العناصر User فالنتيجة User أو undefined."
+  },
+  {
+    "id": "cv-ts-21-quiz",
+    "courseId": "typescript",
+    "difficulty": "hard",
+    "topic": "التحقق من البيانات القادمة من الخارج",
+    "skill": "typescript",
+    "lessonIds": [
+      "ts-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "لماذا نستخدم unknown بدل any عند تحليل JSON؟",
+    "options": [
+      "لأن unknown يجبرنا على التحقق قبل الاستعمال",
+      "لأن unknown يحول JSON إلى نص",
+      "لأن any يمنع الدوال",
+      "لأن unknown يعمل وقت التشغيل فقط"
+    ],
+    "answer": 0,
+    "explanation": "unknown أكثر أمانًا لأنه لا يسمح باستخدام القيمة حتى يتم تضييق نوعها."
+  },
+  {
+    "id": "cv-py-19-quiz",
+    "courseId": "python",
+    "difficulty": "medium",
+    "topic": "قراءة وكتابة JSON بأمان",
+    "skill": "python",
+    "lessonIds": [
+      "py-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي دالة تحول كائن Python إلى نص JSON؟",
+    "options": [
+      "json.loads",
+      "json.dumps",
+      "Path.open",
+      "print"
+    ],
+    "answer": 1,
+    "explanation": "json.dumps تسلسل كائن Python إلى نص JSON؛ loads تقرأ النص وتعيد كائنًا."
+  },
+  {
+    "id": "cv-py-20-quiz",
+    "courseId": "python",
+    "difficulty": "medium",
+    "topic": "الاستثناءات وإنشاء أخطاء مفهومة",
+    "skill": "python",
+    "lessonIds": [
+      "py-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما أفضل سبب لتعريف InvalidScoreError مخصص؟",
+    "options": [
+      "لإخفاء كل أخطاء Python",
+      "للتعبير عن خرق قاعدة مرتبطة بمجال التطبيق",
+      "لجعل الكود أسرع دائمًا",
+      "لمنع استخدام try"
+    ],
+    "answer": 1,
+    "explanation": "الاستثناء المخصص يعطي معنى واضحًا لخطأ متوقع في قواعد التطبيق، ويمكن للمستدعي معالجته بدقة."
+  },
+  {
+    "id": "cv-py-21-quiz",
+    "courseId": "python",
+    "difficulty": "hard",
+    "topic": "مشروع منظم باستخدام dataclasses والاختبارات",
+    "skill": "python",
+    "lessonIds": [
+      "py-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا يوفر frozen=True في dataclass؟",
+    "options": [
+      "تحويل القيم إلى JSON",
+      "منع إعادة إسناد خصائص الكائن بعد إنشائه",
+      "تسريع كل عمليات الحساب",
+      "جعل الحقول اختيارية"
+    ],
+    "answer": 1,
+    "explanation": "frozen=True يجعل الكائن غير قابل للتغيير عبر إعادة إسناد حقوله بعد الإنشاء."
+  },
+  {
+    "id": "cv-java-21-quiz",
+    "courseId": "java",
+    "difficulty": "hard",
+    "topic": "Records وStreams لمشروع نتائج",
+    "skill": "java",
+    "lessonIds": [
+      "java-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي عملية Stream تختار العناصر التي تحقق شرطًا؟",
+    "options": [
+      "map",
+      "filter",
+      "forEach فقط",
+      "collectingAndThen فقط"
+    ],
+    "answer": 1,
+    "explanation": "filter تحتفظ بالعناصر التي يعود الشرط عليها true."
+  },
+  {
+    "id": "cv-kt-19-quiz",
+    "courseId": "kotlin",
+    "difficulty": "medium",
+    "topic": "Collections والتحويلات الآمنة",
+    "skill": "kotlin",
+    "lessonIds": [
+      "kt-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي عملية تختار العناصر المطابقة لشرط؟",
+    "options": [
+      "map",
+      "filter",
+      "associate",
+      "zip"
+    ],
+    "answer": 1,
+    "explanation": "filter تنتج مجموعة من العناصر التي يحقق كل منها الشرط."
+  },
+  {
+    "id": "cv-kt-20-quiz",
+    "courseId": "kotlin",
+    "difficulty": "medium",
+    "topic": "Lambdas وHigher-Order Functions",
+    "skill": "kotlin",
+    "lessonIds": [
+      "kt-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا يعني النوع (String) -> Boolean؟",
+    "options": [
+      "دالة لا تستقبل أي وسيط",
+      "دالة تستقبل String وتعيد Boolean",
+      "متغير نصي ثابت",
+      "قائمة من قيم Boolean"
+    ],
+    "answer": 1,
+    "explanation": "هذا function type يصف مدخلًا من نوع String وقيمة إرجاع من نوع Boolean."
+  },
+  {
+    "id": "cv-kt-21-quiz",
+    "courseId": "kotlin",
+    "difficulty": "hard",
+    "topic": "Sealed Classes لحالات واجهة موثوقة",
+    "skill": "kotlin",
+    "lessonIds": [
+      "kt-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يميز sealed hierarchy؟",
+    "options": [
+      "أنها تمنع وجود خصائص",
+      "أنها تحصر الأنواع الفرعية المعروفة في نطاق محدد",
+      "أنها تجعل كل الكائنات mutable",
+      "أنها تعمل فقط مع Android"
+    ],
+    "answer": 1,
+    "explanation": "الأنواع الفرعية المعروفة تسمح للمترجم بفحص معالجة الحالات بصورة أشمل."
+  },
+  {
+    "id": "cv-cpp-19-quiz",
+    "courseId": "cpp",
+    "difficulty": "medium",
+    "topic": "STL Algorithms مع Iterators",
+    "skill": "cpp",
+    "lessonIds": [
+      "cpp-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ماذا تمثل قيمة end() في نطاق STL؟",
+    "options": [
+      "آخر عنصر فعلي",
+      "موضعًا بعد آخر عنصر في النطاق",
+      "عدد العناصر دائمًا",
+      "مؤشرًا إلى أول عنصر"
+    ],
+    "answer": 1,
+    "explanation": "end iterator يمثل الموضع one-past-the-end ولا يجوز إلغاء إشارته dereference."
+  },
+  {
+    "id": "cv-cpp-20-quiz",
+    "courseId": "cpp",
+    "difficulty": "medium",
+    "topic": "Smart Pointers وإدارة الملكية",
+    "skill": "cpp",
+    "lessonIds": [
+      "cpp-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي smart pointer يمثل ملكية فريدة؟",
+    "options": [
+      "shared_ptr",
+      "weak_ptr",
+      "unique_ptr",
+      "raw pointer"
+    ],
+    "answer": 2,
+    "explanation": "unique_ptr يمنح الكائن مالكًا واحدًا، ويمكن نقل الملكية دون نسخها."
+  },
+  {
+    "id": "cv-cpp-21-quiz",
+    "courseId": "cpp",
+    "difficulty": "hard",
+    "topic": "Templates وبناء دالة عامة",
+    "skill": "cpp",
+    "lessonIds": [
+      "cpp-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما دور requires مع concept في قالب C++؟",
+    "options": [
+      "تحديد اسم الملف",
+      "تقييد الأنواع التي تقبلها القالب حسب المتطلبات",
+      "تحويل القالب إلى macro",
+      "حجز الذاكرة تلقائيًا"
+    ],
+    "answer": 1,
+    "explanation": "requires يعبّر عن شروط يجب أن يحققها نوع الوسيط حتى يقبل استخدام القالب."
+  },
+  {
+    "id": "cv-cs-19-quiz",
+    "courseId": "csharp",
+    "difficulty": "medium",
+    "topic": "LINQ للاستعلام عن المجموعات",
+    "skill": "csharp",
+    "lessonIds": [
+      "cs-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي عملية LINQ تختار العناصر المطابقة لشرط؟",
+    "options": [
+      "Select",
+      "Where",
+      "Aggregate",
+      "ToDictionary"
+    ],
+    "answer": 1,
+    "explanation": "Where تنتج العناصر التي يعيد الشرط لها true."
+  },
+  {
+    "id": "cv-cs-20-quiz",
+    "courseId": "csharp",
+    "difficulty": "medium",
+    "topic": "Async وAwait مع CancellationToken",
+    "skill": "csharp",
+    "lessonIds": [
+      "cs-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما وظيفة CancellationToken في العملية غير المتزامنة؟",
+    "options": [
+      "تسريع HTTP دائمًا",
+      "تمرير إشارة إلغاء إلى العملية",
+      "تحويل Task إلى Thread",
+      "منع الاستثناءات"
+    ],
+    "answer": 1,
+    "explanation": "CancellationToken يتيح للمستدعي طلب الإلغاء وعلى الدالة أو API أن تستجيب له."
+  },
+  {
+    "id": "cv-cs-21-quiz",
+    "courseId": "csharp",
+    "difficulty": "hard",
+    "topic": "Records وValidation لموديلات البيانات",
+    "skill": "csharp",
+    "lessonIds": [
+      "cs-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما السلوك الذي يميز record عن class عادي افتراضيًا؟",
+    "options": [
+      "قيمة مساواة مبنية على بياناته",
+      "أنه لا يمكن إنشاء instance",
+      "أنه يعمل دون CLR",
+      "أنه يخزن البيانات في قاعدة بيانات"
+    ],
+    "answer": 0,
+    "explanation": "records توفر قيمة مساواة value-based بشكل افتراضي، ما يناسب نماذج البيانات."
+  },
+  {
+    "id": "cv-sql-19-quiz",
+    "courseId": "sql",
+    "difficulty": "medium",
+    "topic": "JOIN لربط الجداول",
+    "skill": "sql",
+    "lessonIds": [
+      "sql-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي JOIN يحتفظ بكل صفوف الجدول الأيسر؟",
+    "options": [
+      "INNER JOIN",
+      "LEFT JOIN",
+      "CROSS JOIN",
+      "SELF JOIN فقط"
+    ],
+    "answer": 1,
+    "explanation": "LEFT JOIN يعيد كل صفوف الطرف الأيسر حتى عند غياب صف مطابق في الطرف الأيمن."
+  },
+  {
+    "id": "cv-sql-20-quiz",
+    "courseId": "sql",
+    "difficulty": "medium",
+    "topic": "GROUP BY وHAVING للتجميع",
+    "skill": "sql",
+    "lessonIds": [
+      "sql-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي عبارة تستخدم لتصفية المجموعات بعد GROUP BY؟",
+    "options": [
+      "WHERE",
+      "HAVING",
+      "ORDER BY",
+      "LIMIT"
+    ],
+    "answer": 1,
+    "explanation": "HAVING تعمل على المجموعات الناتجة من GROUP BY وتستطيع استخدام aggregate expressions."
+  },
+  {
+    "id": "cv-sql-21-quiz",
+    "courseId": "sql",
+    "difficulty": "hard",
+    "topic": "Transactions وIndexes ومبادئ الأداء",
+    "skill": "sql",
+    "lessonIds": [
+      "sql-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الفائدة الأساسية من transaction؟",
+    "options": [
+      "تقليل عدد الأعمدة",
+      "جعل التعديلات المترابطة تنجح أو تتراجع كوحدة",
+      "تشفير كل البيانات",
+      "ترتيب الصفوف تلقائيًا"
+    ],
+    "answer": 1,
+    "explanation": "المعاملة تحافظ على اتساق البيانات عندما تكون عدة تغييرات جزءًا من عملية واحدة."
+  },
+  {
+    "id": "cv-php-19-quiz",
+    "courseId": "php",
+    "difficulty": "medium",
+    "topic": "PDO وPrepared Statements",
+    "skill": "php",
+    "lessonIds": [
+      "php-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي تحمي منه prepared statements بصورة أساسية؟",
+    "options": [
+      "كل أنواع أخطاء البرمجة",
+      "حقن SQL الناتج عن دمج مدخلات المستخدم في نص الاستعلام",
+      "سرقة الجلسات",
+      "انقطاع الشبكة"
+    ],
+    "answer": 1,
+    "explanation": "الفصل بين SQL والقيم يمنع تفسير المدخل كنص SQL قابل للتنفيذ."
+  },
+  {
+    "id": "cv-php-20-quiz",
+    "courseId": "php",
+    "difficulty": "medium",
+    "topic": "جلسات آمنة وCSRF وإخراج HTML",
+    "skill": "php",
+    "lessonIds": [
+      "php-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الإجراء المناسب مباشرة بعد نجاح تسجيل الدخول؟",
+    "options": [
+      "إعادة استخدام معرف الجلسة القديم",
+      "تجديد معرف الجلسة",
+      "حذف CSRF token قبل كل طلب",
+      "طباعة كلمة المرور في سجل"
+    ],
+    "answer": 1,
+    "explanation": "تجديد معرف الجلسة يحد من خطر session fixation ويمنح الجلسة الموثقة معرفًا جديدًا."
+  },
+  {
+    "id": "cv-php-21-quiz",
+    "courseId": "php",
+    "difficulty": "hard",
+    "topic": "API JSON بعقود وأكواد HTTP",
+    "skill": "php",
+    "lessonIds": [
+      "php-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي status code يناسب إنشاء مورد جديد بنجاح غالبًا؟",
+    "options": [
+      "200",
+      "201",
+      "404",
+      "500"
+    ],
+    "answer": 1,
+    "explanation": "201 Created يوضح أن الطلب أدى إلى إنشاء مورد جديد."
+  },
+  {
+    "id": "cv-go-19-quiz",
+    "courseId": "go",
+    "difficulty": "medium",
+    "topic": "Context لإلغاء الطلبات وتحديد المهلة",
+    "skill": "go",
+    "lessonIds": [
+      "go-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي تشير إليه القناة ctx.Done()؟",
+    "options": [
+      "اكتمال كل العمليات في البرنامج",
+      "إلغاء السياق أو انتهاء المهلة",
+      "بدء goroutine جديدة",
+      "إغلاق قاعدة البيانات تلقائيًا"
+    ],
+    "answer": 1,
+    "explanation": "Done تُغلق عندما يُلغى السياق أو يصل الموعد النهائي له."
+  },
+  {
+    "id": "cv-go-20-quiz",
+    "courseId": "go",
+    "difficulty": "medium",
+    "topic": "Goroutines وChannels مع مزامنة واضحة",
+    "skill": "go",
+    "lessonIds": [
+      "go-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الاستخدام المناسب لـWaitGroup؟",
+    "options": [
+      "ترتيب المفاتيح",
+      "انتظار اكتمال مجموعة goroutines",
+      "إغلاق كل قنوات البرنامج تلقائيًا",
+      "تخزين بيانات HTTP"
+    ],
+    "answer": 1,
+    "explanation": "WaitGroup يجمع إشارات انتهاء goroutines ويسمح للمنسق بانتظارها."
+  },
+  {
+    "id": "cv-go-21-quiz",
+    "courseId": "go",
+    "difficulty": "hard",
+    "topic": "HTTP JSON Handler واختبارات الخادم",
+    "skill": "go",
+    "lessonIds": [
+      "go-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي حزمة توفر أدوات اختبار HTTP handlers في Go؟",
+    "options": [
+      "net/http/httptest",
+      "fmt",
+      "os/exec",
+      "runtime"
+    ],
+    "answer": 0,
+    "explanation": "net/http/httptest توفر Recorder وRequest لاختبار handler داخل الذاكرة."
+  },
+  {
+    "id": "cv-rust-19-quiz",
+    "courseId": "rust",
+    "difficulty": "medium",
+    "topic": "Iterators وClosures في Rust",
+    "skill": "rust",
+    "lessonIds": [
+      "rust-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يبدأ تنفيذ سلسلة iterator lazy غالبًا؟",
+    "options": [
+      "تعريف filter",
+      "استدعاء عملية مستهلكة مثل collect أو sum",
+      "إنشاء المتجه فقط",
+      "كتابة use std"
+    ],
+    "answer": 1,
+    "explanation": "عمليات الاستهلاك تمر على iterator وتنفذ التحويلات المتراكمة."
+  },
+  {
+    "id": "cv-rust-20-quiz",
+    "courseId": "rust",
+    "difficulty": "medium",
+    "topic": "Lifetimes والعلاقات بين المراجع",
+    "skill": "rust",
+    "lessonIds": [
+      "rust-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "هل lifetime annotation تجعل القيمة تعيش مدة أطول؟",
+    "options": [
+      "نعم، تمدد عمر الذاكرة",
+      "لا، تصف علاقة الصلاحية ليتحقق borrow checker",
+      "تحول المرجع إلى نسخة",
+      "تمنع سقوط النطاق"
+    ],
+    "answer": 1,
+    "explanation": "الـlifetime توضح علاقة صلاحية المراجع ولا تغير عمر الذاكرة الحقيقي."
+  },
+  {
+    "id": "cv-rust-21-quiz",
+    "courseId": "rust",
+    "difficulty": "hard",
+    "topic": "Modules وUnit Tests في Cargo",
+    "skill": "rust",
+    "lessonIds": [
+      "rust-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما الذي يفعله cfg(test)؟",
+    "options": [
+      "يشغل الكود في الإنتاج فقط",
+      "يضمّن وحدة الاختبارات عند بناء الاختبارات",
+      "يحذف كل الدوال العامة",
+      "يحوّل Rust إلى C"
+    ],
+    "answer": 1,
+    "explanation": "cfg(test) يفعّل عناصر الاختبار عند تشغيل بيئة الاختبارات فقط."
+  },
+  {
+    "id": "cv-bash-19-quiz",
+    "courseId": "bash",
+    "difficulty": "medium",
+    "topic": "وسائط السكربت وgetopts",
+    "skill": "bash",
+    "lessonIds": [
+      "bash-19"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما المتغير الذي يحتوي عدد الوسائط الموضعية؟",
+    "options": [
+      "$0",
+      "$#",
+      "$?",
+      "$$"
+    ],
+    "answer": 1,
+    "explanation": "$# يحمل عدد الوسائط التي مررها المستدعي."
+  },
+  {
+    "id": "cv-bash-20-quiz",
+    "courseId": "bash",
+    "difficulty": "medium",
+    "topic": "Pipelines وpipefail وتشخيص الأخطاء",
+    "skill": "bash",
+    "lessonIds": [
+      "bash-20"
+    ],
+    "origin": "lesson-quiz",
+    "question": "ما تأثير set -o pipefail؟",
+    "options": [
+      "يجعل كل الأوامر تعمل بالتوازي",
+      "يجعل pipeline ترجع فشلًا إذا فشل أي أمر فيها",
+      "يحذف stderr",
+      "يعطل pipe"
+    ],
+    "answer": 1,
+    "explanation": "pipefail يمنع إخفاء فشل أمر سابق بسبب نجاح آخر أمر في السلسلة."
+  },
+  {
+    "id": "cv-bash-21-quiz",
+    "courseId": "bash",
+    "difficulty": "hard",
+    "topic": "Traps وملفات مؤقتة وتنظيف الموارد",
+    "skill": "bash",
+    "lessonIds": [
+      "bash-21"
+    ],
+    "origin": "lesson-quiz",
+    "question": "أي حدث يستخدم غالبًا لتشغيل التنظيف عند نهاية السكربت؟",
+    "options": [
+      "DEBUG",
+      "EXIT",
+      "PIPE",
+      "RETURN فقط"
+    ],
+    "answer": 1,
+    "explanation": "trap EXIT يعمل عند خروج السكربت سواء انتهى بنجاح أو برمز فشل."
   }
 ]
