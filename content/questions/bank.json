@@ -8339,10 +8339,14 @@
       "react-01"
     ],
     "origin": "lesson-quiz",
-    "question": "React — React elements,SQL query,HTTP response",
-    "options": 0,
-    "answer": "المكوّن الدالي يصف واجهة React ويعيد React elements.",
-    "explanation": "تسمية المكوّن بحرف صغير فيعامل كعنصر HTML."
+    "question": "أي نوع من القيم يعيده Function Component غالبًا؟",
+    "options": [
+      "React elements",
+      "SQL query",
+      "HTTP response"
+    ],
+    "answer": 0,
+    "explanation": "المكوّن الدالي يصف واجهة React ويعيد React elements."
   },
   {
     "id": "cv-react-02-quiz",
@@ -8354,10 +8358,14 @@
       "react-02"
     ],
     "origin": "lesson-quiz",
-    "question": "React — بين { },داخل تعليق HTML,باستخدام eval",
-    "options": 0,
-    "answer": "الأقواس المعقوفة تدخل تعبير JavaScript داخل JSX.",
-    "explanation": "كتابة if statement مباشرة داخل JSX."
+    "question": "كيف تضع قيمة JavaScript داخل JSX؟",
+    "options": [
+      "بين { }",
+      "داخل تعليق HTML",
+      "باستخدام eval"
+    ],
+    "answer": 0,
+    "explanation": "الأقواس المعقوفة تدخل تعبير JavaScript داخل JSX."
   },
   {
     "id": "cv-react-03-quiz",
@@ -8369,10 +8377,14 @@
       "react-03"
     ],
     "origin": "lesson-quiz",
-    "question": "React — إعادة استخدام واجهة صغيرة ذات مسؤولية واضحة,تخزين بيانات الخادم,إلغاء الحاجة إلى CSS",
-    "options": 0,
-    "answer": "المكوّن الصغير يمكن إعادة استخدامه واختباره مع إبقاء مسؤوليته محددة.",
-    "explanation": "إنشاء مكوّن لكل عنصر بسيط بلا داعٍ."
+    "question": "ما الفائدة الأساسية من فصل Badge كمكوّن؟",
+    "options": [
+      "إعادة استخدام واجهة صغيرة ذات مسؤولية واضحة",
+      "تخزين بيانات الخادم",
+      "إلغاء الحاجة إلى CSS"
+    ],
+    "answer": 0,
+    "explanation": "المكوّن الصغير يمكن إعادة استخدامه واختباره مع إبقاء مسؤوليته محددة."
   },
   {
     "id": "cv-react-04-quiz",
@@ -8384,10 +8396,14 @@
       "react-04"
     ],
     "origin": "lesson-quiz",
-    "question": "React — لا، props مدخلات للقراءة,نعم لتحديث الأب,فقط إذا كانت number",
-    "options": 0,
-    "answer": "Props يملكها المكوّن الأب؛ التغيير يتم لدى المالك ثم يعاد تمرير القيمة.",
-    "explanation": "تعديل object داخل props."
+    "question": "هل يجب على الابن تعديل prop مباشرة؟",
+    "options": [
+      "لا، props مدخلات للقراءة",
+      "نعم لتحديث الأب",
+      "فقط إذا كانت number"
+    ],
+    "answer": 0,
+    "explanation": "Props يملكها المكوّن الأب؛ التغيير يتم لدى المالك ثم يعاد تمرير القيمة."
   },
   {
     "id": "cv-react-05-quiz",
@@ -8399,10 +8415,14 @@
       "react-05"
     ],
     "origin": "lesson-quiz",
-    "question": "React — من المحتوى بين وسمَي المكوّن,من ملف CSS,من localStorage",
-    "options": 0,
-    "answer": "React يمرر المحتوى المكتوب بين وسمَي المكوّن في الخاصية children.",
-    "explanation": "تثبيت نوع واحد من المحتوى داخل الحاوية."
+    "question": "من أين تأتي children غالبًا؟",
+    "options": [
+      "من المحتوى بين وسمَي المكوّن",
+      "من ملف CSS",
+      "من localStorage"
+    ],
+    "answer": 0,
+    "explanation": "React يمرر المحتوى المكتوب بين وسمَي المكوّن في الخاصية children."
   },
   {
     "id": "cv-react-06-quiz",
@@ -8414,10 +8434,14 @@
       "react-06"
     ],
     "origin": "lesson-quiz",
-    "question": "React — استدعاء setter,تعديل المتغير يدويًا,تغيير className فقط",
-    "options": 0,
-    "answer": "setter هي الواجهة التي تستخدم لتحديث الحالة وجدولة render جديد.",
-    "explanation": "تعديل state object مباشرة."
+    "question": "ما الذي يطلب من React تحديث الحالة؟",
+    "options": [
+      "استدعاء setter",
+      "تعديل المتغير يدويًا",
+      "تغيير className فقط"
+    ],
+    "answer": 0,
+    "explanation": "setter هي الواجهة التي تستخدم لتحديث الحالة وجدولة render جديد."
   },
   {
     "id": "cv-react-07-quiz",
@@ -8429,10 +8453,14 @@
       "react-07"
     ],
     "origin": "lesson-quiz",
-    "question": "React — onClick={save},onClick={save()},onclick=\"save\"",
-    "options": 0,
-    "answer": "تمرير save يتيح لـReact استدعاء الدالة عند الحدث.",
-    "explanation": "تنفيذ handler أثناء render."
+    "question": "ما الصيغة الصحيحة لربط الدالة بحدث click؟",
+    "options": [
+      "onClick={save}",
+      "onClick={save()}",
+      "onclick=\"save\""
+    ],
+    "answer": 0,
+    "explanation": "تمرير save يتيح لـReact استدعاء الدالة عند الحدث."
   },
   {
     "id": "cv-react-08-quiz",
@@ -8444,10 +8472,14 @@
       "react-08"
     ],
     "origin": "lesson-quiz",
-    "question": "React — لمطابقة العناصر بين عمليات render,لتنسيق النص,لمنع event handlers",
-    "options": 0,
-    "answer": "key توضح هوية العنصر داخل القائمة وتساعد React في reconciliation.",
-    "explanation": "استخدام index لقائمة قابلة لإعادة الترتيب."
+    "question": "لماذا نستخدم key في قائمة React؟",
+    "options": [
+      "لمطابقة العناصر بين عمليات render",
+      "لتنسيق النص",
+      "لمنع event handlers"
+    ],
+    "answer": 0,
+    "explanation": "key توضح هوية العنصر داخل القائمة وتساعد React في reconciliation."
   },
   {
     "id": "cv-react-09-quiz",
@@ -8459,10 +8491,14 @@
       "react-09"
     ],
     "origin": "lesson-quiz",
-    "question": "React — condition ? A : B,useRef,key",
-    "options": 0,
-    "answer": "المعامل الشرطي يختار التعبير الذي يعرض وفق قيمة الشرط.",
-    "explanation": "استخدام 0 && element فيعرض الصفر."
+    "question": "أي صيغة تختار أحد فرعين حسب شرط؟",
+    "options": [
+      "condition ? A : B",
+      "useRef",
+      "key"
+    ],
+    "answer": 0,
+    "explanation": "المعامل الشرطي يختار التعبير الذي يعرض وفق قيمة الشرط."
   },
   {
     "id": "cv-react-10-quiz",
@@ -8474,10 +8510,14 @@
       "react-10"
     ],
     "origin": "lesson-quiz",
-    "question": "React — map وإرجاع نسخة جديدة,تعديل العنصر مباشرة,تعديل DOM",
-    "options": 0,
-    "answer": "map تنتج array جديدة وتسمح باستبدال عنصر واحد.",
-    "explanation": "تغيير property في كائن الحالة مباشرة."
+    "question": "ما الأسلوب الأنسب لتحديث عنصر داخل array في state؟",
+    "options": [
+      "map وإرجاع نسخة جديدة",
+      "تعديل العنصر مباشرة",
+      "تعديل DOM"
+    ],
+    "answer": 0,
+    "explanation": "map تنتج array جديدة وتسمح باستبدال عنصر واحد."
   },
   {
     "id": "cv-react-11-quiz",
@@ -8489,10 +8529,14 @@
       "react-11"
     ],
     "origin": "lesson-quiz",
-    "question": "React — ربط value بالحالة وتحديثها عبر onChange,وجود placeholder,وضع الحقل داخل form",
-    "options": 0,
-    "answer": "القيمة تأتي من state ويعيد onChange تحديثها.",
-    "explanation": "استخدام value دون onChange."
+    "question": "ما الذي يجعل input controlled؟",
+    "options": [
+      "ربط value بالحالة وتحديثها عبر onChange",
+      "وجود placeholder",
+      "وضع الحقل داخل form"
+    ],
+    "answer": 0,
+    "explanation": "القيمة تأتي من state ويعيد onChange تحديثها."
   },
   {
     "id": "cv-react-12-quiz",
@@ -8504,10 +8548,14 @@
       "react-12"
     ],
     "origin": "lesson-quiz",
-    "question": "React — عندما يحتاج أكثر من مكوّن إلى نفس البيانات,عند كل useState,لتقليل الملفات",
-    "options": 0,
-    "answer": "نقل الحالة إلى أقرب أب مشترك يمنح المكونات مصدر حقيقة واحدًا.",
-    "explanation": "تكرار الحالة في مكونين."
+    "question": "متى نرفع الحالة إلى المكوّن الأب؟",
+    "options": [
+      "عندما يحتاج أكثر من مكوّن إلى نفس البيانات",
+      "عند كل useState",
+      "لتقليل الملفات"
+    ],
+    "answer": 0,
+    "explanation": "نقل الحالة إلى أقرب أب مشترك يمنح المكونات مصدر حقيقة واحدًا."
   },
   {
     "id": "cv-react-13-quiz",
@@ -8519,10 +8567,14 @@
       "react-13"
     ],
     "origin": "lesson-quiz",
-    "question": "React — إمكانية اختلافها عن المصدر بعد التحديث,زيادة CSS,منع props",
-    "options": 0,
-    "answer": "النسخة المكررة قد تصبح stale إذا نسي المطور مزامنتها.",
-    "explanation": "تخزين مجموع يمكن حسابه من state."
+    "question": "ما المشكلة المحتملة من تخزين derived value في state منفصلة؟",
+    "options": [
+      "إمكانية اختلافها عن المصدر بعد التحديث",
+      "زيادة CSS",
+      "منع props"
+    ],
+    "answer": 0,
+    "explanation": "النسخة المكررة قد تصبح stale إذا نسي المطور مزامنتها."
   },
   {
     "id": "cv-react-14-quiz",
@@ -8534,10 +8586,14 @@
       "react-14"
     ],
     "origin": "lesson-quiz",
-    "question": "React — الحالة التالية دون تعديل السابقة,عنصر HTML,Promise",
-    "options": 0,
-    "answer": "reducer دالة نقية تعيد حالة جديدة بناءً على الحالة الحالية والـaction.",
-    "explanation": "تعديل الحالة الأصلية داخل reducer."
+    "question": "ماذا يجب أن تعيد reducer؟",
+    "options": [
+      "الحالة التالية دون تعديل السابقة",
+      "عنصر HTML",
+      "Promise"
+    ],
+    "answer": 0,
+    "explanation": "reducer دالة نقية تعيد حالة جديدة بناءً على الحالة الحالية والـaction."
   },
   {
     "id": "cv-react-15-quiz",
@@ -8549,10 +8605,14 @@
       "react-15"
     ],
     "origin": "lesson-quiz",
-    "question": "React — لأن الإرسال قد يحدث دون الاعتماد على حالة الزر,لأن React لا يدعم forms,لأن state لا تتغير",
-    "options": 0,
-    "answer": "الزر المعطل وسيلة تجربة استخدام لكنه لا يغني عن التحقق عند نقطة الإرسال.",
-    "explanation": "التحقق في الواجهة فقط."
+    "question": "لماذا نعيد التحقق داخل submit handler؟",
+    "options": [
+      "لأن الإرسال قد يحدث دون الاعتماد على حالة الزر",
+      "لأن React لا يدعم forms",
+      "لأن state لا تتغير"
+    ],
+    "answer": 0,
+    "explanation": "الزر المعطل وسيلة تجربة استخدام لكنه لا يغني عن التحقق عند نقطة الإرسال."
   },
   {
     "id": "cv-react-16-quiz",
@@ -8564,10 +8624,14 @@
       "react-16"
     ],
     "origin": "lesson-quiz",
-    "question": "React — لإلغاء العمل أو إزالة الاشتراك عند انتهاء الأثر,لتغيير props,لمنع JSX",
-    "options": 0,
-    "answer": "cleanup تنظف الموارد أو تلغي العمل عند إزالة المكوّن أو تغير dependencies.",
-    "explanation": "جعل callback async مباشرة دون معالجة cleanup."
+    "question": "لماذا نعيد cleanup من useEffect؟",
+    "options": [
+      "لإلغاء العمل أو إزالة الاشتراك عند انتهاء الأثر",
+      "لتغيير props",
+      "لمنع JSX"
+    ],
+    "answer": 0,
+    "explanation": "cleanup تنظف الموارد أو تلغي العمل عند إزالة المكوّن أو تغير dependencies."
   },
   {
     "id": "cv-react-17-quiz",
@@ -8579,10 +8643,14 @@
       "react-17"
     ],
     "origin": "lesson-quiz",
-    "question": "React — قبل إعادة تنفيذ الأثر وعند unmount,بعد كل setState,مرة واحدة فقط",
-    "options": 0,
-    "answer": "React تنفذ cleanup قبل إعادة تشغيل الأثر وعند إزالة المكوّن.",
-    "explanation": "إغفال dependency مستخدمة."
+    "question": "متى تعمل cleanup في Effect؟",
+    "options": [
+      "قبل إعادة تنفيذ الأثر وعند unmount",
+      "بعد كل setState",
+      "مرة واحدة فقط"
+    ],
+    "answer": 0,
+    "explanation": "React تنفذ cleanup قبل إعادة تشغيل الأثر وعند إزالة المكوّن."
   },
   {
     "id": "cv-react-18-quiz",
@@ -8594,10 +8662,14 @@
       "react-18"
     ],
     "origin": "lesson-quiz",
-    "question": "React — لا، المرجع لا يسبب render,نعم دائمًا,فقط إذا كانت القيمة نصًا",
-    "options": 0,
-    "answer": "useRef يحتفظ بالقيمة بين renders لكن تغيير current لا يغير الواجهة.",
-    "explanation": "استخدام ref لحالة مرئية."
+    "question": "هل تغيير ref.current يطلب إعادة render؟",
+    "options": [
+      "لا، المرجع لا يسبب render",
+      "نعم دائمًا",
+      "فقط إذا كانت القيمة نصًا"
+    ],
+    "answer": 0,
+    "explanation": "useRef يحتفظ بالقيمة بين renders لكن تغيير current لا يغير الواجهة."
   },
   {
     "id": "cv-react-19-quiz",
@@ -8609,10 +8681,14 @@
       "react-19"
     ],
     "origin": "lesson-quiz",
-    "question": "React — مشاركة قيمة بين مكونات متعددة دون prop drilling,تخزين دائم في قاعدة بيانات,استبدال كل state",
-    "options": 0,
-    "answer": "Context يحل مشكلة prop drilling لقيمة مشتركة.",
-    "explanation": "وضع كل state في Context واحد."
+    "question": "ما الغرض من Context في React؟",
+    "options": [
+      "مشاركة قيمة بين مكونات متعددة دون prop drilling",
+      "تخزين دائم في قاعدة بيانات",
+      "استبدال كل state"
+    ],
+    "answer": 0,
+    "explanation": "Context يحل مشكلة prop drilling لقيمة مشتركة."
   },
   {
     "id": "cv-react-20-quiz",
@@ -8624,10 +8700,14 @@
       "react-20"
     ],
     "origin": "lesson-quiz",
-    "question": "React — يبدأ بـuse,ينتهي بـHook,يكون async",
-    "options": 0,
-    "answer": "اسم Hook المخصص يبدأ بـuse.",
-    "explanation": "استدعاء Hook داخل شرط أو حلقة."
+    "question": "ما الشرط الشكلي لاسم Custom Hook؟",
+    "options": [
+      "يبدأ بـuse",
+      "ينتهي بـHook",
+      "يكون async"
+    ],
+    "answer": 0,
+    "explanation": "اسم Hook المخصص يبدأ بـuse."
   },
   {
     "id": "cv-react-21-quiz",
@@ -8639,10 +8719,14 @@
       "react-21"
     ],
     "origin": "lesson-quiz",
-    "question": "React — المسار بمكوّن الصفحة المقابل,CSS class,Database table",
-    "options": 0,
-    "answer": "Router يختار مكوّن الصفحة بناءً على المسار الحالي.",
-    "explanation": "إضافة route عام قبل المسارات المحددة."
+    "question": "ما الذي يربطه Router بالـURL؟",
+    "options": [
+      "المسار بمكوّن الصفحة المقابل",
+      "CSS class",
+      "Database table"
+    ],
+    "answer": 0,
+    "explanation": "Router يختار مكوّن الصفحة بناءً على المسار الحالي."
   },
   {
     "id": "cv-react-22-quiz",
@@ -8654,10 +8738,14 @@
       "react-22"
     ],
     "origin": "lesson-quiz",
-    "question": "React — من Route Parameters,من CSS variable,من localStorage",
-    "options": 0,
-    "answer": "الجزء المسمى :courseId يلتقطه الراوتر كمعامل.",
-    "explanation": "استخدام المعامل دون التحقق من وجوده."
+    "question": "من أين تأتي قيمة courseId في المسار؟",
+    "options": [
+      "من Route Parameters",
+      "من CSS variable",
+      "من localStorage"
+    ],
+    "answer": 0,
+    "explanation": "الجزء المسمى :courseId يلتقطه الراوتر كمعامل."
   },
   {
     "id": "cv-react-23-quiz",
@@ -8669,10 +8757,14 @@
       "react-23"
     ],
     "origin": "lesson-quiz",
-    "question": "React — عرض fallback أثناء تحميل الوحدة,تخزين البيانات,إلغاء Router",
-    "options": 0,
-    "answer": "Suspense يعرض fallback أثناء انتظار lazy component.",
-    "explanation": "استخدام lazy لمكوّن صغير يظهر دائمًا."
+    "question": "ما دور Suspense عند استخدام React.lazy؟",
+    "options": [
+      "عرض fallback أثناء تحميل الوحدة",
+      "تخزين البيانات",
+      "إلغاء Router"
+    ],
+    "answer": 0,
+    "explanation": "Suspense يعرض fallback أثناء انتظار lazy component."
   },
   {
     "id": "cv-react-24-quiz",
@@ -8684,10 +8776,14 @@
       "react-24"
     ],
     "origin": "lesson-quiz",
-    "question": "React — button مع type مناسب,div مع onClick فقط,span قابل للنقر",
-    "options": 0,
-    "answer": "button عنصر تفاعلي أصلي يدعم لوحة المفاتيح والدلالة.",
-    "explanation": "استخدام div تفاعلي دون keyboard handling."
+    "question": "ما الخيار الأفضل لزر ينفذ إجراء؟",
+    "options": [
+      "button مع type مناسب",
+      "div مع onClick فقط",
+      "span قابل للنقر"
+    ],
+    "answer": 0,
+    "explanation": "button عنصر تفاعلي أصلي يدعم لوحة المفاتيح والدلالة."
   },
   {
     "id": "cv-react-25-quiz",
@@ -8699,10 +8795,14 @@
       "react-25"
     ],
     "origin": "lesson-quiz",
-    "question": "React — البحث حسب role أو label والتفاعل,فحص state الداخلية,مقارنة CSS فقط",
-    "options": 0,
-    "answer": "الاختبارات تركز على الواجهة وسلوكها كما يتعامل معها المستخدم.",
-    "explanation": "selector هش بدل role أو label."
+    "question": "ما الذي يفضله اختبار Testing Library؟",
+    "options": [
+      "البحث حسب role أو label والتفاعل",
+      "فحص state الداخلية",
+      "مقارنة CSS فقط"
+    ],
+    "answer": 0,
+    "explanation": "الاختبارات تركز على الواجهة وسلوكها كما يتعامل معها المستخدم."
   },
   {
     "id": "cv-react-26-quiz",
@@ -8714,10 +8814,14 @@
       "react-26"
     ],
     "origin": "lesson-quiz",
-    "question": "React — عندما يكون الحساب مكلفًا أو ثبات المرجع مطلوبًا بعد قياس,دائمًا لكل متغير,لتخزين بيانات دائمة",
-    "options": 0,
-    "answer": "useMemo يفيد عند وجود سبب أداء، وليس تخزينًا دائمًا.",
-    "explanation": "استخدامه لحساب قيمة بسيطة بلا داعٍ."
+    "question": "متى يكون useMemo منطقيًا؟",
+    "options": [
+      "عندما يكون الحساب مكلفًا أو ثبات المرجع مطلوبًا بعد قياس",
+      "دائمًا لكل متغير",
+      "لتخزين بيانات دائمة"
+    ],
+    "answer": 0,
+    "explanation": "useMemo يفيد عند وجود سبب أداء، وليس تخزينًا دائمًا."
   },
   {
     "id": "cv-react-27-quiz",
@@ -8729,10 +8833,14 @@
       "react-27"
     ],
     "origin": "lesson-quiz",
-    "question": "React — أخطاء render في الأبناء,كل أخطاء الشبكة,أخطاء CSS",
-    "options": 0,
-    "answer": "Error Boundaries تعزل أخطاء التصيير في الشجرة التابعة لها.",
-    "explanation": "توقع أن الحد يلتقط كل Promise rejection."
+    "question": "أي أخطاء يلتقطها Error Boundary أساسًا؟",
+    "options": [
+      "أخطاء render في الأبناء",
+      "كل أخطاء الشبكة",
+      "أخطاء CSS"
+    ],
+    "answer": 0,
+    "explanation": "Error Boundaries تعزل أخطاء التصيير في الشجرة التابعة لها."
   },
   {
     "id": "cv-react-28-quiz",
@@ -8744,10 +8852,14 @@
       "react-28"
     ],
     "origin": "lesson-quiz",
-    "question": "React — جمع ملفات الميزة وتقليل الانتشار والاعتماد المتبادل,زيادة المجلدات فقط,منع الاختبار",
-    "options": 0,
-    "answer": "التنظيم حسب الميزة يجعل التغيير المحلي أسهل ويقلل coupling.",
-    "explanation": "نقل كل المكونات إلى shared."
+    "question": "ما الهدف من feature-based structure؟",
+    "options": [
+      "جمع ملفات الميزة وتقليل الانتشار والاعتماد المتبادل",
+      "زيادة المجلدات فقط",
+      "منع الاختبار"
+    ],
+    "answer": 0,
+    "explanation": "التنظيم حسب الميزة يجعل التغيير المحلي أسهل ويقلل coupling."
   },
   {
     "id": "cv-react-29-quiz",
@@ -8759,10 +8871,14 @@
       "react-29"
     ],
     "origin": "lesson-quiz",
-    "question": "React — أن التحديث الانتقالي ما زال قيد التنفيذ,أن المستخدم غير مسجل,أن الطلب فشل",
-    "options": 0,
-    "answer": "isPending توضح أن التحديث غير العاجل لم يكتمل بعد.",
-    "explanation": "وضع كل تحديثات الإدخال داخل transition."
+    "question": "ماذا توضح isPending؟",
+    "options": [
+      "أن التحديث الانتقالي ما زال قيد التنفيذ",
+      "أن المستخدم غير مسجل",
+      "أن الطلب فشل"
+    ],
+    "answer": 0,
+    "explanation": "isPending توضح أن التحديث غير العاجل لم يكتمل بعد."
   },
   {
     "id": "cv-react-30-quiz",
@@ -8774,10 +8890,14 @@
       "react-30"
     ],
     "origin": "lesson-quiz",
-    "question": "React — أن يكون ثابتًا وفريدًا,أن يكون عشوائيًا كل render,أن يتغير مع كل ضغطة",
-    "options": 0,
-    "answer": "المفتاح الثابت والفريد يساعد React على مطابقة عناصر القائمة.",
-    "explanation": "استخدام index في قائمة تتغير."
+    "question": "ما الشرط الأهم لمفتاح عنصر الدورة؟",
+    "options": [
+      "أن يكون ثابتًا وفريدًا",
+      "أن يكون عشوائيًا كل render",
+      "أن يتغير مع كل ضغطة"
+    ],
+    "answer": 0,
+    "explanation": "المفتاح الثابت والفريد يساعد React على مطابقة عناصر القائمة."
   },
   {
     "id": "cv-node-01-quiz",
@@ -9150,14 +9270,14 @@
       "node-20"
     ],
     "origin": "lesson-quiz",
-    "question": "Node.js — ما الفائدة الرئيسية من stream؟",
+    "question": "كيف يساعد backpressure في تدفق البيانات؟",
     "options": [
-      "معالجة البيانات على أجزاء",
-      "تحميل الملف كاملًا أولًا",
-      "تشفير الملف تلقائيًا"
+      "ينظم سرعة تدفق البيانات لتجنب تراكمها",
+      "يحمل كل البيانات دفعة واحدة قبل المعالجة",
+      "يشفر كل جزء من البيانات تلقائيًا"
     ],
     "answer": 0,
-    "explanation": "stream تعالج البيانات على أجزاء ولا تتطلب الاحتفاظ بكل الملف في الذاكرة."
+    "explanation": "Backpressure يسمح للجهة المستهلكة بإبطاء تدفق البيانات عندما لا تستطيع معالجتها بالسرعة نفسها، فيقل تراكم البيانات واستهلاك الذاكرة."
   },
   {
     "id": "cv-node-21-quiz",
