@@ -46,7 +46,7 @@ beforeEach(() => {
   mocks.parseBackup.mockReturnValue(null)
   mocks.planImport.mockReturnValue(importPlan)
   mocks.exportFile.mockResolvedValue('saved')
-  vi.spyOn(window, 'setTimeout').mockImplementation(() => 0)
+  vi.spyOn(window, 'setTimeout').mockImplementation(() => 0 as unknown as ReturnType<typeof window.setTimeout>)
 })
 
 describe('BackupPanel', () => {
@@ -92,7 +92,7 @@ describe('BackupPanel', () => {
     expect(dialog).toHaveTextContent('هيتضاف 1 عنصر جديد')
     expect(mocks.setItem).not.toHaveBeenCalled()
 
-    await user.click(screen.getByRole('button', { name: 'ادمج', exact: true }))
+    await user.click(screen.getByRole('button', { name: 'ادمج' }))
     await waitFor(() => expect(mocks.setItem).toHaveBeenCalledWith('codeverse-learning-progress-v1', '["html-01"]'))
     expect(mocks.flushStorage).toHaveBeenCalledOnce()
     expect(await screen.findByRole('status')).toHaveTextContent('تم دمج النسخة مع تقدمك')
