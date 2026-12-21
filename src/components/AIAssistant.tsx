@@ -491,7 +491,7 @@ export default function AIAssistant({ draftRequest, initialMode = 'tutor', headi
       const response = await fetch(getProxyUrl() + '/chat', {
         method: 'POST',
         headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode: 'quiz', lesson_title: 'الصفحة ' + page.pageNumber, lesson_text: page.text.trim().slice(0, 8000), history: [] }),
+        body: JSON.stringify({ mode: 'quiz', lesson_title: 'الصفحة ' + page.pageNumber, lesson_text: page.text.trim().slice(0, 8000), history: [], device_id: await deviceId() }),
         cache: 'no-store',
         signal: controller.signal,
       })
