@@ -15,7 +15,7 @@ export const normaliseLocalProfile = (value: unknown): LocalProfile | null => {
   if (!value || typeof value !== 'object' || !('name' in value)) return null
   const name = typeof value.name === 'string' ? value.name.trim().replace(/\s+/g, ' ').slice(0, 50) : ''
   const emailValue = 'email' in value && typeof value.email === 'string' ? value.email.trim().toLowerCase() : ''
-  if (name.length < 2 || emailValue.length > 254 || (emailValue !== '' && !GMAIL_PATTERN.test(emailValue))) return null
+  if (name.length < 2 || emailValue.length > 254 || (emailValue !== '' && !EMAIL_PATTERN.test(emailValue))) return null
   const stamp = 'updatedAt' in value && typeof value.updatedAt === 'number' && Number.isFinite(value.updatedAt)
     ? value.updatedAt
     : Date.now()
