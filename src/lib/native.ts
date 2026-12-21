@@ -51,17 +51,28 @@ export const writeSetting = async (key: string, value: string): Promise<void> =>
 // --- The shell ----------------------------------------------------------------------------
 export const initNativeShell = async (options: { onBack?: () => void } = {}): Promise<void> => {
   if (!isNative()) return
+
+  // Hide the native launch screen first. A cosmetic StatusBar failure on older Android
+  // versions must never leave the learner stuck on the splash screen.
   try {
-    const [{ StatusBar, Style }, { SplashScreen }, { App }] = await Promise.all([
-      import('@capacitor/status-bar'),
-      import('@capacitor/splash-screen'),
-      import('@capacitor/app'),
-    ])
-    // The app is dark by default, so the status bar text has to be light. The theme toggle
-    // updates this through setStatusBarTheme.
-    await StatusBar.setStyle({ style: Style.Dark })
+    const { SplashScreen } = await import('@capacitor/splash-screen')
+    await SplashScreen.hide()
+  } catch {
+    // The app still mounts even if the splash plugin is unavailable.
+  }
+
+  // Every native integration is optional. Isolate failures so one plugin cannot prevent
+  // the others from initialising or block the React app from becoming visible.
+  try {
+    const { StatusBar, Style } = await import('@capacitor/status-bar')
+    await StatusBar.setStyle({ style: Style.Dark }).catch(() => undefined)
     await StatusBar.setBackgroundColor({ color: '#0b111a' }).catch(() => undefined)
-    await SplashScreen.hide().catch(() => undefined)
+  } catch {
+    // A status-bar integration failure is cosmetic only.
+  }
+
+  try {
+    const { App } = await import('@capacitor/app')
     await App.addListener('backButton', ({ canGoBack }) => {
       // Every layer the app opens pushes a history entry, so going back in the WebView closes
       // the layer. Only when there is nothing left to go back to does back leave the app.
@@ -72,9 +83,14 @@ export const initNativeShell = async (options: { onBack?: () => void } = {}): Pr
       options.onBack?.()
       void App.exitApp()
     })
+  } catch {
+    // Back-button integration must not block the app.
+  }
+
+  try {
     await watchNetwork()
   } catch {
-    // A shell that cannot initialise must never stop the app from starting.
+    // Network status falls back to navigator.onLine when the plugin is unavailable.
   }
 }
 
