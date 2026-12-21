@@ -20,9 +20,18 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 # under `dumpsys activity activities`, API 29+ added topResumedActivity, and newer releases
 # dropped mCurrentFocus from `dumpsys window windows`. Ask all of them and take the first answer.
 foreground() {
-  adb shell dumpsys activity activities 2>/dev/null | grep -iE "mResumedActivity|topResumedActivity|ResumedActivity" | head -1
-  adb shell dumpsys window 2>/dev/null | grep -i "mCurrentFocus" | head -1
-  adb shell dumpsys window windows 2>/dev/null | grep -i "mCurrentFocus" | head -1
+  # Prefer the currently focused window. Printing several historical focus fields and then
+  # grepping the combined output can mistake a stale resumed Activity for the visible app.
+  local focus
+  focus="$(adb shell dumpsys window windows 2>/dev/null | grep -i "mCurrentFocus" | head -1 || true)"
+  if [ -z "$focus" ]; then
+    focus="$(adb shell dumpsys window 2>/dev/null | grep -i "mCurrentFocus" | head -1 || true)"
+  fi
+  if [ -n "$focus" ]; then
+    printf '%s\n' "$focus"
+    return
+  fi
+  adb shell dumpsys activity activities 2>/dev/null | grep -iE "topResumedActivity|mResumedActivity|ResumedActivity" | head -1 || true
 }
 
 # Waiting on a fixed sleep is a guess about how fast the image is. These helpers wait for the app's
