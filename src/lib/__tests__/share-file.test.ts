@@ -8,7 +8,7 @@ const setup = async (native: boolean, share: () => Promise<unknown>) => {
   vi.doMock('@capacitor/filesystem', () => ({ Filesystem: { writeFile }, Directory: { Cache: 'CACHE' }, Encoding: { UTF8: 'utf8' } }))
   vi.doMock('@capacitor/share', () => ({ Share: { share: shareFn } }))
   const mod = await import('../share-file')
-  return { exportFile: mod.exportFile, writeFile, shareFn }
+  return { exportFile: mod.exportFile, exportBinary: mod.exportBinary, writeFile, shareFn }
 }
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals() })
 
