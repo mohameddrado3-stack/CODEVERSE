@@ -1,0 +1,55 @@
+.app-error-boundary {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--app-bg, #0b0a11);
+  color: var(--text-primary, #f4f0e8);
+  direction: rtl;
+}
+
+.app-error-boundary__card {
+  width: min(100%, 480px);
+  padding: clamp(24px, 5vw, 40px);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, .12));
+  border-radius: 24px;
+  background: var(--surface-1, #17151f);
+  text-align: center;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .28);
+}
+
+.app-error-boundary__mark {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: rgba(239, 159, 78, .14);
+  color: var(--accent, #e6a35e);
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.app-error-boundary__card h1 {
+  margin: 0 0 12px;
+  font-size: clamp(21px, 4vw, 28px);
+}
+
+.app-error-boundary__card p {
+  margin: 0 0 24px;
+  color: var(--text-secondary, #bdb6ac);
+  line-height: 1.8;
+}
+
+.app-error-boundary__card button {
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--accent, #e6a35e);
+  color: #17120d;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
