@@ -1,7 +1,7 @@
 import '../styles/study-tools.css'
 import { ArrowLeft, BookOpen, Clock3, GraduationCap, Trophy, X } from 'lucide-react'
 import type { ResumeEntry, ResumeSubject } from '../data/resume-state'
-import { RESUME_SUBJECT_TITLES } from '../data/resume-state'
+import { orderResumeEntries, RESUME_SUBJECT_TITLES } from '../data/resume-state'
 
 type Props = {
   entries: Partial<Record<ResumeSubject, ResumeEntry>>
@@ -30,10 +30,7 @@ const when = (timestamp: number): string => {
 }
 
 export default function ResumeCard({ entries, onResume, onForget }: Props) {
-  const list = (Object.keys(entries) as ResumeSubject[])
-    .map(subject => entries[subject])
-    .filter((entry): entry is ResumeEntry => Boolean(entry))
-    .sort((left, right) => right.updatedAt - left.updatedAt)
+  const list = orderResumeEntries(entries)
   if (!list.length) return null
   return <section className="resume-panel" aria-labelledby="resume-title">
     <div className="resume-head">
