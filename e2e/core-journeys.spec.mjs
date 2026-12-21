@@ -127,7 +127,7 @@ test('progress backup imports without replacing local data and exports a round-t
 
 test('the multi-file page project runs its CSS and JavaScript inside the sandbox', async ({ page }) => {
   await openMainSection(page, 'المحرر الرئيسي')
-  await page.getByRole('button', { name: 'مشروع جديد' }).click()
+  await page.getByLabel('مشروع جديد').click()
   await page.getByLabel('اسم المشروع').fill('اختبار الملفات الثلاثة')
   await page.getByLabel('ابدأ من قالب').selectOption('page')
   await page.getByRole('button', { name: 'إنشاء المشروع' }).click()
