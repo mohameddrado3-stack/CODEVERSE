@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hasCodeverseHistoryLayer } from '../native'
+import { hasCodeverseHistoryLayer } from '../../features/navigation/logic/history'
 
 describe('CODEVERSE Android back navigation', () => {
   it('recognises an app-owned history entry with a positive integer depth', () => {
