@@ -1,3 +1,6 @@
+import { checkShape, checksum } from '../features/storage/logic/schema'
+export { checkShape, checksum } from '../features/storage/logic/schema'
+
 // One storage layer for everything the learner has done: progress, exam history, activity days,
 // spaced repetition, mastered knowledge, drafts, the book position and the rest.
 //
@@ -24,8 +27,6 @@ const PREFIX = 'codeverse'
 // assistant threads (already in their own IndexedDB database).
 const isMoved = (key: string) => key.startsWith(PREFIX) && key !== 'codeverse-theme-v1' && !key.startsWith('codeverse-assistant-thread-v1:')
 
-import { checkShape, checksum } from '../features/storage/logic/schema'
-export { checkShape, checksum } from '../features/storage/logic/schema'
 type Entry = { key: string; value: string; sum: string; v: number; at: number }
 type Quarantined = { key: string; value: string; reason: string; at: number }
 
