@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ShieldCheck, UserRound, X } from 'lucide-react'
-import { GMAIL_PATTERN, normaliseLocalProfile, type LocalProfile } from '../data/local-profile'
+import { EMAIL_PATTERN, normaliseLocalProfile, type LocalProfile } from '../data/local-profile'
 
 type Props = {
   open: boolean
