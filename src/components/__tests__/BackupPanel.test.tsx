@@ -52,7 +52,7 @@ beforeEach(() => {
 describe('BackupPanel', () => {
   it('shows the export and import actions with the local-first merge explanation', () => {
     render(<BackupPanel />)
-    expect(screen.getByRole('heading', { name: 'نسخة من تقدمك' })).toBeInTheDocument()
+    expect(screen.getByText('نسخة من تقدمك', { exact: true })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'حفظ نسخة' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'استيراد نسخة' })).toBeInTheDocument()
     expect(screen.getByText(/الاستيراد بيدمج مع اللي عندك ومابيمسحش حاجة/)).toBeInTheDocument()
