@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest'
-import { describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, render, screen } from '@testing-library/react'
 import AppErrorBoundary from '../AppErrorBoundary'
+
+afterEach(() => { cleanup(); vi.restoreAllMocks() })
 
 function BrokenScreen(): never {
   throw new Error('render failure for boundary test')
