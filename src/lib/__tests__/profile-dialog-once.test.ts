@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { IDBFactory } from 'fake-indexeddb'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetStorageForTests } from '../appStorage'
-import { dismissProfileDialog, profileDialogDismissed, readLocalProfile, writeLocalProfile } from '../../data/local-profile'
+import { dismissProfileDialog, normaliseLocalProfile, profileDialogDismissed, readLocalProfile, writeLocalProfile } from '../../data/local-profile'
 
 const fakeLocalStorage = () => {
   const data = new Map<string, string>()
@@ -58,10 +58,8 @@ describe('the first-run profile dialog', () => {
     expect(readLocalProfile()).toBeNull()
   })
 
-  it('accepts older profile records that have no email field', () => {
-    const saved = writeLocalProfile({ name: 'محمد', email: '', updatedAt: Date.now() })
-    expect(saved.error).toBeNull()
-    expect(readLocalProfile()).toMatchObject({ name: 'محمد', email: '' })
+  it('normalises older profile records that have no email field', () => {
+    expect(normaliseLocalProfile({ name: 'محمد', updatedAt: Date.now() })).toMatchObject({ name: 'محمد', email: '' })
   })
 
   it('survives a storage read that throws instead of taking the app down with it', () => {
