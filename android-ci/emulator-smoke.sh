@@ -95,6 +95,11 @@ fi
 # 12 seconds was a guess that the slower images sometimes lost, so this waits for the app instead.
 # It gives a cold-booted image 90 seconds, and when that runs out it says so with a screenshot
 # rather than exiting quietly.
+# Record the active System WebView provider before launch; the older emulator images can
+# ship a different Chromium engine from the host browser.
+adb shell dumpsys webviewupdate > "$OUT/api-$API-webview-provider.txt" 2>&1 || true
+adb shell pm list packages -f | grep -iE 'webview|chrome' > "$OUT/api-$API-webview-packages.txt" || true
+
 echo "== waiting for the app's first screen"
 launch_deadline=$(( $(date +%s) + 90 ))
 app_up=0
@@ -115,6 +120,29 @@ fi
 
 pid="$(adb shell pidof "$PACKAGE" 2>/dev/null | tr -d '\r' || true)"
 [ -n "$pid" ] || fail "the app process is not running on API $API"
+
+# A focused Android Activity is not proof that React mounted. The inline HTML boot screen can
+# remain visible while the WebView fails before rendering. Require the explicit safe boot marker.
+echo "== waiting for React to finish the storage gate and request its first render"
+boot_deadline=$(( $(date +%s) + 90 ))
+react_ready=0
+while [ "$(date +%s)" -lt "$boot_deadline" ]; do
+  if adb logcat -d -v time 2>/dev/null | grep -Fq '[CODEVERSE_BOOT] React root render requested'; then
+    react_ready=1
+    break
+  fi
+  sleep 2
+done
+adb logcat -d -v time 2>/dev/null | grep -Ei 'CODEVERSE_BOOT|chromium.*CONSOLE|net::ERR_|Failed to load|WebView' > "$OUT/api-$API-webview-console.log" || true
+if [ "$react_ready" != "1" ]; then
+  echo "---- WebView provider ----"
+  cat "$OUT/api-$API-webview-provider.txt" || true
+  echo "---- WebView console / boot diagnostics ----"
+  cat "$OUT/api-$API-webview-console.log" || true
+  adb exec-out screencap -p > "$OUT/api-$API-boot-stuck.png" 2>/dev/null || true
+  fail "React did not request its first render on API $API; a focused Activity is not an app-ready screen"
+fi
+echo "React render marker observed on API $API"
 
 focus="$(foreground || true)"
 echo "focus: $focus"
