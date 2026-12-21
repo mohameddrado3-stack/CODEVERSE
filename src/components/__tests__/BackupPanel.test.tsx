@@ -37,13 +37,24 @@ const importPlan = {
   ignored: [],
 }
 
-const uploadTextFile = (input: HTMLInputElement, value: string) => {
+const uploadTextFile = async (user: ReturnType<typeof userEvent.setup>, input: HTMLInputElement, value: string) => {
   const file = new File([value], 'progress.json', { type: 'application/json' })
-  Object.defineProperty(file, 'text', { configurable: true, value: async () => value })
-  fireEvent.change(input, { target: { files: [file] } })
+  await user.upload(input, file)
 }
 
 beforeEach(() => {
+  cleanup()
+  Object.defineProperty(File.prototype, 'text', {
+    configurable: true,
+    value: function (this: File) {
+      return new Promise<string>((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(String(reader.result ?? ''))
+        reader.onerror = () => reject(reader.error ?? new Error('Unable to read file'))
+        reader.readAsText(this)
+      })
+    },
+  })
   vi.clearAllMocks()
   mocks.allEntries.mockResolvedValue({ entries: {} })
   mocks.setItem.mockImplementation(() => undefined)
@@ -83,9 +94,10 @@ describe('BackupPanel', () => {
   })
 
   it('explains when the selected file is not a valid CODEVERSE backup', async () => {
+    const user = userEvent.setup()
     const { container } = render(<BackupPanel />)
     const input = container.querySelector('input[type="file"]') as HTMLInputElement
-    uploadTextFile(input, 'not a backup')
+    await uploadTextFile(user, input, 'not a backup')
     expect(await screen.findByRole('status')).toHaveTextContent('الملف ده مش نسخة تقدم من CODEVERSE')
     expect(mocks.planImport).not.toHaveBeenCalled()
   })
@@ -94,7 +106,7 @@ describe('BackupPanel', () => {
     const user = userEvent.setup()
     mocks.parseBackup.mockReturnValue({ entries: { 'codeverse-learning-progress-v1': '["html-01"]' } })
     const { container } = render(<BackupPanel />)
-    uploadTextFile(container.querySelector('input[type="file"]') as HTMLInputElement, '{}')
+    await uploadTextFile(user, container.querySelector('input[type="file"]') as HTMLInputElement, '{}')
 
     const dialog = await screen.findByRole('dialog', { name: 'معاينة الدمج' })
     expect(dialog).toHaveTextContent('هيتضاف 1 عنصر جديد')
@@ -110,7 +122,7 @@ describe('BackupPanel', () => {
     const user = userEvent.setup()
     mocks.parseBackup.mockReturnValue({ entries: { 'codeverse-learning-progress-v1': '["html-01"]' } })
     const { container } = render(<BackupPanel />)
-    uploadTextFile(container.querySelector('input[type="file"]') as HTMLInputElement, '{}')
+    await uploadTextFile(user, container.querySelector('input[type="file"]') as HTMLInputElement, '{}')
     await screen.findByRole('dialog', { name: 'معاينة الدمج' })
     await user.click(screen.getByRole('button', { name: 'إلغاء' }))
     expect(screen.queryByRole('dialog', { name: 'معاينة الدمج' })).not.toBeInTheDocument()
