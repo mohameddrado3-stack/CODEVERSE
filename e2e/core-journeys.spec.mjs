@@ -77,3 +77,50 @@ test('the HTML project template renders inside the isolated preview frame', asyn
   const preview = page.frameLocator('iframe[title="معاينة المشروع داخل بيئة معزولة"]')
   await expect(preview.getByRole('heading', { name: 'مرحباً من CODEVERSE' })).toBeVisible()
 })
+
+test('progress backup imports without replacing local data and exports a round-trip file', async ({ page }) => {
+  const backup = {
+    app: 'CODEVERSE',
+    kind: 'progress-backup',
+    schema: 1,
+    exportedAt: '2026-12-21T12:00:00.000Z',
+    entries: {
+      'codeverse-learning-progress-v1': JSON.stringify(['html-01']),
+      'codeverse-activity-days-v1': JSON.stringify(['2026-12-20']),
+    },
+  }
+
+  await page.locator('.backup-panel').scrollIntoViewIfNeeded()
+  await page.getByRole('button', { name: 'استيراد نسخة' }).click()
+  await page.locator('.backup-panel input[type="file"]').setInputFiles({
+    name: 'codeverse-progress-test.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(backup)),
+  })
+  await expect(page.getByRole('dialog', { name: 'معاينة الدمج' })).toBeVisible()
+  await expect(page.getByText(/هيتضاف 2 عنصر جديد/)).toBeVisible()
+  await page.getByRole('button', { name: 'ادمج', exact: true }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'تم دمج النسخة مع تقدمك' })).toBeVisible()
+
+  await expect.poll(async () => page.evaluate(() => new Promise(resolve => {
+    const request = indexedDB.open('codeverse-app')
+    request.onerror = () => resolve(null)
+    request.onsuccess = () => {
+      const database = request.result
+      const read = database.transaction('kv', 'readonly').objectStore('kv').get('codeverse-learning-progress-v1')
+      read.onerror = () => { database.close(); resolve(null) }
+      read.onsuccess = () => { const value = read.result?.value ?? null; database.close(); resolve(value) }
+    }
+  }))).toBe('["html-01"]')
+
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'حفظ نسخة', exact: true }).click()
+  const download = await downloadPromise
+  const path = await download.path()
+  expect(path).toBeTruthy()
+  const exported = JSON.parse(await (await import('node:fs/promises')).readFile(path, 'utf8'))
+  expect(exported.app).toBe('CODEVERSE')
+  expect(exported.kind).toBe('progress-backup')
+  expect(JSON.parse(exported.entries['codeverse-learning-progress-v1'])).toEqual(['html-01'])
+  expect(JSON.parse(exported.entries['codeverse-activity-days-v1'])).toEqual(['2026-12-20'])
+})
