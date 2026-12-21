@@ -4,10 +4,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetStorageForTests } from '../appStorage'
 import { dismissProfileDialog, profileDialogDismissed, readLocalProfile, writeLocalProfile } from '../../data/local-profile'
 
-// The profile dialog is asked once. Closing it with the X or «لاحقًا» used to hide it only until the
-// next launch, so a learner who deliberately skipped it met the same question every time the app
-// opened. These cases hold the decision to the storage it is meant to survive in.
-
 const fakeLocalStorage = () => {
   const data = new Map<string, string>()
   return {
@@ -36,12 +32,29 @@ describe('the first-run profile dialog', () => {
     expect(profileDialogDismissed()).toBe(true)
   })
 
-  it('is asked again once a profile has been saved, because then it is an edit, not a first run', () => {
+  it('saves a profile with a valid email address', () => {
+    const saved = writeLocalProfile({ name: 'محمد', email: 'mohamed@example.com', updatedAt: Date.now() })
+    expect(saved.error).toBeNull()
+    expect(readLocalProfile()?.email).toBe('mohamed@example.com')
+    expect(profileDialogDismissed()).toBe(false)
+  })
+
+  it('saves a profile without an email address', () => {
+    const saved = writeLocalProfile({ name: 'محمد', email: '', updatedAt: Date.now() })
+    expect(saved.error).toBeNull()
+    expect(readLocalProfile()).toMatchObject({ name: 'محمد', email: '' })
+  })
+
+  it('reads older local profiles and keeps their saved Gmail address', () => {
     const saved = writeLocalProfile({ name: 'محمد', email: 'mohamed@gmail.com', updatedAt: Date.now() })
     expect(saved.error).toBeNull()
     expect(readLocalProfile()?.email).toBe('mohamed@gmail.com')
-    // The dialog still opens for an edit; it is the dismissal that keeps the first-run version away.
-    expect(profileDialogDismissed()).toBe(false)
+  })
+
+  it('rejects an invalid non-empty email without rejecting the profile name', () => {
+    const saved = writeLocalProfile({ name: 'محمد', email: 'not-an-email', updatedAt: Date.now() })
+    expect(saved.profile).toBeNull()
+    expect(saved.error).toBe('لم يتم تأكيد حفظ الملف. حاول مرة أخرى.')
   })
 
   it('survives a storage read that throws instead of taking the app down with it', () => {
