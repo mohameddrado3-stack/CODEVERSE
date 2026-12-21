@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   verify:
@@ -24,24 +24,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-
-      - name: Resolve patched dependency lockfile
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-
-      - name: Commit regenerated dependency lock on the Phase 0 branch
-        if: github.event_name == 'pull_request' && github.head_ref == 'agent/phase0-foundation-acceptance'
-        env:
-          GITHUB_HEAD_REF: ${{ github.head_ref }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          if ! git diff --cached --quiet; then
-            git commit -m "build: lock patched plist dependency"
-            git push origin "HEAD:${GITHUB_HEAD_REF}"
-          else
-            echo "package-lock.json already matches package.json"
-          fi
 
       - name: Install dependencies
         run: npm ci --fetch-retries=5 --fetch-retry-mintimeout=15000 --fetch-retry-maxtimeout=120000
@@ -117,14 +99,6 @@ jobs:
           path: screenshots/
           if-no-files-found: warn
           retention-days: 14
-
-      - name: Upload regenerated dependency lock for review
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: phase0-regenerated-package-lock
-          path: package-lock.json
-          retention-days: 3
 
   verify-ai-worker:
     name: Typecheck and dry-run AI Worker
