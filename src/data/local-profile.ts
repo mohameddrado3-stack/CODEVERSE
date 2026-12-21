@@ -9,7 +9,7 @@ export type LocalProfile = {
 }
 
 export const LOCAL_PROFILE_KEY = 'codeverse-local-profile-v1'
-export const GMAIL_PATTERN = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i
+export const EMAIL_PATTERN = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i
 
 export const normaliseLocalProfile = (value: unknown): LocalProfile | null => {
   if (!value || typeof value !== 'object' || !('name' in value)) return null
@@ -51,8 +51,10 @@ export const readLocalProfile = (): LocalProfile | null => {
 
 // Writes, then reads back. A storage write that silently fails is reported to the learner.
 export const writeLocalProfile = (profile: LocalProfile): { profile: LocalProfile | null; error: string | null } => {
+  const validProfile = normaliseLocalProfile(profile)
+  if (!validProfile) return { profile: null, error: 'راجع الاسم والبريد ثم حاول مرة أخرى.' }
   try {
-    appStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(profile))
+    appStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(validProfile))
   } catch {
     return { profile: null, error: 'تعذر حفظ الملف على هذا الجهاز. تحقق من مساحة التخزين ثم حاول مرة أخرى.' }
   }
