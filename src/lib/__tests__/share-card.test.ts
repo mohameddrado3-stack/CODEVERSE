@@ -43,7 +43,7 @@ const makeContext = () => {
   return { ctx, gradient }
 }
 
-const makeCanvas = (context = makeContext().ctx, blob: Blob | null = new Blob(['image'], { type: 'image/png' })) => ({
+const makeCanvas = (context: ReturnType<typeof makeContext>['ctx'] | null = makeContext().ctx, blob: Blob | null = new Blob(['image'], { type: 'image/png' })) => ({
   width: 0,
   height: 0,
   getContext: vi.fn(() => context),
