@@ -22,7 +22,7 @@ describe('checkCssRuleTask', () => {
   it('checks written CSS, the lesson rule, and that the learner changed the example', () => {
     const checks = checkCssRuleTask('.card { color: red; }', [
       { name: 'index.html', content: '<h1>page</h1>' },
-      { name: 'styles.css', content: '.card { color: red; }' },
+      { name: 'styles.css', content: '.card { color: red; }\nbody { margin: 0; }' },
     ])
     expect(checks).toMatchObject([
       { id: 'written', ok: true },
