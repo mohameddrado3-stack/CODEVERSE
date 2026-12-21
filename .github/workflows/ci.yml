@@ -78,6 +78,15 @@ jobs:
           npx playwright install --with-deps chromium
           npx playwright test --config=playwright.config.mjs
 
+      - name: Upload Playwright diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeverse-playwright-diagnostics
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
       # The emulator matrix ran for two phases while every inline script in the preview frame was
       # blocked by the app's CSP, because nothing asserted that a script in the preview ran. This does:
       # it serves the built app, opens the editor on a lesson project, and fails if the learner's
