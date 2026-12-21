@@ -140,3 +140,18 @@ test('the multi-file page project runs its CSS and JavaScript inside the sandbox
   await preview.getByRole('button', { name: 'اضغطني' }).click()
   await expect(preview.locator('#result')).toHaveText('ضغطت 1 مرة')
 })
+
+test('Python runs locally inside its Web Worker and returns stdout', async ({ page }) => {
+  test.setTimeout(120_000)
+  await openMainSection(page, 'المحرر الرئيسي')
+  await page.getByLabel('مشروع جديد').click()
+  await page.getByLabel('اسم المشروع').fill('اختبار Python المحلي')
+  await page.getByLabel('ابدأ من قالب').selectOption('')
+  await page.getByLabel('لغة المشروع').selectOption('Python')
+  await page.getByRole('button', { name: 'إنشاء المشروع' }).click()
+
+  await expect(page.getByText('main.py', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'تشغيل / معاينة' }).click()
+  await expect(page.locator('.studio-console')).toContainText('Hello, CODEVERSE!', { timeout: 100_000 })
+  await expect(page.locator('.studio-console')).toContainText('STDOUT')
+})
