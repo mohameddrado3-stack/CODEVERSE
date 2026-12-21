@@ -22,3 +22,5 @@ android/app/src/main/res/xml/config.xml
 ios
 # The Worker's compiled test bundle: built by npm test, never committed
 workers/ai-proxy/.test-dist
+# Generated compressed assessment asset; rebuilt from content/questions/bank.json
+public/assessment-bank.json.gz
