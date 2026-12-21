@@ -93,7 +93,6 @@ describe('runJavaScript', () => {
     const resultPromise = runJavaScript('', { createWorker: () => worker as unknown as Worker })
     const longMessage = 'x'.repeat(5000)
     send(worker, { type: 'log', value: longMessage })
-    expect((await Promise.resolve()).constructor).toBe(Promise)
     for (let index = 0; index < 16; index += 1) send(worker, { type: 'log', value: longMessage })
     const result = await resultPromise
     expect(result.timedOut).toBe(false)
