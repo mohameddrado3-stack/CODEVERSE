@@ -5,7 +5,8 @@
     "exactOptionalPropertyTypes": true
   },
   "include": [
-    "src/features/navigation/logic/**/*.ts"
+    "src/features/navigation/logic/**/*.ts",
+    "src/components/AppErrorBoundary.tsx"
   ],
   "exclude": [
     "node_modules",
