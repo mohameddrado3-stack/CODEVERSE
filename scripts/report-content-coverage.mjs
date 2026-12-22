@@ -82,7 +82,7 @@ const report = {
     ready: readyIds.has(lesson.id),
     linkedQuestions: counts.get(lesson.id) ?? 0,
     additionalQuestionsToTarget: Math.max(0, 5 - (counts.get(lesson.id) ?? 0)),
-  })).sort((a, b) => a.family.localeCompare(b.family) || a.courseId.localeCompare(b.courseId) || a.id.localeCompare(b.id)),
+  })).sort((a, b) => (a.family < b.family ? -1 : a.family > b.family ? 1 : 0) || (a.courseId < b.courseId ? -1 : a.courseId > b.courseId ? 1 : 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
 }
 
 if (readiness.total !== undefined && readiness.total !== report.totals.allLessons) {
