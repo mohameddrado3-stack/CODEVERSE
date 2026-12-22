@@ -259,3 +259,33 @@ describe('migration safety', () => {
     expect(appStorage.getItem('codeverse-mistakes-v1')).toBeNull()
   })
 })
+
+
+describe('local profile storage isolation', () => {
+  it('migrates the old single-user data to default and keeps new profiles separate', async () => {
+    const key = 'codeverse-learning-progress-v1'
+    ls.setItem(key, j(['legacy-default']))
+    await hydrateStorage()
+    expect(appStorage.getItem(key)).toBe(j(['legacy-default']))
+    expect(ls.getItem(key)).toBeNull()
+    await flushStorage()
+
+    expect(setActiveProfileId('p-secondary')).toBe(true)
+    resetStorageForTests(); vi.stubGlobal('indexedDB', indexedDB)
+    await hydrateStorage()
+    expect(appStorage.getItem(key)).toBeNull()
+    appStorage.setItem(key, j(['secondary']))
+    await flushStorage()
+    expect((await import('../appStorage')).allEntries()).resolves.toMatchObject({ entries: { [key]: j(['secondary']) } })
+
+    expect(setActiveProfileId('default')).toBe(true)
+    resetStorageForTests(); vi.stubGlobal('indexedDB', indexedDB)
+    await hydrateStorage()
+    expect(appStorage.getItem(key)).toBe(j(['legacy-default']))
+
+    expect(setActiveProfileId('p-secondary')).toBe(true)
+    resetStorageForTests(); vi.stubGlobal('indexedDB', indexedDB)
+    await hydrateStorage()
+    expect(appStorage.getItem(key)).toBe(j(['secondary']))
+  })
+})
