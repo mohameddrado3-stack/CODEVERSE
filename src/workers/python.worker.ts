@@ -1,3 +1,4 @@
+import { formatPythonRuntimeError } from '../lib/python-runtime'
 import { loadPyodide } from 'pyodide'
 
 type RunRequest = { type: 'run'; code: string }
@@ -96,7 +97,7 @@ scope.onmessage = async event => {
   } catch (error) {
     scope.postMessage({
       type: 'error',
-      message: error instanceof Error ? error.message.slice(0, 3000) : 'حدث خطأ غير معروف أثناء تشغيل Python.',
+      message: formatPythonRuntimeError(error),
     })
   } finally {
     running = false
