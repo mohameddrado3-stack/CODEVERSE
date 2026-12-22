@@ -13,7 +13,7 @@
 //    that key only. One bad key never takes the app down, and the learner is told.
 //  - If IndexedDB is not available the layer passes straight through to localStorage and never
 //    deletes anything.
-export const STORAGE_SCHEMA_VERSION = 1
+export const STORAGE_SCHEMA_VERSION = 2
 export const STORAGE_SCHEMA_KEY = 'codeverse-schema-version'
 const DB_NAME = 'codeverse-app'
 const KV = 'kv'
@@ -23,7 +23,12 @@ const PREFIX = 'codeverse'
 
 // Not moved: the theme (needs a synchronous first paint and has its own durable copy) and the
 // assistant threads (already in their own IndexedDB database).
-const isMoved = (key: string) => key.startsWith(PREFIX) && key !== 'codeverse-theme-v1' && !key.startsWith('codeverse-assistant-thread-v1:')
+const PROFILE_SEPARATOR = '::'
+export const DEFAULT_PROFILE_ID = 'default'
+export const PROFILE_REGISTRY_KEY = 'codeverse-profiles-v1'
+export const ACTIVE_PROFILE_KEY = 'codeverse-active-profile-v1'
+let activeProfileId = DEFAULT_PROFILE_ID
+const isMoved = (key: string) => key.startsWith(PREFIX) && !key.includes(PROFILE_SEPARATOR) && key !== 'codeverse-theme-v1' && key !== PROFILE_REGISTRY_KEY && key !== ACTIVE_PROFILE_KEY && !key.startsWith('codeverse-assistant-thread-v1:')
 
 type Shape = 'array' | 'object' | 'objectOrNull' | 'number' | 'any'
 // What the stored text must parse to. Each screen still checks its own fields; this catches a key
@@ -114,6 +119,33 @@ const openDb = (): Promise<IDBDatabase | null> => new Promise(resolve => {
 })
 
 const ls = (): Storage | null => { try { return typeof localStorage === 'undefined' ? null : localStorage } catch { return null } }
+const validProfileId = (value: string): boolean => /^[a-z0-9-]{1,48}$/.test(value)
+const scopedKey = (profileId: string, key: string): string => profileId + PROFILE_SEPARATOR + key
+const splitScopedKey = (key: string): { profileId: string; logicalKey: string; legacy: boolean } => {
+  const index = key.indexOf(PROFILE_SEPARATOR)
+  if (index < 1) return { profileId: DEFAULT_PROFILE_ID, logicalKey: key, legacy: true }
+  const profileId = key.slice(0, index)
+  if (!validProfileId(profileId)) return { profileId: DEFAULT_PROFILE_ID, logicalKey: key, legacy: true }
+  return { profileId, logicalKey: key.slice(index + PROFILE_SEPARATOR.length), legacy: false }
+}
+export const getActiveProfileId = (): string => {
+  try {
+    const stored = ls()?.getItem(ACTIVE_PROFILE_KEY)
+    activeProfileId = stored && validProfileId(stored) ? stored : DEFAULT_PROFILE_ID
+  } catch { activeProfileId = DEFAULT_PROFILE_ID }
+  return activeProfileId
+}
+export const setActiveProfileId = (profileId: string): boolean => {
+  if (!validProfileId(profileId)) return false
+  try {
+    const store = ls()
+    if (!store) return false
+    store.setItem(ACTIVE_PROFILE_KEY, profileId)
+    activeProfileId = profileId
+    return true
+  } catch { return false }
+}
+
 const legacyKeys = (): string[] => {
   const store = ls()
   if (!store) return []
@@ -128,42 +160,115 @@ const getEntry = async (key: string) => await wrap(db!.transaction(KV).objectSto
 /** Load everything into memory and move the old localStorage keys across, verified. Safe to run again. */
 export async function hydrateStorage(): Promise<StorageReport> {
   memory.clear(); writeFailures = 0
+  activeProfileId = getActiveProfileId()
   report = { backend: 'localStorage', schemaVersion: STORAGE_SCHEMA_VERSION, migrated: [], corrupt: [], conflicts: [], failed: [] }
   db?.close(); db = await openDb()
   if (!db) return report
   report.backend = 'indexeddb'
   try {
-    // 1. What is already in IndexedDB, each key checked on its own.
+    // Existing unscoped records belong to the original/default learner. Copy them into
+    // the default namespace, verify the destination, then and only then remove the old key.
     const entries = await wrap(db.transaction(KV).objectStore(KV).getAll()) as Entry[]
     for (const entry of entries) {
-      const problem = typeof entry.value !== 'string' ? 'not text' : checksum(entry.value) !== entry.sum ? 'checksum mismatch' : checkShape(entry.key, entry.value)
-      if (problem) await quarantine(entry.key, typeof entry.value === 'string' ? entry.value : JSON.stringify(entry.value) ?? '', problem, true)
-      else memory.set(entry.key, entry.value)
+      const scope = splitScopedKey(entry.key)
+      if (!isMoved(scope.logicalKey)) continue
+      const problem = typeof entry.value !== 'string' ? 'not text' : checksum(entry.value) !== entry.sum ? 'checksum mismatch' : checkShape(scope.logicalKey, entry.value)
+      if (problem) {
+        if (scope.legacy || scope.profileId === activeProfileId) await quarantine(entry.key, typeof entry.value === 'string' ? entry.value : JSON.stringify(entry.value) ?? '', problem, true)
+        continue
+      }
+      if (scope.legacy) {
+        const destinationKey = scopedKey(DEFAULT_PROFILE_ID, scope.logicalKey)
+        const existing = await getEntry(destinationKey)
+        if (existing) {
+          const existingProblem = typeof existing.value !== 'string' ? 'not text' : checksum(existing.value) !== existing.sum ? 'checksum mismatch' : checkShape(scope.logicalKey, existing.value)
+          if (existingProblem) {
+            await quarantine(destinationKey, typeof existing.value === 'string' ? existing.value : JSON.stringify(existing.value) ?? '', existingProblem, true)
+          } else if (existing.value === entry.value && existing.sum === entry.sum) {
+            await wrap(db.transaction(KV, 'readwrite').objectStore(KV).delete(entry.key))
+            if (activeProfileId === DEFAULT_PROFILE_ID) memory.set(scope.logicalKey, existing.value)
+            continue
+          } else {
+            report.conflicts.push(scope.logicalKey)
+            if (activeProfileId === DEFAULT_PROFILE_ID) memory.set(scope.logicalKey, existing.value)
+            continue
+          }
+        }
+        try {
+          await putEntry({ ...entry, key: destinationKey, v: STORAGE_SCHEMA_VERSION, at: Date.now() })
+          const back = await getEntry(destinationKey)
+          if (back && back.value === entry.value && back.sum === entry.sum) {
+            await wrap(db.transaction(KV, 'readwrite').objectStore(KV).delete(entry.key))
+            if (activeProfileId === DEFAULT_PROFILE_ID) memory.set(scope.logicalKey, entry.value)
+            report.migrated.push(scope.logicalKey)
+          } else {
+            report.failed.push(scope.logicalKey)
+            if (activeProfileId === DEFAULT_PROFILE_ID) memory.set(scope.logicalKey, entry.value)
+          }
+        } catch {
+          report.failed.push(scope.logicalKey)
+          if (activeProfileId === DEFAULT_PROFILE_ID) memory.set(scope.logicalKey, entry.value)
+        }
+      } else if (scope.profileId === activeProfileId) {
+        memory.set(scope.logicalKey, entry.value)
+      }
     }
-    // 2. Old localStorage keys, one at a time.
+
+    // Old localStorage keys are also part of the default profile, never whichever
+    // profile happens to be active while the upgrade runs.
     const store = ls()
     for (const key of legacyKeys()) {
       let raw: string | null = null
       try { raw = store!.getItem(key) } catch { raw = null }
       if (raw === null) continue
-      if (memory.has(key)) {
-        if (memory.get(key) === raw) { try { store!.removeItem(key) } catch { /* left; harmless */ } } else report.conflicts.push(key)
+      const destinationKey = scopedKey(DEFAULT_PROFILE_ID, key)
+      const existing = await getEntry(destinationKey)
+      if (existing) {
+        const valid = typeof existing.value === 'string' && checksum(existing.value) === existing.sum && !checkShape(key, existing.value)
+        if (valid && existing.value === raw) {
+          try { store!.removeItem(key) } catch { /* equal copies are safe to clean next time */ }
+          if (activeProfileId === DEFAULT_PROFILE_ID) memory.set(key, raw)
+        } else {
+          report.conflicts.push(key)
+          if (activeProfileId === DEFAULT_PROFILE_ID && valid) memory.set(key, existing.value)
+        }
         continue
       }
       const problem = checkShape(key, raw)
       if (problem) {
-        if (await quarantine(key, raw, problem, false)) { try { store!.removeItem(key) } catch { /* left */ } } else { report.failed.push(key); memory.set(key, raw) }
+        if (await quarantine(key, raw, problem, false)) { try { store!.removeItem(key) } catch { /* left */ } }
+        else { report.failed.push(key); if (activeProfileId === DEFAULT_PROFILE_ID) memory.set(key, raw) }
         continue
       }
       try {
-        await putEntry({ key, value: raw, sum: checksum(raw), v: STORAGE_SCHEMA_VERSION, at: Date.now() })
-        const back = await getEntry(key)
+        await putEntry({ key: destinationKey, value: raw, sum: checksum(raw), v: STORAGE_SCHEMA_VERSION, at: Date.now() })
+        const back = await getEntry(destinationKey)
         if (back && back.value === raw && back.sum === checksum(raw)) {
-          memory.set(key, raw)
-          try { store!.removeItem(key) } catch { /* left; the next run sees equal copies and removes it */ }
+          if (activeProfileId === DEFAULT_PROFILE_ID) memory.set(key, raw)
+          try { store!.removeItem(key) } catch { /* next launch sees equal copies */ }
           report.migrated.push(key)
-        } else { report.failed.push(key); memory.set(key, raw) }
-      } catch { report.failed.push(key); memory.set(key, raw) }
+        } else {
+          report.failed.push(key)
+          if (activeProfileId === DEFAULT_PROFILE_ID) memory.set(key, raw)
+        }
+      } catch {
+        report.failed.push(key)
+        if (activeProfileId === DEFAULT_PROFILE_ID) memory.set(key, raw)
+      }
+    }
+
+    // Scoped localStorage fallback values are loaded only for the selected profile.
+    if (store) {
+      const prefix = activeProfileId + PROFILE_SEPARATOR
+      for (let i = 0; i < store.length; i += 1) {
+        const key = store.key(i)
+        if (!key || !key.startsWith(prefix)) continue
+        const logicalKey = key.slice(prefix.length)
+        if (isMoved(logicalKey) && !memory.has(logicalKey)) {
+          const value = store.getItem(key)
+          if (value !== null) memory.set(logicalKey, value)
+        }
+      }
     }
     await wrap(db.transaction(META, 'readwrite').objectStore(META).put(STORAGE_SCHEMA_VERSION, STORAGE_SCHEMA_KEY))
   } catch {
@@ -191,21 +296,41 @@ export const flushStorage = async () => { await Promise.allSettled([...pending])
 
 export const appStorage = {
   getItem(key: string): string | null {
-    if (report.backend === 'indexeddb' && isMoved(key)) return memory.get(key) ?? null
+    if (isMoved(key)) {
+      if (report.backend === 'indexeddb') return memory.get(key) ?? null
+      try {
+        const store = ls()
+        return store?.getItem(scopedKey(activeProfileId, key)) ?? (activeProfileId === DEFAULT_PROFILE_ID ? store?.getItem(key) ?? null : null)
+      } catch { return null }
+    }
     try { return ls()?.getItem(key) ?? null } catch { return null }
   },
   setItem(key: string, value: string): void {
-    if (report.backend === 'indexeddb' && isMoved(key)) {
-      memory.set(key, value)
-      track(putEntry({ key, value, sum: checksum(value), v: STORAGE_SCHEMA_VERSION, at: Date.now() }).catch(() => { writeFailures += 1 }))
+    if (isMoved(key)) {
+      const storedKey = scopedKey(activeProfileId, key)
+      if (report.backend === 'indexeddb' && db) {
+        memory.set(key, value)
+        track(putEntry({ key: storedKey, value, sum: checksum(value), v: STORAGE_SCHEMA_VERSION, at: Date.now() }).catch(() => { writeFailures += 1 }))
+        return
+      }
+      try { ls()?.setItem(storedKey, value) } catch { writeFailures += 1 }
       return
     }
-    ls()?.setItem(key, value)
+    try { ls()?.setItem(key, value) } catch { /* a blocked preference remains unchanged */ }
   },
   removeItem(key: string): void {
-    if (report.backend === 'indexeddb' && isMoved(key)) {
-      memory.delete(key)
-      track(wrap(db!.transaction(KV, 'readwrite').objectStore(KV).delete(key)).catch(() => { writeFailures += 1 }))
+    if (isMoved(key)) {
+      const storedKey = scopedKey(activeProfileId, key)
+      if (report.backend === 'indexeddb' && db) {
+        memory.delete(key)
+        track(wrap(db.transaction(KV, 'readwrite').objectStore(KV).delete(storedKey)).catch(() => { writeFailures += 1 }))
+        return
+      }
+      try {
+        const store = ls()
+        store?.removeItem(storedKey)
+        if (activeProfileId === DEFAULT_PROFILE_ID) store?.removeItem(key)
+      } catch { /* nothing to remove */ }
       return
     }
     try { ls()?.removeItem(key) } catch { /* nothing to remove */ }
@@ -216,9 +341,31 @@ export const appStorage = {
 export async function allEntries(): Promise<{ entries: Record<string, string>; quarantined: Quarantined[] }> {
   const entries: Record<string, string> = {}
   if (report.backend === 'indexeddb') for (const [key, value] of memory) entries[key] = value
-  else for (const key of legacyKeys()) { const value = ls()?.getItem(key); if (value != null) entries[key] = value }
+  else {
+    const store = ls()
+    if (store) {
+      const prefix = activeProfileId + PROFILE_SEPARATOR
+      for (let i = 0; i < store.length; i += 1) {
+        const storedKey = store.key(i)
+        if (storedKey?.startsWith(prefix)) {
+          const logicalKey = storedKey.slice(prefix.length)
+          if (isMoved(logicalKey)) { const value = store.getItem(storedKey); if (value != null) entries[logicalKey] = value }
+        } else if (activeProfileId === DEFAULT_PROFILE_ID && storedKey && isMoved(storedKey)) {
+          const value = store.getItem(storedKey); if (value != null && !(storedKey in entries)) entries[storedKey] = value
+        }
+      }
+    }
+  }
   let quarantined: Quarantined[] = []
-  if (db) { try { quarantined = await wrap(db.transaction(QUARANTINE).objectStore(QUARANTINE).getAll()) as Quarantined[] } catch { quarantined = [] } }
+  if (db) {
+    try {
+      const records = await wrap(db.transaction(QUARANTINE).objectStore(QUARANTINE).getAll()) as Quarantined[]
+      quarantined = records.filter(record => {
+        const scope = splitScopedKey(record.key)
+        return scope.profileId === activeProfileId
+      })
+    } catch { quarantined = [] }
+  }
   return { entries, quarantined }
 }
 
@@ -239,4 +386,4 @@ export async function requestPersistence(): Promise<boolean | null> {
   try { return (await navigator.storage?.persist?.()) ?? null } catch { return null }
 }
 export const currentReport = () => report
-export const resetStorageForTests = () => { db?.close(); db = null; memory.clear(); pending.clear(); writeFailures = 0; report = { backend: 'localStorage', schemaVersion: STORAGE_SCHEMA_VERSION, migrated: [], corrupt: [], conflicts: [], failed: [] } }
+export const resetStorageForTests = () => { db?.close(); db = null; memory.clear(); pending.clear(); writeFailures = 0; activeProfileId = DEFAULT_PROFILE_ID; report = { backend: 'localStorage', schemaVersion: STORAGE_SCHEMA_VERSION, migrated: [], corrupt: [], conflicts: [], failed: [] } }
