@@ -9,6 +9,11 @@ import { exportBinary, type BinaryExportOutcome } from './share-file'
 
 export type StudioExportFile = { path: string; content: string }
 
+const MAX_ZIP_FILES = 50
+const MAX_ZIP_FILE_BYTES = 1_000_000
+const MAX_ZIP_TOTAL_BYTES = 10 * 1024 * 1024
+const MAX_ZIP_PATH_BYTES = 240
+
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256)
   for (let index = 0; index < 256; index += 1) {
@@ -27,7 +32,36 @@ export const crc32 = (bytes: Uint8Array): number => {
 
 // A ZIP with no compression (method 0). Every entry is already text the learner can read, and a
 // stored archive opens in every tool that reads ZIP, including Windows Explorer and unzip.
+export const validateZipFiles = (files: StudioExportFile[]): string | null => {
+  if (!Array.isArray(files) || files.length < 1) return 'المشروع لا يحتوي على ملفات قابلة للتصدير.'
+  if (files.length > MAX_ZIP_FILES) return 'المشروع يحتوي على أكثر من 50 ملفًا. قسّمه إلى مشروعين قبل التصدير.'
+  const encoder = new TextEncoder()
+  const seen = new Set<string>()
+  let totalBytes = 0
+  for (const file of files) {
+    if (!file || typeof file.path !== 'string' || typeof file.content !== 'string') return 'أحد ملفات المشروع غير صالح.'
+    const path = file.path
+    const segments = path.split('/')
+    if (!path || path.startsWith('/') || path.includes('\\\\') || /^[a-z]:/i.test(path)
+      || segments.some(segment => !segment || segment === '.' || segment === '..')
+      || /[\\u0000-\\u001f\\u007f]/.test(path)) {
+      return 'اسم أو مسار أحد الملفات غير آمن. استخدم مسارًا نسبيًا داخل المشروع فقط.'
+    }
+    if (encoder.encode(path).byteLength > MAX_ZIP_PATH_BYTES) return 'اسم أحد الملفات طويل جدًا لتصدير ZIP.'
+    const key = path.normalize('NFC').toLocaleLowerCase('en-US')
+    if (seen.has(key)) return 'يوجد ملفان بالاسم نفسه داخل المشروع. غيّر اسم أحدهما أولًا.'
+    seen.add(key)
+    const size = encoder.encode(file.content).byteLength
+    if (size > MAX_ZIP_FILE_BYTES) return 'أحد الملفات أكبر من 1 MB؛ صدّره منفصلًا أو قلّل حجمه.'
+    totalBytes += size
+    if (totalBytes > MAX_ZIP_TOTAL_BYTES) return 'حجم المشروع أكبر من 10 MB. صدّر ملفات أقل في كل مرة.'
+  }
+  return null
+}
+
 export const buildZip = (files: StudioExportFile[]): Uint8Array => {
+  const validationError = validateZipFiles(files)
+  if (validationError) throw new Error(validationError)
   const encoder = new TextEncoder()
   const chunks: Uint8Array[] = []
   const central: Uint8Array[] = []
@@ -116,7 +150,10 @@ export const explainExportFailure = (message?: string): string => {
 }
 
 export const exportProjectZip = async (projectName: string, files: StudioExportFile[]): Promise<{ ok: boolean; message: string }> => {
-  const zip = buildZip(files)
+  let zip: Uint8Array
+  try { zip = buildZip(files) } catch (error) {
+    return { ok: false, message: error instanceof Error ? error.message : 'تعذر تجهيز أرشيف ZIP.' }
+  }
   const result: BinaryExportOutcome = await exportBinary(toBase64(zip), safeName(projectName) + '.zip', 'application/zip')
   if (result.outcome === 'shared' || result.outcome === 'saved') return { ok: true, message: 'تم تجهيز ملفات المشروع في ملف ZIP.' }
   if (result.outcome === 'cancelled') return { ok: false, message: 'تم إلغاء المشاركة، ولم يُحفظ الملف.' }
