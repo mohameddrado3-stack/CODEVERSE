@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildZip, crc32, explainExportFailure, toBase64 } from '../studio-export'
+import { buildZip, crc32, explainExportFailure, toBase64, validateZipFiles } from '../studio-export'
 
 const readU16 = (b: Uint8Array, o: number) => b[o] | (b[o + 1] << 8)
 const readU32 = (b: Uint8Array, o: number) => (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0
@@ -63,6 +63,41 @@ describe('buildZip', () => {
   it('round-trips through base64 without changing a byte', () => {
     const back = Uint8Array.from(atob(toBase64(zip)), char => char.charCodeAt(0))
     expect(Array.from(back)).toEqual(Array.from(zip))
+  })
+})
+
+describe('ZIP export safety', () => {
+  it.each([
+    '../outside.txt',
+    '/absolute.txt',
+    'C:/outside.txt',
+    'folder\\\\outside.txt',
+    'folder/../outside.txt',
+    'folder//empty.txt',
+    'folder/NUL.txt',
+    'folder/name?.txt',
+  ])('rejects unsafe path %s', path => {
+    expect(validateZipFiles([{ path, content: 'x' }])).toMatch(/مسار|اسم/)
+  })
+
+  it('rejects duplicate paths using case-insensitive, Unicode-normalized comparison', () => {
+    expect(validateZipFiles([
+      { path: 'src/Index.js', content: 'a' },
+      { path: 'src/index.js', content: 'b' },
+    ])).toMatch(/ملفان/)
+  })
+
+  it('limits the number of entries and the per-file and total expanded sizes', () => {
+    expect(validateZipFiles(Array.from({ length: 51 }, (_, index) => ({ path: 'f' + index + '.txt', content: '' })))).toMatch(/50/)
+    expect(validateZipFiles([{ path: 'large.txt', content: 'x'.repeat(1_000_001) }])).toMatch(/1 MB/)
+    expect(validateZipFiles(Array.from({ length: 11 }, (_, index) => ({ path: 'f' + index + '.txt', content: 'x'.repeat(1_000_000) })))).toMatch(/10 MB/)
+  })
+
+  it('accepts a normal project with nested UTF-8 paths', () => {
+    expect(validateZipFiles([
+      { path: 'src/main.js', content: 'console.log(1)' },
+      { path: 'ملفات/شرح.txt', content: 'مرحبا' },
+    ])).toBeNull()
   })
 })
 
