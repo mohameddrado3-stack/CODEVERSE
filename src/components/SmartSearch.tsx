@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { ArrowLeft, BookOpen, ChevronDown, GraduationCap, LoaderCircle, } from 'lucide-react'
 import { bookIndexStatus, searchBookLines, type BookSnippet } from '../data/book-text-index'
 import { searchLessons, type LessonHit, type LessonSnippet } from '../data/study-search'
+import { BOOK_FEATURE_ENABLED } from '../lib/book-feature'
 
 type Props = {
   query: string
@@ -52,7 +53,11 @@ export default function SmartSearch({ query, onOpenBookPage, onOpenAcademyLesson
 
   useEffect(() => {
     const trimmed = query.trim()
-    if (trimmed.length < 2) return
+    if (trimmed.length < 2 || !BOOK_FEATURE_ENABLED) {
+      setBook([])
+      setBookState('idle')
+      return
+    }
     let active = true
     setBookState('searching')
     void (async () => {
@@ -67,13 +72,13 @@ export default function SmartSearch({ query, onOpenBookPage, onOpenAcademyLesson
   const toggle = (key: string) => setExpanded(current => current.includes(key) ? current.filter(item => item !== key) : [...current, key])
   const total = bac.length + academy.length + book.length
 
-  return <section className="study-search" aria-label="نتائج البحث في الدروس والكتاب">
+  return <section className="study-search" aria-label="نتائج البحث في الدروس">
     <div className="search-head">
       <div><span className="section-kicker">SEARCH</span><h2>نتائج «{query.trim()}»</h2></div>
       <span className="search-count">{searching ? <LoaderCircle size={14} className="ai-spin" /> : total + ' نتيجة'}</span>
     </div>
 
-    {(book.length > 0 || bookState === 'searching' || bookState === 'unavailable') && <div className="search-group">
+    {BOOK_FEATURE_ENABLED && (book.length > 0 || bookState === 'searching' || bookState === 'unavailable') && <div className="search-group">
       <h3><BookOpen size={15} /> من كتاب الوزارة</h3>
       {bookState === 'searching' && <p className="search-note"><LoaderCircle size={14} className="ai-spin" /> جارٍ البحث في صفحات الكتاب…</p>}
       {bookState === 'unavailable' && <p className="search-note">لم يُفهرس الكتاب على هذا الجهاز بعد. افتح تبويب «كتاب الوزارة» مرة واحدة، وبعدها يعمل البحث داخل صفحاته هنا.</p>}
