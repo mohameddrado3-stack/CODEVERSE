@@ -60,6 +60,11 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Theme contrast and accessibility contract
+        run: |
+          npm run a11y:contrast:check
+          npm run a11y:contract:check
+
       - name: CodeStudio runtime and export safety
         run: npm run studio:safety:check
 
