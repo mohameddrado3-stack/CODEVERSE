@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { IDBFactory } from 'fake-indexeddb'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { appStorage, checksum, flushStorage, hydrateStorage, resetStorageForTests, storageStatus, STORAGE_SCHEMA_KEY, STORAGE_SCHEMA_VERSION } from '../appStorage'
+import { allEntries, appStorage, checksum, flushStorage, hydrateStorage, resetStorageForTests, setActiveProfileId, storageStatus, STORAGE_SCHEMA_KEY, STORAGE_SCHEMA_VERSION } from '../appStorage'
 
 const fakeLocalStorage = () => {
   const data = new Map<string, string>()
