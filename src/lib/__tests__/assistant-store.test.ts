@@ -1,4 +1,5 @@
 import 'fake-indexeddb/auto'
+import { setActiveProfileId } from '../appStorage'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   MAX_TOTAL_BYTES, deleteAllThreads, deleteThread, deviceId, exportThreads, getConsent, loadThread, resetStoreForTests,
@@ -93,4 +94,18 @@ describe('assistant conversation store', () => {
     await setConsent(false)
     expect(await getConsent()).toMatchObject({ version: 1, pageText: false })
   })
+})
+
+
+it('stores assistant conversations in a separate IndexedDB database for each local profile', async () => {
+  await saveThread('default', say(2, 'الملف الأساسي'))
+  expect(setActiveProfileId('p-profile-test')).toBe(true)
+  expect(await loadThread('default')).toBeNull()
+  await saveThread('default', say(3, 'ملف ثانٍ'))
+  resetStoreForTests()
+
+  expect(setActiveProfileId('default')).toBe(true)
+  expect(await loadThread('default')).toHaveLength(2)
+  expect(setActiveProfileId('p-profile-test')).toBe(true)
+  expect(await loadThread('default')).toHaveLength(3)
 })
