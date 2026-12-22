@@ -2,16 +2,16 @@
   "reportVersion": 1,
   "source": {
     "lessonPackFiles": [
-      "content/curriculum/lessons/advanced-packs.json",
-      "content/curriculum/lessons/foundation.json",
-      "content/curriculum/lessons/packs.json",
-      "content/curriculum/lessons/phase-five.json",
-      "content/curriculum/lessons/phase-four.json",
-      "content/curriculum/lessons/phase-one.json",
-      "content/curriculum/lessons/phase-seven.json",
-      "content/curriculum/lessons/phase-six.json",
-      "content/curriculum/lessons/phase-three.json",
-      "content/curriculum/lessons/phase-two.json"
+      "advanced-packs.json",
+      "foundation.json",
+      "packs.json",
+      "phase-five.json",
+      "phase-four.json",
+      "phase-one.json",
+      "phase-seven.json",
+      "phase-six.json",
+      "phase-three.json",
+      "phase-two.json"
     ],
     "readinessManifest": "content/curriculum/readiness.json",
     "questionBank": "content/questions/bank.json"
