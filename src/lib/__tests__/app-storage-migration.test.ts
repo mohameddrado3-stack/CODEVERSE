@@ -276,7 +276,7 @@ describe('local profile storage isolation', () => {
     expect(appStorage.getItem(key)).toBeNull()
     appStorage.setItem(key, j(['secondary']))
     await flushStorage()
-    expect((await import('../appStorage')).allEntries()).resolves.toMatchObject({ entries: { [key]: j(['secondary']) } })
+    await expect(allEntries()).resolves.toMatchObject({ entries: { [key]: j(['secondary']) } })
 
     expect(setActiveProfileId('default')).toBe(true)
     resetStorageForTests(); vi.stubGlobal('indexedDB', indexedDB)
