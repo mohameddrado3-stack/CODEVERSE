@@ -225,14 +225,17 @@ export async function hydrateStorage(): Promise<StorageReport> {
       const existing = await getEntry(destinationKey)
       if (existing) {
         const valid = typeof existing.value === 'string' && checksum(existing.value) === existing.sum && !checkShape(key, existing.value)
-        if (valid && existing.value === raw) {
-          try { store!.removeItem(key) } catch { /* equal copies are safe to clean next time */ }
-          if (activeProfileId === DEFAULT_PROFILE_ID) memory.set(key, raw)
-        } else {
-          report.conflicts.push(key)
-          if (activeProfileId === DEFAULT_PROFILE_ID && valid) memory.set(key, existing.value)
+        if (valid) {
+          if (existing.value === raw) {
+            try { store!.removeItem(key) } catch { /* equal copies are safe to clean next time */ }
+            if (activeProfileId === DEFAULT_PROFILE_ID) memory.set(key, raw)
+          } else {
+            report.conflicts.push(key)
+            if (activeProfileId === DEFAULT_PROFILE_ID) memory.set(key, existing.value)
+          }
+          continue
         }
-        continue
+        await quarantine(destinationKey, typeof existing.value === 'string' ? existing.value : JSON.stringify(existing.value) ?? '', 'invalid existing scoped copy', true)
       }
       const problem = checkShape(key, raw)
       if (problem) {
