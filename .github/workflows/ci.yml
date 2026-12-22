@@ -31,6 +31,9 @@ jobs:
       - name: Verify pinned build environment
         run: npm run env:check
 
+      - name: Verify Android release and privacy configuration
+        run: npm run android:config:check
+
       - name: Lint changed-file whitespace
         run: npm run lint
 
