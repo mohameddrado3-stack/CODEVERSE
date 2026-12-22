@@ -122,3 +122,10 @@ Recorded here because the plan was written from the APK and the source wins:
 - The plan asks for `glossary.json`. The app's cards are built from the baccalaureate
   lessons' `terms` and the language lessons' `keyPoints`, so the validator checks those
   instead of adding a second source of terms.
+
+## Book distribution rights
+
+The original scanned pages and extracted text are retained in the source tree for review, but they
+are excluded from production builds unless written authorization is recorded and the explicit
+build gates are enabled. See `docs/book-rights-authorization.md`. The learner can use the official
+ministry portal link while the embedded copy is disabled.
