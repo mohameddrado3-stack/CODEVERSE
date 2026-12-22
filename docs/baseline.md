@@ -1,6 +1,6 @@
 # CODEVERSE — Phase 0 baseline
 
-Capture date: 2026-12-21  
+Capture date: 2026-12-21
 Branch: `agent/phase0-foundation-acceptance`
 
 This file distinguishes verified results from outstanding acceptance checks. Phase 0 is not marked fully accepted while the latest Android 35 ANR investigation and real-device memory measurement remain open.
