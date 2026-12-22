@@ -85,14 +85,19 @@ describe('assistant conversation store', () => {
     expect((await loadThread('default'))).toHaveLength(200)
   })
 
-  it('keeps the device id stable and opaque, and remembers consent', async () => {
+  it('keeps the device id global across profiles while consent remains profile-local', async () => {
     const first = await deviceId()
     expect(first).toMatch(/^[a-f0-9]{36}$/)
+    resetStoreForTests()
+    expect(await deviceId()).toBe(first)
+    expect(setActiveProfileId('p-device-test')).toBe(true)
     resetStoreForTests()
     expect(await deviceId()).toBe(first)
     expect(await getConsent()).toBeUndefined()
     await setConsent(false)
     expect(await getConsent()).toMatchObject({ version: 1, pageText: false })
+    expect(setActiveProfileId('default')).toBe(true)
+    resetStoreForTests()
   })
 })
 
