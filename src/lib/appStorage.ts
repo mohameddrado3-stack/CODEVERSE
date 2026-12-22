@@ -28,7 +28,7 @@ export const DEFAULT_PROFILE_ID = 'default'
 export const PROFILE_REGISTRY_KEY = 'codeverse-profiles-v1'
 export const ACTIVE_PROFILE_KEY = 'codeverse-active-profile-v1'
 let activeProfileId = DEFAULT_PROFILE_ID
-const isMoved = (key: string) => key.startsWith(PREFIX) && !key.includes(PROFILE_SEPARATOR) && key !== 'codeverse-theme-v1' && key !== PROFILE_REGISTRY_KEY && key !== ACTIVE_PROFILE_KEY && !key.startsWith('codeverse-assistant-thread-v1:')
+const isMoved = (key: string) => key.startsWith(PREFIX) && !key.includes(PROFILE_SEPARATOR) && key !== 'codeverse-theme-v1' && key !== PROFILE_REGISTRY_KEY && key !== ACTIVE_PROFILE_KEY && key !== 'codeverse-device-id-v1' && !key.startsWith('codeverse-assistant-thread-v1:')
 
 type Shape = 'array' | 'object' | 'objectOrNull' | 'number' | 'any'
 // What the stored text must parse to. Each screen still checks its own fields; this catches a key
