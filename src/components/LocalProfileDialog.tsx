@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ShieldCheck, UserRound, X } from 'lucide-react'
 import { GMAIL_PATTERN, normaliseLocalProfile, type LocalProfile } from '../data/local-profile'
+import LocalProfilesPanel from './LocalProfilesPanel'
 
 type Props = {
   open: boolean
@@ -55,14 +56,15 @@ export default function LocalProfileDialog({ open, profile, onClose, onSave }: P
         </header>
         <span className="profile-dialog-kicker">LOCAL MOBILE PROFILE</span>
         <h2 id="profile-dialog-title">{profile ? 'تعديل ملفك الشخصي' : 'جهّز ملفك الشخصي'}</h2>
-        <p className="profile-dialog-lead">اسمك الشخصي وبريد Gmail فقط. من غير كلمة مرور أو قاعدة بيانات أو مزامنة سحابية.</p>
+        <p className="profile-dialog-lead">بيانات هذا الملف منفصلة عن بقية الملفات على نفس الجهاز. الاسم وGmail اختياريان للتعريف المحلي فقط، ولا يمثلان تسجيل دخول موثقًا.</p>
+        <LocalProfilesPanel />
         <form onSubmit={submit} className="profile-dialog-form">
           <label htmlFor="profile-name">الاسم الشخصي</label>
           <input id="profile-name" autoComplete="name" maxLength={50} value={name} onChange={event => setName(event.target.value)} placeholder="اكتب اسمك" />
           <label htmlFor="profile-gmail">Gmail</label>
           <input id="profile-gmail" type="email" inputMode="email" autoComplete="email" maxLength={254} value={email} onChange={event => setEmail(event.target.value)} placeholder="name@gmail.com" dir="ltr" />
           {error && <p className="profile-dialog-error" role="alert">{error}</p>}
-          <div className="profile-dialog-notice"><ShieldCheck size={17} /><p>يُحفظ الملف داخل التطبيق على هذا الموبايل فقط. هذه نسخة ملف محلي وليست تسجيل دخول Google موثّقًا؛ لا يتم التحقق من ملكية البريد أو إرسال البيانات إلى خادم.</p></div>
+          <div className="profile-dialog-notice"><ShieldCheck size={17} /><p>الملف محلي ولا يتحقق من ملكية البريد. فصل الملفات يمنع خلط البيانات داخل التطبيق، لكنه ليس تشفيرًا أو حماية بكلمة مرور، وقد تشمل نسخة Android الاحتياطية بيانات WebView.</p></div>
           <div className="profile-dialog-actions">
             <button type="submit" className="primary-button">حفظ الملف الشخصي</button>
             <button type="button" className="secondary-button" onClick={onClose}>لاحقًا</button>

@@ -1,4 +1,5 @@
 import 'fake-indexeddb/auto'
+import { setActiveProfileId } from '../appStorage'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   MAX_TOTAL_BYTES, deleteAllThreads, deleteThread, deviceId, exportThreads, getConsent, loadThread, resetStoreForTests,
@@ -84,13 +85,32 @@ describe('assistant conversation store', () => {
     expect((await loadThread('default'))).toHaveLength(200)
   })
 
-  it('keeps the device id stable and opaque, and remembers consent', async () => {
+  it('keeps the device id global across profiles while consent remains profile-local', async () => {
     const first = await deviceId()
     expect(first).toMatch(/^[a-f0-9]{36}$/)
+    resetStoreForTests()
+    expect(await deviceId()).toBe(first)
+    expect(setActiveProfileId('p-device-test')).toBe(true)
     resetStoreForTests()
     expect(await deviceId()).toBe(first)
     expect(await getConsent()).toBeUndefined()
     await setConsent(false)
     expect(await getConsent()).toMatchObject({ version: 1, pageText: false })
+    expect(setActiveProfileId('default')).toBe(true)
+    resetStoreForTests()
   })
+})
+
+
+it('stores assistant conversations in a separate IndexedDB database for each local profile', async () => {
+  await saveThread('default', say(2, 'الملف الأساسي'))
+  expect(setActiveProfileId('p-profile-test')).toBe(true)
+  expect(await loadThread('default')).toBeNull()
+  await saveThread('default', say(3, 'ملف ثانٍ'))
+  resetStoreForTests()
+
+  expect(setActiveProfileId('default')).toBe(true)
+  expect(await loadThread('default')).toHaveLength(2)
+  expect(setActiveProfileId('p-profile-test')).toBe(true)
+  expect(await loadThread('default')).toHaveLength(3)
 })

@@ -2,7 +2,7 @@ name: CODEVERSE CI
 
 on:
   push:
-    branches: [main, agent/codeverse-reliability-fixes, agent/codeverse-foundation-15-workstreams, agent/phase2-ai-proxy-hardening-v2]
+    branches: [main, agent/codeverse-reliability-fixes, agent/codeverse-foundation-15-workstreams, agent/phase2-ai-proxy-hardening-v2, agent/phase3-storage-profiles]
   pull_request:
     branches: [main]
   workflow_dispatch:

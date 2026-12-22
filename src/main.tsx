@@ -16,7 +16,8 @@ import './styles/system.css'
 
 import { initNativeShell, isNative } from './lib/native'
 import { initFontScale } from './lib/font-scale'
-import { hydrateStorage, requestPersistence } from './lib/appStorage'
+import { flushStorage, hydrateStorage, requestPersistence } from './lib/appStorage'
+import { ensureProfileRegistry } from './lib/profile-store'
 import { refreshNotifications } from './lib/notifications-refresh'
 
 // The service worker is a web/PWA feature: in the native app every file is already inside the
@@ -39,6 +40,8 @@ void initFontScale()
 const start = async () => {
   const hydrationStarted = performance.now()
   if (isNative()) console.warn('[CODEVERSE_BOOT] storage hydration started')
+  // Resolve the active local profile before hydration so the correct namespace is loaded.
+  try { ensureProfileRegistry() } catch { /* profiles fall back to the default local slot */ }
   let storageBackend = 'fallback'
   try { storageBackend = (await hydrateStorage()).backend } catch { /* the old storage stays in use */ }
   if (isNative()) console.warn(`[CODEVERSE_BOOT] storage hydration finished in ${Math.round(performance.now() - hydrationStarted)}ms (${storageBackend})`)
@@ -51,6 +54,12 @@ const start = async () => {
   void requestPersistence()
   void refreshNotifications()
   // Plans are recomputed whenever he leaves the app, from what he has done by then.
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') void refreshNotifications() })
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      void flushStorage()
+      void refreshNotifications()
+    }
+  })
+  window.addEventListener('pagehide', () => { void flushStorage() })
 }
 void start()

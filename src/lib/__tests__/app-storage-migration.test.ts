@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { IDBFactory } from 'fake-indexeddb'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { appStorage, checksum, flushStorage, hydrateStorage, resetStorageForTests, storageStatus, STORAGE_SCHEMA_KEY, STORAGE_SCHEMA_VERSION } from '../appStorage'
+import { allEntries, appStorage, checksum, flushStorage, hydrateStorage, resetStorageForTests, setActiveProfileId, storageStatus, STORAGE_SCHEMA_KEY, STORAGE_SCHEMA_VERSION } from '../appStorage'
 
 const fakeLocalStorage = () => {
   const data = new Map<string, string>()
@@ -19,7 +19,7 @@ const readKv = async (): Promise<Record<string, string>> => {
   const db: IDBDatabase = await new Promise(res => { const r = indexedDB.open('codeverse-app'); r.onsuccess = () => res(r.result) })
   const all: { key: string; value: string }[] = await new Promise(res => { const r = db.transaction('kv').objectStore('kv').getAll(); r.onsuccess = () => res(r.result) })
   db.close()
-  return Object.fromEntries(all.map(e => [e.key, e.value]))
+  return Object.fromEntries(all.filter(e => e.key.startsWith('default::') || !e.key.includes('::')).map(e => [e.key.startsWith('default::') ? e.key.slice('default::'.length) : e.key, e.value]))
 }
 
 const readMetaValue = async (key: string): Promise<unknown> => {
@@ -33,7 +33,7 @@ const readQuarantine = async (): Promise<Record<string, string>> => {
   const db: IDBDatabase = await new Promise(res => { const r = indexedDB.open('codeverse-app'); r.onsuccess = () => res(r.result) })
   const all: { key: string; value: string }[] = await new Promise(res => { const r = db.transaction('quarantine').objectStore('quarantine').getAll(); r.onsuccess = () => res(r.result) })
   db.close()
-  return Object.fromEntries(all.map(e => [e.key, e.value]))
+  return Object.fromEntries(all.map(e => { const key = e.key.startsWith('default::') ? e.key.slice('default::'.length) : e.key; return [key, e.value] }))
 }
 
 beforeEach(() => {
@@ -193,7 +193,7 @@ describe('migration safety', () => {
     ls.setItem('codeverse-mistakes-v1', '[{"id":"a"}]'); ls.setItem('codeverse-resume-v1', '{"screen":"home"}')
     const put = IDBObjectStore.prototype.put
     const spy = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (this: IDBObjectStore, value: unknown, key?: IDBValidKey) {
-      if ((value as { key?: string })?.key === 'codeverse-mistakes-v1') throw new DOMException('quota', 'QuotaExceededError')
+      if ((value as { key?: string })?.key === 'default::codeverse-mistakes-v1') throw new DOMException('quota', 'QuotaExceededError')
       return put.call(this, value, key)
     })
     const report = await hydrateStorage()
@@ -209,7 +209,7 @@ describe('migration safety', () => {
     const get = IDBObjectStore.prototype.get
     const spy = vi.spyOn(IDBObjectStore.prototype, 'get').mockImplementation(function (this: IDBObjectStore, key: IDBValidKey | IDBKeyRange) {
       const request = get.call(this, key)
-      if (key === 'codeverse-mistakes-v1' && this.name === 'kv') {
+      if (key === 'default::codeverse-mistakes-v1' && this.name === 'kv') {
         const fake = { result: { key, value: 'tampered', sum: 'x:1' }, onsuccess: null as null | (() => void), onerror: null }
         setTimeout(() => fake.onsuccess?.(), 0)
         return fake as unknown as IDBRequest
@@ -229,8 +229,21 @@ describe('migration safety', () => {
     expect(report.backend).toBe('localStorage')
     expect(appStorage.getItem('codeverse-mistakes-v1')).toBe('[{"id":"a"}]')
     appStorage.setItem('codeverse-resume-v1', '{}')
-    expect(ls.getItem('codeverse-resume-v1')).toBe('{}')
+    expect(ls.getItem('default::codeverse-resume-v1')).toBe('{}')
     expect(ls.getItem('codeverse-mistakes-v1')).toBe('[{"id":"a"}]')
+  })
+
+  it('promotes a profile-scoped localStorage fallback into IndexedDB without losing it', async () => {
+    vi.stubGlobal('indexedDB', undefined)
+    await hydrateStorage()
+    appStorage.setItem('codeverse-learning-progress-v1', '["fallback"]')
+    expect(ls.getItem('default::codeverse-learning-progress-v1')).toBe('["fallback"]')
+    vi.stubGlobal('indexedDB', new IDBFactory())
+    resetStorageForTests(); vi.stubGlobal('indexedDB', indexedDB)
+    await hydrateStorage()
+    expect(appStorage.getItem('codeverse-learning-progress-v1')).toBe('["fallback"]')
+    expect(ls.getItem('default::codeverse-learning-progress-v1')).toBeNull()
+    expect((await readKv())['codeverse-learning-progress-v1']).toBe('["fallback"]')
   })
 
   it('writes after the move survive a restart, and removals do too', async () => {
@@ -250,12 +263,42 @@ describe('migration safety', () => {
     appStorage.setItem('codeverse-learning-progress-v1', '["a"]'); appStorage.setItem('codeverse-mistakes-v1', '[1]')
     await flushStorage()
     const db: IDBDatabase = await new Promise(res => { const r = indexedDB.open('codeverse-app'); r.onsuccess = () => res(r.result) })
-    await new Promise<void>(res => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put({ key: 'codeverse-mistakes-v1', value: '[1,2,3]', sum: checksum('[1]'), v: 1, at: 0 }); tx.oncomplete = () => res() })
+    await new Promise<void>(res => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put({ key: 'default::codeverse-mistakes-v1', value: '[1,2,3]', sum: checksum('[1]'), v: 1, at: 0 }); tx.oncomplete = () => res() })
     db.close()
     resetStorageForTests(); vi.stubGlobal('indexedDB', indexedDB)
     const report = await hydrateStorage()
     expect(report.corrupt).toEqual([{ key: 'codeverse-mistakes-v1', reason: 'checksum mismatch' }])
     expect(appStorage.getItem('codeverse-learning-progress-v1')).toBe('["a"]')
     expect(appStorage.getItem('codeverse-mistakes-v1')).toBeNull()
+  })
+})
+
+
+describe('local profile storage isolation', () => {
+  it('migrates the old single-user data to default and keeps new profiles separate', async () => {
+    const key = 'codeverse-learning-progress-v1'
+    ls.setItem(key, j(['legacy-default']))
+    await hydrateStorage()
+    expect(appStorage.getItem(key)).toBe(j(['legacy-default']))
+    expect(ls.getItem(key)).toBeNull()
+    await flushStorage()
+
+    expect(setActiveProfileId('p-secondary')).toBe(true)
+    resetStorageForTests(); vi.stubGlobal('indexedDB', indexedDB)
+    await hydrateStorage()
+    expect(appStorage.getItem(key)).toBeNull()
+    appStorage.setItem(key, j(['secondary']))
+    await flushStorage()
+    await expect(allEntries()).resolves.toMatchObject({ entries: { [key]: j(['secondary']) } })
+
+    expect(setActiveProfileId('default')).toBe(true)
+    resetStorageForTests(); vi.stubGlobal('indexedDB', indexedDB)
+    await hydrateStorage()
+    expect(appStorage.getItem(key)).toBe(j(['legacy-default']))
+
+    expect(setActiveProfileId('p-secondary')).toBe(true)
+    resetStorageForTests(); vi.stubGlobal('indexedDB', indexedDB)
+    await hydrateStorage()
+    expect(appStorage.getItem(key)).toBe(j(['secondary']))
   })
 })

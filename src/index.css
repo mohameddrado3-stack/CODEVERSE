@@ -1949,3 +1949,23 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .privacy-lead { color: var(--text-dim); font-size: var(--fs-label); }
 
 .fs-large .privacy-switch button { padding: 8px 16px; }
+
+
+/* Local multi-profile switcher */
+.local-profiles-panel{display:grid;gap:9px;margin:12px 0 16px;padding:13px;border:1px solid var(--border);border-radius:14px;background:var(--surface-sunken)}
+.local-profiles-heading{display:flex;align-items:center;gap:8px;color:var(--text)}
+.local-profiles-heading strong{font-size:var(--fs-sm)}
+.local-profiles-heading>span{margin-inline-start:auto;color:var(--text-dim);font-size:var(--fs-xs)}
+.local-profiles-note,.local-profiles-warning{color:var(--text-muted);font-size:var(--fs-xs);line-height:1.8}
+.local-profiles-list{display:grid;gap:6px;max-height:150px;overflow:auto}
+.local-profile-slot{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);text-align:right}
+.local-profile-slot.active{border-color:var(--accent-line);background:var(--accent-soft)}
+.local-profile-slot small{display:inline-flex;align-items:center;gap:4px;color:var(--accent);font-size:var(--fs-xs)}
+.local-profile-create{display:grid;gap:6px}
+.local-profile-create>label{color:var(--text-muted);font-size:var(--fs-xs);font-weight:700}
+.local-profile-create>div{display:flex;gap:7px}
+.local-profile-create input{flex:1;min-width:0;min-height:42px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text)}
+.local-profile-create button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:42px;padding:0 12px;border:0;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-weight:700}
+.local-profile-create button:disabled,.local-profile-slot:disabled{opacity:.55;cursor:not-allowed}
+.local-profiles-error{color:var(--danger);font-size:var(--fs-xs)}
+.local-profiles-warning{padding-top:7px;border-top:1px solid var(--border);color:var(--text-dim)}
