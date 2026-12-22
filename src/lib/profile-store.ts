@@ -12,11 +12,13 @@ const MAX_PROFILES = 8
 
 const cleanSlots = (value: unknown): LocalProfileSlot[] => {
   if (!Array.isArray(value)) return []
-  return value.filter((item): item is LocalProfileSlot => !!item && typeof item === 'object'
-    && typeof item.id === 'string' && /^[a-z0-9-]{1,48}$/.test(item.id)
-    && typeof item.label === 'string' && item.label.trim().length >= 2
-    && typeof item.createdAt === 'number' && Number.isFinite(item.createdAt))
-    .slice(0, MAX_PROFILES)
+  return value.filter((item): item is LocalProfileSlot => {
+    if (!item || typeof item !== 'object') return false
+    const candidate = item as Record<string, unknown>
+    return typeof candidate.id === 'string' && /^[a-z0-9-]{1,48}$/.test(candidate.id)
+      && typeof candidate.label === 'string' && candidate.label.trim().length >= 2
+      && typeof candidate.createdAt === 'number' && Number.isFinite(candidate.createdAt)
+  }).slice(0, MAX_PROFILES)
     .map(item => ({ id: item.id, label: item.label.trim().replace(/\s+/g, ' ').slice(0, 50), createdAt: item.createdAt }))
 }
 
