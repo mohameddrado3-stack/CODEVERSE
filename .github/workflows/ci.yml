@@ -60,6 +60,9 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: CodeStudio runtime and export safety
+        run: npm run studio:safety:check
+
       # The build ends with scripts/report-bundle-size.mjs, so a bundle that grew
       # past content/bundle-budget.json fails here instead of shipping.
       - name: Build web application
