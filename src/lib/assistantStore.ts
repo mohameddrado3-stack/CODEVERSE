@@ -1,6 +1,6 @@
-// Assistant conversations live in IndexedDB, not localStorage. localStorage is what the backup
-// carries (progress and settings); the learner's private threads with the assistant stay on the
-// device. Consent and the opaque device id live here too, for the same reason.
+// Assistant conversations and consent live in a profile-specific IndexedDB database. The opaque
+// device identifier is deliberately global in localStorage so switching local profiles cannot
+// multiply the per-device request allowance.
 export type StoredMessage = { role: 'user' | 'assistant'; content: string; at: number; bookPages?: number[] }
 type ThreadRecord = { key: string; messages: StoredMessage[]; updatedAt: number; bytes: number }
 
