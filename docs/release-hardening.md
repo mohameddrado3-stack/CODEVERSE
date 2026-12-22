@@ -32,17 +32,31 @@ and builds. Only generated paths are ignored (`android/app/build/`, `android/app
 - `versionCode` = CI run number, `versionName` = `0.1.<run>` (semver), set by
   `android-ci/pin-android-build.py`.
 
-## Backup
+## Backup and privacy — verified current behaviour
 
-`android:fullBackupContent` (Android 11 and below) and `android:dataExtractionRules` (Android 12+)
-include only the WebView's Local Storage, which is where progress lives. Listing includes means
-everything else is excluded: the service worker cache, CacheStorage (Pyodide, CodeMirror), and
-IndexedDB.
+The manifest currently enables Android backup (`allowBackup=true`) and references both legacy
+full-backup rules and Android 12+ data-extraction rules. Those rules include the WebView Local
+Storage **and the complete IndexedDB directory**.
 
-**Open:** assistant conversations are still written to localStorage
-(`codeverse-assistant-thread-v1:<key>`), so today they sit inside that same Local Storage and are
-therefore backed up. Separating them needs the Phase 2 storage move (conversations to IndexedDB);
-until then this is a decision, not an oversight.
+The assistant store is already in a separate IndexedDB database named `codeverse-assistant`
+(`src/lib/assistantStore.ts`); older localStorage conversations are migrated into that database
+and removed from the old key only after a read-back check. The primary progress store is a separate
+IndexedDB database named `codeverse-app` (`src/lib/appStorage.ts`). Android's path-based backup
+rules cannot select one IndexedDB database by its database name, so **the current backup includes
+both learner progress and assistant conversations**. It also includes Local Storage entries such
+as the instant theme preference. CacheStorage, including the Service Worker/Pyodide cache, is not
+listed in the included paths.
+
+This is an explicit privacy trade-off, not a selective progress-only backup. The preferred plan
+outcome is to back up progress while excluding private assistant conversations. That needs either
+a native selective backup implementation or a storage layout that places private conversations
+outside the backed-up WebView directories. Do not claim that assistant conversations are excluded
+from Android backup until that work is implemented and tested.
+
+The in-app privacy screen now discloses the current Android backup behaviour in Arabic and English.
+The owner decision on whether OS backup should stay enabled until selective backup exists remains
+open; disabling it would also remove automatic OS backup of progress. No data is deleted by this
+documentation/configuration update.
 
 ## Network
 
