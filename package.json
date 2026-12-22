@@ -20,7 +20,8 @@
     "size:report": "node scripts/report-bundle-size.mjs",
     "content:split": "node scripts/split-curriculum.mjs",
     "env:check": "node scripts/verify-environment.mjs",
-    "lint": "git diff --check origin/main...HEAD"
+    "lint": "git diff --check origin/main...HEAD",
+    "android:config:check": "node scripts/verify-android-config.mjs"
   },
   "dependencies": {
     "@capacitor/android": "7.6.11",
