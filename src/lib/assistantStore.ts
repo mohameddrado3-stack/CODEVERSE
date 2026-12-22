@@ -4,7 +4,12 @@
 export type StoredMessage = { role: 'user' | 'assistant'; content: string; at: number; bookPages?: number[] }
 type ThreadRecord = { key: string; messages: StoredMessage[]; updatedAt: number; bytes: number }
 
-const DB_NAME = 'codeverse-assistant'
+import { DEFAULT_PROFILE_ID, getActiveProfileId } from './appStorage'
+
+const DB_NAME = () => {
+  const profileId = getActiveProfileId()
+  return profileId === DEFAULT_PROFILE_ID ? 'codeverse-assistant' : 'codeverse-assistant-' + profileId
+}
 const THREADS = 'threads'
 const META = 'meta'
 export const MAX_TOTAL_BYTES = 4 * 1024 * 1024
@@ -13,14 +18,23 @@ const LEGACY_PREFIX = 'codeverse-assistant-thread-v1:'
 
 const memory = { threads: new Map<string, ThreadRecord>(), meta: new Map<string, unknown>() }
 let dbPromise: Promise<IDBDatabase | null> | null = null
-export const resetStoreForTests = () => { void dbPromise?.then(db => db?.close()); dbPromise = null; memory.threads.clear(); memory.meta.clear() }
+let connectedDbName = ''
+export const resetStoreForTests = () => { void dbPromise?.then(db => db?.close()); dbPromise = null; connectedDbName = ''; memory.threads.clear(); memory.meta.clear() }
 
 const openDb = (): Promise<IDBDatabase | null> => {
-  if (dbPromise) return dbPromise
+  const requestedDbName = DB_NAME()
+  if (dbPromise && connectedDbName === requestedDbName) return dbPromise
+  if (dbPromise && connectedDbName !== requestedDbName) {
+    void dbPromise.then(db => db?.close())
+    dbPromise = null
+    memory.threads.clear()
+    memory.meta.clear()
+  }
+  connectedDbName = requestedDbName
   dbPromise = new Promise(resolve => {
     try {
       if (typeof indexedDB === 'undefined') { resolve(null); return }
-      const request = indexedDB.open(DB_NAME, 1)
+      const request = indexedDB.open(requestedDbName, 1)
       request.onupgradeneeded = () => {
         request.result.createObjectStore(THREADS, { keyPath: 'key' })
         request.result.createObjectStore(META)
@@ -85,6 +99,7 @@ export async function loadThread(key: string): Promise<StoredMessage[] | null> {
 // Older builds kept the thread in localStorage. Move it once: copy, confirm it reads back, then
 // remove the old copy so it stops riding the backup.
 async function migrateLegacy(key: string): Promise<StoredMessage[] | null> {
+  if (getActiveProfileId() !== DEFAULT_PROFILE_ID) return null
   try {
     const raw = localStorage.getItem(LEGACY_PREFIX + key)
     if (!raw) return null
@@ -124,16 +139,16 @@ export async function saveThread(key: string, input: StoredMessage[]): Promise<v
 
 export async function deleteThread(key: string): Promise<void> {
   try { await removeRecord(key) } catch { /* nothing stored */ }
-  try { localStorage.removeItem(LEGACY_PREFIX + key) } catch { /* nothing stored */ }
+  if (getActiveProfileId() === DEFAULT_PROFILE_ID) { try { localStorage.removeItem(LEGACY_PREFIX + key) } catch { /* nothing stored */ } }
 }
 
 export async function deleteAllThreads(): Promise<void> {
   try {
     for (const record of await allRecords()) await removeRecord(record.key)
   } catch { /* nothing stored */ }
-  try {
-    for (const name of Object.keys(localStorage)) if (name.startsWith(LEGACY_PREFIX)) localStorage.removeItem(name)
-  } catch { /* nothing stored */ }
+  if (getActiveProfileId() === DEFAULT_PROFILE_ID) {
+    try { for (const name of Object.keys(localStorage)) if (name.startsWith(LEGACY_PREFIX)) localStorage.removeItem(name) } catch { /* nothing stored */ }
+  }
 }
 
 export async function storageUsage(): Promise<{ bytes: number; threads: number; limit: number }> {
