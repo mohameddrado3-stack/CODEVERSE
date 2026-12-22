@@ -13,7 +13,6 @@ const gradle = read('android/app/build.gradle')
 const proguard = read('android/app/proguard-rules.pro')
 const icon = read('android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml')
 const activity = read('android/app/src/main/java/com/codeverse/app/MainActivity.java')
-const nativeShell = read('src/lib/native.ts')
 const entry = read('src/main.tsx')
 const vite = read('vite.config.ts')
 const buildNumber = read('android-ci/pin-android-build.py')
@@ -37,7 +36,14 @@ check(/signingConfigs\.release/.test(gradle), 'Release build must use the releas
 check(/ANDROID_STORE_PASS/.test(gradle) && /ANDROID_KEY_ALIAS/.test(gradle) && /ANDROID_KEY_PASS/.test(gradle), 'Release signing credentials must come from environment variables.')
 check(/com\.getcapacitor\.\*\*/.test(proguard) && /JavascriptInterface/.test(proguard), 'R8 rules must keep the Capacitor bridge.')
 check(/<monochrome android:drawable="@drawable\/ic_launcher_monochrome"/.test(icon), 'Adaptive launcher icon must include the Android 13+ monochrome layer.')
-check((activity.match(/<activity|intent-filter/g) ?? []).length >= 0, 'Activity source must be readable.')
+const mainActivity = manifest.match(/<activity\\b[\\s\\S]*?<\\/activity>/)
+check(Boolean(mainActivity), 'Manifest must define the launcher activity.')
+if (mainActivity) {
+  const launcherFilters = [...mainActivity[0].matchAll(/<intent-filter>/g)].length
+  check(launcherFilters === 1, 'MainActivity must expose one launcher intent-filter only.')
+  check(/android.intent.action.MAIN/.test(mainActivity[0]) && /android.intent.category.LAUNCHER/.test(mainActivity[0]), 'MainActivity intent-filter must be MAIN/LAUNCHER.')
+  check(!/android.intent.action.VIEW|android.intent.action.SEND|android.intent.action.SENDTO/.test(mainActivity[0]), 'MainActivity must not expose extra VIEW/SHARE intent filters.')
+}
 check(/registerPlugin\(FontScalePlugin\.class\)/.test(activity), 'The custom font-scale plugin must remain registered.')
 
 check(/if \(import\.meta\.env\.PROD && !isNative\(\)/.test(entry), 'Service Worker must not register in the native Capacitor app.')
