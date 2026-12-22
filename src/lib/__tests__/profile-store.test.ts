@@ -20,7 +20,7 @@ beforeEach(() => {
 
 describe('local profile registry', () => {
   it('creates the original default profile from the previously saved local identity', () => {
-    localStorage.setItem('codeverse-local-profile-v1', JSON.stringify({ name: 'محمد', email: 'm@example.com', updatedAt: 1 }))
+    localStorage.setItem('codeverse-local-profile-v1', JSON.stringify({ name: 'محمد', email: 'mohamed@gmail.com', updatedAt: 1 }))
     const profiles = ensureProfileRegistry()
     expect(profiles).toHaveLength(1)
     expect(profiles[0]).toMatchObject({ id: 'default', label: 'محمد' })
