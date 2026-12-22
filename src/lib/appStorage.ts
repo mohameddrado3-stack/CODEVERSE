@@ -288,7 +288,8 @@ async function quarantine(key: string, value: string, reason: string, fromKv: bo
     const back = await wrap(db!.transaction(QUARANTINE).objectStore(QUARANTINE).get(key)) as Quarantined | undefined
     if (!back || back.value !== value) return false
     if (fromKv) await wrap(db!.transaction(KV, 'readwrite').objectStore(KV).delete(key))
-    report.corrupt.push({ key, reason })
+    const scope = splitScopedKey(key)
+    if (scope.profileId === activeProfileId) report.corrupt.push({ key: scope.logicalKey, reason })
     return true
   } catch { return false }
 }
