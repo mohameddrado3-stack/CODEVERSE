@@ -42,9 +42,9 @@ export const validateZipFiles = (files: StudioExportFile[]): string | null => {
     if (!file || typeof file.path !== 'string' || typeof file.content !== 'string') return 'أحد ملفات المشروع غير صالح.'
     const path = file.path
     const segments = path.split('/')
-    if (!path || path.startsWith('/') || path.includes('\\\\') || /^[a-z]:/i.test(path)
-      || segments.some(segment => !segment || segment === '.' || segment === '..')
-      || /[\\u0000-\\u001f\\u007f]/.test(path)) {
+    if (!path || path.startsWith('/') || path.includes('\\') || /^[a-z]:/i.test(path)
+      || segments.some(segment => !segment || segment === '.' || segment === '..' || /[<>:"|?*]/.test(segment) || /[. ]$/.test(segment) || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?$/i.test(segment))
+      || /[\u0000-\u001f\u007f]/.test(path)) {
       return 'اسم أو مسار أحد الملفات غير آمن. استخدم مسارًا نسبيًا داخل المشروع فقط.'
     }
     if (encoder.encode(path).byteLength > MAX_ZIP_PATH_BYTES) return 'اسم أحد الملفات طويل جدًا لتصدير ZIP.'
