@@ -19,7 +19,7 @@ const readKv = async (): Promise<Record<string, string>> => {
   const db: IDBDatabase = await new Promise(res => { const r = indexedDB.open('codeverse-app'); r.onsuccess = () => res(r.result) })
   const all: { key: string; value: string }[] = await new Promise(res => { const r = db.transaction('kv').objectStore('kv').getAll(); r.onsuccess = () => res(r.result) })
   db.close()
-  return Object.fromEntries(all.map(e => [e.key, e.value]))
+  return Object.fromEntries(all.filter(e => e.key.startsWith('default::') || !e.key.includes('::')).map(e => [e.key.startsWith('default::') ? e.key.slice('default::'.length) : e.key, e.value]))
 }
 
 const readMetaValue = async (key: string): Promise<unknown> => {
@@ -33,7 +33,7 @@ const readQuarantine = async (): Promise<Record<string, string>> => {
   const db: IDBDatabase = await new Promise(res => { const r = indexedDB.open('codeverse-app'); r.onsuccess = () => res(r.result) })
   const all: { key: string; value: string }[] = await new Promise(res => { const r = db.transaction('quarantine').objectStore('quarantine').getAll(); r.onsuccess = () => res(r.result) })
   db.close()
-  return Object.fromEntries(all.map(e => [e.key, e.value]))
+  return Object.fromEntries(all.map(e => { const key = e.key.startsWith('default::') ? e.key.slice('default::'.length) : e.key; return [key, e.value] }))
 }
 
 beforeEach(() => {
@@ -193,7 +193,7 @@ describe('migration safety', () => {
     ls.setItem('codeverse-mistakes-v1', '[{"id":"a"}]'); ls.setItem('codeverse-resume-v1', '{"screen":"home"}')
     const put = IDBObjectStore.prototype.put
     const spy = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (this: IDBObjectStore, value: unknown, key?: IDBValidKey) {
-      if ((value as { key?: string })?.key === 'codeverse-mistakes-v1') throw new DOMException('quota', 'QuotaExceededError')
+      if ((value as { key?: string })?.key === 'default::codeverse-mistakes-v1') throw new DOMException('quota', 'QuotaExceededError')
       return put.call(this, value, key)
     })
     const report = await hydrateStorage()
@@ -209,7 +209,7 @@ describe('migration safety', () => {
     const get = IDBObjectStore.prototype.get
     const spy = vi.spyOn(IDBObjectStore.prototype, 'get').mockImplementation(function (this: IDBObjectStore, key: IDBValidKey | IDBKeyRange) {
       const request = get.call(this, key)
-      if (key === 'codeverse-mistakes-v1' && this.name === 'kv') {
+      if (key === 'default::codeverse-mistakes-v1' && this.name === 'kv') {
         const fake = { result: { key, value: 'tampered', sum: 'x:1' }, onsuccess: null as null | (() => void), onerror: null }
         setTimeout(() => fake.onsuccess?.(), 0)
         return fake as unknown as IDBRequest
@@ -229,7 +229,7 @@ describe('migration safety', () => {
     expect(report.backend).toBe('localStorage')
     expect(appStorage.getItem('codeverse-mistakes-v1')).toBe('[{"id":"a"}]')
     appStorage.setItem('codeverse-resume-v1', '{}')
-    expect(ls.getItem('codeverse-resume-v1')).toBe('{}')
+    expect(ls.getItem('default::codeverse-resume-v1')).toBe('{}')
     expect(ls.getItem('codeverse-mistakes-v1')).toBe('[{"id":"a"}]')
   })
 
@@ -250,7 +250,7 @@ describe('migration safety', () => {
     appStorage.setItem('codeverse-learning-progress-v1', '["a"]'); appStorage.setItem('codeverse-mistakes-v1', '[1]')
     await flushStorage()
     const db: IDBDatabase = await new Promise(res => { const r = indexedDB.open('codeverse-app'); r.onsuccess = () => res(r.result) })
-    await new Promise<void>(res => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put({ key: 'codeverse-mistakes-v1', value: '[1,2,3]', sum: checksum('[1]'), v: 1, at: 0 }); tx.oncomplete = () => res() })
+    await new Promise<void>(res => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put({ key: 'default::codeverse-mistakes-v1', value: '[1,2,3]', sum: checksum('[1]'), v: 1, at: 0 }); tx.oncomplete = () => res() })
     db.close()
     resetStorageForTests(); vi.stubGlobal('indexedDB', indexedDB)
     const report = await hydrateStorage()
