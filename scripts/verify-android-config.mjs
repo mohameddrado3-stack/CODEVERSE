@@ -36,7 +36,7 @@ check(/signingConfigs\.release/.test(gradle), 'Release build must use the releas
 check(/ANDROID_STORE_PASS/.test(gradle) && /ANDROID_KEY_ALIAS/.test(gradle) && /ANDROID_KEY_PASS/.test(gradle), 'Release signing credentials must come from environment variables.')
 check(/com\.getcapacitor\.\*\*/.test(proguard) && /JavascriptInterface/.test(proguard), 'R8 rules must keep the Capacitor bridge.')
 check(/<monochrome android:drawable="@drawable\/ic_launcher_monochrome"/.test(icon), 'Adaptive launcher icon must include the Android 13+ monochrome layer.')
-const mainActivity = manifest.match(/<activity\\b[\\s\\S]*?<\\/activity>/)
+const mainActivity = manifest.match(/<activity\b[\s\S]*?<\/activity>/)
 check(Boolean(mainActivity), 'Manifest must define the launcher activity.')
 if (mainActivity) {
   const launcherFilters = [...mainActivity[0].matchAll(/<intent-filter>/g)].length
