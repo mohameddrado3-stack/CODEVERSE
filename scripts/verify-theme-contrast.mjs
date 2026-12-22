@@ -8,13 +8,13 @@ const block = selector => {
   return Object.fromEntries([...match[1].matchAll(/--([a-z0-9-]+)\s*:\s*([^;]+);/g)].map(item => [item[1], item[2].trim()]))
 }
 const base = block(':root')
-const light = block(":root\\\\[data-theme=['\\\"]light['\\\"]\\\\]")
+const light = block(":root\\[data-theme=['\"]light['\"]\\]")
 const resolve = (name, theme, seen = new Set()) => {
   if (seen.has(name)) return null
   seen.add(name)
   const value = theme[name] ?? base[name]
   if (!value) return null
-  const alias = value.match(/^var\\(--([a-z0-9-]+)\\)$/)
+  const alias = value.match(/^var\(--([a-z0-9-]+)\)$/)
   if (alias) return resolve(alias[1], theme, seen)
   return /^#[0-9a-f]{6}$/i.test(value) ? value : null
 }
