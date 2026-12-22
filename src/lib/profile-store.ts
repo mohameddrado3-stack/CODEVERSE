@@ -1,5 +1,4 @@
 import {
-  ACTIVE_PROFILE_KEY,
   DEFAULT_PROFILE_ID,
   PROFILE_REGISTRY_KEY,
   getActiveProfileId,
