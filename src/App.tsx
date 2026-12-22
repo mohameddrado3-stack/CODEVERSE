@@ -26,7 +26,7 @@ import type { ExamAttempt } from './components/ProgressCenter'
 const ProgressCenter = lazy(() => import('./components/ProgressCenter'))
 const Flashcards = lazy(() => import('./components/Flashcards'))
 const StudyBoard = lazy(() => import('./components/StudyBoard'))
-const LocalBookViewer = lazy(() => import('./components/LocalBookViewer'))
+const LocalBookViewer = BOOK_FEATURE_ENABLED ? lazy(() => import('./components/LocalBookViewer')) : null
 import ResumeCard from './components/ResumeCard'
 import CompletionSummary from './components/CompletionSummary'
 import SmartSearch from './components/SmartSearch'
@@ -1055,7 +1055,7 @@ function App() {
           <Menu size={20} /><span>المزيد</span>
         </button>
       </nav>
-      {BOOK_FEATURE_ENABLED && bookPage !== null && <div className="book-overlay" role="dialog" aria-modal="true" aria-label="قارئ كتاب الوزارة">
+      {BOOK_FEATURE_ENABLED && LocalBookViewer && bookPage !== null && <div className="book-overlay" role="dialog" aria-modal="true" aria-label="قارئ كتاب الوزارة">
         <Suspense fallback={<RouteLoading />}>
           <LocalBookViewer key={bookPage} startPage={bookPage} onClose={() => setBookPage(null)} />
         </Suspense>
