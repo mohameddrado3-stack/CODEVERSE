@@ -260,16 +260,52 @@ export async function hydrateStorage(): Promise<StorageReport> {
       }
     }
 
-    // Scoped localStorage fallback values are loaded only for the selected profile.
+    // A previous no-IndexedDB session may have written namespaced fallbacks to
+    // localStorage. Promote those into IndexedDB with read-back verification too.
     if (store) {
       const prefix = activeProfileId + PROFILE_SEPARATOR
+      const scopedFallbacks: { storedKey: string; logicalKey: string; value: string }[] = []
       for (let i = 0; i < store.length; i += 1) {
-        const key = store.key(i)
-        if (!key || !key.startsWith(prefix)) continue
-        const logicalKey = key.slice(prefix.length)
-        if (isMoved(logicalKey) && !memory.has(logicalKey)) {
-          const value = store.getItem(key)
-          if (value !== null) memory.set(logicalKey, value)
+        const storedKey = store.key(i)
+        if (!storedKey || !storedKey.startsWith(prefix)) continue
+        const logicalKey = storedKey.slice(prefix.length)
+        const value = store.getItem(storedKey)
+        if (isMoved(logicalKey) && value !== null) scopedFallbacks.push({ storedKey, logicalKey, value })
+      }
+      for (const fallback of scopedFallbacks) {
+        const existing = await getEntry(fallback.storedKey)
+        if (existing) {
+          const valid = typeof existing.value === 'string' && checksum(existing.value) === existing.sum && !checkShape(fallback.logicalKey, existing.value)
+          if (valid) {
+            memory.set(fallback.logicalKey, existing.value)
+            if (existing.value === fallback.value) {
+              try { store.removeItem(fallback.storedKey) } catch { /* keep the identical fallback copy */ }
+            } else report.conflicts.push(fallback.logicalKey)
+            continue
+          }
+          await quarantine(fallback.storedKey, typeof existing.value === 'string' ? existing.value : JSON.stringify(existing.value) ?? '', 'invalid existing IndexedDB copy', true)
+        }
+        const problem = checkShape(fallback.logicalKey, fallback.value)
+        if (problem) {
+          if (await quarantine(fallback.storedKey, fallback.value, problem, false)) {
+            try { store.removeItem(fallback.storedKey) } catch { /* the raw value remains recoverable in quarantine */ }
+          } else report.failed.push(fallback.logicalKey)
+          continue
+        }
+        try {
+          await putEntry({ key: fallback.storedKey, value: fallback.value, sum: checksum(fallback.value), v: STORAGE_SCHEMA_VERSION, at: Date.now() })
+          const back = await getEntry(fallback.storedKey)
+          if (back && back.value === fallback.value && back.sum === checksum(fallback.value)) {
+            memory.set(fallback.logicalKey, fallback.value)
+            try { store.removeItem(fallback.storedKey) } catch { /* next launch will confirm the identical copy */ }
+            report.migrated.push(fallback.logicalKey)
+          } else {
+            report.failed.push(fallback.logicalKey)
+            memory.set(fallback.logicalKey, fallback.value)
+          }
+        } catch {
+          report.failed.push(fallback.logicalKey)
+          memory.set(fallback.logicalKey, fallback.value)
         }
       }
     }
