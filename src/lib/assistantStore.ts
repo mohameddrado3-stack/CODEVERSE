@@ -1,10 +1,10 @@
+import { DEFAULT_PROFILE_ID, getActiveProfileId } from './appStorage'
+
 // Assistant conversations and consent live in a profile-specific IndexedDB database. The opaque
 // device identifier is deliberately global in localStorage so switching local profiles cannot
 // multiply the per-device request allowance.
 export type StoredMessage = { role: 'user' | 'assistant'; content: string; at: number; bookPages?: number[] }
 type ThreadRecord = { key: string; messages: StoredMessage[]; updatedAt: number; bytes: number }
-
-import { DEFAULT_PROFILE_ID, getActiveProfileId } from './appStorage'
 
 const DB_NAME = () => {
   const profileId = getActiveProfileId()
