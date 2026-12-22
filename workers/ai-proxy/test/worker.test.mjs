@@ -1273,6 +1273,35 @@ test('retries an Arabic answer that contains an unexpected writing system', asyn
   assert.deepEqual(await response.json(), { response: 'الإجابة بالعربية فقط.' })
 })
 
+test('never logs raw assistant replies when the output guard records diagnostics', async () => {
+  const initialReply = 'PRIVATE_REPLY_SENTINEL_ENGLISH should never enter a log record.'
+  const correctedReply = 'PRIVATE_REPLY_SENTINEL_ARABIC لا يجب أن يظهر في السجلات.'
+  const { env, calls } = makeEnv({ aiResults: [
+    { response: initialReply },
+    { response: correctedReply },
+  ] })
+  env.DISABLE_BOOK_ROUTE = 'true'
+  const logs = []
+  const originalLog = console.log
+  console.log = value => logs.push(String(value))
+  let response
+  try {
+    response = await worker.fetch(makeRequest('/chat', { body: JSON.stringify(validBody) }), env)
+  } finally {
+    console.log = originalLog
+  }
+  assert.equal(response.status, 200)
+  assert.equal(calls.ai.length, 2)
+  assert.deepEqual((await response.json()).response, correctedReply)
+  const diagnostics = logs.filter(line => line.includes('chat_output_guard')).map(line => JSON.parse(line))
+  assert.equal(diagnostics.length, 2)
+  assert.deepEqual(diagnostics.map(item => item.output_chars), [initialReply.length, correctedReply.length])
+  for (const item of diagnostics) {
+    assert.equal(Object.hasOwn(item, 'raw_output'), false)
+  }
+  assert.doesNotMatch(logs.join('\n'), /PRIVATE_REPLY_SENTINEL/)
+})
+
 test('retries an answer that is predominantly English when the learner wrote Arabic', async () => {
   const { env, calls } = makeEnv({ aiResults: [
     { response: 'The next step is to summarize results and compare the final prototype with the baseline before the next review. نراجع النتائج.' },
