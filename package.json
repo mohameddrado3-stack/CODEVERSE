@@ -24,7 +24,9 @@
     "android:config:check": "node scripts/verify-android-config.mjs",
     "book:rights:check": "node scripts/verify-book-release-gate.mjs",
     "content:coverage": "node scripts/report-content-coverage.mjs",
-    "studio:safety:check": "node scripts/verify-studio-safety.mjs"
+    "studio:safety:check": "node scripts/verify-studio-safety.mjs",
+    "a11y:contrast:check": "node scripts/verify-theme-contrast.mjs",
+    "a11y:contract:check": "node scripts/verify-accessibility-contract.mjs"
   },
   "dependencies": {
     "@capacitor/android": "7.6.11",
