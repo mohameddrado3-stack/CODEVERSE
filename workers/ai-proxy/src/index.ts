@@ -1659,7 +1659,7 @@ const workerEntry = {
         const outputHasUnaskedProjectMetrics = projectContext && hasUnsourcedProjectMetrics(outcome.text, latestQuery + '\n' + rulesPrompt)
         const outputIsPredominantlyLatin = needsArabicRepair(outcome.text)
         if (isArabicText(latestText) && (outputIsPredominantlyLatin || outputHasUnaskedProjectMetrics)) {
-          if (env.DISABLE_BOOK_ROUTE === 'true') console.log(JSON.stringify({ event: 'chat_output_guard', phase: 'initial', raw_output: outcome.text, decision: 'repair', reason: outputIsPredominantlyLatin ? 'predominantly_latin' : 'unsourced_project_metric' }))
+          if (env.DISABLE_BOOK_ROUTE === 'true') console.log(JSON.stringify({ event: 'chat_output_guard', phase: 'initial', output_chars: outcome.text.length, decision: 'repair', reason: outputIsPredominantlyLatin ? 'predominantly_latin' : 'unsourced_project_metric' }))
           const correctionInstructions = [
             'أعد كتابة الإجابة بالمصرية الواضحة والقصيرة، وابدأ بالإجابة مباشرة. اكتب أغلب الإجابة بالعربية، واسمح بأسماء الأدوات والامتدادات والمصطلحات اللاتينية الضرورية داخل الجملة العربية. خليك تحت ٩٠ كلمة إلا لو طلب المتعلم تفصيلًا أو حل مسألة. حافظ على نفس الحقائق المدعومة ولا تضف ادعاءات غير موثقة. أعد الإجابة فقط.',
             ...(outputHasUnaskedProjectMetrics ? ['لا تضف نسبة أو رقمًا مستهدفًا أو خطًا زمنيًا لم يذكره المتعلم. اشرح الخطوات من دون أرقام محددة.'] : []),
@@ -1679,7 +1679,7 @@ const workerEntry = {
           // question and the supplied facts count as unasked.
           const correctedHasUnaskedMetrics = projectContext && hasUnsourcedProjectMetrics(corrected.text, latestQuery + '\n' + rulesPrompt)
           const correctedIsPredominantlyLatin = needsArabicRepair(corrected.text)
-          if (env.DISABLE_BOOK_ROUTE === 'true') console.log(JSON.stringify({ event: 'chat_output_guard', phase: 'repair', raw_output: corrected.text, decision: !corrected.text || correctedIsPredominantlyLatin || correctedHasUnaskedMetrics ? 'fallback' : 'use_corrected', reason: !corrected.text ? 'empty_output' : correctedIsPredominantlyLatin ? 'predominantly_latin' : correctedHasUnaskedMetrics ? 'unsourced_project_metric' : 'passes_guard' }))
+          if (env.DISABLE_BOOK_ROUTE === 'true') console.log(JSON.stringify({ event: 'chat_output_guard', phase: 'repair', output_chars: corrected.text.length, decision: !corrected.text || correctedIsPredominantlyLatin || correctedHasUnaskedMetrics ? 'fallback' : 'use_corrected', reason: !corrected.text ? 'empty_output' : correctedIsPredominantlyLatin ? 'predominantly_latin' : correctedHasUnaskedMetrics ? 'unsourced_project_metric' : 'passes_guard' }))
           if (!corrected.text || correctedIsPredominantlyLatin || correctedHasUnaskedMetrics) {
             // A question the corpus can answer must never come back as the refusal. When the
             // guard trips on the project itself, the sourced facts are the answer.
