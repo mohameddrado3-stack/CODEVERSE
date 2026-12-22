@@ -29,7 +29,8 @@ const Arabic = () => (
     <p className="privacy-lead">آخر تحديث: ديسمبر 2026. هذه الصفحة مكتوبة داخل التطبيق وتعمل بدون إنترنت.</p>
 
     <h2>ما يبقى على جهازك</h2>
-    <p>كل ما تكتبه يبقى على هذا الموبايل: الدروس اللي خلصتها، إجاباتك، الأخطاء اللي جمعتها، مشاريع المحرر، البطاقات، وملفك الشخصي إن كتبته. لا نرفع أي حاجة منها إلى خادم، ولا توجد نسخة سحابية.</p>
+    <p>بيانات التقدم ومشاريعك وملفك الشخصي محفوظة محليًا على الجهاز، والتطبيق لا يرفعها إلى خادمه. لكن نسخة Android الاحتياطية ونقل البيانات بين الأجهزة قد تشمل بيانات WebView المحلية، بما فيها محادثات المساعد الموجودة في IndexedDB، حسب إعدادات النسخ الاحتياطي في النظام.</p>
+    <p>رسائل المساعد التي ترسلها تُعالج لدى مزوّد الذكاء الاصطناعي لتوليد الرد. لا تعتبر المحادثة مساحة مناسبة لكلمات المرور أو البيانات الشخصية.</p>
 
     <h2>ما يرسله المساعد</h2>
     <p>المساعد لا يقرأ شيئًا من تلقاء نفسه. لما تكتب له رسالة وتضغط إرسال، تُرسل نص رسالتك — ومعه، إن كنت في المحرر، الكود أو الخطأ الذي طلبت شرحه — إلى خدمة الذكاء الاصطناعي التي تشغّل الرد. غير ذلك لا يُرسل. لا تُرسل كلمات مرور ولا بيانات شخصية في المحادثة.</p>
@@ -57,7 +58,8 @@ const English = () => (
     <p className="privacy-lead">Last updated December 2026. This page is inside the app and works offline.</p>
 
     <h2>What stays on your device</h2>
-    <p>Everything you write stays on this phone: finished lessons, your answers, the mistakes it collects, your editor projects, flashcards, and the profile if you fill it in. None of it is uploaded, and there is no cloud copy.</p>
+    <p>Your learning progress, projects and optional profile are stored locally; the app does not upload them to its own server. However, Android device backup and device transfer may include the WebView local data, including assistant conversations stored in IndexedDB, depending on the system backup settings.</p>
+    <p>Assistant messages you send are processed by the AI provider to generate a reply. Do not use the assistant as a place to store passwords or personal data.</p>
 
     <h2>What the assistant sends</h2>
     <p>The assistant reads nothing on its own. When you write a message and press send, the text of that message - plus, if you are in the editor and asked for it, the code or error you want explained - goes to the AI service that produces the reply. Nothing else is sent. Never send passwords or personal data in the chat.</p>
