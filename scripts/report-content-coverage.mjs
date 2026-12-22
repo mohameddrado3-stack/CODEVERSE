@@ -95,9 +95,16 @@ if (readiness.available?.length !== report.totals.readyLessons) {
 const target = join(root, 'content/reports/question-coverage.json')
 const serialized = JSON.stringify(report, null, 2) + '\n'
 if (process.argv.includes('--check')) {
-  const existing = await readFile(target, 'utf8').catch(() => '')
-  if (existing !== serialized) {
-    console.error('Question coverage report is stale. Run npm run content:coverage to regenerate it.')
+  const existingText = await readFile(target, 'utf8').catch(() => '')
+  let existing
+  try { existing = JSON.parse(existingText) } catch { existing = null }
+  const sortLessons = value => ({
+    ...value,
+    lessons: Array.isArray(value?.lessons) ? [...value.lessons].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0) : [],
+  })
+  const current = existing && JSON.stringify(sortLessons(existing)) === JSON.stringify(sortLessons(report))
+  if (!current) {
+    console.error('Question coverage report is stale. Run npm run content:coverage -- --write and commit the updated report.')
     process.exitCode = 1
   } else console.log('Question coverage report is current.')
 } else if (process.argv.includes('--write')) {
