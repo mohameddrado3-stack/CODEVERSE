@@ -183,13 +183,16 @@ export async function setMeta(name: string, value: unknown): Promise<void> {
 
 // An opaque random id so the Worker can count a day's messages per device. It is not derived
 // from anything about the device or the learner.
+const DEVICE_ID_KEY = 'codeverse-device-id-v1'
 export async function deviceId(): Promise<string> {
-  const existing = await getMeta<string>('device-id')
-  if (typeof existing === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(existing)) return existing
+  try {
+    const existing = localStorage.getItem(DEVICE_ID_KEY)
+    if (typeof existing === 'string' && /^[a-f0-9]{36}$/.test(existing)) return existing
+  } catch { /* generate an in-memory fallback below */ }
   const bytes = new Uint8Array(18)
-  crypto.getRandomValues(bytes)
+  try { crypto.getRandomValues(bytes) } catch { for (let i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256) }
   const id = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('')
-  await setMeta('device-id', id)
+  try { localStorage.setItem(DEVICE_ID_KEY, id) } catch { /* remains stable only for this process if storage is blocked */ }
   return id
 }
 
