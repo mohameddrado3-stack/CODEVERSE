@@ -10,6 +10,9 @@ export default defineConfig({
   worker: { format: 'es' },
   optimizeDeps: { exclude: ['pyodide'] },
   build: {
+    // Match the oldest WebView we allow to execute the app shell. Older engines are
+    // intercepted by public/webview-compat.js before this module is evaluated.
+    target: 'chrome74',
     rollupOptions: {
       output: {
         manualChunks(id) {

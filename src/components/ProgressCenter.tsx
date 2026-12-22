@@ -10,6 +10,7 @@ import '../styles/progress.css'
 import { Award, Flame, Gauge, GraduationCap, Trophy } from 'lucide-react'
 import { bestAccuracyPercentage } from '../lib/exam-accuracy'
 import type { ExamProgress } from '../lib/exam-progress'
+import { calculateLearningLevel } from '../lib/learning-level'
 
 export type ExamAttempt = {
   id: string
@@ -57,9 +58,7 @@ export default function ProgressCenter({ completedLessons, examHistory, activity
   // XP comes from what is actually marked: the multiple-choice half as it stands, plus
   // the essay half when it was graded or self-marked (a self-mark at half weight). A
   // paper that is still half unmarked earns for the half it has.
-  const xp = completedLessons * 40 + Math.round(progress.examPoints * 5)
-  const level = Math.floor(xp / 300) + 1
-  const levelXp = xp % 300
+  const { xp, level, levelXp } = calculateLearningLevel(completedLessons, progress.examPoints)
   const bestPercentage = bestAccuracyPercentage(examHistory)
 
   const badges = [

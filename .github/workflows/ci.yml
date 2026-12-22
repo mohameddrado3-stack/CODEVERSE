@@ -17,6 +17,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -24,7 +26,13 @@ jobs:
           node-version: 22
 
       - name: Install dependencies
-        run: npm install --fetch-retries=5 --fetch-retry-mintimeout=15000 --fetch-retry-maxtimeout=120000
+        run: npm ci --fetch-retries=5 --fetch-retry-mintimeout=15000 --fetch-retry-maxtimeout=120000
+
+      - name: Verify pinned build environment
+        run: npm run env:check
+
+      - name: Lint changed-file whitespace
+        run: npm run lint
 
       - name: Dependency tree inspection
         run: npm ls tar --all || true
@@ -73,6 +81,24 @@ jobs:
           npx vite preview --port 4173 --strictPort &
           sleep 5
           node scripts/verify-a11y.mjs
+
+      # Capture the actual built app at mobile size, in both themes, and assert that each
+      # section has its own visible DOM landmark. This is the section-by-section baseline;
+      # emulator smoke screenshots are intentionally not treated as a replacement.
+      - name: Capture all major sections (dark and light)
+        run: |
+          npx vite preview --port 4174 --strictPort &
+          sleep 5
+          CHROME_PATH=/usr/bin/google-chrome node scripts/capture-screens.mjs http://localhost:4174/ screenshots
+
+      - name: Upload section screenshot baseline
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeverse-section-screenshots
+          path: screenshots/
+          if-no-files-found: warn
+          retention-days: 14
 
   verify-ai-worker:
     name: Typecheck and dry-run AI Worker
