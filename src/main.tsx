@@ -40,9 +40,10 @@ void initFontScale()
 const start = async () => {
   const hydrationStarted = performance.now()
   if (isNative()) console.warn('[CODEVERSE_BOOT] storage hydration started')
+  // Resolve the active local profile before hydration so the correct namespace is loaded.
+  try { ensureProfileRegistry() } catch { /* profiles fall back to the default local slot */ }
   let storageBackend = 'fallback'
   try { storageBackend = (await hydrateStorage()).backend } catch { /* the old storage stays in use */ }
-  try { ensureProfileRegistry() } catch { /* profiles fall back to the default local slot */ }
   if (isNative()) console.warn(`[CODEVERSE_BOOT] storage hydration finished in ${Math.round(performance.now() - hydrationStarted)}ms (${storageBackend})`)
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
