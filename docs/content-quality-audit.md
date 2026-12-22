@@ -14,6 +14,7 @@ commit 87d0b14ba9806bdfdf52fa345d6a7c3b3b5d49b4 (22 December 2026).
 | Lessons marked ready | 230 |
 | Lessons not yet ready | 42 |
 | Assessment-bank questions | 388 |
+| General-bank questions without a direct lesson link | 82 |
 | Scanned book pages currently in source | 95 |
 | Book search index lines | 4,510 |
 
@@ -23,7 +24,7 @@ ready until their missing learning elements are authored and reviewed.
 ## Assessment coverage
 
 CI reports that **258 of 272 lesson records have fewer than five linked questions**. A direct
-join of the 388-question bank to the 230 ready lesson IDs gives:
+join of the 388-question bank to the 230 ready lesson IDs gives. The reproducible, per-lesson detail is in `content/reports/question-coverage.json`.
 
 | Ready-lesson question coverage | Lessons |
 |---|---:|
@@ -35,7 +36,8 @@ join of the 388-question bank to the 230 ready lesson IDs gives:
 
 The 14 ready lessons with five linked questions are the four lessons in each of the four
 baccalaureate chapters. The other 216 ready language/cyber lessons currently have one linked
-question each. The validator's all-lesson result is the release-quality measure; the ready-only
+question each. In addition, 82 bank questions have no direct lesson link; these remain general
+bank items and do not count toward lesson-level coverage. The validator's all-lesson result is the release-quality measure; the ready-only
 join is included to make the immediate learner-facing gap visible.
 
 The five-question target therefore requires at least four additional reviewed questions for each
