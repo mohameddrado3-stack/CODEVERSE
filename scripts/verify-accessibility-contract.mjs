@@ -10,9 +10,9 @@ const a11yRunner = read('scripts/verify-a11y.mjs')
 const failures = []
 const check = (condition, message) => { if (!condition) failures.push(message) }
 
-check(/@media\\s*\\(prefers-reduced-motion:\\s*reduce\\)/.test(css), 'A global prefers-reduced-motion policy must exist.')
-const motionBlocks = css.match(/@media\\s*\\(prefers-reduced-motion:\\s*reduce\\)\\s*\\{([\\s\\S]*?)\\n\\}/g) ?? []
-check(motionBlocks.some(block => /\\*,\\s*\\*::before,\\s*\\*::after/.test(block) && /transition-duration:\\s*\\.01ms\\s*!important/.test(block) && /animation-duration:\\s*\\.01ms\\s*!important/.test(block)), 'The final reduced-motion rule must cover all components and transitions.')
+check(/@media\s*\(prefers-reduced-motion:\s*reduce\)/.test(css), 'A global prefers-reduced-motion policy must exist.')
+const motionBlocks = css.match(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{([\s\S]*?)\n\}/g) ?? []
+check(motionBlocks.some(block => /\*,\s*\*::before,\s*\*::after/.test(block) && /transition-duration:\s*\.01ms\s*!important/.test(block) && /animation-duration:\s*\.01ms\s*!important/.test(block)), 'The final reduced-motion rule must cover all components and transitions.')
 check(/className="visually-hidden"/.test(flashcards) && /aria-live="polite"/.test(flashcards), 'Flashcard position and completion must be announced through a polite live region.')
 check(/aria-label="تقدم البطاقات"/.test(flashcards), 'Flashcard progress must have an accessible name.')
 check(/:focus-visible/.test(css), 'Keyboard focus must remain visible.')
