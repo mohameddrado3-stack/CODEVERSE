@@ -67,7 +67,7 @@ export default function SmartSearch({ query, onOpenBookPage, onOpenAcademyLesson
   const toggle = (key: string) => setExpanded(current => current.includes(key) ? current.filter(item => item !== key) : [...current, key])
   const total = bac.length + academy.length + book.length
 
-  return <section className="study-search" aria-label="نتائج البحث في الدروس والكتاب">
+  return <section className="study-search" aria-label="نتائج البحث في الدروس">
     <div className="search-head">
       <div><span className="section-kicker">SEARCH</span><h2>نتائج «{query.trim()}»</h2></div>
       <span className="search-count">{searching ? <LoaderCircle size={14} className="ai-spin" /> : total + ' نتيجة'}</span>
