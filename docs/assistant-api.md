@@ -42,4 +42,4 @@ logged. CORS allows only the app origins in `APP_ORIGINS`.
 
 ## Client
 Worker address: build variable `VITE_AI_PROXY_URL`. There is no remote override, on purpose: the CSP names one Worker host, and widening it to every workers.dev subdomain is the wrong trade for an app that carries exam answers. Conversations are in IndexedDB
-(`codeverse-assistant`), capped at 4 MB in total and 200 messages per thread, and are not in the app backup.
+(`codeverse-assistant`), capped at 4 MB in total and 200 messages per thread, and are included in current Android OS backups because the backup rules include the shared WebView IndexedDB directory. The app cannot yet select the progress database without the assistant database. See `docs/release-hardening.md` for the documented privacy trade-off.
