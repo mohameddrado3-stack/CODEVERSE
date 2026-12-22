@@ -233,6 +233,19 @@ describe('migration safety', () => {
     expect(ls.getItem('codeverse-mistakes-v1')).toBe('[{"id":"a"}]')
   })
 
+  it('promotes a profile-scoped localStorage fallback into IndexedDB without losing it', async () => {
+    vi.stubGlobal('indexedDB', undefined)
+    await hydrateStorage()
+    appStorage.setItem('codeverse-learning-progress-v1', '["fallback"]')
+    expect(ls.getItem('default::codeverse-learning-progress-v1')).toBe('["fallback"]')
+    vi.stubGlobal('indexedDB', new IDBFactory())
+    resetStorageForTests(); vi.stubGlobal('indexedDB', indexedDB)
+    await hydrateStorage()
+    expect(appStorage.getItem('codeverse-learning-progress-v1')).toBe('["fallback"]')
+    expect(ls.getItem('default::codeverse-learning-progress-v1')).toBeNull()
+    expect((await readKv())['codeverse-learning-progress-v1']).toBe('["fallback"]')
+  })
+
   it('writes after the move survive a restart, and removals do too', async () => {
     await hydrateStorage()
     appStorage.setItem('codeverse-learning-progress-v1', '["a","b"]')
