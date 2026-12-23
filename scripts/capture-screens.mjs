@@ -27,7 +27,7 @@ const SCREENS = [
   { id: 'course', after: 'academy', click: '.path-card', wait: '.detail-panel h2', label: 'صفحة المسار' },
   { id: 'lesson', after: 'course', click: '.course-module summary', thenClick: '.module-linked-lessons button', wait: '.lesson-content', label: 'الدرس' },
   { id: 'baccalaureate', nav: 'منهج البكالوريا', wait: '.bac-tabs', label: 'منهج البكالوريا' },
-  { id: 'book', after: 'baccalaureate', clickText: 'كتاب الوزارة', wait: '.local-book-viewer, .book-viewer-content', label: 'قارئ الكتاب' },
+  { id: 'book', after: 'baccalaureate', wait: '.bac-source-note', label: 'بوابة الكتاب الرسمية وحقوق النشر' },
   { id: 'exam', after: 'baccalaureate', clickText: 'امتحان تراكمي', wait: '.bac-exam-builder, .bac-generated-exam', label: 'الاختبار' },
   { id: 'progress', nav: 'دراستي', wait: '.dashboard-chart, .progress-center, .study-board', label: 'دراستي' },
   { id: 'flashcards', nav: 'بطاقات المصطلحات', wait: '.flashcards-page, .flash-card', label: 'البطاقات' },
