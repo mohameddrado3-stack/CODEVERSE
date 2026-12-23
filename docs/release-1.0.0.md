@@ -1,42 +1,39 @@
-# CODEVERSE 1.0 — release notes
+# CODEVERSE — release-candidate notes (not a public release)
 
-## Getting the build
+**Release state: staged candidate only.** A green CI run creates a signed APK artifact for technical verification. It does not mean the app has been published to Google Play or made available through a permanent download page.
 
-1. Open the latest green run of the **CODEVERSE Android APK** workflow in the Actions tab.
-2. Download the **CODEVERSE-release-apk** artifact and unzip it. It contains `app-release.apk`.
-3. Install it on the phone. It is signed with the same certificate as the build already on the
-   device, so it installs over it and keeps the local data (progress, notes, projects, settings).
-4. If Android refuses the install, the older build was signed with a different key: uninstall the
-   old app first. That erases local data, so export a backup from inside the app before doing it.
+## Current build path
 
-The version name is `<major>.<minor>.<run number>`, and the version code is the CI run number, so a
-newer download always installs over an older one.
+1. Open a successful run of the CODEVERSE Android APK workflow.
+2. Download the CODEVERSE-release-apk artifact. The workflow artifact contains app-release.apk and is retained for 14 days.
+3. Verify the reported package, version name/code, signing certificate and SHA-256 checksum before sharing any build.
+4. Keep the signing key and all passwords in repository secrets only. Do not commit key material.
+5. Confirm that a target device already has the matching signing certificate before attempting an in-place update. Uninstalling an app can erase local data; export a backup first.
 
-## What is in it
+The workflow uses the CI run number as version code and builds the version name from package.json metadata. Verify the actual values in each run; do not infer them from this document.
 
-- The whole curriculum and the ministry book are inside the APK. Nothing is downloaded on first
-  run, so the book and the lessons work with no connection.
-- The baccalaureate section: lessons, cumulative exams, and the project guidance.
-- The editor with a real preview frame: the learner's own script runs, and an infinite loop is
-  stopped after four seconds.
-- The assistant: a plain chat, with the header, toolbar and composer laid out for both normal and
-  200% system text size.
-- System text size is followed across the app up to 200%, and the layout holds at a 320dp-wide
-  screen.
-- Local-only profile, progress, notes, snippets, projects, and versioned JSON backup export and
-  import.
-- An in-app privacy screen in Arabic and English.
+## Included application capabilities
 
-## Known limits
+- Arabic RTL learning dashboard and curriculum sections.
+- Local learning progress, exam history, activity and study records.
+- Baccalaureate lessons and cumulative exam builder.
+- CodeStudio with multi-file editing, local project storage, Python/JavaScript worker execution and isolated web preview.
+- Optional AI assistant. Requests require network access and are sent to the configured Cloudflare Worker and its active model provider.
+- Local JSON export/import for supported workspace and learning data.
+- In-app privacy information in Arabic and English.
 
-- The manual TalkBack pass on five paths (Home, Baccalaureate, editor, assistant, a lesson) has not
-  been done. The automated accessibility checks cover axe at the WCAG A/AA tags, named controls in
-  the emulator tree, and the tab bar's right-to-left order; they do not replace a screen-reader
-  walk-through.
-- The AI assistant needs the Cloudflare Worker to be reachable and its origin allowlist to include
-  the app's origin. When it is not, the screen says so and offers a retry; the rest of the app is
-  unaffected.
-- Only HTML, CSS and JavaScript run inside the app. The other language tracks can be edited but not
-  executed.
-- There is no Play Store listing. Distribution is the APK link, and `docs/play-checklist.md` lists
-  what a store release would still need.
+## Book and copyright gate
+
+The scanned ministry textbook pages and extracted text are **not included in the production build while written reuse permission is pending**. The production interface shows the rights notice and official ministry portal. Do not set VITE_CODEVERSE_BOOK_ENABLED=true in a public build before the authorization is documented.
+
+## Known release blockers
+
+- No Google Play AAB build or upload workflow is configured.
+- No public Play listing, internal track, closed test or production listing exists.
+- The public privacy-policy URL and verified contact details are not set.
+- Play Data safety and target-audience declarations need owner review against the deployed Worker/provider behavior, including Android backup of all WebView IndexedDB data.
+- Manual TalkBack and physical-device 2 GB memory, force-stop/relaunch, landscape/tablet and 320 dp acceptance remain open.
+- The model-backed baccalaureate flow requires a staging Worker test before public release.
+- AI provider availability, costs, retention terms and rate-limit behavior must be rechecked for the deployed environment.
+
+A successful APK artifact or emulator run is not, by itself, approval for public release.

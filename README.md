@@ -68,7 +68,7 @@ CODEVERSE is being developed in small, testable stages. Features should be marke
 
 ## AI proxy setup
 
-The browser app never stores a model API key. The Worker uses a server-side Workers AI binding and accepts only configured origins. Before deploying it, the account owner should review current Workers AI pricing and configure request rate limits. Set `APP_ORIGINS` in `workers/ai-proxy/wrangler.toml` to the exact web origin and the Capacitor origin used by the installed app. Set `VITE_AI_PROXY_URL` to the deployed Worker URL in the build environment. Do not publish the endpoint until origin restrictions and rate limits are configured.
+The browser app never stores a model API key. The Worker routes to the model provider selected in its deployment configuration (the repository's current default is OpenRouter; Workers AI, Gemini and Z.AI adapters are also present). Before public use, the account owner must verify the active provider, secret, pricing, data-retention terms, CORS origins and rate limits. Set `APP_ORIGINS` in `workers/ai-proxy/wrangler.toml` to the exact web origin and the Capacitor origin used by the installed app. Set `VITE_AI_PROXY_URL` to the deployed Worker URL in the build environment. Do not publish the endpoint until origin restrictions, rate limits, active provider terms and secret configuration are verified.
 
 
 
@@ -105,3 +105,12 @@ that has to be done by hand on a device, and it is still open.
 ## Book assets and permissions
 
 The scanned ministry textbook is excluded from production builds by default. The source book itself requires prior written permission for reproduction; no authorization record is currently approved in this repository. See [the rights record](docs/book-rights-authorization.md). The curriculum lessons remain available, and the UI links to the official ministry portal.
+
+
+## Release readiness
+
+The current Android workflow creates a signed APK artifact for testing; it does not create an AAB or publish to Google Play. The artifact retention period is 14 days. See docs/phase-8-release-readiness.md before treating any candidate as a public release.
+
+The production book release gate keeps ministry scans and extracted text out of public builds until written reuse permission is recorded. The in-app rights notice links to the official ministry portal.
+
+Android OS backup currently includes the full WebView IndexedDB directory, including assistant conversations as well as learning progress. See docs/release-hardening.md and docs/phase-8-release-readiness.md before completing privacy or Data safety declarations.

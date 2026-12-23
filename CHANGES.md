@@ -84,3 +84,12 @@ and private-key patterns and fails the build on a hit. It reports the file, the 
 never the value. It is a working-tree scan, not a history scan, and it says nothing about the
 runtime configuration of the deployed Worker.
 
+
+
+## Phase 8 — release readiness
+
+- The repository currently builds a signed APK artifact for testing, retained for 14 days. This is not a Google Play release and is not a permanent distribution page. Google Play requires an owner-confirmed channel and a dedicated AAB signing/upload process; it is not assumed by the current APK workflow.
+- The previous Play checklist incorrectly treated the ministry textbook as part of the published APK. The production book feature is gated off pending written reuse permission; the build shows the official portal and rights notice.
+- Data safety must account for user messages/context sent to the active AI provider, client IP processing for rate limiting, and Android backup of the entire WebView IndexedDB directory (including assistant conversations).
+- App uninstall/clear-data removes local data only; it does not establish deletion of third-party provider data.
+- Audience/age range, monetization, distribution channel, public privacy URL/contact and backup policy remain owner decisions. No Play submission or public release is authorized by this PR.
