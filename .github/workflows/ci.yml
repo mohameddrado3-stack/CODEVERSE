@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, agent/codeverse-reliability-fixes, agent/codeverse-foundation-15-workstreams, agent/phase2-ai-proxy-hardening-v2, agent/phase3-storage-profiles, agent/phase4-content-rights-quality, agent/phase5-codestudio-hardening]
   pull_request:
-    branches: [main]
+    branches: [main, agent/phase4-content-rights-quality]
   workflow_dispatch:
 
 permissions:
