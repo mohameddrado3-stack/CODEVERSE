@@ -2,9 +2,9 @@ name: CODEVERSE CI
 
 on:
   push:
-    branches: [main, agent/codeverse-reliability-fixes, agent/codeverse-foundation-15-workstreams, agent/phase2-ai-proxy-hardening-v2, agent/phase3-storage-profiles, agent/phase4-content-rights-quality, agent/phase5-codestudio-hardening, agent/phase6-performance-accessibility]
+    branches: [main, agent/codeverse-reliability-fixes, agent/codeverse-foundation-15-workstreams, agent/phase1-release-hardening, agent/phase2-ai-proxy-hardening-v2, agent/phase3-storage-profiles, agent/phase4-content-rights-quality, agent/phase5-codestudio-hardening, agent/phase6-performance-accessibility, agent/phase7-quality-observability-v3, agent/phase7-quality-observability-v4, agent/phase8-release-readiness-v2]
   pull_request:
-    branches: [main, agent/phase5-codestudio-hardening]
+    branches: [main, agent/phase0-foundation-acceptance, agent/phase1-release-hardening, agent/phase2-ai-proxy-hardening-v2, agent/phase3-storage-profiles, agent/phase4-content-rights-quality, agent/phase5-codestudio-hardening, agent/phase6-performance-accessibility, agent/phase7-quality-observability-v3, agent/phase7-quality-observability-v4, agent/phase8-release-readiness-v2, agent/phase8-release-readiness-v3]
   workflow_dispatch:
 
 permissions:
@@ -60,6 +60,11 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Critical learning and storage coverage (80% minimum)
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund @vitest/coverage-v8@5.1.2
+          npm run test:coverage
+
       - name: Theme contrast and accessibility contract
         run: |
           npm run a11y:contrast:check
@@ -86,6 +91,16 @@ jobs:
           trap cleanup_preview EXIT
           sleep 5
           node scripts/verify-preview-frame.mjs
+
+      - name: Core learner flows (browser E2E)
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund puppeteer-core
+          node ./node_modules/vite/bin/vite.js preview --port 4175 --strictPort &
+          PREVIEW_PID=$!
+          cleanup_preview() { kill -TERM "$PREVIEW_PID" 2>/dev/null || true; wait "$PREVIEW_PID" 2>/dev/null || true; }
+          trap cleanup_preview EXIT
+          sleep 5
+          CHROME_PATH=/usr/bin/google-chrome node scripts/verify-core-flows.mjs http://localhost:4175/
 
       # axe on the built app in both themes. The plan asks for an axe or Lighthouse pass; this is the
       # part a machine can do, and it fails the job on serious or critical violations.
@@ -146,3 +161,22 @@ jobs:
 
       - name: Package Worker without deploying
         run: npm run build
+
+      - name: Install k6
+        uses: grafana/setup-k6-action@v1
+
+      - name: Local Worker health load test
+        env:
+          BASE_URL: http://127.0.0.1:8787
+        run: |
+          npm run dev -- --local --ip 127.0.0.1 --port 8787 > /tmp/codeverse-worker.log 2>&1 &
+          WORKER_PID=$!
+          cleanup_worker() { kill -TERM "$WORKER_PID" 2>/dev/null || true; wait "$WORKER_PID" 2>/dev/null || true; }
+          trap cleanup_worker EXIT
+          READY=0
+          for attempt in $(seq 1 30); do
+            if curl -fsS -H 'Origin: http://localhost:5173' "$BASE_URL/health" >/dev/null; then READY=1; break; fi
+            sleep 1
+          done
+          if [ "$READY" -ne 1 ]; then cat /tmp/codeverse-worker.log; exit 1; fi
+          k6 run "$GITHUB_WORKSPACE/load-tests/worker-health.js"
