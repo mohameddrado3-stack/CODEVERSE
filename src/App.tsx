@@ -26,7 +26,7 @@ import type { ExamAttempt } from './components/ProgressCenter'
 const ProgressCenter = lazy(() => import('./components/ProgressCenter'))
 const Flashcards = lazy(() => import('./components/Flashcards'))
 const StudyBoard = lazy(() => import('./components/StudyBoard'))
-const LocalBookViewer = lazy(() => import('./components/LocalBookViewer'))
+const LocalBookViewer = BOOK_FEATURE_ENABLED ? lazy(() => import('./components/LocalBookViewer')) : null
 import ResumeCard from './components/ResumeCard'
 import CompletionSummary from './components/CompletionSummary'
 import SmartSearch from './components/SmartSearch'
@@ -35,6 +35,7 @@ import { clearResumeEntry, readResumeState, saveResumeEntry, type ResumeEntry, t
 import { clearExamSession, readExamSession, saveExamSession } from './data/exam-session'
 import { clearMistakes, readMistakes, recordMistakes, resolveMistakes, type MistakeEntry } from './data/mistakes-store'
 import { BOOK_OPEN_EVENT, BOOK_PAGE_EVENT } from './data/book-link'
+import { BOOK_FEATURE_ENABLED } from './lib/book-feature'
 import {
   Activity, ArrowLeft, ArrowUpLeft, BookOpen, Bot, Braces, BrainCircuit,
   Check, ChevronLeft, Code2, Compass, Copy, Cpu, GraduationCap,
@@ -451,6 +452,7 @@ function App() {
   }
 
   const openBookPage = useCallback((page: number) => {
+    if (!BOOK_FEATURE_ENABLED) return
     setBookPage(page)
     saveResumeEntry({ subject: 'book', label: 'كتاب الوزارة · صفحة ' + page, page, updatedAt: Date.now() })
     setResume(readResumeState())
@@ -460,10 +462,12 @@ function App() {
   // what resumes next time rather than the page it happened to open at.
   useEffect(() => {
     const onOpen = (event: Event) => {
+      if (!BOOK_FEATURE_ENABLED) return
       const page = (event as CustomEvent<{ page?: number }>).detail?.page
       if (typeof page === 'number') setBookPage(page)
     }
     const onPage = (event: Event) => {
+      if (!BOOK_FEATURE_ENABLED) return
       const pageNumber = (event as CustomEvent<{ pageNumber?: number }>).detail?.pageNumber
       if (typeof pageNumber !== 'number') return
       saveResumeEntry({ subject: 'book', label: 'كتاب الوزارة · صفحة ' + pageNumber, page: pageNumber, updatedAt: Date.now() })
@@ -513,7 +517,7 @@ function App() {
 
   const handleResume = (entry: ResumeEntry) => {
     if (entry.subject === 'book') {
-      if (entry.page) openBookPage(entry.page)
+      if (BOOK_FEATURE_ENABLED && entry.page) openBookPage(entry.page)
       return
     }
     if (entry.subject === 'challenges') { navigate('challenges'); return }
@@ -1051,7 +1055,7 @@ function App() {
           <Menu size={20} /><span>المزيد</span>
         </button>
       </nav>
-      {bookPage !== null && <div className="book-overlay" role="dialog" aria-modal="true" aria-label="قارئ كتاب الوزارة">
+      {BOOK_FEATURE_ENABLED && LocalBookViewer && bookPage !== null && <div className="book-overlay" role="dialog" aria-modal="true" aria-label="قارئ كتاب الوزارة">
         <Suspense fallback={<RouteLoading />}>
           <LocalBookViewer key={bookPage} startPage={bookPage} onClose={() => setBookPage(null)} />
         </Suspense>

@@ -1,0 +1,2501 @@
+{
+  "reportVersion": 1,
+  "source": {
+    "lessonPackFiles": [
+      "advanced-packs.json",
+      "foundation.json",
+      "packs.json",
+      "phase-five.json",
+      "phase-four.json",
+      "phase-one.json",
+      "phase-seven.json",
+      "phase-six.json",
+      "phase-three.json",
+      "phase-two.json"
+    ],
+    "readinessManifest": "content/curriculum/readiness.json",
+    "questionBank": "content/questions/bank.json"
+  },
+  "totals": {
+    "languageLessons": 238,
+    "baccalaureateLessons": 14,
+    "cyberLessons": 20,
+    "allLessons": 272,
+    "readyLessons": 230,
+    "incompleteLessons": 42,
+    "questions": 388,
+    "questionsWithoutDirectLessonLink": 82
+  },
+  "target": {
+    "questionsPerLesson": 5
+  },
+  "allLessonCoverage": {
+    "belowFive": 258,
+    "distribution": {
+      "zero": 0,
+      "one": 258,
+      "twoToFour": 0,
+      "fiveOrMore": 14
+    }
+  },
+  "readyLessonCoverage": {
+    "belowFive": 216,
+    "meetingTarget": 14,
+    "distribution": {
+      "zero": 0,
+      "one": 216,
+      "twoToFour": 0,
+      "fiveOrMore": 14
+    }
+  },
+  "lessons": [
+    {
+      "id": "1-1",
+      "title": "تطور تكنولوجيا المعلومات والتحول الاجتماعي",
+      "courseId": "baccalaureate",
+      "family": "baccalaureate",
+      "ready": true,
+      "linkedQuestions": 5,
+      "additionalQuestionsToTarget": 0
+    },
+    {
+      "id": "1-2",
+      "title": "كيف يعمل الذكاء الاصطناعي",
+      "courseId": "baccalaureate",
+      "family": "baccalaureate",
+      "ready": true,
+      "linkedQuestions": 5,
+      "additionalQuestionsToTarget": 0
+    },
+    {
+      "id": "1-3",
+      "title": "الذكاء الاصطناعي في الحياة اليومية والصناعة",
+      "courseId": "baccalaureate",
+      "family": "baccalaureate",
+      "ready": true,
+      "linkedQuestions": 5,
+      "additionalQuestionsToTarget": 0
+    },
+    {
+      "id": "1-4",
+      "title": "القضايا الأخلاقية للذكاء الاصطناعي",
+      "courseId": "baccalaureate",
+      "family": "baccalaureate",
+      "ready": true,
+      "linkedQuestions": 5,
+      "additionalQuestionsToTarget": 0
+    },
+    {
+      "id": "2-1",
+      "title": "تقنيات التشفير والمصادقة",
+      "courseId": "baccalaureate",
+      "family": "baccalaureate",
+      "ready": true,
+      "linkedQuestions": 5,
+      "additionalQuestionsToTarget": 0
+    },
+    {
+      "id": "2-2",
+      "title": "تصميم أمن الشبكات",
+      "courseId": "baccalaureate",
+      "family": "baccalaureate",
+      "ready": true,
+      "linkedQuestions": 5,
+      "additionalQuestionsToTarget": 0
+    },
+    {
+      "id": "2-3",
+      "title": "الاستجابة للحوادث وإدارة المخاطر",
+      "courseId": "baccalaureate",
+      "family": "baccalaureate",
+      "ready": true,
+      "linkedQuestions": 5,
+      "additionalQuestionsToTarget": 0
+    },
+    {
+      "id": "3-1",
+      "title": "البنية العامة لتطبيقات الويب",
+      "courseId": "baccalaureate",
+      "family": "baccalaureate",
+      "ready": true,
+      "linkedQuestions": 5,
+      "additionalQuestionsToTarget": 0
+    },
+    {
+      "id": "3-2",
+      "title": "طرق الاتصال في تطبيقات الويب",
+      "courseId": "baccalaureate",
+      "family": "baccalaureate",
+      "ready": true,
+      "linkedQuestions": 5,
+      "additionalQuestionsToTarget": 0
+    },
+    {
+      "id": "3-3",
+      "title": "أساسيات تكنولوجيا الواجهة الأمامية",
+      "courseId": "baccalaureate",
+      "family": "baccalaureate",
+      "ready": true,
+      "linkedQuestions": 5,
+      "additionalQuestionsToTarget": 0
+    },
+    {
+      "id": "4-1",
+      "title": "أنواع الوسائط وخصائصها",
+      "courseId": "baccalaureate",
+      "family": "baccalaureate",
+      "ready": true,
+      "linkedQuestions": 5,
+      "additionalQuestionsToTarget": 0
+    },
+    {
+      "id": "4-2",
+      "title": "تصميم المعلومات وتجربة المستخدم للمواقع",
+      "courseId": "baccalaureate",
+      "family": "baccalaureate",
+      "ready": true,
+      "linkedQuestions": 5,
+      "additionalQuestionsToTarget": 0
+    },
+    {
+      "id": "4-3",
+      "title": "أساليب تقييم المواقع الإلكترونية",
+      "courseId": "baccalaureate",
+      "family": "baccalaureate",
+      "ready": true,
+      "linkedQuestions": 5,
+      "additionalQuestionsToTarget": 0
+    },
+    {
+      "id": "4-4",
+      "title": "عملية التحسين التكراري للمواقع الإلكترونية",
+      "courseId": "baccalaureate",
+      "family": "baccalaureate",
+      "ready": true,
+      "linkedQuestions": 5,
+      "additionalQuestionsToTarget": 0
+    },
+    {
+      "id": "evidence-integrity",
+      "title": "سلامة الدليل والبصمة الرقمية",
+      "courseId": "forensics",
+      "family": "cyber",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "timeline-context",
+      "title": "الخط الزمني وحدود الاستنتاج",
+      "courseId": "forensics",
+      "family": "cyber",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cia-triad",
+      "title": "مثلث الحماية: السرية والسلامة والتوافر",
+      "courseId": "foundations",
+      "family": "cyber",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "risk-basics",
+      "title": "الأصل والتهديد والثغرة والمخاطر",
+      "courseId": "foundations",
+      "family": "cyber",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "authentication-authorization",
+      "title": "Authentication مقابل Authorization",
+      "courseId": "identity",
+      "family": "cyber",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "mfa-account-safety",
+      "title": "المصادقة متعددة العوامل وحماية الحساب",
+      "courseId": "identity",
+      "family": "cyber",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "incident-lifecycle",
+      "title": "من الاستعداد إلى التعافي",
+      "courseId": "incident-response",
+      "family": "cyber",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "incident-practice",
+      "title": "توثيق البلاغ واتخاذ القرار",
+      "courseId": "incident-response",
+      "family": "cyber",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "alert-triage",
+      "title": "تحليل التنبيهات وربط الأحداث",
+      "courseId": "monitoring",
+      "family": "cyber",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "logging-design",
+      "title": "تصميم سجل أمني مفيد",
+      "courseId": "monitoring",
+      "family": "cyber",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "network-boundaries",
+      "title": "تقسيم الشبكات وحدود الثقة",
+      "courseId": "networking",
+      "family": "cyber",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "network-request",
+      "title": "رحلة طلب الويب من المتصفح إلى الخادم",
+      "courseId": "networking",
+      "family": "cyber",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "secure-release",
+      "title": "اعتماديات آمنة وإصدار موثوق",
+      "courseId": "secure-engineering",
+      "family": "cyber",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "threat-modeling",
+      "title": "نمذجة التهديدات وحدود الثقة",
+      "courseId": "secure-engineering",
+      "family": "cyber",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "crypto-hash-secrets",
+      "title": "التشفير والهاش وإدارة الأسرار",
+      "courseId": "sessions-data",
+      "family": "cyber",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "session-lifecycle",
+      "title": "دورة حياة الجلسة وخصائص Cookie",
+      "courseId": "sessions-data",
+      "family": "cyber",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "asset-hardening",
+      "title": "جرد الأصول والتقوية الأساسية",
+      "courseId": "system-defense",
+      "family": "cyber",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "least-privilege-backups",
+      "title": "أقل صلاحية والنسخ الاحتياطي",
+      "courseId": "system-defense",
+      "family": "cyber",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "input-and-queries",
+      "title": "المدخلات غير الموثوقة واستعلامات قاعدة البيانات",
+      "courseId": "web-security",
+      "family": "cyber",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "output-csrf-access",
+      "title": "ترميز المخرجات وCSRF والتحكم في الوصول",
+      "courseId": "web-security",
+      "family": "cyber",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "bash-01",
+      "title": "أول سكربت ومتغيرات Bash",
+      "courseId": "bash",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "bash-02",
+      "title": "المتغيرات والاقتباس والتوسعات",
+      "courseId": "bash",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "bash-03",
+      "title": "الشروط والحلقات والدوال",
+      "courseId": "bash",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "bash-05",
+      "title": "الاقتباس والتوسعات ومعالجة المسارات",
+      "courseId": "bash",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "bash-06",
+      "title": "العمليات والأنابيب وإدارة الفشل",
+      "courseId": "bash",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "bash-07",
+      "title": "كتابة سكربتات Bash أكثر أمانًا",
+      "courseId": "bash",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "bash-08",
+      "title": "الأتمتة المجدولة والتقارير",
+      "courseId": "bash",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "bash-09",
+      "title": "If وLoops وبناء تدفق تحكم واضح",
+      "courseId": "bash",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "bash-10",
+      "title": "Pipes وRedirection ومعالجة التدفقات",
+      "courseId": "bash",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "bash-11",
+      "title": "trap وCleanup للموارد المؤقتة",
+      "courseId": "bash",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "bash-12",
+      "title": "Parameter Expansion وArrays",
+      "courseId": "bash",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "bash-13",
+      "title": "Functions وSourcing في Bash",
+      "courseId": "bash",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "bash-14",
+      "title": "Portability وShellCheck",
+      "courseId": "bash",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "bash-15",
+      "title": "getopts وParsing Command-Line Arguments",
+      "courseId": "bash",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "bash-16",
+      "title": "Here Documents وProcess Substitution",
+      "courseId": "bash",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "bash-17",
+      "title": "Functions وSourcing في Bash",
+      "courseId": "bash",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "bash-18",
+      "title": "Portability وShellCheck",
+      "courseId": "bash",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cpp-01",
+      "title": "أول برنامج وأنواع البيانات",
+      "courseId": "cpp",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cpp-02",
+      "title": "الأنواع والشروط والحلقات",
+      "courseId": "cpp",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cpp-03",
+      "title": "الدوال والمراجع وتقسيم الملفات",
+      "courseId": "cpp",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cpp-05",
+      "title": "STL وIterators وAlgorithms",
+      "courseId": "cpp",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cpp-06",
+      "title": "RAII والملكية وإدارة الموارد",
+      "courseId": "cpp",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cpp-07",
+      "title": "CMake وبناء المشاريع متعددة الملفات",
+      "courseId": "cpp",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cpp-08",
+      "title": "Sanitizers وقياس الأداء",
+      "courseId": "cpp",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cpp-09",
+      "title": "Value Categories وConst Correctness",
+      "courseId": "cpp",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cpp-10",
+      "title": "RAII وإدارة موارد C++",
+      "courseId": "cpp",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cpp-11",
+      "title": "STL Algorithms وIterators",
+      "courseId": "cpp",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cpp-12",
+      "title": "Unit Testing وCTest في CMake",
+      "courseId": "cpp",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cpp-13",
+      "title": "Move Semantics وstd::move",
+      "courseId": "cpp",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cpp-14",
+      "title": "Smart Pointers وإدارة الملكية",
+      "courseId": "cpp",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cpp-15",
+      "title": "Move Semantics وstd::move",
+      "courseId": "cpp",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cpp-16",
+      "title": "Smart Pointers وإدارة الملكية",
+      "courseId": "cpp",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cpp-17",
+      "title": "C++20 Concepts وTemplate Constraints",
+      "courseId": "cpp",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cpp-18",
+      "title": "std::optional وstd::variant ونمذجة القيم",
+      "courseId": "cpp",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cs-01",
+      "title": "المتغيرات والطباعة في C#",
+      "courseId": "csharp",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cs-05",
+      "title": "LINQ والتعبيرات المؤجلة",
+      "courseId": "csharp",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cs-06",
+      "title": "Async/Await والإلغاء والاختبارات",
+      "courseId": "csharp",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cs-07",
+      "title": "ASP.NET Core وDependency Injection",
+      "courseId": "csharp",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cs-08",
+      "title": "Entity Framework Core والمعاملات",
+      "courseId": "csharp",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cs-09",
+      "title": "Generics وCollections في C#",
+      "courseId": "csharp",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cs-10",
+      "title": "Records وPattern Matching",
+      "courseId": "csharp",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cs-11",
+      "title": "Async وAwait وإدارة الإلغاء",
+      "courseId": "csharp",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cs-12",
+      "title": "Unit Testing باستخدام xUnit",
+      "courseId": "csharp",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cs-13",
+      "title": "LINQ وDeferred Execution",
+      "courseId": "csharp",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cs-14",
+      "title": "ASP.NET Core Middleware Pipeline",
+      "courseId": "csharp",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cs-15",
+      "title": "Nullable Reference Types",
+      "courseId": "csharp",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cs-16",
+      "title": "System.Text.Json وSerialization Contracts",
+      "courseId": "csharp",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cs-17",
+      "title": "LINQ وDeferred Execution",
+      "courseId": "csharp",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "cs-18",
+      "title": "ASP.NET Core Middleware Pipeline",
+      "courseId": "csharp",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "csharp-02",
+      "title": "الأنواع والشروط والحلقات",
+      "courseId": "csharp",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "csharp-03",
+      "title": "Methods وClasses وProperties",
+      "courseId": "csharp",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "css-01",
+      "title": "ربط CSS وفهم المحددات",
+      "courseId": "css",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "css-02",
+      "title": "Box Model والتحكم في المسافات",
+      "courseId": "css",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "css-03",
+      "title": "Flexbox وGrid لبناء التخطيطات",
+      "courseId": "css",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "css-04",
+      "title": "Flexbox وGrid في التخطيطات الحقيقية",
+      "courseId": "css",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "css-05",
+      "title": "التصميم المتجاوب والحركة المسؤولة",
+      "courseId": "css",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "css-06",
+      "title": "Custom Properties وبناء نظام تصميم",
+      "courseId": "css",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "css-07",
+      "title": "Container Queries وتخطيط المكونات",
+      "courseId": "css",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "css-08",
+      "title": "Cascade وSpecificity و@layer",
+      "courseId": "css",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "css-09",
+      "title": "Overflow وPosition وسياقات التكديس",
+      "courseId": "css",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "css-10",
+      "title": "Transitions وAnimations مع مراعاة الوصول",
+      "courseId": "css",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "css-11",
+      "title": "Logical Properties ودعم اتجاهات الكتابة",
+      "courseId": "css",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "css-12",
+      "title": "CSS Grid Subgrid والتخطيطات المتوافقة",
+      "courseId": "css",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "css-13",
+      "title": "Scroll Snap وتجربة التمرير",
+      "courseId": "css",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "css-14",
+      "title": "Responsive Typography وclamp()",
+      "courseId": "css",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "css-15",
+      "title": "Feature Queries وFallbacks",
+      "courseId": "css",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "css-16",
+      "title": "CSS Custom Fonts وVariable Fonts",
+      "courseId": "css",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "css-17",
+      "title": "CSS Architecture وComponent Styling",
+      "courseId": "css",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "go-01",
+      "title": "الحزم والمتغيرات في Go",
+      "courseId": "go",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "go-02",
+      "title": "الدوال والقيم المعادة ومعالجة الأخطاء",
+      "courseId": "go",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "go-03",
+      "title": "Structs وMethods وInterfaces",
+      "courseId": "go",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "go-05",
+      "title": "واجهات الشبكة والمهل الزمنية",
+      "courseId": "go",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "go-06",
+      "title": "الاختبارات والتزامن المنضبط",
+      "courseId": "go",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "go-07",
+      "title": "Goroutines وChannels والتزامن",
+      "courseId": "go",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "go-08",
+      "title": "Graceful Shutdown لخادم Go",
+      "courseId": "go",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "go-09",
+      "title": "Slices وMaps وGenerics",
+      "courseId": "go",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "go-10",
+      "title": "Interfaces وDependency Boundaries",
+      "courseId": "go",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "go-11",
+      "title": "Context وTimeouts في خدمات Go",
+      "courseId": "go",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "go-12",
+      "title": "Unit Tests وhttptest",
+      "courseId": "go",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "go-13",
+      "title": "HTTP Middleware وJSON Validation",
+      "courseId": "go",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "go-14",
+      "title": "Benchmarking وProfiling في Go",
+      "courseId": "go",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "go-15",
+      "title": "HTTP Client Timeouts وRetries",
+      "courseId": "go",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "go-16",
+      "title": "Error Wrapping وerrors.Is/errors.As",
+      "courseId": "go",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "go-17",
+      "title": "HTTP Middleware وJSON Validation",
+      "courseId": "go",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "go-18",
+      "title": "Benchmarking وProfiling في Go",
+      "courseId": "go",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "html-01",
+      "title": "هيكل مستند HTML الصحيح",
+      "courseId": "html",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "html-02",
+      "title": "النصوص والروابط والصور",
+      "courseId": "html",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "html-03",
+      "title": "النماذج والتحقق من المدخلات",
+      "courseId": "html",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "html-04",
+      "title": "الجداول الدلالية والبيانات المنظمة",
+      "courseId": "html",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "html-05",
+      "title": "الإتاحة الدلالية والبيانات الوصفية",
+      "courseId": "html",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "html-06",
+      "title": "النماذج المتقدمة والتحقق من المدخلات",
+      "courseId": "html",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "html-07",
+      "title": "مشروع موقع متعدد الصفحات",
+      "courseId": "html",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "html-08",
+      "title": "كيف يبني المتصفح شجرة DOM",
+      "courseId": "html",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "html-09",
+      "title": "الصور المتجاوبة وتحميل الوسائط",
+      "courseId": "html",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "html-10",
+      "title": "فحص HTML واكتشاف أخطاء البنية",
+      "courseId": "html",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "html-11",
+      "title": "Dialog وDetails للعناصر التفاعلية الأصلية",
+      "courseId": "html",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "html-12",
+      "title": "HTML Template وSlot ومكونات قابلة لإعادة الاستخدام",
+      "courseId": "html",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "html-13",
+      "title": "Iframes وسياسات التضمين",
+      "courseId": "html",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "html-14",
+      "title": "Audio وVideo وCaptions في HTML",
+      "courseId": "html",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "html-15",
+      "title": "Metadata وResource Hints",
+      "courseId": "html",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "html-16",
+      "title": "Accessible Data Tables",
+      "courseId": "html",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "html-17",
+      "title": "SVG Inline وإتاحة الرسومات",
+      "courseId": "html",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "java-01",
+      "title": "بنية برنامج Java والمتغيرات",
+      "courseId": "java",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "java-02",
+      "title": "الأنواع والعوامل والتحكم",
+      "courseId": "java",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "java-03",
+      "title": "Classes وObjects وEncapsulation",
+      "courseId": "java",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "java-05",
+      "title": "Collections وGenerics واختيار البنية",
+      "courseId": "java",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "java-06",
+      "title": "الاستثناءات وملفات الإدخال والإخراج",
+      "courseId": "java",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "java-07",
+      "title": "Streams وعمليات Collections",
+      "courseId": "java",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "java-08",
+      "title": "Executors وتنظيم المهام المتزامنة",
+      "courseId": "java",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "java-09",
+      "title": "OOP: Composition وPolymorphism",
+      "courseId": "java",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "java-10",
+      "title": "Files وExceptions وtry-with-resources",
+      "courseId": "java",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "java-11",
+      "title": "Generics وWildcards",
+      "courseId": "java",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "java-12",
+      "title": "Unit Testing باستخدام JUnit",
+      "courseId": "java",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "java-13",
+      "title": "JDBC وPrepared Statements",
+      "courseId": "java",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "java-14",
+      "title": "java.time والتعامل الصحيح مع التاريخ والوقت",
+      "courseId": "java",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "java-15",
+      "title": "JDBC وPrepared Statements",
+      "courseId": "java",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "java-16",
+      "title": "java.time والتعامل الصحيح مع التاريخ والوقت",
+      "courseId": "java",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "java-17",
+      "title": "CompletableFuture وتنسيق العمليات",
+      "courseId": "java",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "java-18",
+      "title": "JVM Memory وGarbage Collection Basics",
+      "courseId": "java",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "javascript-02",
+      "title": "الشروط والحلقات وتدفق التنفيذ",
+      "courseId": "javascript",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "javascript-03",
+      "title": "الدوال والنطاق والـ Closures",
+      "courseId": "javascript",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "js-01",
+      "title": "المتغيرات وأنواع القيم",
+      "courseId": "javascript",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "js-07",
+      "title": "الوحدات وإدارة الاعتمادات",
+      "courseId": "javascript",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "js-08",
+      "title": "الاختبارات والتعامل مع أخطاء الواجهة",
+      "courseId": "javascript",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "js-09",
+      "title": "Fetch وإدارة الطلبات غير المتزامنة",
+      "courseId": "javascript",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "js-10",
+      "title": "Storage وإدارة حالة المتصفح",
+      "courseId": "javascript",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "js-11",
+      "title": "Lexical Scope وClosures",
+      "courseId": "javascript",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "js-12",
+      "title": "DOM Events وEvent Delegation",
+      "courseId": "javascript",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "js-13",
+      "title": "Promise Combinators وإدارة عدة طلبات",
+      "courseId": "javascript",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "js-14",
+      "title": "Web Workers وفصل العمل عن واجهة المستخدم",
+      "courseId": "javascript",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "js-15",
+      "title": "ES Modules وDynamic Import",
+      "courseId": "javascript",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "js-16",
+      "title": "قياس الأداء وLong Tasks في المتصفح",
+      "courseId": "javascript",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "js-17",
+      "title": "Event Loop وMicrotasks وMacrotasks",
+      "courseId": "javascript",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "js-18",
+      "title": "IndexedDB والتخزين المنظم في المتصفح",
+      "courseId": "javascript",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "js-19",
+      "title": "Service Workers وOffline Caching",
+      "courseId": "javascript",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "js-20",
+      "title": "FormData وConstraint Validation API",
+      "courseId": "javascript",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "kotlin-02",
+      "title": "Null Safety والتعامل مع القيم الاختيارية",
+      "courseId": "kotlin",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "kotlin-03",
+      "title": "الدوال وData Classes",
+      "courseId": "kotlin",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "kt-01",
+      "title": "val وvar والأنواع الأساسية",
+      "courseId": "kotlin",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "kt-05",
+      "title": "Collections وSequences والتحويلات",
+      "courseId": "kotlin",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "kt-06",
+      "title": "Coroutines وإدارة الإلغاء",
+      "courseId": "kotlin",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "kt-07",
+      "title": "Flow وStateFlow لتدفق البيانات",
+      "courseId": "kotlin",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "kt-08",
+      "title": "Compose State وإدارة إعادة التركيب",
+      "courseId": "kotlin",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "kt-09",
+      "title": "Lambdas وHigher-Order Functions",
+      "courseId": "kotlin",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "kt-10",
+      "title": "Data Classes وSealed Classes",
+      "courseId": "kotlin",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "kt-11",
+      "title": "Coroutine Cancellation وStructured Concurrency",
+      "courseId": "kotlin",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "kt-12",
+      "title": "اختبار Coroutines وViewModel State",
+      "courseId": "kotlin",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "kt-13",
+      "title": "Room Database وFlow في Android",
+      "courseId": "kotlin",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "kt-14",
+      "title": "WorkManager للمهام الخلفية المؤجلة",
+      "courseId": "kotlin",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "kt-15",
+      "title": "Room Database وFlow في Android",
+      "courseId": "kotlin",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "kt-16",
+      "title": "WorkManager للمهام الخلفية المؤجلة",
+      "courseId": "kotlin",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "kt-17",
+      "title": "Compose Recomposition وState Hoisting",
+      "courseId": "kotlin",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "kt-18",
+      "title": "Kotlin Serialization وJSON",
+      "courseId": "kotlin",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "php-01",
+      "title": "المتغيرات والإخراج",
+      "courseId": "php",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "php-02",
+      "title": "النماذج والتحقق والإخراج الآمن",
+      "courseId": "php",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "php-03",
+      "title": "الجلسات والأمان الأساسي",
+      "courseId": "php",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "php-05",
+      "title": "PDO والاستعلامات المجهزة",
+      "courseId": "php",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "php-06",
+      "title": "الجلسات وحماية الطلبات",
+      "courseId": "php",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "php-07",
+      "title": "REST API والاستجابات المنظمة",
+      "courseId": "php",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "php-08",
+      "title": "Composer وPSR-4 وتنظيم التطبيق",
+      "courseId": "php",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "php-09",
+      "title": "HTTP Forms ومعالجة الطلبات",
+      "courseId": "php",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "php-10",
+      "title": "PDO وPrepared Statements",
+      "courseId": "php",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "php-11",
+      "title": "PDO Transactions وإدارة الاتساق",
+      "courseId": "php",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "php-12",
+      "title": "Password Hashing وإدارة الجلسات",
+      "courseId": "php",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "php-13",
+      "title": "Routing وفصل طبقات تطبيق PHP",
+      "courseId": "php",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "php-14",
+      "title": "File Uploads والتحقق من الملفات",
+      "courseId": "php",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "php-15",
+      "title": "PHPUnit وUnit Testing",
+      "courseId": "php",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "php-16",
+      "title": "HTTP Caching وResponse Headers",
+      "courseId": "php",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "php-17",
+      "title": "Routing وفصل طبقات تطبيق PHP",
+      "courseId": "php",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "php-18",
+      "title": "File Uploads والتحقق من الملفات",
+      "courseId": "php",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "py-01",
+      "title": "المتغيرات والطباعة والأنواع",
+      "courseId": "python",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "py-05",
+      "title": "الملفات والاستثناءات وسياق الموارد",
+      "courseId": "python",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "py-06",
+      "title": "الاختبارات والتغليف والبيئات الافتراضية",
+      "courseId": "python",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "py-07",
+      "title": "Iterators وGenerators وإدارة الذاكرة",
+      "courseId": "python",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "py-08",
+      "title": "Decorators وContext Managers",
+      "courseId": "python",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "py-09",
+      "title": "Lists وTuples وSets وDictionaries",
+      "courseId": "python",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "py-10",
+      "title": "Classes وDataclasses وComposition",
+      "courseId": "python",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "py-11",
+      "title": "Exceptions وCustom Exceptions",
+      "courseId": "python",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "py-12",
+      "title": "unittest وكتابة اختبارات قابلة للتكرار",
+      "courseId": "python",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "py-13",
+      "title": "pathlib وLogging لإدارة الملفات والتشخيص",
+      "courseId": "python",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "py-14",
+      "title": "Asyncio والمهام غير المتزامنة",
+      "courseId": "python",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "py-15",
+      "title": "pathlib وLogging لإدارة الملفات والتشخيص",
+      "courseId": "python",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "py-16",
+      "title": "Asyncio والمهام غير المتزامنة",
+      "courseId": "python",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "py-17",
+      "title": "Context Managers وcontextlib",
+      "courseId": "python",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "py-18",
+      "title": "collections.deque وheapq وbisect",
+      "courseId": "python",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "python-02",
+      "title": "الشروط والحلقات في Python",
+      "courseId": "python",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "python-03",
+      "title": "القوائم والقواميس وComprehensions",
+      "courseId": "python",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "rust-01",
+      "title": "المتغيرات وقابلية التغيير",
+      "courseId": "rust",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "rust-02",
+      "title": "Ownership وBorrowing عمليًا",
+      "courseId": "rust",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "rust-03",
+      "title": "Enums وOption وResult",
+      "courseId": "rust",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "rust-05",
+      "title": "Enums وResult وتصميم الأخطاء",
+      "courseId": "rust",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "rust-06",
+      "title": "Iterators والاختبار وأدوات Cargo",
+      "courseId": "rust",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "rust-07",
+      "title": "Async Rust ووقت التنفيذ",
+      "courseId": "rust",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "rust-08",
+      "title": "Cargo Workspaces وتنظيم المشاريع",
+      "courseId": "rust",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "rust-09",
+      "title": "Ownership وBorrowing عمليًا",
+      "courseId": "rust",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "rust-10",
+      "title": "Structs وEnums وPattern Matching",
+      "courseId": "rust",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "rust-11",
+      "title": "Modules وVisibility في Rust",
+      "courseId": "rust",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "rust-12",
+      "title": "Rc وArc وInterior Mutability",
+      "courseId": "rust",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "rust-13",
+      "title": "Option وResult ومعالجة الأخطاء",
+      "courseId": "rust",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "rust-14",
+      "title": "Iterators وClosures في Rust",
+      "courseId": "rust",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "rust-15",
+      "title": "Lifetime Annotations",
+      "courseId": "rust",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "rust-16",
+      "title": "Traits وGeneric Bounds",
+      "courseId": "rust",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "rust-17",
+      "title": "Option وResult ومعالجة الأخطاء",
+      "courseId": "rust",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "rust-18",
+      "title": "Iterators وClosures في Rust",
+      "courseId": "rust",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "sql-01",
+      "title": "قراءة البيانات باستخدام SELECT",
+      "courseId": "sql",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "sql-02",
+      "title": "التصفية والترتيب والتعامل مع NULL",
+      "courseId": "sql",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "sql-03",
+      "title": "إنشاء الجداول وتعديل البيانات والعلاقات",
+      "courseId": "sql",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "sql-05",
+      "title": "CTE والاستعلامات المرحلية",
+      "courseId": "sql",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "sql-06",
+      "title": "المعاملات والعزل والتعامل مع الفشل",
+      "courseId": "sql",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "sql-07",
+      "title": "Window Functions لتحليل الصفوف",
+      "courseId": "sql",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "sql-08",
+      "title": "تصميم مشروع قاعدة بيانات",
+      "courseId": "sql",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "sql-09",
+      "title": "JOIN وأنواع العلاقات",
+      "courseId": "sql",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "sql-10",
+      "title": "Normalization وتقليل تكرار البيانات",
+      "courseId": "sql",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "sql-11",
+      "title": "ACID وTransactions وعزل العمليات",
+      "courseId": "sql",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "sql-12",
+      "title": "Indexes وEXPLAIN وتحليل الاستعلام",
+      "courseId": "sql",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "sql-13",
+      "title": "CTE وRecursive Queries",
+      "courseId": "sql",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "sql-14",
+      "title": "Views وMaterialized Views",
+      "courseId": "sql",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "sql-15",
+      "title": "Constraints وReferential Actions",
+      "courseId": "sql",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "sql-16",
+      "title": "NULL Semantics وCOALESCE",
+      "courseId": "sql",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "sql-17",
+      "title": "CTE وRecursive Queries",
+      "courseId": "sql",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "sql-18",
+      "title": "Views وMaterialized Views",
+      "courseId": "sql",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "ts-01",
+      "title": "الأنواع والاستدلال النوعي",
+      "courseId": "typescript",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "ts-05",
+      "title": "Generics والقيود وإعادة الاستخدام الآمن",
+      "courseId": "typescript",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "ts-06",
+      "title": "تصميم أنواع API والتحقق وقت التشغيل",
+      "courseId": "typescript",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "ts-07",
+      "title": "Discriminated Unions وتصميم حالات التطبيق",
+      "courseId": "typescript",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "ts-08",
+      "title": "Utility Types وتحويل شكل الأنواع",
+      "courseId": "typescript",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "ts-09",
+      "title": "Interfaces وFunction Contracts",
+      "courseId": "typescript",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "ts-10",
+      "title": "Classes وAccess Modifiers",
+      "courseId": "typescript",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "ts-11",
+      "title": "unknown وCustom Type Guards",
+      "courseId": "typescript",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "ts-12",
+      "title": "Strict Mode وإعداد مشروع TypeScript",
+      "courseId": "typescript",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "ts-13",
+      "title": "Conditional Types وinfer",
+      "courseId": "typescript",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "ts-14",
+      "title": "Declaration Files وTypes للاعتماديات",
+      "courseId": "typescript",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "ts-15",
+      "title": "satisfies وconst Assertions",
+      "courseId": "typescript",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "ts-16",
+      "title": "Generic Constraints وFunction Overloads",
+      "courseId": "typescript",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "ts-17",
+      "title": "Module Augmentation وDeclaration Merging",
+      "courseId": "typescript",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "ts-18",
+      "title": "Readonly وImmutability Patterns",
+      "courseId": "typescript",
+      "family": "language",
+      "ready": true,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "typescript-02",
+      "title": "Union Types وNarrowing",
+      "courseId": "typescript",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    },
+    {
+      "id": "typescript-03",
+      "title": "Interfaces وGenerics",
+      "courseId": "typescript",
+      "family": "language",
+      "ready": false,
+      "linkedQuestions": 1,
+      "additionalQuestionsToTarget": 4
+    }
+  ]
+}

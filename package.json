@@ -5,13 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "node scripts/build-search-index.mjs && tsc -b && vite build && node scripts/stamp-service-worker.mjs && node scripts/report-bundle-size.mjs",
+    "build": "node scripts/build-search-index.mjs && tsc -b && vite build && node scripts/verify-book-release-gate.mjs && node scripts/stamp-service-worker.mjs && node scripts/report-bundle-size.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc -b --pretty",
     "test": "vitest run",
     "android:sync": "cap sync android",
     "content:validate": "node scripts/validate-content.mjs",
-    "content:check": "node scripts/split-curriculum.mjs --check && node scripts/content-readiness.mjs --check && node scripts/build-search-index.mjs --check",
+    "content:check": "node scripts/split-curriculum.mjs --check && node scripts/content-readiness.mjs --check && node scripts/build-search-index.mjs --check && node scripts/report-content-coverage.mjs --check",
     "content:index": "node scripts/build-search-index.mjs",
     "content:readiness": "node scripts/content-readiness.mjs",
     "content:map": "node scripts/build-page-lesson-map.mjs",
@@ -21,7 +21,9 @@
     "content:split": "node scripts/split-curriculum.mjs",
     "env:check": "node scripts/verify-environment.mjs",
     "lint": "git diff --check origin/main...HEAD",
-    "android:config:check": "node scripts/verify-android-config.mjs"
+    "android:config:check": "node scripts/verify-android-config.mjs",
+    "book:rights:check": "node scripts/verify-book-release-gate.mjs",
+    "content:coverage": "node scripts/report-content-coverage.mjs"
   },
   "dependencies": {
     "@capacitor/android": "7.6.11",

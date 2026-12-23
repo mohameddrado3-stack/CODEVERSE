@@ -1,3 +1,4 @@
+import { BOOK_FEATURE_ENABLED } from '../lib/book-feature'
 import { appStorage } from '../lib/appStorage'
 // A page reference in an answer has to reach the reader. The reader mounts
 // inside the Baccalaureate screen and remembers its own page under
@@ -23,7 +24,7 @@ export function resolveBookStartPage(requested: number | undefined, remembered: 
 }
 
 export function openBookAt(page: number): void {
-  if (!Number.isFinite(page)) return
+  if (!BOOK_FEATURE_ENABLED || !Number.isFinite(page)) return
   const safe = Math.min(MAX_PAGE, Math.max(1, Math.round(page)))
   try { appStorage.setItem(BOOK_LAST_PAGE_KEY, String(safe)) } catch { /* The reader still opens at its own page. */ }
   try { window.dispatchEvent(new CustomEvent(BOOK_OPEN_EVENT, { detail: { page: safe } })) } catch { /* No window. */ }

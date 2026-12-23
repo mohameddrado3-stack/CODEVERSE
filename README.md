@@ -34,7 +34,7 @@ CODEVERSE is an Arabic-first, local-first developer learning and workspace appli
 ## Development
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -49,8 +49,9 @@ node scripts/scan-secrets.mjs
 node scripts/verify-a11y.mjs http://localhost:4173/   # needs a running preview server
 ```
 
-All of these run in CI. The Android side is proven by the APK workflow, which installs the built
-APK on four emulator images and asserts, on the device, that no tappable control lacks a name.
+All of these run in CI. Android emulator checks are useful smoke tests, but they do not replace
+physical-device memory measurements, a supported WebView/API 35 acceptance pass, or the manual
+TalkBack review described below.
 
 ## Android APK
 
@@ -73,13 +74,13 @@ The browser app never stores a model API key. The Worker uses a server-side Work
 
 ## Curriculum structure
 
-CODEVERSE currently contains **238 authored lessons across 14 language tracks** (17 lessons per track) and **280 assessment questions** (20 questions per track). The phase-one, phase-two, phase-three, phase-four, phase-five, phase-six, and phase-seven lessons are mapped to module IDs and lesson stages, and include multi-paragraph explanations, code examples, key points, practical exercises, a scored question with explanation, practice tasks with acceptance criteria, and common mistakes to review.
+CODEVERSE currently contains **238 authored language lessons across 14 tracks**, plus 14 baccalaureate and 20 defensive-cyber lessons. The assessment bank contains **388 questions**, but CI currently reports that 258 of 272 lesson records have fewer than five linked questions; see [the content quality audit](docs/content-quality-audit.md) before treating coverage as complete. The phase-one, phase-two, phase-three, phase-four, phase-five, phase-six, and phase-seven lessons are mapped to module IDs and lesson stages, and include multi-paragraph explanations, code examples, key points, practical exercises, a scored question with explanation, practice tasks with acceptance criteria, and common mistakes to review.
 
 Each track is organized around a progressive path: fundamentals, application, advanced concepts, and a project-oriented checkpoint. The module map provides the broader subject scope and links to its published lessons. This is an actively expanding curriculum, not a claim that every ecosystem, framework, version, or specialization in each language has already been exhaustively documented.
 
 The Code Studio stores projects locally in the browser/app storage and supports syntax-aware editing for the available languages. Browser execution and preview are currently available for HTML, CSS, and JavaScript. Other language tracks can be edited, but do not yet have an in-app compiler/runtime connected.
 
-The AI tutor interface and server-side Cloudflare Worker are deployed. The application contains no AI provider key. The live origin allowlist and AI health/chat flow should be verified against the actual production site and Android app before public rollout.
+The AI tutor interface and Cloudflare Worker source/configuration are in the repository. The application contains no provider key. The live account, hostname, secrets, origin allowlist, shared quota, budget, and health/chat flow require owner verification before public rollout.
 
 
 ### Curriculum expansion
@@ -100,3 +101,7 @@ certificate and is not debuggable, and the release APK stays under the 60 MB bud
 It does not prove the manual screen-reader pass. Walking five paths with TalkBack on a real phone
 (Home, the Baccalaureate section, the editor, the assistant, and a lesson) is an acceptance line
 that has to be done by hand on a device, and it is still open.
+
+## Book assets and permissions
+
+The scanned ministry textbook is excluded from production builds by default. The source book itself requires prior written permission for reproduction; no authorization record is currently approved in this repository. See [the rights record](docs/book-rights-authorization.md). The curriculum lessons remain available, and the UI links to the official ministry portal.
