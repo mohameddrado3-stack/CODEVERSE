@@ -1969,3 +1969,27 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .local-profile-create button:disabled,.local-profile-slot:disabled{opacity:.55;cursor:not-allowed}
 .local-profiles-error{color:var(--danger);font-size:var(--fs-xs)}
 .local-profiles-warning{padding-top:7px;border-top:1px solid var(--border);color:var(--text-dim)}
+
+
+/* The final motion policy covers components appended after the original design-system block too. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Screen-reader only live announcements; remains available to assistive technology. */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}

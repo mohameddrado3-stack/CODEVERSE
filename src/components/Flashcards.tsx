@@ -138,9 +138,12 @@ export default function Flashcards() {
 
     {lesson && <p className="flash-chapter">{chapter ? 'الفصل ' + chapter.id + ' — ' + chapter.title : ''} · {lesson.title}</p>}
 
-    <div className="flash-progress" role="progressbar" aria-valuemin={0} aria-valuemax={deck.length} aria-valuenow={Math.min(index, deck.length)}>
+    <div className="flash-progress" role="progressbar" aria-label="تقدم البطاقات" aria-valuemin={0} aria-valuemax={deck.length} aria-valuenow={Math.min(index, deck.length)}>
       <i style={{ width: (deck.length ? Math.min(index, deck.length) / deck.length * 100 : 0) + '%' }} />
     </div>
+    <p className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">
+      {deck.length === 0 ? 'لا توجد بطاقات لهذا الدرس.' : finished ? 'انتهت البطاقات. ' + known + ' تعرفها و' + review + ' تحتاج إلى مراجعة.' : 'بطاقة ' + (index + 1) + ' من ' + deck.length + (flipped ? '. تم عرض المعنى.' : '. يتم عرض المصطلح.') }
+    </p>
 
     {deck.length === 0 && <div className="learning-empty">هذا الدرس لا يحتوي مصطلحات بعد.</div>}
 

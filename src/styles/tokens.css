@@ -222,7 +222,7 @@
   --text-dim: #716771;
   --text-inverse: #fffdf8;
 
-  --accent: #b4530a;
+  --accent: #9a4507;
   --accent-strong: #9a4507;
   --accent-deep: #7c3605;
   --accent-soft: rgba(180, 83, 10, .1);
@@ -230,10 +230,10 @@
   --accent-line: rgba(180, 83, 10, .28);
   --on-accent: #fffdf8;
 
-  --success: #0f8a7a;
+  --success: #0b7568;
   --success-strong: #0b6f62;
   --success-soft: rgba(15, 138, 122, .1);
-  --warning: #b4530a;
+  --warning: #9a4507;
   --warning-soft: rgba(180, 83, 10, .1);
   --danger: #b4302a;
   --danger-soft: rgba(180, 48, 42, .09);
