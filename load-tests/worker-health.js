@@ -2,7 +2,11 @@ import http from 'k6'
 import { check, sleep } from 'k6'
 
 const baseUrl = __ENV.BASE_URL || 'http://127.0.0.1:8787'
-const loopback = /^https?:\\/\\/(127\\.0\\.0\\.1|localhost|\\[::1\\])(?::\\d+)?(?:\\/|$)/i.test(baseUrl)
+const lowerUrl = baseUrl.toLowerCase()
+const authority = lowerUrl.replace(/^https?:\/\//, '').split('/')[0]
+const loopback = authority === '127.0.0.1' || authority.startsWith('127.0.0.1:') ||
+  authority === 'localhost' || authority.startsWith('localhost:') ||
+  authority === '[::1]' || authority.startsWith('[::1]:'
 if (!loopback && __ENV.ALLOW_REMOTE_LOAD_TEST !== '1') {
   throw new Error('Refusing to load-test a remote Worker without explicit staging authorization.')
 }
