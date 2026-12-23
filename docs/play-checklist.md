@@ -1,71 +1,57 @@
-# Publishing CODEVERSE on Google Play — the checklist
+# Google Play readiness — owner checklist
 
-Nothing in this file is built. It is the list of what is needed on the day there is a Play developer
-account, written now while the app's behaviour is fresh, so that day is a checklist and not a
-research project.
+**Current status: NOT SUBMITTED.** The repository currently builds a signed APK CI artifact. It does not create an AAB, publish a store listing, or upload to Play.
 
-The app today ships as a signed release APK from a GitHub release, installed from a link. That is the
-distribution path, and it stays. Everything below is **only** for Play.
+## 1. Account and signing
 
-## 1. The build
+- [ ] Owner confirms that Google Play is the intended distribution channel.
+- [ ] Play developer account is active and the legal/account profile is complete.
+- [ ] Choose the upload key and Play App Signing arrangement. Do not assume the existing direct-install APK certificate is automatically the right upload/app-signing setup.
+- [ ] Add a dedicated, manually approved AAB build workflow. Verify the AAB signature and package/version metadata. Do not publish from CI.
+- [ ] Verify the current Play target API requirement and any account-specific closed-testing requirement in Play Console immediately before planning submission.
 
-- [ ] **App bundle, not an APK.** Play requires an `.aab`. Our release pipeline builds an APK; add an
-      `bundleRelease` variant. The signing certificate must stay the same one
-      (`76:A0:8A:72:42:07:61:8C:85:FF:EF:10:00:5A:70:BC:C6:D7:7E:7F:C2:23:F8:34:CC:D8:9D:03:DD:25:34:95`).
-- [ ] **Play App Signing.** Enrol on the first upload. Google holds the app signing key from then on;
-      the upload key stays ours. Losing the upload key is recoverable through Play, losing a
-      self-managed signing key is not — this is the reason to enrol.
-- [ ] **Target API level.** Play requires a recent target SDK each year. Check the current requirement
-      against `android/app/build.gradle` before the first upload; the current target is whatever that
-      file says, not what this document remembers.
-- [ ] **64-bit.** Already satisfied: the release build ships `arm64-v8a` and `x86_64`.
-- [ ] **Version code.** `versionCode` must increase with every upload. It is pinned in CI by
-      `android-ci/pin-android-build.py`; bump it deliberately for a store release.
+## 2. Listing
 
-## 2. The listing
+- [ ] Confirm the app name, category, target audience, contact email and monetization model with the owner.
+- [ ] Confirm whether the audience includes learners under 18. Complete the relevant content-rating and education/family-policy decisions from the actual audience; do not assume an Everyone/3+ rating.
+- [ ] Prepare Arabic app description, screenshots from the current production build in both themes, feature graphic, and 512×512 store icon.
+- [ ] Publish the Arabic and English privacy policy at a public HTTPS URL. The existing in-app policy is not a substitute for a public URL. Add a real contact address; the current screen refers to contact details published with the downloaded copy but does not show a concrete address.
 
-- [ ] App name, short description (80 characters), full description (4000).
-- [ ] At least 2 phone screenshots, both themes. The screenshot set from the installed APK in
-      `docs/screenshots/` is the source; the best five in each theme are the intended first set.
-- [ ] Feature graphic 1024×500, and an icon 512×512.
-- [ ] Category, contact email, and a privacy policy URL. The policy text is already written and ships
-      inside the app; Play wants a URL, so it needs a page somewhere public with the same words.
+## 3. Data safety and privacy
 
-## 3. Data safety
+Complete the Play Console Data safety answers against the final binary, the actual Worker deployment and the current provider terms.
 
-The form has to match the app, not the aspiration. What is true today:
+- [ ] Disclose the message text and context sent when the learner explicitly uses the assistant. Depending on the active screen, this may include conversation history, lesson/page context, and code/error content the learner specifically chooses to share.
+- [ ] Review Cloudflare processing/logging and the model provider's region, retention and training terms. The active provider is a deployment setting; source configuration alone is not proof of production configuration.
+- [ ] Review the Worker use of client IP for rate limiting and all relevant infrastructure processing.
+- [ ] Disclose that progress, exam records, mistakes, projects, profile and assistant conversations are held locally.
+- [ ] Do not claim Android backup is progress-only. Current backup rules include the entire WebView IndexedDB directory, so assistant conversations are included with learning data.
+- [ ] Distinguish local deletion from deletion of data processed by third-party infrastructure. Clearing app data/uninstalling removes local app data, but does not prove deletion at the provider.
+- [ ] Recheck the final dependency tree for analytics, ads, advertising identifiers and other data collection before submission. No advertising SDK or advertising-ID flow was found in the source reviewed for this phase.
+- [ ] Make the privacy policy, Data safety form, age/content rating and actual behavior consistent before submission.
 
-- [ ] **Collected:** nothing that is stored on a server we own. The app has no backend account system.
-- [ ] **Sent to a third party:** the text of an assistant message, when the learner presses send, goes
-      to the AI provider that produces the reply. Declare this as data sent to a third party, purpose
-      "app functionality", not shared for advertising, not used for tracking.
-- [ ] **Stored on the device only:** lesson progress, exam answers, mistakes, editor projects,
-      flashcards, the optional local profile. Not collected, because it never leaves the device.
-- [ ] **No accounts, no sign-in, no advertising ID.**
-- [ ] **Deletion:** clearing the app's data or uninstalling removes everything. Say so in the form.
+## 4. Educational content and rights
 
-## 4. Content rating
+- [ ] Keep ministry textbook scans and extracted text out of the production build until written reuse permission is recorded.
+- [ ] Current production UI displays the rights notice and the official ministry portal. Do not switch on the book feature for a public build without permission.
+- [ ] Complete human review of curriculum and assessment accuracy. Do not treat unreviewed AI-generated output as approved educational content.
 
-- [ ] Complete the rating questionnaire. Expected outcome: everyone / 3+, no user-generated content
-      sharing, no ads, no purchases.
-- [ ] The assistant accepts free text. Answer the user-generated-content questions honestly: content
-      is generated by a third-party model in reply to the learner's own message and is not published
-      to other users.
+## 5. Internal and closed testing
 
-## 5. Rollout
+- [ ] Upload the signed AAB to the internal track only after account and signing setup.
+- [ ] Install through Play and verify upgrade behavior, backup/restore expectations, assistant origin access and notification behavior.
+- [ ] Complete any closed-test duration/participant rule that Play Console displays for this account.
+- [ ] Attach a physical-device acceptance record: 2 GB memory with CodeStudio/Python, force-stop/relaunch durability, TalkBack, 320 dp, tablet, landscape and supported WebView/API matrix.
+- [ ] Review the Play pre-launch report and fix all critical issues before production.
 
-- [ ] **Internal testing track first.** Upload, install from the track, and repeat the smoke checks
-      that CI runs on the emulator matrix — install, launch, no crash, back stays inside the app.
-- [ ] **Staged rollout** for production: start at 10%, watch the crash-free rate for a day, then 50%,
-      then 100%. Play reports crashes per release; a rise is a reason to halt.
-- [ ] **In-app updates.** Play Core's flexible update, so a learner on the link build is not stuck on
-      an old version. Not built; needs the Play Core dependency.
-- [ ] **Halt and roll back** by stopping the rollout; the previous release stays available. The same
-      rollback rule as the APK link applies: republish the previous release rather than patching
-      forward under pressure.
+## 6. Production rollout and rollback
 
-## 6. What stays as it is
+Use the approved plan sequence: 5%, 20%, 50%, then 100%. Pause between stages and review crash/ANR rate, feedback and assistant availability. Stop the rollout on a critical regression. Retain the previous known-good release and document the stop/rollback steps. Keep the Worker assistant kill switch available independently of app updates.
 
-- The offline book stays inside the APK. No Play Asset Delivery, no first-open download.
-- The privacy screen stays in the app in Arabic and English, whatever the store listing says.
-- The assistant stays optional. A learner who never opens it never sends anything anywhere.
+## 7. Features not yet implemented
+
+- A signed AAB artifact and Play upload workflow.
+- Play internal/closed testing.
+- Play in-app updates.
+- A public privacy-policy page and verified contact address.
+- A Play listing and production rollout.
