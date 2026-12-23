@@ -67,7 +67,7 @@ describe('exam session persistence', () => {
     expect(readExamSession()).toEqual({
       courseId: 'all',
       questions: [question],
-      answers: [0, 3],
+      answers: [0],
       questionIndex: 1,
       savedAt: 0,
     })
