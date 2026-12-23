@@ -169,7 +169,7 @@ jobs:
         env:
           BASE_URL: http://127.0.0.1:8787
         run: |
-          npm run dev -- --ip 127.0.0.1 --port 8787 > /tmp/codeverse-worker.log 2>&1 &
+          npm run dev -- --local --ip 127.0.0.1 --port 8787 > /tmp/codeverse-worker.log 2>&1 &
           WORKER_PID=$!
           cleanup_worker() { kill -TERM "$WORKER_PID" 2>/dev/null || true; wait "$WORKER_PID" 2>/dev/null || true; }
           trap cleanup_worker EXIT
@@ -180,4 +180,3 @@ jobs:
           done
           if [ "$READY" -ne 1 ]; then cat /tmp/codeverse-worker.log; exit 1; fi
           k6 run "$GITHUB_WORKSPACE/load-tests/worker-health.js"
-
