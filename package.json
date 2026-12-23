@@ -23,7 +23,8 @@
     "lint": "git diff --check origin/main...HEAD",
     "android:config:check": "node scripts/verify-android-config.mjs",
     "book:rights:check": "node scripts/verify-book-release-gate.mjs",
-    "content:coverage": "node scripts/report-content-coverage.mjs"
+    "content:coverage": "node scripts/report-content-coverage.mjs",
+    "studio:safety:check": "node scripts/verify-studio-safety.mjs"
   },
   "dependencies": {
     "@capacitor/android": "7.6.11",
